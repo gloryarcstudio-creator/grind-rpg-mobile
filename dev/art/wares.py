@@ -19,8 +19,8 @@ def mound(w,h,y,n=3,s=.24,d=.5):
     return o
 CV=dict(yaw=-14,pitch=12)
 @item(yaw=0,pitch=8)
-def crystal_(m): m.update(c=TEAL);return lambda p:[(brill(p,(0,.2,0),1.,.12),'c')]
-A.ITEMS['crystal']=(crystal_,dict(yaw=0,pitch=9,px=192));del A.ITEMS['crystal_']
+def crystal_(m): m.update(c=TEAL);return lambda p:[(brill(p,(0,.2,0),1.,.17),'c')]
+A.ITEMS['crystal']=(crystal_,dict(yaw=5,pitch=3,px=192,star=(-.34,.40,.30)));del A.ITEMS['crystal_']
 @item(**CV)
 def pack_crystals1(m): m.update(c=TEAL);return lambda p:[(np.minimum.reduce([brill(p,(-.62,.42,-.2),.62,.1,.22),brill(p,(.64,.40,-.2),.62,.5,-.22),brill(p,(0,-.16,.35),.78,.15,0)]),'c')]
 @item(**CV)
