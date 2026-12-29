@@ -1,4 +1,4 @@
-// Персонажи и предметы. Цвет берётся из вершин, альфа вершин — свечение (255 — нет) или, при _Sway, гибкость на ветру.
+// Персонажи и предметы. Цвет берётся из вершин, альфа вершин — свечение (255 — нет) или, при _Sway, гибкость на ветру. 250 и 251 особые: металл и глянец.
 // _Flash — вспышка при ударе, _Hole — растворяет крону, которая закрывает отряд. _Cover — крыша, вышка или скала: растворяется только там, где за ней боец (EmberGap), по краям просвета виден силуэт из EmberVeil.
 // Когда камера у самой земли (_Wind.z больше нуля), растворяется всё, что стоит между ней и героем кадра, кроме последних _Wind.z метров. У живых (_Cover = 0) запас больше.
 Shader "Ember/Lit"
@@ -79,8 +79,11 @@ Shader "Ember/Lit"
             half glow = _Sway > 0.5 ? 0 : 1 - IN.color.a;
             half3 n = normalize(IN.worldNormal), view = normalize(IN.viewDir), edge = 0;
             half turned = 1 - saturate(dot(n, view)), flash = _Flash.a < 0 ? -_Flash.a * (0.45 + 0.55 * turned) : _Flash.a;
-            half glint = 0;
-            half3 own = _Tint.b > 1.5 ? EmberGold(IN.color.rgb, n, view, IN.worldPos, glint) : IN.color.rgb * _Tint.rgb;
+            half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
+            half3 paint = IN.color.rgb * _Tint.rgb;
+            if (made == 250) paint = EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark);
+            else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);
+            half3 own = _Tint.b > 1.5 ? EmberGold(IN.color.rgb, n, view, IN.worldPos, glint) : paint;
             half3 c = lerp(own, _Flash.rgb, flash);
             c = lerp(c, heat, hot * 0.8);
             half frost = saturate(_Tint.a - 1), rime = 0;
@@ -93,7 +96,7 @@ Shader "Ember/Lit"
             c = lerp(c, c * 0.6 + half3(0.4, 0.37, 0.3), (1 - smoothstep(0.05, 0.14, cut)) * (1 - _Hole)); // светлый скол по краю просвета
             if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = EmberEdge(c, n, view); }
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
-            o.Emission = c * (1.25 * glow) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
+            o.Emission = c * (1.25 * glow) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
             o.Alpha = 1;
         }

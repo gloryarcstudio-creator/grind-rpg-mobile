@@ -54,7 +54,7 @@ def veresk(H,S):
     cone_=[loft(H,[rg((0,1.775,0),.10),rg((0,1.755,0),.30,-3,1),rg((0,1.775,0),.315,-3,1),rg((0,1.80,-.0),.135,-3)],[0x6B3E86,p,0x9A64B8],'Head',cap=False,crease=66),loft(H,[rg((0,1.79,0),.142),rg((0,1.80,0),.148),rg((0,1.845,-.003),.138),rg((0,1.85,-.003),.13)],gr,'Head',cap=False,crease=50)]
     pt=[(0,1.79,0),(0,1.90,-.01),(0,2.01,-.035),(.01,2.10,-.085),(.02,2.15,-.155),(.02,2.14,-.22)];cone_.append(rod(H,pt,[.138,.112,.082,.056,.032,.002],[p,p,0x7A4896,p,0x7A4896],'Head',16,crease=70));cone_.append(loftbox(H,V(0,1.822,.148),.026,.028,.01,0xF5D061,'Head'))
     for k in range(3): c=V(.115+.018*k,1.85+.02*k,.05-.03*k);cone_.append(rod(H,[c-V(.02,.03,0),c+V(.025,.09,-.01)],[.006,.004],0x5DAF57,'Head',4));cone_.append(sculpt(H,[ell(c+V(.012,.045,0),.016,0xD58BE8,'Head',k=.008),ell(c+V(.02,.075,0),.014,0xE8A8F2,'Head',k=.008)],.008,60))
-    sk=skirt(H,p,gr,top=1.04,bot=.2,r0=.15,r1=.31,seed=4,inner=dk,dz=.86)
+    sk=robe(H,p,gr,(0xE6B044,0xF0C860),top=1.04,bot=.2,r0=.15,r1=.31,seed=4,inner=dk,dz=.86)
     cp=cape(H,0x5B3A78,gr,0x3A2350,bot=.34,w0=.17,w1=.3,z1=-.355,seed=6,sign='herb',sc=(gr,0xF5D061),sy=.42,sk=.150)
     return M.join([b,hd,hat(cone_),sk,cp,staff(H)]),springs(True,True,.16)
 def klyk(H,S):
@@ -72,7 +72,7 @@ def sever(H,S):
     hd=kin.head(H,'sever')
     cr=[loft(H,[np.c_[np.cos(q)*r,np.full(12,y),np.sin(q)*r*1.08] for q in[np.arange(12)*2*np.pi/12] for y,r in((1.765,.122),(1.775,.13),(1.805,.13),(1.81,.122))],0x7FD4EE,'Head',cap=False)]
     for i in range(7): q=np.pi/2+(i-3)*.62;h=.19-.028*abs(i-3);d=V(np.cos(q)*.22,1,np.sin(q)*.22);cr.append(crystal(H,V(np.cos(q)*.122,1.79,np.sin(q)*.13),d,h,.027,lt,'Head',5,em=1,mid=.3))
-    sk=skirt(H,ice,lt,top=1.06,bot=.14,r0=.165,r1=.33,seed=9,inner=dk,dz=.86);cp=cape(H,0x24638E,0xE8FBFF,0x16344F,bot=.2,w0=.2,w1=.36,z1=-.365,seed=12,sign='snow',sc=(0xE8FBFF,0x7FD4EE),sy=.40,sk=.175)
+    sk=robe(H,ice,lt,(0xE8FBFF,0xBDEBFA),top=1.06,bot=.14,r0=.165,r1=.33,seed=9,inner=dk,dz=.86,k=10);cp=cape(H,0x24638E,0xE8FBFF,0x16344F,bot=.2,w0=.2,w1=.36,z1=-.365,seed=12,sign='snow',sc=(0xE8FBFF,0x7FD4EE),sy=.40,sk=.175)
     col=TL.furs(H,(0,1.470,-.022),(.130,.106),.040,(0xF1F8FF,0xD2E6F4,0xE2F0FA,0xBFD8EA))
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):

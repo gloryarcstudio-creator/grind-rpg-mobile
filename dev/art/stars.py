@@ -4,6 +4,7 @@ stars.py [имена] собирает файлы, stars.py look ПАПКА [и�
 import hero_defs as HERO
 import os,sys
 from concurrent.futures import ProcessPoolExecutor
+import polish as PL
 from dead import *
 import make_heroes as MH,desert as DE,fire as FI,dead as DD,raven
 from graves import skull0
@@ -249,11 +250,11 @@ def weights(H,body,v,b):
     return w
 def job(h):
     H,body,_=base(h);o=[]
-    for n in range(1,6): m=piece(H,body,h,n);s=St();s.mesh(m,.35);o.append(s.save(f'star_{h}_{n}')[1:])
+    for n in range(1,6): m=PL.look(piece(H,body,h,n),H,h,'star');s=St();s.mesh(m,.35);o.append(s.save(f'star_{h}_{n}')[1:])
     return h,o
 def look(a):
     h,T=a;H,body,s=base(h);parts=[body];o=[]
-    for n in range(1,6): parts.append(piece(H,body,h,n));o.append(write_model(f'{T}/{h}{n}.bytes',H,M.join(parts),'human',2.0,s)) if n in(1,3,5) else None
+    for n in range(1,6): parts.append(PL.look(piece(H,body,h,n),H,h,'star'));o.append(write_model(f'{T}/{h}{n}.bytes',H,M.join(parts),'human',2.0,s)) if n in(1,3,5) else None
     return h
 if __name__=='__main__':
     import shutil

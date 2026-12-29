@@ -92,6 +92,30 @@ def skirt(rig,col,trim,top=1.03,bot=.3,r0=.155,r1=.3,n=16,rows=6,front=0,seed=2,
     u=np.clip((top-v[:,1])/(top-bot),0,1);side=1/(1+np.exp(-v[:,0]*16));w=np.zeros((len(v),len(rig.names)));k1=np.clip(u*1.6,0,.88);w[:,0]=1-k1;low=np.clip((u-.55)*1.1,0,.5)
     for s,x in(('.L',side),('.R',1-side)): w[:,rig.i('UpperLeg'+s)]+=k1*x*(1-low);w[:,rig.i('LowerLeg'+s)]+=k1*x*low
     return M(v,F,C,w,None,55,None,cc)
+def robe(rig,col,trim,lace,top=1.03,bot=.3,r0=.155,r1=.3,front=0,seed=2,zc=0.0,dz=.8,inner=None,k=9,teeth=24,wave=1.):
+    """нарядный подол: складки разной ширины с острым гребнем и глубокой тенью, понизу кайма, над ней вышивка зубцами между двумя шнурами.
+    lace — цвета вышивки: шнур и зубцы. Золотая нить потом блестит как металл, см. polish.py"""
+    rng=np.random.default_rng(seed);n=teeth*2;a=np.arange(n)*2*np.pi/n;ph=np.sort(rng.uniform(-.16,.16,k)+np.arange(k))/k*2*np.pi;am=rng.uniform(.65,1.25,k)
+    x=np.interp(a,np.r_[ph[-1]-2*np.pi,ph,ph[0]+2*np.pi],np.arange(-1,k+1));t=x-np.floor(x);pl=(1-2*np.abs(np.sin(np.pi*t))**.8)*np.interp(x%k,np.arange(k+1),np.r_[am,am[0]]);fine=np.cos(a*k*2.3+rng.uniform(0,6))
+    U=np.array([0,.10,.24,.40,.56,.70,.79,.810,.870,.890,.945,1.]);kind=['c']*6+['l','t','l','c','e'];R_=[];kk=[]
+    for u in U:
+        rad=r0+(r1-r0)*u**.9;rad=rad*(1+wave*((.012+.085*u)*pl+.012*u*fine)+(.010 if .80<u<.88 else .016 if u>.94 else 0));y=np.full(n,top+(bot-top)*u)+u**6*(.03*pl+front*np.maximum(0,np.cos(a-np.pi/2))**4)
+        R_.append(np.c_[np.cos(a)*rad,y,np.sin(a)*rad*dz+zc]);kk.append((.70+.40*sm(0,.42,u)-.12*sm(.80,1,u))*(1+(.07+.25*u)*pl+.05*u*fine))
+    v=np.vstack(R_);kk=np.clip(np.concatenate(kk),.28,1.34);f=[];fc=[];cc=[];C0,T0,L0,L1=[hexc(q) for q in(col,trim,*lace)];tn=lambda q:tone_(q)
+    for r in range(len(U)-1):
+        for i in range(n):
+            p=r*n+i;q=r*n+(i+1)%n;w=kind[r];T=([p,q+n,q],[p,p+n,q+n]) if i%2 else ([p,p+n,q],[q,p+n,q+n])
+            for j_,t in enumerate(T):
+                # зубец смотрит остриём вверх и занимает два столбца
+                up=(j_==1);c=C0 if w=='c' else L0 if w=='l' else T0 if w=='e' else (L1 if up else C0);f.append(t);fc.append(c);cc.append([hue(c,.12+.88*kk[j],tn(c)) for j in t])
+    f=np.array(f);A=len(v);I=hexc(inner or col)*.6;c=v[f[0]];nn=np.cross(c[1]-c[0],c[2]-c[0])
+    if nn@(c.mean(0)*[1,0,1])<0: f=f[:,::-1];cc=[q[::-1] for q in cc]
+    v=np.vstack([v,v*[.94,1,.94]]);F=np.vstack([f,f[:,::-1]+A]);C=np.vstack([np.array(fc),np.tile(I,(len(f),1))]);cc=np.concatenate([np.array(cc),np.tile(I,(len(f),3,1))])
+    return M(v,F,C,sway_(rig,v,top,bot),None,60,None,cc)
+def sway_(rig,v,top,bot):
+    u=np.clip((top-v[:,1])/(top-bot),0,1);side=1/(1+np.exp(-v[:,0]*16));w=np.zeros((len(v),len(rig.names)));k1=np.clip(u*1.6,0,.88);w[:,0]=1-k1;low=np.clip((u-.55)*1.1,0,.5)
+    for s,x in(('.L',side),('.R',1-side)): w[:,rig.i('UpperLeg'+s)]+=k1*x*(1-low);w[:,rig.i('LowerLeg'+s)]+=k1*x*low
+    return w
 # ---------- волосы ----------
 def LOW(p,b,q):
     """пряди только ниже шапки, чтобы не протыкали её"""

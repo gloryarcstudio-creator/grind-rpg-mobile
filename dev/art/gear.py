@@ -4,7 +4,7 @@ gear.py [look ПАПКА]: look собирает Искру с каждым на
 gear.py fits ПАПКА [герои]: каждый герой в каждом шлеме."""
 from make_heroes import *
 import props
-import helms
+import helms,polish as PL
 from helms import HELMETS,flame
 from arms import WEAPONS,lining
 from props import S
@@ -84,9 +84,9 @@ SHIELDS=dict(boards=boards,slab=slab,shell=shell,mirror=mirror,scales=scales,tom
 def head(H,m,k=1.16,c=(0,1.55,.01)): m.v=np.array(c)+(m.v-np.array(c))*k;return m
 def make(H,n,sd='.R'):
     """вещь в позе привязки и её кость"""
-    if n in WEAPONS: return M.join(WEAPONS[n](H,sd)),'Wrist'+sd
-    if n in HELMETS: return head(H,M.join(HELMETS[n](H))),'Head'
-    return M.join(SHIELDS[n](H)),SB
+    if n in WEAPONS: return PL.look(M.join(WEAPONS[n](H,sd)),H,n,'gear'),'Wrist'+sd
+    if n in HELMETS: return PL.look(head(H,M.join(HELMETS[n](H))),H,n,'gear'),'Head'
+    return PL.look(M.join(SHIELDS[n](H)),H,n,'gear'),SB
 def static(m,name,strength=.55):
     s=S();s.mesh(m,strength);return s.save(name)
 def local(H,m,b): i=H.i(b);m.v=H.rot[i].inv().apply(m.v-H.pos[i]);return m

@@ -1,5 +1,5 @@
-// Герои крупно на помосте: node c206.js ИМЯ "iskra,grom,…" [ЖДАТЬ] — окно звезды каждого героя, снимок в двойном размере
+// Герои крупно на помосте: node c206.js ИМЯ "iskra,grom,…" [ЖДАТЬ] — окно звезды каждого героя (STARS=5 в полном наряде), снимок в двойном размере
 const S=require('./shots.js');(async()=>{const[,,N='big',L='iskra',W='110']=process.argv;const g=await S.start(585,1266),p=g.p;
 const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
 const clear=async()=>{for(let k=0;k<12;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.unbox){await press('unbox');await press('unbox done');}else if(s.window)await press('close');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else break;await g.step(4);}};
-await g.step(30);await clear();for(const h of L.split(',')){await g.dbg('cheer:'+h,2);await g.step(+W);await g.shot(N+'_'+h);await clear();await g.step(6);}await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,500));process.exit(1)});
+await g.step(30);await clear();for(const h of L.split(',')){await g.dbg('cheer:'+h,+(process.env.STARS||2));await g.step(+W);await g.shot(N+'_'+h);await clear();await g.step(6);}await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,500));process.exit(1)});

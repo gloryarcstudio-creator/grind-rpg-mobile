@@ -115,6 +115,25 @@ half3 EmberGold (half3 own, half3 n, half3 view, float3 at, out half glint)
     return c;
 }
 
+// Металл на героях и вещах (альфа вершины 250 из 255, метит art/polish.py): красит вещь отражение воображаемого неба. Светлая полоса над горизонтом,
+// под ней тёмная, зенит глуше, снизу отсвет земли. Цвет у металла свой, в тени он гуще. spark — блик солнца
+half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, out half spark)
+{
+    half3 away = reflect(-view, n);
+    half low = (away.y - 0.04) / 0.16, under = (away.y + 0.55) / 0.25;
+    half e = 0.24 + 0.84 * smoothstep(-0.4, 0.62, away.y) - 0.36 * smoothstep(0.55, 1, away.y) - 0.28 * exp(-low * low) + 0.15 * exp(-under * under);
+    half h = max(dot(away, light), 0.001);
+    spark = pow(h, 30) * 0.85 + pow(h, 5) * 0.16;
+    return own * lerp(own * 0.75 + 0.02, half3(1.08, 1.08, 1.08), saturate(e)) * (0.5 + 0.5 * e);
+}
+
+// Глянец кожи, рога, камней и глаз (альфа 251): только блик, своя окраска остаётся
+half EmberGloss (half3 n, half3 view, half3 light)
+{
+    half h = max(dot(reflect(-view, n), light), 0.001);
+    return pow(h, 22) * 0.3 + pow(h, 4) * 0.07;
+}
+
 // Мягкий предел яркости: снег и блики не выгорают в белое пятно
 half3 EmberSoft (half3 c)
 {

@@ -1,5 +1,5 @@
 from heroes import *
-from dress import cape,skirt,tress,beardy,ruff,brush,relief,LOW,WARM,COOL,EVEN
+from dress import cape,skirt,robe,tress,beardy,ruff,brush,relief,LOW,WARM,COOL,EVEN
 from mien import FACE,FACEPAR,FACEPOS,visage,hang
 import os
 OUT=os.environ.get('OUT','out')
@@ -16,6 +16,7 @@ def save_hero(n,rig,m,height,s):
     """WHOLE=1 пишет героя вместе с убором одним файлом: таким его снимают на портреты"""
     from props import S
     m=relief(headscale(rig,m));h=[relief(headscale(rig,M.join(x))) if x else None for x in(HAT,UNDER)];HAT.clear();UNDER.clear()
+    import polish as PL;PL.look(m,rig,n);[PL.look(x,rig,n,k) for x,k in zip(h,('hat','under')) if x]
     if os.environ.get('WHOLE'): return write_model(f'{OUT}/hero_{n}.bytes',rig,M.join([m,h[0]] if h[0] else [m]),'human',height,s)
     for x,k in zip(h,('hat','under')):
         if x: q=S();q.mesh(x,.35);q.save(f'{k}_{n}')

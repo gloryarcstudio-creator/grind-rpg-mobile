@@ -8,7 +8,7 @@ import monsters as MS
 from monsters import hum,rock,hsave,reshape,cracks,prune,inflate,belt,cape,skirt,blade,hand,loftbox,crystal,HD,SK,springs,headscale,hrig
 from make_heroes import load,hat,under,scalp,save_hero
 from hero_defs import held
-from dress import tress,beardy,ruff,brush,relief,LOW
+from dress import tress,beardy,ruff,brush,relief,LOW,robe
 import props as PR,garb,coifs,body,tailor as TL
 from props import S as St,RG,hx,mush,trimesh
 from pets import feather
@@ -208,7 +208,7 @@ def vikhr(H,Sr):
     tb=[o.pop(0),rock(H,V(0,1.80,.158),(.022,.030,.012),0x59B8FF,'Head',3,j=.05,em=1),rod(H,[V(0,1.80,.148),V(0,1.80,.156)],[.036,.033],GOLD,'Head',8)];under(scalp(H,0x241A1E))
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
     sc=TL.scarf(H,(0,1.480,.004),(.100,.090),.040,(cr,0xB49A66),seed=7,loops=1)+TL.scarf(H,(0,1.512,.006),(.086,.080),.032,(0x4A62C4,0x26347A),seed=9,loops=1)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.235,-28)],.036,(cr,0xB49A66),hem=ind,off=.034)
-    sk_=skirt(H,cr,ind,top=1.03,bot=.50,r0=.155,r1=.27,n=16,rows=4,seed=6,dz=.86,inner=0x9A8456,front=.16);cp=cape(H,0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,sign='wind',sc=(ind,0x3E9BE8),sy=.52,sk=.145)
+    sk_=robe(H,cr,ind,(0xDDA23A,0x3A62C8),top=1.03,bot=.50,r0=.155,r1=.27,seed=6,dz=.86,inner=0x9A8456,front=.16,k=8,wave=.8);cp=cape(H,0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,sign='wind',sc=(ind,0x3E9BE8),sy=.52,sk=.145)
     g,z,x,bn=hand('.R');gl2,z2,x2,bl=hand('.L');ch=chakram(H,g+z*.17,V(0,1,0),z,.23,'Hold.R')+chakram(H,gl2+z2*.17,V(0,1,0),z2,.23,'Hold.L')
     return M.join([b,hd,hat(tb),o,tail,sc,sk_,cp,ch]),springs(True,True)
 # ---------- окружение ----------

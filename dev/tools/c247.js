@@ -1,0 +1,6 @@
+// Металл и ткань в бою: node c247.js ИМЯ "iskra,grom,bulat" [ГДЕ=x,y] [КАДРЫ=30,60] — отряд среди врагов, обычная камера и близкая
+const S=require('./shots.js');(async()=>{const[,,N='f',T='iskra,grom,bulat',W='12,-1',F='40,70']=process.argv;const g=await S.start(+process.env.W||390,+process.env.H||844),p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+await g.step(30);for(let k=0;k<12;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.unbox){await press('unbox');await press('unbox done');}else if(s.window)await press('close');else if(s.talk)await press('talk');else break;await g.step(10);}
+await g.dbg('team:'+T,1);const[x,y]=W.split(',').map(Number);await g.dbg('go',x,y);await g.dbg('stat',0,9e12);await g.dbg('hp',9e12);for(const c of(process.env.DO||'').split(';').filter(Boolean)){const[n,a,b]=c.split('=');await g.dbg(n,+a||0,+b||0);}
+let t=0;for(const f of F.split(',').map(Number)){await g.step(f-t);t=f;await g.shot(N+'_'+f);}await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,400));process.exit(1)});

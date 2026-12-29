@@ -33,11 +33,11 @@ def clips(f):
         k,o=name(b,o);T,fr,loop,st,hit=struct.unpack_from('<fHBff',b,o);o+=15;o+=fr*6;q=np.frombuffer(b,'<i2',fr*n*4,o).reshape(fr,n,4)/32000;o+=fr*n*8;C[k]=q
     return N,C
 def moves(n):
-    """какие движения бывают у этой модели: стойка, шаг, бег, удары, ранение. Берутся из описаний в Models.cs"""
+    """какие движения бывают у этой модели: стойка, шаг, бег, удары, ранение, радость на помосте. Берутся из описаний в Models.cs"""
     s=open(CODE).read();i=[m.start() for m in re.finditer(r'File = "%s"'%re.escape(n),s)];o={'Walk','Run','Hit'}
     for a in i:
         t=s[s.rfind('new Look',0,a):s.find('new Look',a) if s.find('new Look',a)>0 else a+900][:1500];g=re.search(r'Gait = "(\w+)"',t);w=set(re.findall(r'"(\w+)"',t));o|=w
-        for x in list(w)+([g[1]] if g else []): o|={p+x for p in('Run','Walk','Guard','Stand','Hit','Own')}
+        for x in list(w)+([g[1]] if g else []): o|={p+x for p in('Run','Walk','Guard','Stand','Hit','Own','Cheer','Look','Roll')}
         if g: o-={'Walk','Run'}-{g[1]}
     return o
 def world(P,L,Q):

@@ -134,7 +134,7 @@ def grom(H):
     f=Fit(H,False,1.10,1.12,ak=1.10,lk=1.06);T=f.T;f.trunk(lambda u,t:bl if u>.96 else dm,n=18,fold=pleat(.003,10,0,1.0,.86))
     cuirass(f,1.085,1.425,st,gold,.020,.016)
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,st2 if i%2 else st,lambda U,t,i=i:.026-.002*i+.008*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
-    f.add(hem(T,.745,.99,20,bl,gold,16,344,.022,.085,10,0,.009,4,lambda t:.03*np.cos(rad(t)*2),legs=f.L));tassets(f,.80,.985,st,gold,.046,((16,56),(64,112)),3)
+    f.add(hem(T,.745,.99,20,bl,gold,16,344,.032,.098,10,0,.009,4,lambda t:.03*np.cos(rad(t)*2),legs=f.L));tassets(f,.80,.985,st,gold,.058,((16,56),(64,112)),3)
     f.belt(.998,.044,lea,gold,.040,buckle=(.034,.027));f.add(*[T.stud(y,s_*t,.010,.008,gold,6,.024) for s_ in(-1,1) for y,t in((1.39,42),(1.36,68),(1.13,60))])
     # кольчужный рукав, пластины на плече и локте, наручи и латные рукавицы
     f.sleeve(lambda u,t:dm if int(u*100/1.6)%2 else 0x6E788C,k=22,n=10,off=.005);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,st2,lambda U,t:.012+.016*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
@@ -206,7 +206,7 @@ def bulat(H):
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,rd2 if i%2 else rd,lambda U,t,i=i:.028-.002*i+.010*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
     # грудь чешуёй
     import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.033,.0245,(rd,rl,rd2,0xA6341F),off=.030,lift=.013))
-    f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),gem(T,1.425,0,.022,0xFFD35A,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.022,.095,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.050,((18,58),(66,114)),3)
+    f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),gem(T,1.425,0,.022,0xFFD35A,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
     f.belt(1.0,.050,dk2,gold,.044,buckle=(.036,.030))
     f.sleeve(dk,k=9);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,rd,lambda U,t:.012+.020*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
     f.bracer(.385,.560,rd,gold,.013,flare=.014,bump=.006);f.hands(dk2,glove=True,plate=(rd2,rd))
@@ -226,7 +226,7 @@ def voron(H):
     # двубортный камзол: отвороты горчичного цвета, два ряда пуговиц, длинные полы
     f.add(T.shell(np.r_[1.0,1.07,1.15,1.23,1.31,1.38,1.44],20,lambda u,t:co if abs((t+180)%360-180)<150 else cd,off=lambda U,t:.014+.008*smooth(1.06,1.0,U),shade=lit(1.0,1.36,.84,1.10),t0=8,t1=352,rim=.010,crease=44))
     for s_ in(-1,1): f.add(T.strap([(1.20,s_*10),(1.28,s_*17),(1.36,s_*25),(1.44,s_*40)],[.012,.044,.066,.040],.020,li,edge=rgb(li,.72)),*[T.stud(y,s_*q,.0115,.011,gold,7,.018) for y,q in((1.05,20),(1.12,20),(1.19,21),(1.26,27),(1.33,36))],T.strap([(1.0,s_*9),(1.10,s_*9),(1.20,s_*10)],.012,.018,rgb(co,1.35)))
-    f.add(hem(T,.50,1.02,22,co,li,20,340,.016,.125,8,.5,.014,6,lambda t:-.05*np.cos(rad(t)),legs=f.L));f.belt(1.018,.052,lea2,gold,.030,buckle=(.034,.028),studs=0)
+    f.add(hem(T,.50,1.02,22,co,li,20,340,.026,.135,8,.5,.014,6,lambda t:-.05*np.cos(rad(t)),legs=f.L));f.belt(1.018,.052,lea2,gold,.030,buckle=(.034,.028),studs=0)
     # перевязь с деревянными пороховыми зарядами
     pa=[(1.45,58),(1.37,42),(1.28,20),(1.19,-4),(1.10,-28),(1.04,-50)];f.add(T.strap(pa,.040,.030,lea,edge=rgb(lea,1.4)));q=np.linspace(0,1,7);up=np.interp(q,np.linspace(0,1,6),[a for a,_ in pa]);tp=np.interp(q,np.linspace(0,1,6),[b for _,b in pa])
     for i,(u,t) in enumerate(zip(up,tp)):

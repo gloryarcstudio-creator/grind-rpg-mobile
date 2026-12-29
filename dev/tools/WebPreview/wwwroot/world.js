@@ -57,6 +57,7 @@ const FRAG=`varying vec4 vC;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uT
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 float cloud(vec3 w){vec2 q=vec2(w.x,-w.z)*.021+uCloud.xy;return smoothstep(.45,.62,texture2D(uLava,q).b+(texture2D(uLava,q*2.7+.3).b-.44)*.28)*uCloud.z;}
+vec3 metal(vec3 own,vec3 n,vec3 view,out float spark){vec3 r=reflect(-view,n);float e=.24+.84*smoothstep(-.4,.62,r.y)-.36*smoothstep(.55,1.,r.y)-.28*exp(-pow((r.y-.04)/.16,2.))+.15*exp(-pow((r.y+.55)/.25,2.)),h=max(dot(r,uL),0.);spark=pow(h,30.)*.85+pow(h,5.)*.16;return own*mix(own*.75+.02,vec3(1.08),clamp(e,0.,1.))*(.50+.50*e);}
 vec3 fire(vec3 n){vec3 t=uFire.xyz-vP;float d=length(t),a=clamp(1.-d/max(uFire.w,.01),0.,1.);return uFireC*a*a*(.35+.65*clamp(dot(n,t/max(d,.01)),0.,1.));}
 vec3 gold(vec3 own,vec3 n,vec3 v,vec3 at,out float glint){vec3 away=reflect(-v,n);float sky=smoothstep(-.25,.85,away.y),tone=sqrt(clamp(dot(own,vec3(.3,.55,.15)),0.,1.))*.66+sky*.56-.04;vec3 c=mix(vec3(.26,.11,.03),vec3(.76,.43,.07),clamp(tone*2.9,0.,1.));c=mix(c,vec3(1.,.74,.16),clamp((tone-.35)*2.9,0.,1.));c=mix(c,vec3(1.,.93,.6),clamp((tone-.72)*3.,0.,1.));
 float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035,run)*(1.-smoothstep(.05,.11,run))*clamp(away.y+.45,0.,1.);return c;}
@@ -106,14 +107,18 @@ c*=uTint.rgb;float hot=0.;if(vC.a>.5){float ahead=uTint.a*1.25-clamp((vC.a-.55)/
 float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.);rim=c*.12+uFlash.rgb*(hot*.85+turned*turned*.42);
 #elif !defined(GRASS)
 float hot=0.;vec3 heat=vec3(0.);if(uTint.a<.999){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(n);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=texture2D(uLava,q*.62+w.yx*.11).rgb;float h=.01+s.g*.66+(1.-smoothstep(0.,.55,s.r))*.32;if(h>uTint.a)discard;hot=smoothstep(uTint.a-.13,uTint.a,h)*(1.-.8*smoothstep(.06,.34,s.r));heat=dot(uFlash.rgb,vec3(1.))>.01?uFlash.rgb:vec3(1.,.8,.4);}
-float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<0.?-uFlash.a*(.45+.55*turned):uFlash.a,frost=clamp(uTint.a-1.,0.,1.);bool gilt=uTint.b>1.5;float glint=0.;c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):c*uTint.rgb,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
+float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<0.?-uFlash.a*(.45+.55*turned):uFlash.a,frost=clamp(uTint.a-1.,0.,1.);bool gilt=uTint.b>1.5;float glint=0.;float spark=0.,made=floor(vC.a*255.+.5);vec3 paint=c*uTint.rgb;
+#if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
+if(made==250.)paint=metal(paint,n,normalize(cameraPosition-vP),spark);else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
+#endif
+c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
 #ifndef SWAY
 glow=1.-vC.a;
 #endif
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 c=c*(1.+uEdge.w)+uEdge.rgb*(.14*uEdge.w);
 #endif
-float r=turned;rim=vec3(.3,.68,1.)*(r*r*.6*frost)+vec3(.55,.62,.75)*(r*r*r*.35*(.4+.6*clamp(n.y+.3,0.,1.)))*(c*.7+.3)+heat*(hot*hot*.9)+uFlash.rgb*flash*.6+vec3(1.,.86,.5)*(glint*.7)+(gilt?c*.16:vec3(0.));
+float r=turned;rim=vec3(.3,.68,1.)*(r*r*.6*frost)+vec3(.55,.62,.75)*(r*r*r*.35*(.4+.6*clamp(n.y+.3,0.,1.)))*(c*.7+.3)+heat*(hot*hot*.9)+uFlash.rgb*flash*.6+vec3(1.,.86,.5)*(glint*.7)+(gilt?c*.16:vec3(0.))+(made==250.?c*.10+spark*(c*.6+.4)*uSun*.55:spark*(c*.5+.5)*uSun*.5);
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 rim+=uEdge.rgb*(smoothstep(.36,.72,r)*(.25+.75*clamp(dot(n,vec3(0.,.55,-.83)),0.,1.))*(c*.6+.4));
 #endif

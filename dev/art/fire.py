@@ -99,7 +99,7 @@ def zola(H,Sr):
     b=garb.zola(H);hd=coifs.head(H,'zola')
     q=np.arange(14)*2*np.pi/14;cr=[loft(H,[np.c_[np.cos(q)*rr,1.782+dy+.014*np.sin(q),np.sin(q)*rr*1.06-.004] for dy,rr in((-.012,.128),(-.008,.136),(.010,.136),(.014,.128))],[0x3A343C,0x5A5058,0x3A343C],'Head',cap=False,crease=24)]
     for i in range(5): a=np.pi/2+(i-2)*.46;c=V(.134*np.cos(a),1.800-.003*abs(i-2),.142*np.sin(a)-.004);cr.append(flame(H,c,(np.cos(a)*.25,1,np.sin(a)*.25),.17-.030*abs(i-2),.026,'Head',(LAVA,HOT,0xFFF0B0),(1,0,0),.08*(i-2)))
-    sk1=skirt(H,dr,HOT,top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=skirt(H,rd,0xD9762A,top=1.05,bot=.66,r0=.158,r1=.258,n=14,rows=3,seed=15,dz=.86,inner=0x5A1E18,front=-.10);cp=cape(H,0x5A2230,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,sign='ember',sc=(HOT,0xFFF0B0),sy=.62,sk=.125)
+    sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=cape(H,0x5A2230,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,sign='ember',sc=(HOT,0xFFF0B0),sy=.62,sk=.125)
     fur_=TL.furs(H,(0,1.474,-.014),(.120,.098),.038,(0x6A6270,0x544C58,0x7C7482,0x5E5664),seed=6)
     g,z,x,bn=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;I=0x3A343C      # посох: чугунная чаша, в ней огонь
     st=[rod(H,[p(-.86),p(-.82),p(-.3,.008),p(.2,-.008),p(.60)],[.010,.022,.020,.021,.022],0x4A2E2A,bn,7)]+[rod(H,[p(a-.02),p(a),p(a+.02)],[.024,.030,.024],0xC98A32,bn,7) for a in(-.14,.14,.52)]

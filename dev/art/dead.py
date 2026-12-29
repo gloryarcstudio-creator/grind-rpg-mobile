@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from cult import *
 from fiend import *
 from monsters import springs2
+from dress import robe
 BN=0xE9DCC0;BN2=0xC2AF8E;BN3=0x9C8A6E;PIT=0x2A2420;GL=0x7CFF8E;GL2=0x3FE07A;PALE=0xD8FFE4
 RUST1=0x8A6250;RUST2=0x5E4440;OLD=0x6E6A72;OLD2=0x4A4852
 def glow(m,k=1.): m.em[:]=k;return m
@@ -259,7 +260,7 @@ def mara(H,Sr):
     # венец-полумесяц
     cr=[rod(H,[V(np.sin(q)*.133,1.800+.012*np.cos(q),np.cos(q)*.142-.004) for q in np.linspace(-1.9,1.9,11)],[.008]*11,sv,'Head',4),rod(H,[V(-.050,1.868,.128),V(-.036,1.824,.142),V(0,1.806,.148),V(.036,1.824,.142),V(.050,1.868,.128)],[.002,.012,.016,.012,.002],sv,'Head',5,crease=24),glow(rock(H,V(0,1.842,.144),(.014,.018,.010),so,'Head',3,j=.04))]
     hood=[sculpt(H,[ell((.135*np.cos(t),1.500+.020*np.cos(t*2),-.030+.110*np.sin(t)),(.050,.040,.046),dk,'Chest',k=.03) for i,t in enumerate(np.linspace(np.pi*.95,np.pi*2.05,9))]+[ell((0,1.47,-.165),(.110,.085,.062),dk,'Chest',k=.04)]+[cone((s*.125,1.515-.030*i,-.060-.030*i),(0,1.500-.052*i,-.222+.004*i),.012,.016,dk,'Chest',k=.012) for s in(-1,1) for i in range(3)],.014,620,crease=80,smooth=.006,jit=0.)]
-    sk1=skirt(H,dr,sv,top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=rags(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.14);cp=cape(H,dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.24,z1=-.35,seed=53,sign='moon',sc=(sv,so),sy=.50,sk=.155);
+    sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=rags(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.14);cp=cape(H,dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.24,z1=-.35,seed=53,sign='moon',sc=(sv,so),sy=.50,sk=.155);
     o=[]
     for sd,s in SDS:
         o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.096,.056,.100),sv,0x8E84A8,tilt=20,low=[0xB6ACCC,0x9A90B4],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*(.168+.045*k),1.522-.012*k,-.006),V(s*(.38+.14*k),1,-.38),.150-.018*k,.021,[0x8E84A8,sv,so,0xD8FFF6],'Shoulder'+sd,(s*.06,0,-.20)) for k in range(2)]
