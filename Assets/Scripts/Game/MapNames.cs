@@ -32,7 +32,7 @@ namespace Ember.Game
         /// <summary>Слово на слове хуже, чем слово на значке.</summary>
         const float SignOnSign = 6;
         /// <summary>Имя местности, закрытое сильнее этого, лучше не писать: его скажет карточка.</summary>
-        const float SignLost = 0.55f;
+        const float SignLost = 0.25f;
         /// <summary>Сколько мест вокруг своей точки пробует название местности: семь в ряд, девять рядов.</summary>
         const int SpotRow = 7, SpotLines = 9;
 
@@ -81,6 +81,7 @@ namespace Ember.Game
                 pin.Half = SignHalf;
                 pin.Broad = s.Wide - SignHalf;
                 pin.Of = s.Of;
+                Ui.Pic("plaque", pin.Look, C, Vector2.zero, new Vector2(s.Wide * 2 + 44, 40), Color.white, 2f); // тёмная дымка под словом: оно читается и на снегу, и на облаках
                 Ui.Label(s.Text, pin.Look, C, Vector2.zero, new Vector2(s.Wide * 2 + 60, 28), SignSize, s.Tone);
             }
         }

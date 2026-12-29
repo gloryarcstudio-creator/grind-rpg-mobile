@@ -23,6 +23,10 @@ const host={
 };
 const tints=new Map();
 function tinted(id,r,g,b){const i=tex.get(id);if(r>.99&&g>.99&&b>.99)return i;const q=v=>Math.round(v*31),key=id+'_'+q(r)+'_'+q(g)+'_'+q(b);let c=tints.get(key);if(!c){if(!i.width||i.complete===false)return i;c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${r*255},${g*255},${b*255})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(i,0,0);tints.set(key,c);}return c;}
+// Клуб облака: снизу один цвет, сверху другой. На картинке их четыре, и красить надо каждый отдельно
+const grades=new Map();
+function graded(id,low,top,u,v){const im=tex.get(id);if(!im.width||im.complete===false)return null;const q=c=>c.map(x=>Math.round(Math.min(1,Math.max(0,x))*24)).join('.'),key=id+'_'+u+v+'_'+q(low)+'_'+q(top);let c=grades.get(key);if(c)return c;if(grades.size>220)grades.clear();
+ const W=im.width/2,H=im.height/2,css=c=>`rgb(${c.map(x=>Math.round(Math.min(1,Math.max(0,x))*24)*255/24)})`;c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cut=()=>x.drawImage(im,u*W,(1-v)*H,W,H,0,0,W,H);cut();x.globalCompositeOperation='multiply';const g=x.createLinearGradient(0,H,0,0);g.addColorStop(0,css(low));g.addColorStop(1,css(top));x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='destination-in';cut();grades.set(key,c);return c;}
 // Крупное набрано капителью, мелкое обычными буквами: та же граница, что Ui.Loud
 const face=s=>s>=27?`${s}px EmberCaps`:`${s}px EmberText`;self.face=face;
 const wraps=new Map();
@@ -53,6 +57,7 @@ function paint(d,n){const H=uic.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRe
   else if(t===1){if(w<=0||h<=0)continue;const c=nine(d[k+13],d[k+9],d[k+10],d[k+11],w,h,d[k+14],d[k+17],d[k+16]);if(c)ctx.drawImage(c,0,0,w,h);}
   else if(t===2){const im=tinted(d[k+13],d[k+9],d[k+10],d[k+11]);if(im.width)ctx.drawImage(im,0,0,w,h);}
   else if(t===3){ctx.strokeStyle=col;ctx.lineWidth=w*.2;ctx.beginPath();ctx.arc(w/2,h/2,w*.375,-Math.PI/2-Math.PI*2*d[k+15],-Math.PI/2);ctx.stroke();}
+  else if(t===6){const u=d[k+14]+d[k+16]/2<.5?0:1,v=d[k+15]+d[k+17]/2<.5?0:1,f0=(d[k+15]-v*.5)*2,f1=f0+d[k+17]*2,A=[9,10,11].map(j=>d[k+j]),B=[18,19,20].map(j=>d[k+j]),far=f1-f0>.3,to=f=>A.map((x,j)=>far?x+(B[j]-x)*(f-f0)/(f1-f0):x);const im=graded(d[k+13],to(0),to(1),u,v);if(im)ctx.drawImage(im,(d[k+14]-u*.5)*2*im.width,(1-f1)*im.height,d[k+16]*2*im.width,(f1-f0)*im.height,0,0,w,h);}
   else if(t===4){const im=tinted(d[k+13],d[k+9],d[k+10],d[k+11]),W=im.width,h2=im.height;let sx=d[k+14]*W,sy=(1-d[k+15]-d[k+17])*h2,sw=d[k+16]*W,sh=d[k+17]*h2;ctx.drawImage(im,sx,sy,sw,sh,0,0,w,h);}
   else if(t===5){const s=d[k+14],a=d[k+15];ctx.font=face(s);const l=lines(d[k+13],s,w),lh=s*1.185;if(self.tight&&d[k+12]>.5&&(l.length>1&&l.length*lh>h*1.12||l.some(q=>ctx.measureText(q).width>w*1.03)))tight.add(texts[d[k+13]].replace(/\n/g,'/')+' | '+s+' | '+(w|0)+'x'+(h|0)+' | '+l.length);ctx.textAlign=a===0?'left':a===2?'right':'center';ctx.textBaseline='alphabetic';let y=(h-l.length*lh)*d[k+17]/2+s*.935;const x=a===0?0:a===2?w:w/2;for(const q of l){if(d[k+16]===2){relief(q,x,y,s,d[k+9],d[k+10],d[k+11]);y+=lh;continue;}if(d[k+16]){ctx.lineJoin='round';ctx.lineWidth=3.6;ctx.strokeStyle='#15131d';ctx.strokeText(q,x,y);}ctx.fillStyle=col;ctx.fillText(q,x,y);y+=lh;}}
  }}

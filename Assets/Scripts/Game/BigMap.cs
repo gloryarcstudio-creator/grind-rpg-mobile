@@ -51,7 +51,7 @@ namespace Ember.Game
         static readonly Color DotRed = MeshKit.Hex(0xFF4B3E), Way = MeshKit.Hex(0xFFE9A8);
 
         /// <summary>Тень поверх снимка земли: значки и слова должны быть ярче травы под ними.</summary>
-        static readonly Color Shade = new Color(0.08f, 0.12f, 0.2f, 0.2f);
+        static readonly Color Shade = new Color(0.08f, 0.1f, 0.22f, 0.1f);
 
         /// <summary>Метка на карте. Make собирает карточку, которая появится внизу, если на метку нажать.</summary>
         class Pin
@@ -91,6 +91,8 @@ namespace Ember.Game
             /// <summary>Куда вести и к какому очагу переносить. Пусто и -1, если кнопки не нужны.</summary>
             public V2? Goal;
             public int Hearth = -1;
+            /// <summary>Чей вид нарисован справа, -1 без вида.</summary>
+            public int View = -1;
 
             public Card Say(string icon, string text) { return Say(icon, text, Color.white); }
             public Card Say(string icon, string text, Color tone) { Facts.Add(new Fact { Icons = new[] { icon }, Text = text, Tone = tone }); return this; }
@@ -156,6 +158,8 @@ namespace Ember.Game
             sheetDots = Ui.Node("dots", frame, C, Vector2.zero, size);
             sheetMarks = Ui.Node("marks", frame, C, Vector2.zero, size);
             sheetNames = Ui.Node("names", frame, C, Vector2.zero, size); // слова поверх значков: значок узнаётся и прикрытый, а слово нет
+
+            Ui.Pic("chart", frame, C, Vector2.zero, size + new Vector2(14, 14), Color.white, 1.6f); // рама с тенью поверх всего: облака и метки уходят под неё
 
             // Кнопки стоят в шапке окна: на самой карте они закрывали бы её угол
             var corner = new Vector2(0, 1);
@@ -305,12 +309,20 @@ namespace Ember.Game
         {
             var p = new Pin { At = at, Size = size, Half = size * 0.5f, Lift = lift, Make = make, Look = Ui.Node("pin", layer != null ? layer : sheetMarks, C, Vector2.zero, new Vector2(size, size)) };
             pins.Add(p);
+            if (size > 30 && layer != sheetNames) Ui.Pic("pin_shade", p.Look, C, new Vector2(0, -size * 0.32f), new Vector2(size * 1.5f, size * 0.95f), Color.white); // метка стоит на карте, а не висит
             return p;
+        }
+
+        /// <summary>Кружок под значком: дно и железный ободок своего цвета.</summary>
+        static void Disc(Transform at, float size, Color rim, Color bed)
+        {
+            Ui.Icn("pin_bed", at, C, Vector2.zero, size).color = bed;
+            Ui.Icn("pin_rim", at, C, Vector2.zero, size).color = rim;
         }
 
         Image Face(Pin p, string icon, Color tone) { var i = Ui.Icn(icon, p.Look, C, Vector2.zero, p.Size); i.color = tone; return i; }
 
-        static readonly Color Dim = new Color(0.55f, 0.6f, 0.7f, 1);
+        static readonly Color Dim = new Color(0.55f, 0.6f, 0.7f, 1), Steel = MeshKit.Hex(0x9AA6C0);
 
         /// <summary>Горящий очаг показывает сундуки, клетки и хранителей своей локации, даже если до них ещё не дошли.</summary>
         bool Known(V2 at) { return Map.Atlas.Seen(at) || Map.Atlas.HearthIn(Core.Map.ZoneOf(at)); }
@@ -364,8 +376,8 @@ namespace Ember.Game
                 {
                     bool shut = world.Locked(e);
                     string id = world.HeroOf(e);
-                    Pin p = Put(e.Home, e.Def.Static ? 56 : 50, 0, () => CageCard(who));
-                    p.Half = 28;
+                    Pin p = Put(e.Home, e.Def.Static ? 58 : 42, 0, () => CageCard(who)); // сам пленник крупнее тех, кто даёт его копию
+                    p.Half = e.Def.Static ? 29 : 23;
                     Face(p, "face_" + id, shut || !e.Alive ? Dim : Color.white);
                     if (shut) Ui.Icn("lock", p.Look, new Vector2(1, 0), new Vector2(-6, 8), 24);
                 }
@@ -376,11 +388,9 @@ namespace Ember.Game
                 {
                     bool beaten = world.BeatenNow(e.Def.Id) > 0;
                     Pin p = Put(e.Home, 60, 0, () => BossCard(who));
-                    p.Half = 34;
-                    Ui.Pic("circle", p.Look, C, Vector2.zero, new Vector2(68, 68), Ui.Ink);
-                    Ui.Pic("circle", p.Look, C, Vector2.zero, new Vector2(63, 63), beaten ? Ui.Grey : DotRed);
-                    Ui.Pic("circle", p.Look, C, Vector2.zero, new Vector2(54, 54), Ui.Panel);
-                    Ui.Icn("lord_" + e.Def.Id, p.Look, C, Vector2.zero, 57).color = beaten ? Dim : Color.white; // круглый портрет: см. art/rounds.py
+                    p.Half = 36;
+                    Disc(p.Look, 74, beaten ? Steel : Ui.Gold, Ui.Panel);
+                    Ui.Icn("lord_" + e.Def.Id, p.Look, C, Vector2.zero, 62).color = beaten ? Dim : Color.white; // круглый портрет: см. art/rounds.py
                     if (beaten) Ui.Icn("check", p.Look, new Vector2(1, 0), new Vector2(-6, 8), 28);
                     Under(p, e.Def.Name, beaten ? Ui.Cream : MeshKit.Hex(0xFFD3C8), 1);
                 }
@@ -421,8 +431,10 @@ namespace Ember.Game
                 V2 at = world.Map.Hearths[i].Pos;
                 if (Core.Map.ZoneOf(at) > world.OpenGates && !world.Lit[i]) continue;
                 Pin p = Put(at, 50, 0, () => HearthCard(n));
-                if (world.Lit[i]) Ui.Pic("circle", p.Look, C, Vector2.zero, new Vector2(62, 62), new Color(1f, 0.62f, 0.2f, 0.45f));
-                Face(p, "fire", world.Lit[i] ? Color.white : Dim);
+                p.Half = 29;
+                if (world.Lit[i]) Ui.Icn("glow", p.Look, C, Vector2.zero, 128).color = new Color(1f, 0.62f, 0.2f, 0.75f);
+                Disc(p.Look, 60, world.Lit[i] ? Ui.Gold : Steel, world.Lit[i] ? MeshKit.Hex(0x7A3A22) : Ui.Card);
+                Ui.Icn("fire", p.Look, C, new Vector2(0, 1), 40).color = world.Lit[i] ? Color.white : Dim;
                 Under(p, world.Map.Hearths[i].Name, world.Lit[i] ? MeshKit.Hex(0xFFD08A) : Ui.Cream, 0);
             }
 
@@ -432,9 +444,13 @@ namespace Ember.Game
             bool asked = world.QuestPoint(out goal);
             if (asked) { Pin p = Put(goal, 46, 34, QuestCard); p.Beats = true; Face(p, world.Waiting != null && !world.GemsReady ? "ask" : "quest", Color.white); }
             if (Flag.HasValue) { Pin p = Put(Flag.Value, 48, 20, FlagCard); Face(p, "flag", Color.white); goal = Flag.Value; }
-            Pin me = Put(world.Pos, 40, 0, null);
-            Ui.Pic("circle", me.Look, C, Vector2.zero, new Vector2(52, 52), new Color(1, 1, 1, 0.35f));
-            Face(me, "arrow", Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(world.Party[0].Dir.x, world.Party[0].Dir.y) * Mathf.Rad2Deg);
+            // У самого очага указатель встаёт над ним, иначе закрыл бы место, куда переносятся
+            bool warm = world.Map.Hearths.Exists(h => V2.Dist(h.Pos, world.Pos) < 5);
+            Pin me = Put(world.Pos, 40, warm ? 46 : 0, null);
+            me.Half = 32;
+            var beak = Ui.Icn("pin_me", me.Look, C, Vector2.zero, 76);
+            Ui.Icn("face_" + world.Party[0].Hero.Id, me.Look, C, Vector2.zero, 41);
+            beak.rectTransform.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(world.Party[0].Dir.x, world.Party[0].Dir.y) * Mathf.Rad2Deg);
 
             Names(dots);
             Chips(dots);
@@ -709,7 +725,9 @@ namespace Ember.Game
         void ShowLandCard(int zone)
         {
             zone = Mathf.Clamp(zone, 0, Story.Lands.Length - 1);
-            Show(LandCard(zone), true);
+            Card card = LandCard(zone);
+            card.View = zone;
+            Show(card, true);
             Seekers(zone);
         }
 
@@ -741,6 +759,7 @@ namespace Ember.Game
             Clear(cardBox);
             const float wide = SheetWide + 12;
             var top = new Vector2(0, 1);
+            if (c.View >= 0) Ui.Pic("view_" + c.View, cardBox, new Vector2(1, 0.5f), new Vector2(-155, 0), new Vector2(302, 220), c.View > world.OpenGates ? Dim : Color.white);
             bool here = c.Goal.HasValue && V2.Dist(c.Goal.Value, world.Pos) < Arrived + 1, set = c.Goal.HasValue && Flag.HasValue && V2.Dist(c.Goal.Value, Flag.Value) < 1;
             bool travel = c.Hearth >= 0 && world.Lit[c.Hearth] && !here, lead = c.Goal.HasValue && !here;
             float left = 22, right = travel || lead ? 210 : 16;

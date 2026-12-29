@@ -1,4 +1,5 @@
-"""Четыре клуба облаков для карты: шары, освещённые сверху слева, с мягкой голубой тенью внизу."""
+"""Четыре клуба облаков для карты: шары, освещённые сверху слева. Клубы лежат рядами, и у каждого видна только верхняя половина,
+поэтому свет собран на макушках, а тень начинается уже от середины: иначе всё сливается в белый лист."""
 import os
 import numpy as np
 from PIL import Image
@@ -30,11 +31,12 @@ def blob(seed):
     for ax in (0, 1): z = sum(np.roll(z, i, ax) * (w + 1 - abs(i)) for i in range(-w, w + 1)) / (w + 1) ** 2
     z = z[w:-w, w:-w]
     gy, gx = np.gradient(z, 2 / S); gy = -gy; m = np.sqrt(gx * gx + gy * gy + 1)
-    lit = (-gx * L[0] - gy * L[1] + L[2]) / m
-    lit = lit * .66 + (y * .5 - x * .16) * .74 + .24
-    t = np.clip(lit * .8 + .22, 0, 1); t = t * t * (3 - 2 * t)
-    deep, mid, high = np.array([138, 160, 204.]), np.array([206, 219, 242.]), np.array([252, 253, 255.])
-    c = np.where(t[..., None] < .55, deep + (mid - deep) * (t[..., None] / .55), mid + (high - mid) * ((t[..., None] - .55) / .45))
+    lit = np.clip((-gx * L[0] - gy * L[1] + L[2]) / m, 0, 1)
+    fall = np.clip((y + .34) / 1.16, 0, 1); fall = fall * fall * (3 - 2 * fall)          # от середины вниз темнеет
+    hug = np.clip(1 - (-edge) / .30, 0, 1) * np.clip(y * 1.3 - x * .5 + .1, 0, 1)         # свет, который обнимает верхний край
+    t = np.clip(.06 + .56 * fall + .42 * (lit - .62) * 1.7 * (.45 + .55 * fall) + .20 * hug, 0, 1)
+    steps = np.array([0, .30, .58, .82, 1.]); ramp = np.array([[112, 120, 172], [152, 163, 208], [198, 208, 236], [234, 238, 250], [255, 253, 247.]])
+    c = np.stack([np.interp(t, steps, ramp[:, i]) for i in range(3)], -1)
     a = np.clip(-edge / .055, 0, 1); a = a * a * (3 - 2 * a)
     im = Image.fromarray(np.uint8(np.dstack([np.clip(c, 0, 255), a * 255])))
     return im.resize((N, N), Image.BOX)

@@ -15,7 +15,7 @@ namespace Ember.Game
         const float Rest = 5, FightRest = 25; // во сколько раз отдых дольше дела
 
         /// <summary>Знаки, которые появляются прямо в бою.</summary>
-        static readonly string[] Icons = { "heart", "regen", "melee", "ranged", "magic", "armor", "speed", "cover", "ward", "chance", "edge", "blow_melee", "blow_ranged", "blow_magic", "mighty", "strong", "feeble", "soul", "moon", "crystal" };
+        static readonly string[] Icons = { "pin_shade", "pin_bed", "pin_rim", "pin_me", "plaque", "chart", "heart", "regen", "melee", "ranged", "magic", "armor", "speed", "cover", "ward", "chance", "edge", "blow_melee", "blow_ranged", "blow_magic", "mighty", "strong", "feeble", "soul", "moon", "crystal" };
 
         /// <summary>Картинки окон, которые открывают чаще всего: «Сегодня», отряд, лавка. Готовятся последними, когда со зверями закончено.</summary>
         static readonly string[] Pictures = { "check", "lock", "flag", "tent", "shop", "daily", "tower", "shrine", "den", "paw", "chop", "board", "star", "rays", "glow", "chest_veteran", "chest_champion", "chest_elite",
@@ -121,7 +121,7 @@ namespace Ember.Game
             level = Quality.Level;
             known = Known();
             Dwellers(of);
-            if (of >= 0 && of < Story.Lands.Length) Picture("land_" + of); // её покажет окно «Сегодня»
+            if (of >= 0 && of < Story.Lands.Length) { Picture("land_" + of); Picture("view_" + of); } // их покажут окно «Сегодня» и карта
             if (done.Add("sheet" + of)) jobs.Enqueue(() => Atlas.Around(world.Pos.y)); // а этот снимок карта
         }
 

@@ -264,45 +264,46 @@ namespace Ember.Game
 
         // ---------- Облака ----------
         /// <summary>Клуб облака: стоит на своём месте, у края открытого мельчает, над открытым тает.</summary>
-        public struct Puff { public V2 At; public float Size, Now, Goal; public int Kind; public Color32 Tint; }
+        public struct Puff { public V2 At; public float Size, Now, Goal; public int Kind; public Color32 Tint, Low; }
 
-        /// <summary>Клубы лежат рядами с севера на юг: ближний ряд закрывает низ дальнего.</summary>
-        public const float RowStep = 4.3f, ColStep = 5f, PuffSize = 10.6f;
+        /// <summary>Клубы лежат с севера на юг: ближний закрывает низ дальнего. Ряды изогнуты волной, чтобы гряды не шли по линейке.</summary>
+        public const float RowStep = 4.6f, ColStep = 5.1f, PuffSize = 11.8f, Biggest = PuffSize * 1.42f;
         public Puff[] Sky { get; private set; }
-        public int SkyCols { get; private set; }
-        public int SkyRows { get; private set; }
         /// <summary>Растёт, пока облака двигаются: тогда карту пора перерисовать.</summary>
         public int SkyTurn { get; private set; }
         bool moving;
 
         void Puffs()
         {
-            SkyCols = Mathf.CeilToInt(W / ColStep) + 2;
-            SkyRows = Mathf.CeilToInt(H / RowStep) + 2;
-            Sky = new Puff[SkyCols * SkyRows];
+            int cols = Mathf.CeilToInt(W / ColStep) + 2, rows = Mathf.CeilToInt(H / RowStep) + 3;
+            Sky = new Puff[cols * rows];
             for (int i = 0; i < Sky.Length; i++)
             {
-                int row = i / SkyCols, col = i % SkyCols;
+                int row = i / cols, col = i % cols;
                 float a = MeshKit.Hash(i + 11), b = MeshKit.Hash(i + 3907), c = MeshKit.Hash(i + 7411);
+                float wave = 1.6f * Mathf.Sin(col * 1.1f + row * 2.4f) + 0.9f * Mathf.Sin(col * 0.45f - row * 1.7f);
                 Sky[i] = new Puff
                 {
-                    At = new V2(X0 + (col - 0.5f + (row % 2) * 0.5f + (a - 0.5f) * 0.3f) * ColStep, Y0 + H + (0.5f - row + (b - 0.5f) * 0.3f) * RowStep),
-                    Size = PuffSize * (0.92f + 0.5f * c * c * c), Now = 1, Goal = 1, Kind = (int)(a * 97 + b * 53) % Clouds.Kinds
+                    At = new V2(X0 + (col - 0.5f + (row % 2) * 0.5f + (a - 0.5f) * 0.45f) * ColStep, Y0 + H + (1 - row + (b - 0.5f) * 0.3f) * RowStep + wave),
+                    Size = PuffSize * (0.84f + 0.56f * c * c), Now = 1, Goal = 1, Kind = (int)(a * 97 + b * 53) % Clouds.Kinds
                 };
-                Sky[i].Tint = Haze(Sky[i].At.y);
+                Sky[i].Tint = Haze(Hazes, Sky[i].At.y);
+                Sky[i].Low = Haze(Shades, Sky[i].At.y);
             }
+            System.Array.Sort(Sky, (p, q) => q.At.y.CompareTo(p.At.y));
         }
 
-        /// <summary>Облака чуть окрашены в тон земли под ними, по землям: закрытые края карты не сливаются в один белый лист.</summary>
-        static readonly Color[] Hazes = { new Color(1, 1, 1), new Color(0.9f, 0.89f, 0.95f), new Color(0.87f, 0.95f, 1), new Color(1, 0.94f, 0.84f), new Color(0.95f, 0.83f, 0.8f), new Color(0.8f, 0.88f, 0.86f) };
+        /// <summary>Облака окрашены в тон земли под ними, по землям: сверху свет, снизу тень. По цвету видно, где кончается одна земля и начинается другая.</summary>
+        static readonly Color[] Hazes = { new Color(1, 0.99f, 0.95f), new Color(0.93f, 0.91f, 0.98f), new Color(0.93f, 0.98f, 1), new Color(1, 0.92f, 0.78f), new Color(0.9f, 0.74f, 0.7f), new Color(0.74f, 0.78f, 0.9f) },
+            Shades = { new Color(0.84f, 0.93f, 0.95f), new Color(0.8f, 0.78f, 0.9f), new Color(0.76f, 0.88f, 1), new Color(0.95f, 0.76f, 0.64f), new Color(0.68f, 0.48f, 0.52f), new Color(0.52f, 0.52f, 0.74f) };
 
-        static Color32 Haze(float y)
+        static Color32 Haze(Color[] tones, float y)
         {
             // Края земель смешаны полосой в 18 м
             float r = 0, g = 0, b = 0;
             for (int i = -3; i <= 3; i++)
             {
-                Color c = Hazes[Mathf.Clamp(Map.ZoneOf(new V2(0, y + i * 3)), 0, Hazes.Length - 1)];
+                Color c = tones[Mathf.Clamp(Map.ZoneOf(new V2(0, y + i * 3)), 0, tones.Length - 1)];
                 r += c.r / 7; g += c.g / 7; b += c.b / 7;
             }
             return new Color(r, g, b, 1);

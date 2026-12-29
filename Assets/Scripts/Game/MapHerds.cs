@@ -156,9 +156,7 @@ namespace Ember.Game
         {
             float k = size / ChipSize;
             Color rim = e.Def.Rooted ? Ui.Leaf : e.Def.Damage > 0 ? DotRed : Ui.Cream, back = e.Def.Rooted ? RimLeaf : e.Def.Damage > 0 ? RimRed : RimCream;
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * size, Ui.Ink);
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * (size - 4 * k), here ? rim : Ui.Grey);
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * (size - 9 * k), here ? back : Ui.Panel);
+            Disc(at, size + 3 * k, here ? rim : Ui.Grey, here ? back : Ui.Panel);
             Ui.Icn(e.Def.Rooted ? "chop" : FoeFace(e.Def), at, C, Vector2.zero, size - (e.Def.Rooted ? 13 : 4) * k).color = here ? Color.white : Dim;
             var corner = new Vector2(0.34f, -0.34f) * size;
             Ui.Pic("circle", at, C, corner, new Vector2(24, 24) * k, Ui.Ink);
@@ -168,9 +166,7 @@ namespace Ember.Game
         /// <summary>Роща или руда: только то, что она даёт, на зелёном. Топор на каждой лишь пестрил карту.</summary>
         static void FaceGrove(Transform at, float size, Enemy e, bool here)
         {
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * size, Ui.Ink);
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * (size - 4), here ? Ui.Leaf : Ui.Grey);
-            Ui.Pic("circle", at, C, Vector2.zero, Vector2.one * (size - 8), here ? RimLeaf : Ui.Panel);
+            Disc(at, size + 2, here ? Ui.Leaf : Ui.Grey, here ? RimLeaf : Ui.Panel);
             Ui.Icn(Ui.StatIcon(e.Gives), at, C, Vector2.zero, size - 9).color = here ? Color.white : Dim;
         }
 

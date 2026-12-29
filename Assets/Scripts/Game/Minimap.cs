@@ -57,6 +57,7 @@ namespace Ember.Game
             quest = Ui.Icn("quest", board, Vector2.zero, Vector2.zero, 26);
             flag = Ui.Icn("flag", board, Vector2.zero, Vector2.zero, 30);
             me = Ui.Icn("arrow", board, new Vector2(0.5f, 0.5f), Vector2.zero, 22).rectTransform;
+            Ui.Pic("chart", frame, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size + 14, size + 14), Color.white, 2.6f); // та же рама, что у большой карты
             Ui.Icn("lens", frame, new Vector2(1, 0), new Vector2(-12, 14), 54); // лупа: карту можно открыть целиком
         }
 
