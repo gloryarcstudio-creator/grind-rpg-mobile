@@ -27,13 +27,14 @@ class S:
         for q in flatl(ms) if isinstance(ms,list) else [ms]:
             if getattr(q,'worn',0) and q.nn is None: q.nn=eased(q.v,q.f,q.worn)
         m=M.join(ms) if isinstance(ms,list) else ms;a=ao(m,strength,dist=dist);a=1-(1-a)*np.concatenate([np.full(len(q.v),getattr(q,'calm',1.)) for q in(flatl(ms) if isinstance(ms,list) else [ms]) if len(q.f) or not isinstance(ms,list)]);a=a*(1 if vk is None else vk);N=corner_normals(m.v,m.f,m.cr);N=N if m.nn is None else np.where(np.isnan(m.nn),N,m.nn);key={};o0=len(s.v)
+        E=m.em if m.em.ndim>1 else np.repeat(m.em[:,None],3,1)      # свечение бывает своё у каждого угла
         for i,f in enumerate(m.f):
             q=[]
             for k,c in enumerate(f):
                 col=m.fc[i] if m.cc is None or np.isnan(m.cc[i,k,0]) else m.cc[i,k]
                 if moss is not None: w=np.clip((N[i,k][1]-moss[1])*moss[2],0,1);col=col*(1-w)+hexc(moss[0])*w
-                col=np.clip(col*max(a[c],m.em[i]),0,1);kk=(c,*np.round(N[i,k]*50).astype(int),*np.round(col*200).astype(int))
-                if kk not in key: key[kk]=len(s.v);s.v.append(m.v[c]);s.n.append(N[i,k]);s.c.append(col);s.a.append(1-(sway(m.v[c]) if sway else 0) if not m.em[i] else 1-m.em[i])
+                col=np.clip(col*max(a[c],E[i,k]),0,1);kk=(c,*np.round(N[i,k]*50).astype(int),*np.round(col*200).astype(int),round(float(E[i,k])*255))
+                if kk not in key: key[kk]=len(s.v);s.v.append(m.v[c]);s.n.append(N[i,k]);s.c.append(col);s.a.append(1-(sway(m.v[c]) if sway else 0) if not E[i,k] else 1-E[i,k])
                 q.append(key[kk])
             s.t.append(q)
         return s

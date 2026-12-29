@@ -44,6 +44,9 @@ class M:
         ms=[m for m in flatl(ms) if len(m.f)];wd=max(m.w.shape[1] for m in ms)      # кости морды дописаны в конец: у частей без них просто нули
         for m in ms:
             if m.w.shape[1]<wd: m.w=np.pad(m.w,((0,0),(0,wd-m.w.shape[1])))
+        if len({m.em.ndim for m in ms})>1:
+            for m in ms:
+                if m.em.ndim<2: m.em=np.repeat(m.em[:,None],3,1)
         o=np.cumsum([0]+[len(m.v) for m in ms]);q=[None if all(getattr(m,a) is None for m in ms) else np.concatenate([m.own(a) for m in ms]) for a in('nn','cc')]
         return M(np.vstack([m.v for m in ms]),np.vstack([m.f+o[i] for i,m in enumerate(ms)]),np.vstack([m.fc for m in ms]),np.vstack([m.w for m in ms]),np.concatenate([m.em for m in ms]),np.concatenate([m.cr for m in ms]),*q)
     def xf(s,rot=None,t=(0,0,0),k=1): v=s.v*k; v=rot.apply(v) if rot is not None else v; s.v=v+np.array(t); s.nn=rot.apply(s.nn.reshape(-1,3)).reshape(-1,3,3) if rot is not None and s.nn is not None else s.nn; return s

@@ -8,6 +8,7 @@ import helms,polish as PL
 from helms import HELMETS,flame
 from arms import WEAPONS,lining
 from props import S
+import forge
 STEEL,DARK,GOLD,WOOD,LEATHER=0xC6D0DC,0x5A6474,0xF0B63C,0x8A5A34,0x7A4A2A
 rg=lambda c,r,n=12,sy=1.,t=None,ph=0: (np.c_[np.cos(np.arange(n)*2*np.pi/n+ph)*r,np.zeros(n),np.sin(np.arange(n)*2*np.pi/n+ph)*r*sy]@(t.as_matrix().T if t is not None else np.eye(3)))+V(*c)
 # --- щиты: рука в покое вытянута вбок, наружу смотрит верх предплечья, верх щита к локтю
@@ -84,20 +85,25 @@ SHIELDS=dict(boards=boards,slab=slab,shell=shell,mirror=mirror,scales=scales,tom
 def head(H,m,k=1.16,c=(0,1.55,.01)): m.v=np.array(c)+(m.v-np.array(c))*k;return m
 def make(H,n,sd='.R'):
     """вещь в позе привязки и её кость"""
+    c=getattr(forge,'ALL',forge.WEAPONS).get(n)
+    if c is not None: return c(H,sd),'Wrist'+sd if n in WEAPONS else 'Head' if n in HELMETS else SB
     if n in WEAPONS: return PL.look(M.join(WEAPONS[n](H,sd)),H,n,'gear'),'Wrist'+sd
     if n in HELMETS: return PL.look(head(H,M.join(HELMETS[n](H))),H,n,'gear'),'Head'
     return PL.look(M.join(SHIELDS[n](H)),H,n,'gear'),SB
 def static(m,name,strength=.55):
     s=S();s.mesh(m,strength);return s.save(name)
-def local(H,m,b): i=H.i(b);m.v=H.rot[i].inv().apply(m.v-H.pos[i]);return m
+def spin(m,A):
+    """повернуть вещь вместе с её собственными нормалями; строки A — новые оси"""
+    m.v=m.v@A.T;m.nn=None if m.nn is None else m.nn@A.T;return m
+def local(H,m,b): i=H.i(b);m.v=m.v-H.pos[i];return spin(m,H.rot[i].inv().as_matrix())
 def upright(H,n):
     """вещь прямо, лицом к зрителю: для значка"""
     if n in WEAPONS:
-        m,b=make(H,n);g,z,x,_=hand('.R');v=m.v-g;m.v=np.c_[v@x,v@z,v@V(0,1,0)];m.v=R.from_euler('z',-42,degrees=True).apply(m.v)
+        m,b=make(H,n);g,z,x,_=hand('.R');m.v=m.v-g;spin(m,R.from_euler('z',-42,degrees=True).as_matrix()@np.stack([x,z,V(0,1,0)]))
     elif n in HELMETS: # загривок и подол на значке только мельчат морду, поэтому сзади они подрезаны
         m,b=make(H,n);c=m.v[m.f].mean(1);cut=dict(cap=1.50,bearhood=1.64,icecrown=1.74,sandcrown=1.66,wyrmhelm=1.62,hornskull=1.62)[n];k=~((c[:,1]<1.55+(cut-1.55)*1.16)&(c[:,2]<(.075 if n!='bearhood' else 9)));u,f=np.unique(m.f[k],return_inverse=True)
         m=M(m.v[u],f.reshape(-1,3),m.fc[k],m.w[u],m.em[k],m.cr[k],None if m.nn is None else m.nn[k],None if m.cc is None else m.cc[k])
-    else: m,b=make(H,n);v=m.v-SC;m.v=np.c_[-(v@SX),v@SY,v@SN];m.f=m.f
+    else: m,b=make(H,n);m.v=m.v-SC;spin(m,np.stack([-SX,SY,SN]))
     lo,hi=m.v.min(0),m.v.max(0);m.v=(m.v-(lo+hi)/2)/np.abs(hi-lo)[:2].max();m.v[:,1]+=.5;return m
 def job(a):
     H=hrig(human()[1]);n,side=a
