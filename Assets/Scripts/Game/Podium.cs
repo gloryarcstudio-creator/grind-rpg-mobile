@@ -123,9 +123,9 @@ namespace Ember.Game
         }
         static Vector3 Spoke(float a) { return new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0); }
 
-        Transform Put(string name, Vector3 place, float yaw, float size, Transform to = null)
+        Transform Put(string name, Vector3 place, float yaw, float size, Transform to = null, Material mat = null)
         {
-            var t = Gfx.Make(name, Models.Env(name).Mesh, Gfx.Lit, to ?? root).transform;
+            var t = Gfx.Make(name, Models.Env(name).Mesh, mat ?? Gfx.Lit, to ?? root).transform;
             t.localPosition = place;
             t.localRotation = Quaternion.Euler(0, yaw, 0);
             t.localScale = Vector3.one * size;

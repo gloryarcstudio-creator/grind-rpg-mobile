@@ -13,17 +13,6 @@ namespace Ember.Game
     {
         class Glade { public Transform Root; public MeshRenderer Sky, Clouds, Far, Haze, Top; }
 
-        /// <summary>Цвет земли от помоста к горизонту.</summary>
-        static readonly Color[][] soil =
-        {
-            new[] { MeshKit.Hex(0x7C8A4E), MeshKit.Hex(0x6E8044), MeshKit.Hex(0x6A7A44), MeshKit.Hex(0xA88E60) },
-            new[] { MeshKit.Hex(0x86806E), MeshKit.Hex(0x767A58), MeshKit.Hex(0x7A7A5E), MeshKit.Hex(0x9A9078) },
-            new[] { MeshKit.Hex(0xB2C2DA), MeshKit.Hex(0xA2B5D2), MeshKit.Hex(0x93A9CC), MeshKit.Hex(0x9FB4D6) },
-            new[] { MeshKit.Hex(0xC29F6A), MeshKit.Hex(0xB48E5C), MeshKit.Hex(0xAD8858), MeshKit.Hex(0xB89868) },
-            new[] { MeshKit.Hex(0x7A4F45), MeshKit.Hex(0x5E3A38), MeshKit.Hex(0x4A2A2E), MeshKit.Hex(0x7E4238) },
-            new[] { MeshKit.Hex(0x67637A), MeshKit.Hex(0x524E68), MeshKit.Hex(0x403C58), MeshKit.Hex(0x7C7094) }
-        };
-
         /// <summary>Свет поляны. Он близок у всех земель, чтобы герои не меняли своих цветов.</summary>
         static readonly Mood[] lights =
         {
@@ -36,23 +25,25 @@ namespace Ember.Game
         };
 
         /// <summary>
-        /// Что стоит на поляне: имя, место x и z от середины помоста, поворот и размер. Первые шесть держат края кадра
-        /// на телефоне и на планшете, потом камни у помоста и мелочь перед ним.
+        /// Что стоит на поляне: имя, место x и z от середины помоста, поворот и размер. Волна перед именем значит, что вещь
+        /// качается на ветру. Герой на телефоне видит узкую полосу за спиной, отряд широкую, планшет ещё шире, поэтому приметы
+        /// земли стоят в два ряда: у самых плеч и по краям. Тропу, траву и тени под вещами по этому же списку делает art/glades.py.
         /// </summary>
         static readonly string[] things =
         {
-            "pine0 -3.4 4.6 0 .8,pine1 -5.2 3.2 77 .9,pine1 3.6 4.9 154 1,pine0 5.4 3.4 231 .9,pine1 -7.4 6.2 308 1,pine0 7.6 6.4 25 1,pine0 -1.9 7.6 100 .9,pine1 2.4 8.2 179 1," +
-            "rock0 -3.5 2.2 40 .8,rock1 3.7 2.4 200 .8,fern -1.9 -.9 10 1,fern 2.3 -.5 130 1,mushrooms 1.75 -1.1 0 1,bush0 -3 1.6 0 .8,bush1 3.1 1.5 90 .8",
-            "tree1 -3.5 4.4 20 .9,crane0 3.5 5 200 .95,tree0 -5.8 3.4 80 .9,tree2 5.8 3.6 40 .9,blocks0 -7.4 5.8 60 1.2,tree1 8 6.4 130 1,tree2 -1.8 8 0 .8," +
-            "block0 -3.1 2.1 25 .8,blocks0 3.4 2.2 -30 .8,crystal -2.2 -.4 0 1.1,pebbles1 2 -.9 60 1,crystal 2.55 .5 90 .8,pebbles1 -1.5 -1.5 200 .9,leafbed1 -2.6 -2.2 30 .5",
-            "snowpine0 -3.4 4.4 0 .9,snowpine1 3.7 5 90 1,ice0 -5.3 3 40 1,snowpine1 5.7 3.6 200 1,snowpine0 -7.6 6.2 60 1.1,icefan0 7.8 5.6 -20 1.3,snowpine1 -1.9 8 140 .9," +
-            "snowrock0 -3.3 2.2 30 .75,ice1 3.3 2.4 100 .7,drift -2.1 -.8 20 .7,drift 2.2 -.9 170 .8,icecrystal 2.5 .5 0 .9,snowman0 -2.35 6.2 190 .9",
-            "palm1 -3.5 4.4 0 .95,palm0 3.8 4.8 120 1,sandrock1 -5.6 3.2 40 1.1,column0 5.6 3.8 0 1,cactus0 -7.4 5.6 60 1.2,palm1 8 6.4 80 1.1,column1 2 7.4 30 .9," +
-            "cactus1 -3 1.8 20 .8,jars0 3 1.9 -40 .9,drygrass -2 -.9 0 1,drygrass 2.4 -.4 100 1.1,pebbles3 1.6 -1.4 30 1,pots -2.6 .6 200 .8",
-            "charred0 -3.4 4.4 10 1,basalt1 3.6 4.8 60 .95,basalt0 -5.5 3.2 30 1,charred1 5.7 3.6 140 .95,basalt1 -7.6 6 0 1.2,obsidian0 7.6 5.8 90 1.6,dskull0 -2 7.8 160 .9," +
-            "obsidian0 -3 2 40 .7,obsidian1 3.1 2.1 200 .9,fireflower -2.1 -.7 0 1.2,burntbush 2.4 -.5 60 .9,pebbles4 1.6 -1.4 0 1,pebbles4 -1.6 -1.5 120 1",
-            "deadtree1 -3.5 4.4 30 1.05,statue0 3.5 4.9 200 .95,yew0 -5.4 3.2 0 1.1,deadtree0 5.7 3.6 100 1.1,crypt0 -8 6.4 40 1,yew0 7.8 5.8 80 1.2,yew0 -1.9 8 0 1," +
-            "grave0 -3 2 -14 .8,grave1 3 2 12 .8,gravelamp -2.35 .5 180 .7,candles 2.2 -.7 0 1,glowshroom -2.1 -1 40 1.1,pebbles5 1.5 -1.5 20 1"
+            "~pine0 -3.6 4.6 0 .85,~pine1 -5.2 3.2 77 .9,~pine1 3.7 4.9 154 1,~pine0 5.4 3.4 231 .9,~pine1 -7.4 6.2 308 1,~pine0 7.6 6.4 25 1,~pine0 -1.5 9.8 100 .9,~pine1 3.6 9.6 179 1.1," +
+            "house0 -3.1 8.6 24 .8,well0 2.45 6.4 -20 .8,signpost0 1.62 3.5 -14 .62,log -1.75 3.4 62 .85,rock0 -3.3 2.3 40 .8,rock1 3.5 2.4 200 .8," +
+            "~fern -1.9 -.9 10 1,~fern 2.3 -.5 130 1,mushrooms 1.75 -1.1 0 1,~bush0 -2.8 1.5 0 .7,~bush1 3 1.4 90 .7,mushrooms -1.25 2.75 80 .9",
+            "~tree0 -3.9 5.2 80 .95,~tree0 5.6 3.8 20 .9,~tree0 -6.6 3.6 200 1,~tree0 7.8 6.6 130 1.1,crane0 -2.5 7 150 .9,minecart0 1.95 4.9 -28 .66,house1 3.4 9.8 -24 .85,~tree0 -1.35 10.2 60 .8,blocks0 -1.9 4.1 40 .46," +
+            "blocks0 -5 7.8 60 1.2,blocks0 3.5 2.3 -30 .75,block0 -3.1 2.1 25 .8,dolmen0 -6 9.4 10 .8,menhir0 4.7 6.6 20 .8,crystal -2.2 -.4 0 1.1,crystal 2.55 .5 90 .8,crystal 1.35 3.1 40 .8,pebbles1 2 -.9 60 1,pebbles1 -1.5 -1.5 200 .9",
+            "~snowpine0 -3.6 4.8 0 .9,~snowpine1 3.8 5.2 90 1,~snowpine1 5.7 3.6 200 1,~snowpine0 -7.6 6.2 60 1.1,~snowpine0 1.2 10.4 140 .9,house2 -3 9 26 .85,lamp1 -1.5 3.9 20 .72,~waypole0 1.75 3.7 30 .72,cairn0 2.3 7 0 .72," +
+            "ice0 -5.3 3 40 1,icefan0 7.8 5.6 -20 1.3,snowrock0 -3.3 2.2 30 .75,ice1 3.3 2.4 100 .7,drift -2.1 -.8 20 .7,drift 2.2 -.9 170 .8,icecrystal 2.5 .5 0 .9,icecrystal -1.7 2.8 60 .7,snowman0 -1.9 6.3 170 .8",
+            "~palm1 -3.7 4.8 0 .95,~palm0 4 5 120 1,~palm1 8 6.4 80 1.1,~palm0 -1.3 9.8 200 .9,sandrock1 -5.6 3.2 40 1.1,column0 5.6 3.8 0 1,cactus0 -7.4 5.6 60 1.2,tent1 2.9 9 200 .85,stela0 1.7 4.3 20 .66,obelisk0 -2.4 7 -24 .8," +
+            "column1 2.1 6.6 30 .8,cactus1 -3 2 20 .8,jars0 3 1.9 -40 .9,~drygrass -2 -.9 0 1,~drygrass 2.4 -.4 100 1.1,pebbles3 1.6 -1.4 30 1,pots -2.6 .6 200 .8,cactus1 -1.6 3.6 90 .7,pots 1.3 2.8 60 .6",
+            "charred0 -3.6 4.6 10 1,charred1 5.7 3.6 140 .95,basaltwall0 3.9 5.4 60 1,basaltwall1 -2.6 8 20 1,basalt0 -5.5 3.2 30 1,basalt1 -7.6 6 0 1.2,lavarock0 -1.95 4.6 30 .62,lavarock1 2.1 6.8 200 .8,obsidian0 7.6 5.8 90 1.6,dskull0 2.6 9.8 200 1.1," +
+            "obsidian0 -3 2 40 .7,obsidian1 3.1 2.1 200 .9,obsidian1 1.6 3.6 60 .7,fireflower -2.1 -.7 0 1.2,fireflower -1.4 3 90 1,burntbush 2.4 -.5 60 .9,pebbles4 1.6 -1.4 0 1,pebbles4 -1.6 -1.5 120 1",
+            "~deadtree1 -3.8 5 30 1.05,~yew0 -5.4 3.2 0 1.1,~deadtree0 5.7 3.6 100 1.1,~yew0 7.8 5.8 80 1.2,~yew0 1.3 10.4 0 1,statue0 3.7 5 200 .95,crypt0 -3 8.4 28 .8,lamp2 1.5 3.6 160 .72,bonefence0 1.5 7.2 -8 .8,bonefence1 2.7 7 -4 .8," +
+            "grave2 -1.55 3.6 10 .72,grave5 -2.2 5.4 -8 .8,grave3 2.3 4.9 -16 .75,grave0 -3 2 -14 .8,grave1 3 2 12 .8,gravelamp -2.35 .5 180 .7,candles 2.2 -.7 0 1,glowshroom -2.1 -1 40 1.1,glowshroom 1.7 2.7 0 .9,pebbles5 1.5 -1.5 20 1"
         };
 
         /// <summary>Свет от неба за спиной: он обводит края героя.</summary>
@@ -115,49 +106,18 @@ namespace Ember.Game
         {
             var g = new Glade { Root = new GameObject("Glade").transform };
             g.Root.SetParent(root, false);
-            Gfx.Make("ground", Field(soil[of], of), Gfx.Lit, g.Root);
+            // Земля с тропой и всё, что неподвижно, едет одной моделью, трава и цветы второй: им нужен ветер
+            Put("glade" + of, new Vector3(0, Ground, 0), 0, 1, g.Root);
+            Put("glade" + of + "_g", new Vector3(0, Ground, 0), 0, 1, g.Root, Gfx.Firm);
             foreach (string thing in things[of].Split(','))
             {
                 string[] p = thing.Split(' ');
-                Put(p[0], new Vector3(Num(p[1]), Ground, Num(p[2])), Num(p[3]), Num(p[4]), g.Root);
+                bool limber = p[0][0] == '~';
+                Put(limber ? p[0].Substring(1) : p[0], new Vector3(Num(p[1]), Ground, Num(p[2])), Num(p[3]), Num(p[4]), g.Root, limber ? Gfx.Firm : null);
             }
             Distance(g, Afar(of));
             return g;
         }
-
-        /// <summary>Земля вокруг помоста: у него ровная, дальше в мягких буграх. Пятна разного тона плывут без граней и швов.</summary>
-        static Mesh Field(Color[] c, int seed)
-        {
-            const int sides = 72, lap = 1, cols = sides + 1 + lap * 2, rows = 22;
-            var points = new Vector3[cols * rows];
-            var tones = new Color[points.Length];
-            for (int i = 0; i < rows; i++)
-            {
-                float r = 0.6f + 23.4f * Mathf.Pow(i / (rows - 1f), 1.9f), swell = Mathf.Clamp01((r - 1.7f) * 0.14f) * Mathf.Clamp01((23 - r) * 0.2f);
-                for (int j = 0; j < cols; j++)
-                {
-                    float a = (j - lap) * Mathf.PI * 2 / sides, x = Mathf.Sin(a) * r, z = Mathf.Cos(a) * r;
-                    float patch = Cloudy(x * 0.9f, z * 0.9f, seed) * 0.6f + Cloudy(x * 2.3f, z * 2.3f, seed + 5) * 0.4f;
-                    points[i * cols + j] = new Vector3(x, Ground + (Cloudy(x * 0.45f, z * 0.45f, seed + 9) - 0.5f) * 1.1f * swell, z);
-                    Color tone = r < 3.2f ? Color.Lerp(c[0], c[1], r / 3.2f) : r < 8 ? Color.Lerp(c[1], c[2], (r - 3.2f) / 4.8f) : Color.Lerp(c[2], c[3], (r - 8) / 6);
-                    tones[i * cols + j] = MeshKit.Shade(tone, 0.58f + 0.36f * patch);
-                }
-            }
-            var k = new MeshKit();
-            k.Sheet(points, cols, tones, lap);
-            return k.Build("podium ground");
-        }
-
-        /// <summary>Плавные пятна от 0 до 1.</summary>
-        static float Cloudy(float x, float y, int seed)
-        {
-            int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y);
-            float u = x - i, v = y - j;
-            u = u * u * (3 - 2 * u);
-            v = v * v * (3 - 2 * v);
-            return Mathf.Lerp(Mathf.Lerp(Spot(i, j, seed), Spot(i + 1, j, seed), u), Mathf.Lerp(Spot(i, j + 1, seed), Spot(i + 1, j + 1, seed), u), v);
-        }
-        static float Spot(int i, int j, int seed) { return MeshKit.Hash((i + 64) * 131 + (j + 64) * 7 + seed * 977); }
 
         static float Num(string s) { return float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); }
 
