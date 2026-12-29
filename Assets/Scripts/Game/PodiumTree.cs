@@ -6,7 +6,7 @@ namespace Ember.Game
 {
     /// <summary>
     /// Древо душ на поляне: само дерево своего возраста, а перед ним три живые жилы, на каждой четыре дара.
-    /// Закрытый дар — тёмный бутон, открытый — цветок, вокруг него кольцо из долей: сколько уровней уже выращено.
+    /// Сами дары (цветок, оправа, камни уровней) рисует окно поверх сцены, см. Gift.cs и TreeWindow.cs, здесь их места, рост и свет за ними.
     /// Купленный уровень виден как сок: свет бежит от корней по жиле и вливается в цветок.
     /// </summary>
     public partial class Podium
@@ -14,8 +14,7 @@ namespace Ember.Game
         class Bloom
         {
             public Transform At;
-            public MeshRenderer Halo, Back, Petals, Disc, Ring, Gloss;
-            public MeshFilter Rim;
+            public MeshRenderer Halo;
             public Vector3 Home;
             public int Level, Want;
             public bool Open, WantOpen;
@@ -34,7 +33,7 @@ namespace Ember.Game
         static readonly Color soul = new Color(0.45f, 0.93f, 1f, 1);
         static readonly Mood night = new Mood
         {
-            Sun = MeshKit.Hex(0xD8E4FF), Power = 0.95f, Sky = MeshKit.Hex(0x6A8CC8), Side = MeshKit.Hex(0x5A5C9A), Low = MeshKit.Hex(0x3E4468), Back = MeshKit.Hex(0x161C38)
+            Sun = MeshKit.Hex(0xB4C6FF), Power = 0.66f, Sky = MeshKit.Hex(0x5470B8), Side = MeshKit.Hex(0x4A4C8C), Low = MeshKit.Hex(0x30365C), Back = MeshKit.Hex(0x161C38)
         };
 
         Transform treeRoot, arbor;
@@ -43,11 +42,9 @@ namespace Ember.Game
         Bloom[] blooms;
         readonly List<Vector3[]> veins = new List<Vector3[]>();
         MeshRenderer[] barks, saps;
-        MeshRenderer orbPick;
         readonly List<Sap> running = new List<Sap>();
-        static readonly Dictionary<int, Mesh> rims = new Dictionary<int, Mesh>();
         bool treeOn, treeAwake;
-        int treeStage, orbChosen;
+        int treeStage;
         float treeSwell = 1, treeMote, treeLeaf;
 
         public bool TreeShown { get { return treeOn; } }
@@ -56,7 +53,7 @@ namespace Ember.Game
         /// <summary>Сок ещё бежит по жилам.</summary>
         public bool Flowing { get { return running.Count > 0; } }
 
-        /// <summary>Место дара: средняя ветвь прямая, крайние расходятся в стороны, как у настоящей кроны.</summary>
+        /// <summary>Место дара: средняя ветвь прямая, крайние расходятся в стороны, как у настоящей кроны. По этим же точкам art/soultree.py лепит сами ветви.</summary>
         static Vector3 Limb(int boon)
         {
             int branch = boon / Content.BoonsInBranch, place = boon % Content.BoonsInBranch;
@@ -69,8 +66,17 @@ namespace Ember.Game
         public Vector3 OrbAt(int boon) { return root.position + blooms[boon].At.localPosition; }
         /// <summary>Радиус дара в мире: по нему окно считает размер значка.</summary>
         public float OrbRadius(int boon) { return OrbSize * blooms[boon].At.localScale.x; }
+        /// <summary>Каким окно рисует дар: выращенный уровень (сок уже добежал), насколько раскрыт цветок и вспышка.</summary>
+        public void OrbLook(int boon, out int level, out bool open, out float flower, out float flash)
+        {
+            Bloom b = blooms[boon];
+            level = Mathf.Max(0, b.Level);
+            open = b.Open;
+            flower = b.Flower;
+            flash = b.Flash;
+        }
         /// <summary>Место таблички с именем ветви, над её верхушкой.</summary>
-        public Vector3 LimbTop(int branch) { return root.position + Limb(branch * Content.BoonsInBranch + Content.BoonsInBranch - 1) + new Vector3(branch == 1 ? 0 : branch == 0 ? -0.06f : 0.06f, 0.6f, 0); }
+        public Vector3 LimbTop(int branch) { return root.position + Limb(branch * Content.BoonsInBranch + Content.BoonsInBranch - 1) + new Vector3(branch == 1 ? 0 : branch == 0 ? -0.06f : 0.06f, 0.65f, 0); }
 
         // ---------- Сборка ----------
         void BuildTree()
@@ -112,20 +118,13 @@ namespace Ember.Game
                 for (int i = 0; i < row; i++)
                 {
                     float thick = 0.085f - i * 0.014f;
-                    barks[b * row + i] = Gfx.Make("vein", Twig(line, i * Smooth, thick, thick - 0.014f, b * row + i), Gfx.Lit, arbor, false);
+                    barks[b * row + i] = Gfx.Make("vein", Models.Env("soulvein" + (b * row + i)).Mesh, Gfx.Embers, arbor, false);
                     saps[b * row + i] = Gfx.Make("sap", Stripe(line, i * Smooth, thick), Gfx.Shine, arbor, false);
                     saps[b * row + i].transform.localPosition = new Vector3(0, 0, -0.12f);
                 }
             }
 
             Mesh halo = Fan(24, 1.05f, new Color(1, 1, 1, 0.8f), new Color(1, 1, 1, 0));
-            Mesh back = Fan(28, OrbSize * 1.36f, Ui.Ink, Ui.Ink), gloss = Gloss(), petals = Petals();
-            // Сердце цветка тёмное, чтобы значок читался, к краю разгорается
-            var d = new MeshKit();
-            Disc(d, 0, OrbSize * 0.62f, new Color(0.3f, 0.3f, 0.36f, 1), new Color(0.42f, 0.42f, 0.48f, 1));
-            Disc(d, OrbSize * 0.62f, OrbSize * 0.9f, new Color(0.42f, 0.42f, 0.48f, 1), new Color(0.85f, 0.85f, 0.88f, 1));
-            Disc(d, OrbSize * 0.9f, OrbSize, new Color(0.85f, 0.85f, 0.88f, 1), Color.white);
-            Mesh disc = d.Build("boon disc");
             blooms = new Bloom[n];
             for (int i = 0; i < n; i++)
             {
@@ -133,16 +132,7 @@ namespace Ember.Game
                 b.At = new GameObject("boon").transform;
                 b.At.SetParent(arbor, false);
                 b.Halo = Part("boon halo", halo, Gfx.Shine, b.At, 0.05f);
-                b.Petals = Part("boon petals", petals, Gfx.Flat, b.At, 0.03f);
-                b.Back = Part("boon back", back, Gfx.Flat, b.At, 0.01f);
-                b.Ring = Part("boon ring", Rim(1, 0), Gfx.Flat, b.At, -0.01f);
-                b.Rim = b.Ring.GetComponent<MeshFilter>();
-                b.Disc = Part("boon disc", disc, Gfx.Flat, b.At, -0.03f);
-                b.Gloss = Part("boon gloss", gloss, Gfx.Shine, b.At, -0.13f); // блик лежит сбоку от середины, поэтому запас по глубине больше
             }
-            var r = new MeshKit();
-            Disc(r, OrbSize * 1.52f, OrbSize * 1.68f, Color.white, Color.white);
-            orbPick = Gfx.Make("boon pick", r.Build("boon pick"), Gfx.Flat, arbor, false);
         }
 
         static MeshRenderer Part(string name, Mesh mesh, Material mat, Transform parent, float z)
@@ -158,39 +148,7 @@ namespace Ember.Game
             return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t2 + (b * 3 - a - c * 3 + d) * t3) * 0.5f;
         }
 
-        /// <summary>Живая ветвь: гранёная трубка с парой листьев.</summary>
-        static Mesh Twig(Vector3[] line, int from, float thick, float thin, int seed)
-        {
-            var k = new MeshKit();
-            const int sides = 6;
-            Color dark = MeshKit.Hex(0x3B3556), pale = MeshKit.Hex(0x6C649A);
-            for (int s = 0; s < Smooth; s++)
-            {
-                Vector3 a = line[from + s], b = line[from + s + 1], along = (b - a).normalized, side = new Vector3(along.y, -along.x, 0);
-                float ra = Mathf.Lerp(thick, thin, s / (float)Smooth), rb = Mathf.Lerp(thick, thin, (s + 1) / (float)Smooth);
-                for (int i = 0; i < sides; i++)
-                {
-                    float u = i * Mathf.PI * 2 / sides, v = (i + 1) * Mathf.PI * 2 / sides;
-                    Vector3 p = side * Mathf.Cos(u) + new Vector3(0, 0, Mathf.Sin(u)), q = side * Mathf.Cos(v) + new Vector3(0, 0, Mathf.Sin(v));
-                    Color c = i % 2 == 0 ? dark : pale;
-                    k.Tri(a + p * ra, b + q * rb, b + p * rb, c, c, c);
-                    k.Tri(a + p * ra, a + q * ra, b + q * rb, c, c, c);
-                }
-            }
-            for (int l = 0; l < 2; l++)
-            {
-                Vector3 at = line[from + 3 + l * 3], along = (line[from + 4 + l * 3] - at).normalized;
-                float hand = (l + seed) % 2 == 0 ? 1 : -1, size = 0.24f - l * 0.03f;
-                Vector3 out_ = (new Vector3(along.y, -along.x, 0) * hand + along * 0.7f).normalized, wide = new Vector3(-out_.y, out_.x, 0) * (size * 0.32f);
-                Vector3 mid = at + out_ * (size * 0.5f) + new Vector3(0, 0, -0.06f), tip = at + out_ * size;
-                Color low = MeshKit.Hex(0x2FA9C4), high = MeshKit.Hex(0x9CF3F0);
-                Leaf(k, at, mid + wide, tip, low, low, high);
-                Leaf(k, at, tip, mid - wide, low, high, MeshKit.Hex(0x4FD0DC));
-            }
-            return k.Build("soul twig");
-        }
-
-        /// <summary>Листок виден с обеих сторон.</summary>
+        /// <summary>Треугольник виден с обеих сторон.</summary>
         static void Leaf(MeshKit k, Vector3 a, Vector3 b, Vector3 c, Color ca, Color cb, Color cc) { k.Tri(a, b, c, ca, cb, cc); k.Tri(a, c, b, ca, cc, cb); }
 
         /// <summary>Свет внутри ветви: яркая нить с мягкими краями.</summary>
@@ -211,12 +169,6 @@ namespace Ember.Game
             return k.Build("soul sap");
         }
 
-        static void Disc(MeshKit k, float inner, float outer, Color near, Color far)
-        {
-            const int sides = 32;
-            for (int i = 0; i < sides; i++) Slice(k, inner, outer, i * Mathf.PI * 2 / sides, (i + 1) * Mathf.PI * 2 / sides, near, far);
-        }
-
         /// <summary>Доля кольца лицом к камере.</summary>
         static void Slice(MeshKit k, float inner, float outer, float from, float to, Color near, Color far)
         {
@@ -230,69 +182,6 @@ namespace Ember.Game
             var k = new MeshKit();
             for (int i = 0; i < sides; i++) Slice(k, 0, size, i * Mathf.PI * 2 / sides, (i + 1) * Mathf.PI * 2 / sides, near, far);
             return k.Build("boon fan");
-        }
-
-        /// <summary>Блик на верхнем крае, как на капле.</summary>
-        static Mesh Gloss()
-        {
-            var k = new MeshKit();
-            const int parts = 10;
-            for (int i = 0; i < parts; i++)
-            {
-                float a = Mathf.PI * (0.58f + 0.38f * i / parts), b = Mathf.PI * (0.58f + 0.38f * (i + 1) / parts);
-                float ka = Mathf.Sin(i * Mathf.PI / parts), kb = Mathf.Sin((i + 1) * Mathf.PI / parts);
-                Vector3 p = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * OrbSize, q = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * OrbSize;
-                Color ca = new Color(1, 1, 1, 0.75f * ka), cb = new Color(1, 1, 1, 0.75f * kb);
-                k.Tri(p * 0.92f, q * (0.92f - 0.16f * kb), q * 0.92f, ca, cb, cb);
-                k.Tri(p * 0.92f, p * (0.92f - 0.16f * ka), q * (0.92f - 0.16f * kb), ca, ca, cb);
-            }
-            return k.Build("boon gloss");
-        }
-
-        /// <summary>Два ряда лепестков: задний темнее и повёрнут на полшага.</summary>
-        static Mesh Petals()
-        {
-            var k = new MeshKit();
-            const int petals = 8;
-            for (int row = 0; row < 2; row++)
-                for (int i = 0; i < petals; i++)
-                {
-                    float a = (i + (row == 0 ? 0.5f : 0)) * Mathf.PI * 2 / petals + 0.2f, s = row == 0 ? 0.6f : 1;
-                    Vector3 along = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0), side = new Vector3(-along.y, along.x, 0);
-                    // Лепесток узкий у сердца, широкий посередине и заострён на конце, вдоль него светлая жилка
-                    float far = OrbSize * (row == 0 ? 2.32f : 2.1f);
-                    Vector3 foot = along * (OrbSize * 0.9f), mid = along * (OrbSize * 1.5f), top = along * (OrbSize * 1.88f), tip = along * far;
-                    Vector3 wide = side * (OrbSize * 0.46f), slim = side * (OrbSize * 0.3f);
-                    Color low = Dusk(0.4f * s), body = Dusk(0.72f * s), vein = Dusk(0.95f * s), high = Dusk(s);
-                    k.Tri(foot, mid, mid - wide, low, vein, body); k.Tri(foot, mid + wide, mid, low, body, vein);
-                    k.Tri(mid - wide, mid, top - slim, body, vein, body); k.Tri(mid, top, top - slim, vein, high, body);
-                    k.Tri(mid, mid + wide, top + slim, vein, body, body); k.Tri(mid, top + slim, top, vein, body, high);
-                    k.Tri(top - slim, top, tip, body, high, high); k.Tri(top, top + slim, tip, high, body, high);
-                }
-            return k.Build("boon petals");
-        }
-
-        static Color Dusk(float k) { return new Color(k, k, k, 1); }
-
-        /// <summary>Кольцо из долей: по одной на уровень, выращенные горят.</summary>
-        static Mesh Rim(int max, int level)
-        {
-            Mesh m;
-            int key = max * 100 + level;
-            if (rims.TryGetValue(key, out m)) return m;
-            var k = new MeshKit();
-            float step = Mathf.PI * 2 / max, gap = max == 1 ? 0 : 0.11f;
-            Color full = level == max ? MeshKit.Hex(0xFFD24A) : MeshKit.Hex(0xEFFFFF), none = MeshKit.Hex(0x3A4260);
-            for (int i = 0; i < max; i++)
-            {
-                // Счёт от верха по часовой стрелке
-                float from = Mathf.PI * 0.5f - i * step - gap * 0.5f, to = from - step + gap;
-                int parts = Mathf.Max(2, 30 / max);
-                Color c = i < level ? full : none;
-                for (int p = 0; p < parts; p++) Slice(k, OrbSize * 1.06f, OrbSize * 1.28f, Mathf.Lerp(to, from, p / (float)parts), Mathf.Lerp(to, from, (p + 1) / (float)parts), c, c);
-            }
-            rims[key] = m = k.Build("boon rim");
-            return m;
         }
 
         // ---------- Показ ----------
@@ -358,14 +247,13 @@ namespace Ember.Game
         /// <summary>По жиле к дару побежал сок.</summary>
         public void Pour(int boon) { running.Add(new Sap { Boon = boon }); }
 
-        public void Pick(int boon) { orbChosen = boon; blooms[boon].Flash = Mathf.Max(blooms[boon].Flash, 0.45f); }
+        public void Pick(int boon) { blooms[boon].Flash = Mathf.Max(blooms[boon].Flash, 0.45f); }
 
         void Settle(int boon)
         {
             Bloom b = blooms[boon];
             b.Level = b.Want;
             b.Open = b.WantOpen;
-            b.Rim.sharedMesh = Rim(Content.Boons[boon].Max, b.Level);
         }
 
         static float Full(int level, int max) { return level == 0 ? 0 : 0.76f + 0.16f * level / max; }
@@ -452,26 +340,9 @@ namespace Ember.Game
                 b.At.localPosition = b.Home + new Vector3(Mathf.Sin(time * 0.9f + i * 1.7f) * 0.012f, Mathf.Sin(time * 1.3f + i * 0.9f) * 0.018f, -0.45f); // цветы рисуются после света ветвей
                 b.At.localScale = Vector3.one * (Mathf.Lerp(0.74f, 1, b.Bud) + pop);
                 bool full = b.Level == max;
-                // Бутон холодный и тёмный, открытый дар цвета ветви, полный — в золоте
-                Color body = Color.Lerp(MeshKit.Hex(0x3C4566), b.Level > 0 ? limb : MeshKit.Shade(limb, 0.55f), b.Bud);
-                Gfx.Color(b.Disc, body, new Color(1, 1, 1, b.Flash * 0.55f));
-                if (b.Ring.gameObject.activeSelf != b.Open) b.Ring.gameObject.SetActive(b.Open);
-                Gfx.Color(b.Ring, Color.white, new Color(1, 1, 1, b.Flash * 0.6f));
-                Gfx.Color(b.Back, Color.white, Color.clear);
-                b.Back.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1, b.Bud);
-                bool petals = b.Flower > 0.02f;
-                if (b.Petals.gameObject.activeSelf != petals) b.Petals.gameObject.SetActive(petals);
-                if (petals)
-                {
-                    b.Petals.transform.localScale = Vector3.one * (b.Flower * (1 + b.Flash * 0.18f + Mathf.Sin(time * 1.6f + i) * 0.02f));
-                    b.Petals.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * 0.5f + i) * 5);
-                    Color p = full ? Color.Lerp(limb, Color.white, 0.22f) : limb;
-                    Gfx.Color(b.Petals, new Color(p.r, p.g, p.b, 1), new Color(1, 1, 1, b.Flash * 0.5f));
-                }
                 float lit = b.Open ? (b.Level > 0 ? 0.42f : 0.16f) + (full ? 0.2f : 0) : 0;
                 Color h = full ? Color.Lerp(limb, MeshKit.Hex(0xFFC83A), 0.6f) : Color.Lerp(limb, Color.white, 0.2f);
                 Gfx.Color(b.Halo, new Color(h.r, h.g, h.b, Mathf.Min(1, lit * (0.8f + 0.2f * Mathf.Sin(time * 2.2f + i)) + b.Flash * 0.6f)), Color.clear);
-                Gfx.Color(b.Gloss, new Color(1, 1, 1, b.Open ? 0.9f : 0.35f), Color.clear);
 
                 // Жила к дару: живая светится, и свет по ней течёт снизу вверх
                 Gfx.Color(barks[i], b.Open ? Color.white : new Color(0.5f, 0.52f, 0.66f, 1), Color.clear);
@@ -479,11 +350,6 @@ namespace Ember.Game
                 Color s = Color.Lerp(limb, soul, 0.55f);
                 Gfx.Color(saps[i], new Color(s.r, s.g, s.b, b.Bud * (b.Level > 0 ? flow : flow * 0.45f)), Color.clear);
             }
-            Bloom on = blooms[orbChosen];
-            orbPick.transform.localPosition = on.At.localPosition + new Vector3(0, 0, -0.16f);
-            orbPick.transform.localScale = on.At.localScale * (1.02f + Mathf.Sin(time * 5) * 0.035f);
-            Gfx.Color(orbPick, Color.white, Color.clear);
-
             if (!treeAwake) return;
             treeMote -= dt;
             if (treeMote <= 0)

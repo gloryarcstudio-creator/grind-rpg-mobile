@@ -11,14 +11,18 @@ namespace Ember.Game
     public partial class Hud
     {
         const float GroveCard = 428;
+        /// <summary>Дар, цветок и сияние рядом с радиусом дара на поляне, который отдаёт Podium.OrbRadius.</summary>
+        const float GiftOnOrb = 2.8f, PetalSize = Gift.Size * 1.62f, PickSize = Gift.Size * 1.53f;
 
         /// <summary>Кнопка поверх цветка и значки на нём.</summary>
-        class BoonMark { public RectTransform Rect, Ready; public Image Icon; public GameObject Lock; }
+        class BoonMark { public RectTransform Rect, Ready, Bloom; public Image Petals; public Gift Gift; public GameObject Lock; }
 
         bool treeOpen;
         int boon;
         BoonMark[] boonMarks;
         RectTransform[] limbSigns;
+        /// <summary>Золотое сияние вокруг выбранного дара.</summary>
+        RectTransform boonPick;
         /// <summary>Табличка «Древо выросло»: сколько ей ещё висеть.</summary>
         RectTransform grownSign;
         CanvasGroup grownLook;
@@ -118,6 +122,17 @@ namespace Ember.Game
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 44);
 
+            // Цветы лежат ниже всех оправ, поэтому лепестки соседей ничего не закрывают
+            RectTransform bed = Ui.Fill("blooms", area);
+            boonMarks = new BoonMark[n];
+            for (int i = 0; i < n; i++)
+            {
+                var m = boonMarks[i] = new BoonMark();
+                m.Petals = Ui.Icn("gift_" + i / Content.BoonsInBranch, bed, Vector2.zero, new Vector2(-500, 0), PetalSize);
+                m.Bloom = m.Petals.rectTransform;
+            }
+            boonPick = Ui.Icn("gift_pick", bed, Vector2.zero, new Vector2(-500, 0), PickSize).rectTransform;
+
             limbSigns = new RectTransform[Content.Branches.Length];
             for (int b = 0; b < limbSigns.Length; b++)
             {
@@ -127,17 +142,16 @@ namespace Ember.Game
                 Ui.Pic("panel", limbSigns[b], C, Vector2.zero, new Vector2(wide - 6, 36), BranchColors[b], 3.1f);
                 Ui.Label(word, limbSigns[b], C, Vector2.zero, new Vector2(wide, 36), 24, Color.white);
             }
-            boonMarks = new BoonMark[n];
             for (int i = 0; i < n; i++)
             {
                 int k = i;
-                var m = boonMarks[i] = new BoonMark();
+                var m = boonMarks[i];
                 var b = Ui.Btn("boon " + Content.Boons[i].Id, area, Vector2.zero, new Vector2(-500, 0), new Vector2(118, 118), Color.clear, () => Choose(k));
                 b.GetComponent<Image>().color = Color.clear;
                 b.targetGraphic.color = Color.clear;
                 m.Rect = (RectTransform)b.transform;
                 Transform face = b.targetGraphic.transform;
-                m.Icon = Ui.Icn(BoonIcons[i], face, C, Vector2.zero, 64);
+                m.Gift = new Gift(face, C, Vector2.zero, Gift.Size);
                 var shut = Ui.Icn("circle", face, C, new Vector2(24, -24), 34);
                 shut.color = Ui.Ink;
                 Ui.Icn("lock", shut.transform, C, Vector2.zero, 24);
@@ -162,9 +176,7 @@ namespace Ember.Game
 
             // Выбранный дар
             Transform card = Ui.Pic("panel", box, top, new Vector2(0, -164), new Vector2(664, 244), Ui.Card, 1.6f).transform;
-            var cardRim = Ui.Pic("circle", card, corner, new Vector2(70, -68), new Vector2(108, 108), Color.white);
-            Ui.Pic("circle", card, corner, new Vector2(70, -68), new Vector2(94, 94), Ui.Ink);
-            var cardIcon = Ui.Icn("crit", card, corner, new Vector2(70, -68), 74);
+            var cardGift = new Gift(card, corner, new Vector2(72, -65), 116);
             var name = Ui.Label("", card, corner, new Vector2(142 + 200, -36), new Vector2(400, 46), 34, Color.white, TextAnchor.MiddleLeft);
             var rank = Ui.Label("", card, corner, new Vector2(142 + 200, -72), new Vector2(400, 30), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
             const int most = 10;
@@ -224,15 +236,13 @@ namespace Ember.Game
                     Podium.Ripen(i, world.BoonLevel(d.Id), open);
                     boonMarks[i].Lock.SetActive(!open);
                     boonMarks[i].Ready.gameObject.SetActive(world.CanGrow(d));
-                    boonMarks[i].Icon.color = open ? Color.white : new Color(0.55f, 0.6f, 0.78f, 0.75f);
                 }
 
                 BoonDef on = Content.Boons[boon];
                 int at = world.BoonLevel(on.Id);
                 bool all = at == on.Max, may = world.BoonOpen(on), can = world.CanGrow(on);
                 Color c = BranchColors[boon / Content.BoonsInBranch];
-                cardRim.color = all ? Ui.Gold : c;
-                cardIcon.sprite = Ui.Icon(BoonIcons[boon]);
+                cardGift.Show(boon, BoonIcons[boon], at, may);
                 name.text = on.Name;
                 rank.text = !world.TreeAwake ? Lang.T("Древо спит до победы над боссом: ") + Content.Enemy(Content.TreeBoss).Name
                     : !may ? Lang.T("Нужен дар «") + Content.Boons[boon - 1].Name + Lang.T("» уровня ") + on.Need : Content.Branches[boon / Content.BoonsInBranch] + ", " + Small(Lang.T("Уровень ")) + at + Lang.T(" из ") + on.Max;
@@ -318,8 +328,28 @@ namespace Ember.Game
                 Vector3 s = cam.WorldToScreenPoint(Podium.OrbAt(i));
                 m.Rect.anchoredPosition = new Vector2(s.x, s.y) / scale - zero;
                 float r = Podium.OrbRadius(i) * unit;
-                m.Icon.rectTransform.sizeDelta = new Vector2(r, r) * 1.42f;
-                m.Ready.anchoredPosition = new Vector2(r, r) * 0.95f;
+                int level; bool open; float flower, flash;
+                Podium.OrbLook(i, out level, out open, out flower, out flash);
+                float size = r * GiftOnOrb / Gift.Size;
+                m.Gift.Show(i, BoonIcons[i], level, open);
+                m.Gift.Pulse(flash);
+                m.Gift.Body.localScale = Vector3.one * size;
+                bool grown = flower > 0.02f;
+                if (m.Bloom.gameObject.activeSelf != grown) m.Bloom.gameObject.SetActive(grown);
+                if (grown)
+                {
+                    m.Petals.sprite = Ui.Icon("gift_" + i / Content.BoonsInBranch + (level == Content.Boons[i].Max ? "g" : ""));
+                    m.Bloom.anchoredPosition = m.Rect.anchoredPosition;
+                    m.Bloom.localScale = Vector3.one * (size * flower * (1 + flash * 0.18f + Mathf.Sin(time * 1.6f + i) * 0.02f));
+                    m.Bloom.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * 0.5f + i) * 5);
+                }
+                if (i == boon)
+                {
+                    boonPick.anchoredPosition = m.Rect.anchoredPosition;
+                    boonPick.localScale = Vector3.one * (size * (1 + Mathf.Sin(time * 4) * 0.025f));
+                    boonPick.localRotation = Quaternion.Euler(0, 0, time * -14);
+                }
+                m.Ready.anchoredPosition = new Vector2(r, r) * 0.98f;
                 m.Ready.localScale = Vector3.one * beat;
                 ((RectTransform)m.Lock.transform).anchoredPosition = new Vector2(r, -r) * 0.72f;
             }

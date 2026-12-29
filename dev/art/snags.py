@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 from lodes import *
 import graves as GR
 from relics import plug,put
-B='Body';ASH=(0x4A4244,0x8A7E78,0xC2B6A6);COAL=(0x181316,0x3C3238,0x74666A);HOT=0xFF6A1E;LAVA=0xFFC04A
+B='Body';ASH=(0x4A4244,0x8A7E78,0xC2B6A6);COAL=(0x181316,0x3C3238,0x74666A);HOT=0xFF6A1E;LAVA=0xFFC04A;RED=0xB8380E;SOOT=0x6A2414     # жар в трещинах; soultree.py подставляет сюда свет душ
 def tube(rng,P,rs,n,pal,ridge=.13,twist=.5,sub=2,flare=None,snap=None,cracks=(),b=B):
     """ветвь или ствол: гребни через один, борозды темнее; snap — цвет слома на конце; cracks — (борозда, от ряда, до ряда) с жаром внутри"""
     X=wood.smooth(np.array(P,float),sub);K=len(X);u=np.linspace(0,1,K);r=np.interp(np.linspace(0,len(P)-1,K),np.arange(len(P)),rs);T,U,W=wood.frames(X);j=np.arange(n)
@@ -18,7 +18,7 @@ def tube(rng,P,rs,n,pal,ridge=.13,twist=.5,sub=2,flare=None,snap=None,cracks=(),
     for c,i0,i1 in cracks:
         c=(2*c+1)%n
         i1=min(i1,K-2)
-        for i in range(i0,i1+1): Q[i,c]=X[i]+(Q[i,c]-X[i])*.93;C[i,c]=hexc(0xB8380E) if i0<i<i1 else hexc(0x6A2414)
+        for i in range(i0,i1+1): Q[i,c]=X[i]+(Q[i,c]-X[i])*.93;C[i,c]=hexc(RED) if i0<i<i1 else hexc(SOOT)
         for i in range(max(i0-1,0),i1+1): e[i,c]=e[i,(c-1)%n]=1
         L=[];w0=.24       # сама щель: узкая яркая лента по дну борозды
         for i in range(i0,i1+1): z=(.05 if i in(i0,i1) else 1.-.35*((i-i0)%2))*w0;q=X[i]+(Q[i,c]-X[i])*1.035;h=(Q[i,(c+1)%n]-Q[i,(c-1)%n])*z*.5;L.append([q-h,q,q+h])
