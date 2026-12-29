@@ -4,28 +4,27 @@ using UnityEngine;
 namespace Ember.Game
 {
     /// <summary>
-    /// Титан на помосте: каменный, пока алтарь спит, и живой после пробуждения. Аркой вокруг него висят семь самоцветов.
+    /// Титан на помосте: каменный, пока алтарь спит, и живой после пробуждения. Аркой вокруг него висят семь самоцветов, сами камни рисует окно (Hud.Jewels).
     /// От найденного к груди Титана тянется луч, а на празднике самоцветы влетают в него и камень раскалывается.
     /// </summary>
     public partial class Podium
     {
         class Jewel
         {
-            public MeshRenderer Look, Halo, Ray;
-            public Vector3 Home;
+            public MeshRenderer Halo, Ray;
+            public Vector3 Home, At;
             /// <summary>Насколько самоцвет горит, от 0 до 1, и полёт к груди Титана от 0 до 1. Отрицательный полёт — висит на месте.</summary>
-            public float Lit, Flash, Fly = -1;
+            public float Lit, Flash, Size, Fly = -1;
             public bool Have, Gone;
         }
 
-        const float TitanSize = 1.12f, ArchWide = 1.78f, ArchHigh = 1.86f, ArchFrom = 1.98f, FlyFor = 0.42f;
+        const float TitanSize = 1.12f, ArchWide = 1.78f, ArchHigh = 1.86f, ArchFrom = 1.98f, FlyFor = 0.42f, GemWide = 0.6f;
         /// <summary>Сколько места нужно в кадре арке с самоцветами: в высоту и в ширину.</summary>
         const float TitanRoom = 4.7f, TitanWide = 4.5f;
         static readonly Color rock = new Color(0.27f, 0.265f, 0.31f, 1), hot = new Color(1f, 0.55f, 0.16f, 1);
 
         Actor titan;
         Jewel[] jewels;
-        MeshRenderer pick;
         Transform stand;
         readonly Transform[] braziers = new Transform[2];
         float stone, quake, swell, heat;
@@ -46,13 +45,22 @@ namespace Ember.Game
         /// <summary>Где самоцвет сейчас, чтобы окно поставило на него кнопку.</summary>
         public Vector3 GemAt(int gem) { return root.position + Arch(gem); }
 
+        /// <summary>Каким окно рисует самоцвет поверх сцены: где он сейчас, какой ширины в мире, найден ли. false — уже влетел в Титана.</summary>
+        public bool GemLook(int gem, out Vector3 at, out float wide, out bool have)
+        {
+            Jewel j = jewels[gem];
+            at = root.position + j.At;
+            wide = j.Size * GemWide;
+            have = j.Have;
+            return !j.Gone;
+        }
+
         Vector3 Chest { get { return new Vector3(0, titan.Tall * 0.62f, -0.35f); } }
 
         void BuildTitan()
         {
             titan = new Actor(Models.Titan, TitanSize, root, "Titan", true);
             jewels = new Jewel[Content.GemCount];
-            Mesh gem = Models.Env("titan_gem").Mesh;
             var h = new MeshKit();
             const int sides = 20;
             for (int i = 0; i < sides; i++)
@@ -68,19 +76,7 @@ namespace Ember.Game
                 j.Halo.transform.localPosition = j.Home + new Vector3(0, 0, 0.3f);
                 j.Ray = Gfx.Make("gem ray", Ray(j.Home, Chest), Gfx.Shine, root, false);
                 j.Ray.transform.localPosition = new Vector3(0, 0, 0.2f);
-                j.Look = Gfx.Make("gem", gem, Gfx.Lit, root, false);
             }
-            // Кольцо вокруг выбранного самоцвета
-            var r = new MeshKit();
-            const int parts = 36;
-            for (int i = 0; i < parts; i++)
-            {
-                float a = i * Mathf.PI * 2 / parts, b = (i + 1) * Mathf.PI * 2 / parts;
-                Vector3 p = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0), q = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0);
-                r.Tri(p * 0.37f, q * 0.43f, p * 0.43f, Color.white, Color.white, Color.white);
-                r.Tri(p * 0.37f, q * 0.37f, q * 0.43f, Color.white, Color.white, Color.white);
-            }
-            pick = Gfx.Make("gem pick", r.Build("gem pick"), Gfx.Flat, root, false);
         }
 
         /// <summary>Луч от самоцвета к груди: узкий у самоцвета, к Титану расходится и тает.</summary>
@@ -144,8 +140,7 @@ namespace Ember.Game
             stand.localScale = big ? new Vector3(1.32f, 1, 1.32f) : Vector3.one;
             for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (big ? 2.5f : 2.15f), -0.6f, big ? 1.7f : 0.9f);
             if (jewels == null) return;
-            foreach (var j in jewels) { j.Look.gameObject.SetActive(big); j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false); }
-            pick.gameObject.SetActive(false);
+            foreach (var j in jewels) { j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false); }
             if (!big) titan.Go.SetActive(false);
         }
 
@@ -211,7 +206,7 @@ namespace Ember.Game
                     if (j.Fly >= 1)
                     {
                         j.Gone = true;
-                        j.Look.gameObject.SetActive(false); j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false);
+                        j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false);
                         quake = 1;
                         titan.Glint(c);
                         fx.Rise(root.position + Chest, c, 12, 0.4f);
@@ -220,26 +215,14 @@ namespace Ember.Game
                         continue;
                     }
                 }
-                j.Look.transform.localPosition = p;
-                j.Look.transform.localRotation = Quaternion.Euler(0, time * (j.Have ? 46 : 14) + i * 40, 8);
-                j.Look.transform.localScale = Vector3.one * size;
-                Color dim = new Color(c.r * 0.2f + 0.13f, c.g * 0.2f + 0.14f, c.b * 0.2f + 0.2f, 1);
-                Gfx.Color(j.Look, j.Have ? new Color(c.r, c.g, c.b, 1) : dim, new Color(1, 1, 1, j.Flash * 0.7f + (j.Have ? Mathf.Max(0, Mathf.Sin(time * 2.4f + i * 0.9f) - 0.8f) : 0)));
+                j.At = p;
+                j.Size = size;
                 if (j.Halo.gameObject.activeSelf != j.Have) { j.Halo.gameObject.SetActive(j.Have); j.Ray.gameObject.SetActive(j.Have); }
                 if (!j.Have) continue;
                 j.Halo.transform.localPosition = p + new Vector3(0, 0, 0.3f);
                 float wave = 0.75f + 0.25f * Mathf.Sin(time * 2.6f - i * 0.9f);
                 Gfx.Color(j.Halo, new Color(c.r, c.g, c.b, 0.55f * wave + j.Flash * 0.4f), Color.clear);
                 Gfx.Color(j.Ray, new Color(c.r, c.g, c.b, j.Fly >= 0 ? 0.3f : 0.75f * wave), Color.clear);
-            }
-            bool ring = chosen >= 0;
-            if (pick.gameObject.activeSelf != ring) pick.gameObject.SetActive(ring);
-            if (ring)
-            {
-                pick.transform.localPosition = jewels[chosen].Home + new Vector3(0, Mathf.Sin(time * 1.7f + chosen * 1.3f) * 0.05f, -0.45f);
-                pick.transform.localScale = Vector3.one * (1.04f + Mathf.Sin(time * 5) * 0.05f);
-                Color c = Color.Lerp(Altar.Colors[chosen], Color.white, 0.55f);
-                Gfx.Color(pick, new Color(c.r, c.g, c.b, 1), Color.clear);
             }
             if (asleep) return;
             // Живой Титан дышит углями

@@ -22,6 +22,9 @@ namespace Ember.Game
         bool titanOpen;
         int titanGem;
         readonly List<GemMark> gemMarks = new List<GemMark>();
+        /// <summary>Самоцветы в оправах поверх сцены и сияние вокруг выбранного. Картинки рисует art/jewels.py.</summary>
+        Image[] jewels;
+        RectTransform jewelPick;
 
         GameObject wakeSheet;
         CanvasGroup wakeLook;
@@ -106,6 +109,7 @@ namespace Ember.Game
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 44);
 
+            Jewels(area);
             gemMarks.Clear();
             for (int i = 0; i < Content.GemCount; i++)
             {
@@ -236,6 +240,37 @@ namespace Ember.Game
             return later < 0 ? Content.GemCount - 1 : later;
         }
 
+        void Jewels(Transform area)
+        {
+            RectTransform layer = Ui.Fill("jewels", area);
+            jewelPick = Ui.Icn("gift_pick", layer, Vector2.zero, new Vector2(-500, 0), 100).rectTransform;
+            jewels = new Image[Content.GemCount];
+            for (int i = 0; i < jewels.Length; i++) jewels[i] = Ui.Icn("jewel_" + i, layer, Vector2.zero, new Vector2(-500, 0), 100);
+        }
+
+        void TickJewels(float time, Camera cam)
+        {
+            if (jewels == null || jewels[0] == null || !Podium.TitanShown) return;
+            float scale = canvas.scaleFactor;
+            for (int i = 0; i < jewels.Length; i++)
+            {
+                Vector3 at; float wide; bool have;
+                bool here = Podium.GemLook(i, out at, out wide, out have);
+                if (jewels[i].gameObject.activeSelf != here) jewels[i].gameObject.SetActive(here);
+                if (!here) continue;
+                Vector3 s = cam.WorldToScreenPoint(at), edge = cam.WorldToScreenPoint(at + new Vector3(wide, 0, 0));
+                RectTransform r = jewels[i].rectTransform;
+                r.anchoredPosition = new Vector2(s.x, s.y) / scale - Corner();
+                r.localScale = Vector3.one * ((edge.x - s.x) / scale * 0.01f);
+                r.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * 1.1f + i * 1.7f) * (have ? 5 : 2));
+                jewels[i].color = have ? Color.white : new Color(0.36f, 0.38f, 0.5f, 1); // ненайденный камень спит
+                if (!titanOpen || i != titanGem) continue;
+                jewelPick.anchoredPosition = r.anchoredPosition;
+                jewelPick.localScale = r.localScale * (1.62f + Mathf.Sin(time * 4) * 0.04f);
+                jewelPick.localRotation = Quaternion.Euler(0, 0, time * -14);
+            }
+        }
+
         void CloseTitan()
         {
             titanOpen = false;
@@ -266,6 +301,7 @@ namespace Ember.Game
             var all = new bool[Content.GemCount];
             for (int i = 0; i < all.Length; i++) all[i] = true;
             Podium.ShowTitan(wakeFrom > 0, all, true);
+            Jewels(area);
 
             Vector2 top = new Vector2(0.5f, 1), low = new Vector2(0.5f, 0);
             wakeTitle = Ui.Label(wakeFrom > 0 && wakeLevel > wakeFrom ? Lang.T("Титан стал сильнее!") : Lang.T("Титан пробудился!"), area, top, new Vector2(0, -112), new Vector2(700, 90), 60, Ui.Gold).rectTransform;
@@ -308,6 +344,7 @@ namespace Ember.Game
 
         void TickTitanWindow(float dt, float time, Camera cam)
         {
+            TickJewels(time, cam);
             if (titanOpen && Podium.TitanShown)
                 for (int i = 0; i < gemMarks.Count; i++)
                 {

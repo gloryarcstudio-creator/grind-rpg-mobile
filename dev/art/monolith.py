@@ -19,19 +19,22 @@ def field(ps):
     return f
 def stone(f,lo,hi,cell,tris,seed,pal=GREY,rough=.022,flute=.0,moss=0,h=30.,blur=.35,keen=.55,**k): k.update(blur=blur,keen=keen);return weather(f,lo,hi,cell,tris,seed,h,.0,(.05,.03),flute,rough,pal,0,0,foot=.0001,step=0,moss=moss,**k)
 def line(P,r,k=.010): return [cone(P[i],P[i+1],r,r,0,B,k=k,sub=True) for i in range(len(P)-1)]
+def ramp(cols,q):
+    """цвет вдоль рога: плавно от корня к концу"""
+    x=min(max(q*1.25-.2,0),1)*(len(cols)-1);i=min(int(x),len(cols)-2);k=x-i;return sum(int(round((cols[i]>>b&255)*(1-k)+(cols[i+1]>>b&255)*k))<<b for b in(16,8,0))
 def horn_(P,rs,cols,n=12,rings=9):
     """рог: валики по длине, к концу светлее"""
     from scipy.interpolate import CubicSpline
-    t=np.linspace(0,1,len(P));u=np.linspace(0,1,rings*2+1);C=CubicSpline(t,np.array(P))(u);r_=np.interp(u,t,rs)*np.where(np.arange(len(u))%2==0,.93,1.05);r_[-1]=rs[-1];return rod(RG,C,r_,[tuple_mix(cols[0],1) if q<.45 else cols[1] if q<.8 else cols[2] for q in u],B,n,crease=70)
+    t=np.linspace(0,1,len(P));u=np.linspace(0,1,rings*2+1);C=CubicSpline(t,np.array(P))(u);r_=np.interp(u,t,rs)*np.where(np.arange(len(u))%2==0,.93,1.05);r_[-1]=rs[-1];return rod(RG,C,r_,[ramp(cols,q) for q in u],B,n,crease=88)
 H0=V(0,1.62,-.06)
 def idol_field():
     o=[box((0,.42,.34),(.92,.66,.52),0,B,rd=.24,k=.12)];h=H0
     for s in(-1,1):
-        o+=[box((s*.44,.80,-.10),(.40,.27,.20),0,B,E(-6,-s*12,s*5),rd=.11,k=.035),box((s*.36,.30,-.12),(.30,.22,.17),0,B,E(0,-s*8,0),rd=.09,k=.03)]      # грудь и живот
+        o+=[ell((s*.42,.84,-.08),(.47,.31,.27),0,B,E(-8,-s*14,s*8),k=.022),ell((s*.23,.46,-.17),(.225,.150,.16),0,B,k=.016),ell((s*.22,.18,-.16),(.215,.150,.15),0,B,k=.016),ell((s*.66,.36,-.02),(.20,.36,.24),0,B,E(0,0,-s*10),k=.022)]      # грудь, живот, косые мышцы
         # плечо: тело, поверх него тёсаная накладка с каймой
-        o+=[ell((s*1.10,.86,.30),(.42,.36,.44),0,B,k=.08),box((s*1.12,1.05,.24),(.40,.17,.42),0,B,E(6,0,-s*17),rd=.08,k=.02),box((s*1.20,.90,.20),(.40,.09,.46),0,B,E(6,0,-s*24),rd=.05,k=.015)]
+        o+=[ell((s*1.10,.86,.30),(.42,.36,.44),0,B,k=.08),ell((s*1.13,.99,.20),(.47,.37,.49),0,B,E(6,0,-s*17),k=.016),ell((s*1.17,.90,.18),(.52,.105,.54),0,B,E(6,0,-s*20),k=.012)]
         o+=[cone((s*1.24,.80,.16),(s*1.42,.46,-.10),.25,.21,0,B,k=.05),cone((s*1.42,.44,-.08),(s*1.40,.22,-.62),.22,.19,0,B,k=.05)]
-        o+=[box((s*1.41,.33,-.36),(.27,.24,.20),0,B,E(-22,0,s*4),rd=.07,k=.02)]                # наруч
+        o+=[cone((s*1.42,.47,-.10),(s*1.40,.24,-.58),.315,.235,0,B,k=.016)]                # наруч
         o+=[box((s*1.38,.15,-.76),(.27,.14,.20),0,B,E(4,0,0),rd=.08,k=.04)]
         for j in range(4): x=s*1.38-.218+.145*j;o+=[box((x,.165,-.97),(.062,.075,.12),0,B,E(-10,0,0),rd=.045,k=.012),box((x,.085,-1.13),(.058,.080,.075),0,B,E(24,0,0),rd=.045,k=.014)]
         o+=[cone((s*1.12,.14,-.66),(s*1.03,.08,-.86),.085,.070,0,B,k=.03)]
@@ -65,6 +68,10 @@ def idol(tris=5200,cell=.034):
     for s in(-1,1): o.append(horn_([h+V(s*.42,.40,.02),h+V(s*.76,.43,.0),h+V(s*1.02,.66,-.05),h+V(s*1.06,1.02,-.14),h+V(s*.90,1.36,-.26)],[.215,.195,.150,.095,.012],(0x4C5762,0x6C7883,0xA6B0B4)));o.append(rod(RG,[h+V(s*.50,.405,.01),h+V(s*.53,.41,.01),h+V(s*.61,.415,.0),h+V(s*.64,.42,.0)],[.20,.235,.235,.20],[BRZ,BRZ2,BRZ],B,14,crease=40))
     q=h+V(0,.36,-.52);a=np.arange(16)*2*np.pi/16;rg=lambda r,z:np.c_[q[0]+np.cos(a)*r,q[1]+np.sin(a)*r,np.full(16,q[2]+z)];o.append(loft(RG,[rg(.235,.04),rg(.265,-.02),rg(.235,-.075),rg(.175,-.05)],[BRZ,BRZ2,0x6A4A22],B,cap=False,crease=40))
     for k in range(4): t=np.pi/4+k*np.pi/2;e=V(np.cos(t),np.sin(t),0);o.append(rod(RG,[q+e*.23+V(0,0,.0),q+e*.275+V(0,0,-.09),q+e*.25+V(0,0,-.17),q+e*.18+V(0,0,-.22)],[.055,.050,.036,.010],[BRZ,BRZ2],B,7,crease=60))
+    # шипы на плечах, как у ожившего Титана: крайние обломаны
+    for s in(-1,1):
+        for a,L,w in((-.30,.30,.085),(.06,.42,.10),(.42,.20,.085)):
+            b=V(s*1.20,1.24,.22+a);e=V(s*.42,1,.10);e=e/np.linalg.norm(e);T=[b-e*.10,b+e*L*.5+V(s*.03,0,0),b+e*L+V(s*-.01,.03,0)];o.append(horn_(T,[w*1.15,w*.8,.045 if L<.35 else .010],(0x4C5762,0x6C7883,0xA6B0B4),9,4))
     rng=np.random.default_rng(5);P_=[]
     for i in range(11): a=i*.60+rng.uniform(-.15,.15);x,z=np.cos(a)*(1.15+.55*rng.random()),.30+np.sin(a)*(.70+.2*rng.random());q=rng.uniform(.13,.24);P_+=[] if z<-.35 and abs(x)<1.0 else [hew((x,q*.32,z),(q,q*.66,q*.82),700+i,EU(rng.uniform(-14,14),i*53,rng.uniform(-14,14)),8,.035,(.78,.92))]
     o.append(stone(join(P_,.008),(-2.2,-.1,-1.2),(2.2,.6,1.6),.034,900,83,crease=34));return o

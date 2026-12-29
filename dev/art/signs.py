@@ -454,8 +454,6 @@ def star_discs(s):
 @icon
 def star_chain(s):
     s.part(s.path('M22 14 74 38 58 58 100 72 84 88 118 112 66 92 82 78 38 64 54 46z'),'sky','bev',r=5,spec=.4);orb_(s,20,22,17);orb_(s,62,62,17);orb_(s,104,104,18)
-GEMC=(0xFF3B30,0xFF8A1E,0xFFD020,0x3FCF4E,0x35C6FF,0x4468FF,0xB050FF)
-for _i,_c in enumerate(GEMC): I[f'gem_{_i}']=(lambda c:lambda s:crystal_(s,c))(_c)
 # ================= наборы лавки: те же вещи, но много =================
 def pack(f): I['pack_'+f.__name__.lstrip('_')]=f;f.size=224;f.ink=3.6;return f
 def pile(s,P,f=crystal_,**k):

@@ -27,12 +27,13 @@ def join(F,k=.02):
         for g in F[1:]: d=smin(d,g(p),k)
         return d
     return f
-def pebble(c,r,seed,rot=None,pw=2.6,cuts=7,wear=(.80,.94),k=.03):
-    """окатанный камень: сплюснутый шар с парой стёртых граней; pw больше — угловатее"""
+def pebble(c,r,seed,rot=None,pw=2.6,cuts=7,wear=(.80,.94),k=.03,taper=0,planes=()):
+    """окатанный камень: сплюснутый шар с парой стёртых граней; pw больше — угловатее, taper сужает кверху, planes ещё срезы (нормаль, сдвиг)"""
     c,r=V(*c),V(*r);Q=(rot if rot is not None else E(0,0,0)).as_matrix();rng=np.random.default_rng(seed);N=[]
     for _ in range(cuts): a=rng.uniform(0,2*np.pi);n=V(np.cos(a),rng.uniform(-.5,.5) if cuts==7 else rng.uniform(-.8,.95),np.sin(a));n/=np.linalg.norm(n);N.append((n,rng.uniform(*wear)*np.linalg.norm(n*r)))
+    for n,o in planes: n=V(*n);N.append((n/np.linalg.norm(n),o))
     def f(p):
-        q=(p-c)@Q;w=(np.abs(q/r)**pw).sum(1)**(1/pw);d=(w-1)*r.min()
+        q=(p-c)@Q;s_=1-taper*np.clip(q[:,1]/r[1]*.5+.5,-.5,1.5);q=np.c_[q[:,0]/s_,q[:,1],q[:,2]/s_] if taper else q;w=(np.abs(q/r)**pw).sum(1)**(1/pw);d=(w-1)*r.min()
         for n,o in N: d=smax(d,q@n-o,k)
         return d
     return f
@@ -53,9 +54,9 @@ def shades(col): c=hexc(col);h=lambda k,a=0:int(sum(int(np.clip(x*k+a,0,1)*255)<
 def body(r,fs,c,R_,col,bone,seed,tris,k=.012,cell=.02,**o):
     """несколько глыб одним телом: кулак, ступня, голова"""
     c=V(*c);R_=V(*(np.ones(3)*R_));return skin(r,join(fs,k) if len(fs)>1 else fs[0],c-R_,c+R_,cell,tris,shades(col) if isinstance(col,int) else col,bone,seed,**o)
-def plate(r,c,h,col,bone,seed,rot=None,tris=None,cuts=8,rd=.30,wear=(.80,.94),taper=0,planes=(),heat=0xFF6A1E,k=.10,**o):
-    """плита: скруглённый брус со сколами; rd и k в долях тонкой стороны"""
-    c,h=V(*c),V(*h);t=h.min();f=hew(c,h,seed,rot,cuts,rd*t,wear,taper,k*t,planes);Q=np.abs((rot if rot is not None else E(0,0,0)).as_matrix())@h;cell=np.clip(t*.24,.011,.030);tris=tris or int(np.clip(40+430*(h[0]*h[1]+h[1]*h[2]+h[0]*h[2])**.5,60,150))
+def plate(r,c,h,col,bone,seed,rot=None,tris=None,cuts=8,rd=.30,wear=(.80,.94),taper=0,planes=(),heat=0xFF6A1E,k=.10,pw=None,**o):
+    """плита: скруглённый брус со сколами; rd и k в долях тонкой стороны. pw — вместо бруса округлая глыба (pebble), чем меньше, тем круглее"""
+    c,h=V(*c),V(*h);t=h.min();f=pebble(c,h,seed,rot,pw,cuts,wear,k*t,taper,planes) if pw else hew(c,h,seed,rot,cuts,rd*t,wear,taper,k*t,planes);Q=np.abs((rot if rot is not None else E(0,0,0)).as_matrix())@h;Q=Q*(1+max(0,-taper)) if pw else Q;cell=np.clip(t*(.17 if pw else .24),.011,.030);tris=tris or int(np.clip(40+430*(h[0]*h[1]+h[1]*h[2]+h[0]*h[2])**.5,60,150))
     m=skin(r,f,c-Q-cell*2,c+Q+cell*2,cell,tris,shades(col),bone,seed,heat=heat,**o);m.f0=f;return m
 def seam(r,f,P,w,col,bone,em=.95,dark=0x1E1618,lift=.004):
     """щель или знак по камню: точки P кладутся на поверхность f, тёмный край, внутри жар; концы сходят на нет"""
