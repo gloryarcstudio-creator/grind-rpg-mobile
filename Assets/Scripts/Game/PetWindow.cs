@@ -119,9 +119,7 @@ namespace Ember.Game
                 faces[i] = Ui.Icn("pet_" + Content.Pets[i].Id, face, C, new Vector2(0, 3), 70);
                 levels[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-28, 17), new Vector2(40, 26), 20, Color.white, TextAnchor.MiddleRight);
                 locks[i] = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-15, 17), 30).gameObject;
-                var flag = Ui.Pic("circle", face, corner, new Vector2(12, -12), new Vector2(34, 34), Ui.Ink);
-                Ui.Icn("paw", flag.transform, C, Vector2.zero, 26);
-                flags[i] = flag.gameObject;
+                flags[i] = Ui.Icn("seal", face, corner, new Vector2(10, -10), 34).gameObject;
             }
 
             // Выбранный

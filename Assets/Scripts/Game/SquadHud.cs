@@ -16,7 +16,7 @@ namespace Ember.Game
         /// <summary>Место на поляне: область для пальца, подпись под тумбой и то, что висит над пустой.</summary>
         class Seat { public RectTransform Rect, Sign, Mark; public Image Plate, Rim, Icon, Hang; public Text Note, Plus; }
 
-        class Tile { public HeroDef Hero; public Image Rim, Face, Crown, Tick, Lock, Boss; public Text Copies; public Image[] Stars; public Button Cell; }
+        class Tile { public HeroDef Hero; public Image Rim, Face, Crown, Tick, Lock, Boss; public Text Copies; public Image[] Stars; public Button Cell; public GameObject Tag; public Glint Shine; }
 
         bool squadOpen;
         /// <summary>Чья карточка открыта.</summary>
@@ -203,10 +203,12 @@ namespace Ember.Game
                 Transform face = t.Cell.targetGraphic.transform;
                 t.Face = Ui.Icn("hero_" + h.Id, face, C, Vector2.zero, 111);
                 t.Stars = StarRow(face, new Vector2(0.5f, 0), new Vector2(0, 17), 17, 0);
-                Suited(Ui.Icn(Ui.TypeIcon(h.Type), Ui.Pic("circle", face, left, new Vector2(16, -16), new Vector2(33, 33), Ui.Ink).transform, C, Vector2.zero, 24), h.Type);
-                t.Copies = Ui.Label("", face, right, new Vector2(-40, -20), new Vector2(60, 26), 19, Color.white, TextAnchor.MiddleRight);
-                t.Crown = Ui.Icn("evolve", face, right, new Vector2(-15, -42), 28);
-                t.Tick = Ui.Icn("check", face, new Vector2(0, 0), new Vector2(17, 37), 32);
+                if ((int)h.Rarity >= Ui.Dear) t.Shine = Glint.On(t.Face, 9, 4, 0.72f);
+                Suited(Ui.Badge(Ui.TypeIcon(h.Type), face, left, new Vector2(14, -14), 38), h.Type);
+                t.Tag = Ui.Pic("panel", face, right, new Vector2(-27, -20), new Vector2(46, 26), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.78f), 3.6f).gameObject;
+                t.Copies = Ui.Label("", t.Tag.transform, C, new Vector2(0, 0), new Vector2(80, 26), 21, Color.white);
+                t.Crown = Ui.Icn("evolve", face, new Vector2(0.5f, 1), new Vector2(-2, -4), 32);
+                t.Tick = Ui.Icn("seal", face, new Vector2(1, 0), new Vector2(-6, 42), 34);
                 t.Lock = Ui.Icn("lock", face, new Vector2(0.5f, 0), new Vector2(h.Boss == null ? 0 : -16, 15), 26);
                 t.Boss = h.Boss == null ? null : Ui.Icn("boss_" + h.Boss, face, new Vector2(0.5f, 0), new Vector2(16, 17), 34);
             }
@@ -220,7 +222,12 @@ namespace Ember.Game
                     t.Face.color = have > 0 ? Color.white : Ui.Absent;
                     t.Tick.gameObject.SetActive(world.Team.Contains(t.Hero.Id));
                     t.Crown.gameObject.SetActive(world.Ascended(t.Hero));
-                    t.Copies.text = have > 0 ? "×" + have : "";
+                    t.Tag.SetActive(have > 0);
+                    t.Copies.text = "×" + have;
+                    var tag = (RectTransform)t.Tag.transform;
+                    tag.sizeDelta = new Vector2(Ui.Wide(t.Copies.text, 21) + 12, 26);
+                    tag.anchoredPosition = new Vector2(-5 - tag.sizeDelta.x * 0.5f, -20); // правый край таблички стоит на месте
+                    if (t.Shine != null) t.Shine.gameObject.SetActive(have > 0);
                     t.Lock.gameObject.SetActive(shut);
                     if (t.Boss != null) t.Boss.gameObject.SetActive(shut);
                     for (int s = 0; s < t.Stars.Length; s++) { t.Stars[s].gameObject.SetActive(!shut); Light(t.Stars[s], s < lit); }
@@ -257,8 +264,8 @@ namespace Ember.Game
             var fill = Ui.Pic("panel", bar, side, new Vector2(4, 0), new Vector2(0, 26), Ui.Ember, 3.8f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             var copies = Ui.Label("", bar, C, Vector2.zero, new Vector2(620, 32), 20, Color.white);
-            Image gift = Ui.Icn("star", card, corner, new Vector2(36, -133), 46);
-            var talent = Ui.Label("", card, corner, new Vector2(64 + 293, -133), new Vector2(586, 48), 19, Color.white, TextAnchor.MiddleLeft, false);
+            Image gift = Ui.Icn("star", card, corner, new Vector2(35, -133), 42);
+            var talent = Ui.Label("", card, corner, new Vector2(66 + 292, -133), new Vector2(584, 48), 19, Color.white, TextAnchor.MiddleLeft, false);
 
             // Кнопки: место в отряде, кто ведёт и окно героя
             var wide = Ui.Btn("join", box, top, new Vector2(-89, -459), new Vector2(490, 74), Ui.Green, Enlist);

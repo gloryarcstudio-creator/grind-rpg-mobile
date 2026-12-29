@@ -28,6 +28,7 @@ namespace Ember.Game
         readonly Text questTitle, questText, crystals, power, toastText, toastSub;
         readonly Image toastIcon, vignette, brim, fade, questIcon;
         readonly Button[] slots = new Button[Content.MaxSlots];
+        readonly GameObject[] slotTag = new GameObject[Content.MaxSlots];
         readonly Image[] slotFace = new Image[Content.MaxSlots], slotType = new Image[Content.MaxSlots];
         readonly Text[] slotLevel = new Text[Content.MaxSlots];
         readonly Button squadButton, shopButton, dailyButton;
@@ -117,8 +118,9 @@ namespace Ember.Game
                 slots[i] = Ui.Btn("slot " + i, safe, new Vector2(0, 0), new Vector2(46 + i * 83, 66), new Vector2(80, 80), Color.white, () => PressSlot(k), "cell_off", 1.5f);
                 Transform face = slots[i].targetGraphic.transform;
                 slotFace[i] = Ui.Icn("lock", face, C, Vector2.zero, 72);
-                slotType[i] = Ui.Icn("melee", Ui.Pic("circle", face, new Vector2(0, 1), new Vector2(10, -8), new Vector2(34, 34), Ui.Ink).transform, C, Vector2.zero, 25);
-                slotLevel[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-22, 14), new Vector2(70, 28), 20, Color.white);
+                slotType[i] = Ui.Badge("melee", face, new Vector2(0, 1), new Vector2(9, -7), 36);
+                slotTag[i] = Ui.Pic("panel", face, new Vector2(1, 0), new Vector2(-23, 15), new Vector2(42, 25), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.78f), 3.6f).gameObject;
+                slotLevel[i] = Ui.Label("", slotTag[i].transform, C, Vector2.zero, new Vector2(60, 25), 21, Color.white);
                 BuildCharge(i);
             }
             leadMark = Ui.Icn("lead", slots[0].targetGraphic.transform, new Vector2(0.5f, 1), new Vector2(0, 13), 40);
@@ -234,10 +236,11 @@ namespace Ember.Game
                 slotFace[i].rectTransform.sizeDelta = Vector2.one * (used ? 82 : 38);
                 slotFace[i].color = used ? Color.white : new Color(1, 1, 1, 0.6f);
                 slotType[i].transform.parent.gameObject.SetActive(used);
-                slotLevel[i].gameObject.SetActive(used);
+                slotTag[i].SetActive(used);
                 if (!used) continue;
                 slotType[i].sprite = Ui.Icon(Ui.TypeIcon(h.Type));
                 slotLevel[i].text = "×" + world.CopiesOf(h.Id);
+                ((RectTransform)slotTag[i].transform).sizeDelta = new Vector2(Ui.Wide(slotLevel[i].text, 21) + 11, 25);
             }
             bool many = world.Team.Count > 1; // пока герой один, выбирать ведущего не из кого
             leadRim.gameObject.SetActive(many);
@@ -311,6 +314,7 @@ namespace Ember.Game
         {
             flow.Tick(dt);
             Squash.Step(dt);
+            Glint.Step(dt);
             V2 goal;
             bool has = world.QuestPoint(out goal);
             if (!world.InTower) Map.Tick(dt, time, has, goal, Flag);

@@ -12,7 +12,7 @@ namespace Ember.Game
         /// <summary>Таким оттенком нарисован портрет того, кого ещё нет: видно, кто это, и видно, что он не с нами.</summary>
         public static readonly Color Absent = new Color(0.42f, 0.46f, 0.6f, 1);
         public static readonly Color Ink = MeshKit.Hex(0x15131D), Panel = MeshKit.Hex(0x2B2A3C), Card = MeshKit.Hex(0x3D3B54), Cream = MeshKit.Hex(0xFFF1D8),
-            Ember = MeshKit.Hex(0xFF8A2B), Gold = MeshKit.Hex(0xFFC247), Green = MeshKit.Hex(0x7BE36A), Leaf = MeshKit.Hex(0x62C46A), Red = MeshKit.Hex(0xE0443E), Blue = MeshKit.Hex(0x3E78C8), Grey = MeshKit.Hex(0x625F78);
+            Ember = MeshKit.Hex(0xFF8A2B), Gold = MeshKit.Hex(0xFFC247), Green = MeshKit.Hex(0x7BE36A), Leaf = MeshKit.Hex(0x62C46A), Go = MeshKit.Hex(0x45B04F), Red = MeshKit.Hex(0xE0443E), Blue = MeshKit.Hex(0x3E78C8), Grey = MeshKit.Hex(0x625F78);
 
         static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         static Font caps, plain;
@@ -23,7 +23,7 @@ namespace Ember.Game
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Resources.Load<Texture2D>("Icons/" + name);
-float edge = name == "window" ? 96 : name == "panel" || name == "button" ? 42 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
+            float edge = name == "window" ? 96 : name == "panel" || name == "button" || name == "trim" ? 42 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
             Vector4 border = new Vector4(edge, edge, edge, edge);
             s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
             sprites[name] = s;
@@ -163,6 +163,12 @@ float edge = name == "window" ? 96 : name == "panel" || name == "button" ? 42 : 
 
         public static Image Icn(string sprite, Transform parent, Vector2 anchor, Vector2 pos, float size) { return Pic(sprite, parent, anchor, pos, new Vector2(size, size), Color.white); }
 
+        /// <summary>Знак в бронзовом кружке на углу портрета: каким оружием бьёт герой. Возвращает сам знак.</summary>
+        public static Image Badge(string icon, Transform parent, Vector2 anchor, Vector2 pos, float size)
+        {
+            return Icn(icon, Icn("medal", parent, anchor, pos, size).transform, new Vector2(0.5f, 0.5f), new Vector2(0, size * 0.01f), size * 0.7f);
+        }
+
         /// <summary>Мельче надписей в игре нет: на обычном телефоне это чуть больше одиннадцати точек, как советуют для экранов в руке.</summary>
         public const int Least = 21;
         /// <summary>Портрет героя: hero_ — квадрат в раме по редкости, face_ — кружок для карты и мелких мест. Раму рисует art/faces.py, подкладка под портрет не нужна.</summary>
@@ -211,20 +217,63 @@ float edge = name == "window" ? 96 : name == "panel" || name == "button" ? 42 : 
             var b = lip.gameObject.AddComponent<Button>();
             b.targetGraphic = face;
             b.onClick.AddListener(click);
-            lip.gameObject.AddComponent<Squash>().Face = face.rectTransform;
+            var press = lip.gameObject.AddComponent<Squash>();
+            press.Face = face.rectTransform;
+            press.Main = sprite == "button" && size.y >= MainFrom && !name.StartsWith("tab ", System.StringComparison.Ordinal);
+            Dress(press, face, color);
+            int rank = System.Array.IndexOf(Cells, sprite) - 1;
+            if (rank >= Dear) press.Shine = Glint.On(face, 7, 4, 0.6f);
             return b;
+        }
+
+        /// <summary>С этой высоты кнопка может быть главной в окне. Ниже золотая кайма съела бы надпись.</summary>
+        const float MainFrom = 60;
+        /// <summary>С этой редкости по клеткам и портретам бежит блик: эпическая и выше.</summary>
+        public const int Dear = (int)Rarity.Epic;
+        static bool Calls(Color c) { return Same(c, Ember) || Same(c, Green) || Same(c, Leaf) || Same(c, Go); }
+        static bool Same(Color a, Color b) { return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.02f; }
+
+        /// <summary>Кнопка, которую стоит нажать (оранжевая или зелёная), носит золотую кайму, и по ней бежит блик. Серая и синяя её снимают.</summary>
+        static void Dress(Squash b, Image face, Color color)
+        {
+            bool call = b.Main && Calls(color);
+            if (b.Trim == null)
+            {
+                if (!call) return;
+                Vector2 size = face.rectTransform.sizeDelta;
+                float k = face.pixelsPerUnitMultiplier;
+                b.Shine = Glint.On(face, 9 / k, 21 / k, 0.85f);
+                b.Shine.transform.SetAsFirstSibling();
+                b.Trim = Pic("trim", face.transform, new Vector2(0.5f, 0.5f), Vector2.zero, size, Color.white, k).gameObject;
+                b.Trim.transform.SetAsFirstSibling();
+            }
+            if (b.Trim.activeSelf == call) return;
+            b.Trim.SetActive(call);
+            b.Shine.gameObject.SetActive(call);
         }
 
         static readonly string[] Cells = { "cell_off", "cell_0", "cell_1", "cell_2", "cell_3", "cell_4", "cell_5" };
         /// <summary>Клетка вещи или питомца в рамке своей редкости. rarity меньше нуля — пустая или закрытая. Рисует art/frames.py.</summary>
         public static string Cell(int rarity) { return Cells[rarity + 1]; }
         /// <summary>Кнопка, сделанная клеткой, меняет рамку.</summary>
-        public static void SetCell(Button b, int rarity) { b.GetComponent<Image>().sprite = b.targetGraphic.GetComponent<Image>().sprite = Icon(Cell(rarity)); }
+        public static void SetCell(Button b, int rarity)
+        {
+            b.GetComponent<Image>().sprite = b.targetGraphic.GetComponent<Image>().sprite = Icon(Cell(rarity));
+            var press = b.GetComponent<Squash>();
+            if (press.Shine == null)
+            {
+                if (rarity < Dear) return;
+                press.Shine = Glint.On(b.targetGraphic, 7, 4, 0.6f);
+                press.Shine.transform.SetAsFirstSibling();
+            }
+            press.Shine.gameObject.SetActive(rarity >= Dear);
+        }
 
         public static void SetFace(Button b, Color color)
         {
             b.GetComponent<Image>().color = MeshKit.Shade(color, 0.6f);
             b.targetGraphic.color = color;
+            Dress(b.GetComponent<Squash>(), (Image)b.targetGraphic, color);
         }
     }
 }

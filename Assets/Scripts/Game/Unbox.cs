@@ -167,7 +167,8 @@ namespace Ember.Game
             Ui.Icn("star", back.transform, C, Vector2.zero, 150).color = new Color(1, 1, 1, 0.55f);
             f.Back = back.gameObject;
 
-            Transform face = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f).transform;
+            var front = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f);
+            Transform face = front.transform;
             f.Face = face.gameObject;
             var sky = Ui.Pic("glow", face, top, new Vector2(0, -126), new Vector2(300, 260), Color.Lerp(main, Color.white, 0.25f));
             bool hero = Ui.Portrait(f.Icon);
@@ -193,6 +194,7 @@ namespace Ember.Game
                 Ui.Label(f.Tag, tag.transform, C, Vector2.zero, new Vector2(130, 40), 24, Color.white);
                 tag.rectTransform.localRotation = Quaternion.Euler(0, 0, -8);
             }
+            if ((int)f.Rarity >= Ui.Dear) Glint.On(front, 14, 6, 0.7f); // поверх всего: карточка блестит целиком
             f.Card.gameObject.SetActive(false);
         }
 

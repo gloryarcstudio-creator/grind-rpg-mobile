@@ -12,6 +12,10 @@ namespace Ember.Game
 
         /// <summary>Крышка кнопки: ездит она, подставка стоит.</summary>
         public RectTransform Face;
+        /// <summary>Может ли кнопка быть главной, её золотая кайма и блик: ими ведает Ui.Dress.</summary>
+        public bool Main;
+        public GameObject Trim;
+        public Glint Shine;
         Vector2 home;
         bool held, moving;
         float push, back;
@@ -26,7 +30,7 @@ namespace Ember.Game
             live.Add(this);
         }
 
-        public void OnPointerUp(PointerEventData e) { held = false; back = 0; }
+        public void OnPointerUp(PointerEventData e) { held = false; back = 0; if (Shine != null) Shine.Now(); }
 
         public static void Step(float dt)
         {

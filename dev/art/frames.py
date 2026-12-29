@@ -81,6 +81,25 @@ def cell(name,ramp,gem,inner,N=128,crest=0):
         e=np.minimum(d-.2,(20+crest*2-(u+v))/1.4142);q=np.where((u<40)&(v<40),e,-9.);h=1.9*sm(0,2.2,q)+.8*np.exp(-((q-3.4)/.9)**2);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(q+1.4)*aa(d));c,a=over(c,a,metal(h,'gold' if crest>1 else ramp,1.2,.8),aa(q)*aa(d))
         r=2.6+crest*.3;s=r-np.hypot(u-7.6,v-7.6);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(s+1.));c,a=over(c,a,np.broadcast_to(rgb(gem),c.shape),aa(s))
     save(name,c,a)
+def trim(name='trim',N=128):
+    """Золотая кайма главной кнопки. Лежит на кнопке ровно по её форме: сама кнопка краской, кайма картинкой. Край 42, как у кнопки"""
+    x,y=grid(N,N);d=box(x,y,N,N,30);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);A,B=2.6,11.2
+    sh=np.exp(-np.maximum(0,d-B)/3.4);c,a=over(c,a,np.zeros_like(c),.46*sh*aa(d-B+1)*np.clip(1.3-y/N,.25,1))                 # тень каймы на кнопку
+    H=rope(d,A,B,3.0)+rope(d,7.2,B-.6,1.1);c,a=over(c,a,metal(H,'gold',1.15,.75),aa(d-A)*aa(B-d));ed=np.broadcast_to(rgb(0x2A1206),c.shape);c,a=over(c,a,ed,aa(d)*aa(A+.4-d));c,a=over(c,a,ed,.85*aa(d-B+.7)*aa(B+.9-d))
+    X=np.minimum(x,N-x);Y=np.minimum(y,N-y);r=5.4-np.hypot(X-14.6,Y-14.6)                                                         # заклёпка в каждом углу
+    c,a=over(c,a,ed,aa(r+1.6));c,a=over(c,a,metal(np.sqrt(np.maximum(0,5.4**2-np.maximum(0,5.4-r)**2))*.9,'gold',1.,.8),aa(r));save(name,c,a)
+def sheen(name='sheen',N=128):
+    """Блик, который бежит по кнопке: косая светлая полоса и тонкая вслед за ней. Низ слева, верх справа"""
+    x,y=grid(N,N);u=x/N-(1-y/N)*.5;g=lambda c,w:np.exp(-((u-c)/w)**2);a=np.clip(.96*g(.19,.090)+.60*g(.41,.034),0,1)*sm(0,.05,x/N)*sm(1,.95,x/N);save(name,np.ones(x.shape+(3,)),a)
+def medal(name,ramp,face,N=96,tick=False):
+    """Кружок-медаль: знак оружия на портрете (medal) и «в отряде» (seal)"""
+    x,y=grid(N,N);R=N/2-3;d=R-np.hypot(x-N/2,y-N/2+1);c=np.zeros(x.shape+(3,));a=.55*np.exp(-np.maximum(0,-(R-np.hypot(x-N/2,y-N/2-1)))**2/5.)*aa(R+3-np.hypot(x-N/2,y-N/2-.6))
+    k=np.clip((y-3)/(2*R),0,1)[...,None];f=rgb(face[0])*(1-k)+rgb(face[1])*k;c,a=over(c,a,f,aa(d-6));c,a=over(c,a,np.zeros_like(c),.5*np.exp(-np.maximum(0,d-8.6)/3.2)*aa(d-8)*np.clip(1.4-1.2*k[...,0],0,1))
+    H=rope(d,1.6,9.2,2.6);c,a=over(c,a,metal(H,ramp,1.15,.7),aa(d)*aa(9.2-d));ed=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,ed,aa(d)*aa(1.9-d));c,a=over(c,a,ed,.9*aa(d-8.4)*aa(9.9-d))
+    if tick:
+        def seg(ax,ay,bx,by,w): px,py=x-ax,y-ay;ux,uy=bx-ax,by-ay;t=np.clip((px*ux+py*uy)/(ux*ux+uy*uy),0,1);return w-np.hypot(px-ux*t,py-uy*t)
+        q=np.maximum(seg(31,49,43,61,5.6),seg(43,61,66,34,5.6));c,a=over(c,a,np.broadcast_to(rgb(0x0E3A1A),c.shape),aa(q+2.6));c,a=over(c,a,np.clip(rgb(0xFFFFFF)-.16*np.clip((y-34)/30,0,1)[...,None]*np.array([1.2,.6,1.4]),0,1),aa(q))
+    save(name,c,a)
 RAMP['teal']=(0x061A1C,0x0F5258,0x1FA3A6,0x86EDE0,0xF0FFFC);RAMP['off']=(0x0C0B14,0x26253A,0x474560,0x6E6B8C,0xB8B4D0)
 def main():
     for n,r,g,i,k in(('off','off',0,(0x2E2C44,0x1A1926),0),('0','steel',0,(0x4F6E94,0x1C2538),0),('1','jade',0,(0x3E8A5C,0x12301F),0),('2','gold',0xFF8A2B,(0xB06A22,0x3A1C0C),1),('3','violet',0xC58AFF,(0x7A4CC8,0x231142),2),('4','rose',0xFFB0A0,(0xB83A40,0x3C0C16),2),('5','teal',0x9CFFF0,(0x1C8C92,0x06282C),3)): cell('cell_'+n,r,g,i,crest=k)
@@ -89,5 +108,5 @@ def main():
     plate('circle',64,63,3.6,4.4)
     window()
     for i,(r,g) in enumerate((('steel',0x8FB4D8),('jade',0x62E08A),('gold',0xFF8A2B),('violet',0xC58AFF),('rose',0xFFB0A0))): tile(f'tile_{i}',r,g,crest=(0,0,1,2,3)[i])
-    rule()
+    rule();trim();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
 if __name__=='__main__': main()
