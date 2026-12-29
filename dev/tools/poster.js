@@ -11,7 +11,7 @@ for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');el
 const b=JSON.parse(await g.p.evaluate(b=>game.ex.Where(b),c.boss));await g.dbg('go',b.x+(c.from||0),b.y-(c.near||4));await g.step(c.wait||150);
 for(let i=0;i<6;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');await g.step(4);}
 b.x+=c.dx||0;b.y+=c.dy||0;const f=v=>(+v).toFixed(3);const act=a=>stage(['actor',a.who,a.clip||'-',f(a.at||.4),f(b.x+a.x),f(b.y+a.y),f(a.face??180),f(a.size||1)].join(':'));
-const boss=await act({who:c.boss,x:0,y:0,...c.bossPose});let ids='';for(const h of c.heroes)ids+=await act(h);await stage('hide:pet');await stage('hide:rest:'+c.boss);
+const boss=await act({who:c.boss,x:0,y:0,...c.bossPose});let ids='';for(const h of c.heroes)ids+=await act(h);await stage('hide:pet');await stage('hide:ribbon');await stage('hide:rest:'+c.boss);
 const m=c.cam;await stage(['cam',m.yaw||0,m.pitch,m.dist,f(b.x+(m.x||0)),m.high,f(b.y+(m.y||0)),m.fov||40,c.land??land,m.clip||1].join(':'));
 const shot=async(n,mode,ids)=>{const d=await g.p.evaluate(([ids,mode])=>{game.ex.Draw();const w=game.world,{THREE,objs}=w.guts,at=getComputedStyle(document.getElementById('gl')),k=devicePixelRatio;w.gl.setSize(Math.round(parseFloat(at.width)*k),Math.round(parseFloat(at.height)*k),false);const mine=new Set();for(const i of ids.split(' '))if(i&&objs.get(+i))mine.add(objs.get(+i));const undo=[],bg=w.scene.background;
  if(mode==='back')for(const o of mine){const m=o.material;undo.push(()=>o.material=m);o.material=Object.assign(m.clone(),{colorWrite:false,depthWrite:false});} // бойцов нет, а тени от них на земле остались

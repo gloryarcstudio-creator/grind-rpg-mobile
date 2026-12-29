@@ -16,6 +16,8 @@ public static class Poster{
     if(a[0]=="actor"){var who=Find(g,w,a[1]);if(who==null)return "нет "+a[1];float to=N(a[3]);var at=new V2(N(a[4]),N(a[5]));double r=N(a[6])*Math.PI/180;var dir=new V2((float)Math.Sin(r),(float)Math.Cos(r));
       who.Cancel();who.Face(dir);foreach(var n in new[]{"blinkIn","blinkAge","yawnAge"})who.GetType().GetField(n,All).SetValue(who,99f);who.Go.SetActive(true);if(a[2]!="-")who.Act(a[2],to);for(float t=0;t<to;t+=1/60f)who.Tick(1/60f,at,dir,false,0,t,false);
       who.Go.transform.localScale=who.Go.transform.localScale*(a.Length>7?N(a[7]):1);var ids=new StringBuilder();Ids(who.Go.transform,ids);return ids.ToString();}
+    // Лента за клинком живёт отдельно от бойца и на картине лежит чужим осколком
+    if(a[0]=="hide"&&a[1]=="ribbon"){((GameObject)F(F(g,"fx"),"ribbonLook")).SetActive(false);return "";}
     if(a[0]=="hide"&&a[1]=="rest"){var all=(Actor[])F(g,"enemies");foreach(var e in w.Enemies)if(e.Def.Id!=a[2]&&all[e.Index]!=null)all[e.Index].Go.SetActive(false);return "";}
     if(a[0]=="hide"){var who=Find(g,w,a[1]);if(who!=null)who.Go.SetActive(false);return "";}
     // cam:поворот:наклон:дальность:x:высота:y:угол зрения:земля

@@ -36,7 +36,9 @@ def chief(H):
     red=0xA8302A;rd=0x7A201E;go=0xC9A24A;st=0x6E7382;s2=0x5E6270;le=0x5A3626;dk=0x3A3034;sk=0xC98F66
     f=Lean(H,False,1.08,1.08,belly=.014,ak=1.16,lk=1.06,baggy=.026,tuck=.43);T=f.T;f.trunk(red,y0=.90,fold=both(creases(.004,1.4,.4,1.12,.08,1.),creases(.003,1.2,2.,1.40,.05,1.)))
     # чешуйчатый нагрудник с чеканным краем
-    f.add(*[T.shell([1.06+.055*i,1.085+.055*i,1.128+.055*i],18,lambda u,t,i=i:st if i%2 else s2,off=lambda U,t,i=i:.014+.010*smooth(1.12+.055*i,1.06+.055*i,U)+.006*np.abs(np.cos(rad(t*7.8+90*i))),t0=-104,t1=104,rim=.008,crease=18) for i in range(5)],T.band(1.352,.022,.026,go,16,-106,106),*[T.strap([(1.36,s_*44),(1.42,s_*50),(1.455,s_*72)],.034,.018,le,edge=go) for s_ in(-1,1)])
+    f.add(T.shell(np.r_[1.035,1.10,1.18,1.26,1.33,1.36],18,0x4A4E5C,lambda U,t:.012+.006*smooth(1.10,1.035,U),lit(1.03,1.34,.80,1.05),t0=-106,t1=106,rim=.010,crease=60))
+    import tailor;f.add(*tailor.scales(T,[(1.085+.036*i,[(k-(3 if i%2 else 3.5))*16.5+180*(q>0)*0 for q in(0,) for k in range(7 if i%2 else 8)]) for i in range(7)],.036,.0275,(0x8A92A4,0x747C8E,0x9AA2B2,0x7E8698),off=.026,lift=.013))
+    f.add(T.band(1.046,.020,.030,go,18,-106,106),T.band(1.352,.022,.026,go,16,-106,106),*[T.strap([(1.36,s_*44),(1.42,s_*50),(1.455,s_*72)],.034,.018,le,edge=go) for s_ in(-1,1)])
     f.add(hem(T,.60,1.03,18,red,go,20,340,.018,.110,9,.3,.011,4,torn(9,.05),legs=f.L));tassets(f,.80,1.0,s2,go,.050,((18,60),(66,112)),2)
     f.belt(1.025,.056,0x2E2426,go,off=.036,buckle=(.040,.034),studs=0);f.sleeve(lambda u,t:red if u<.335 else sk,k=8,fold=creases(.005,1.1,.5,.27,.06,1.));f.both(lambda sd,q:[f.A[sd].band(.322,.032,.013,go,9)])
     f.bracer(.395,.560,s2,go,.013,flare=.012,bump=.004,studs=go);f.hands(0x3A2A26,glove=True)
@@ -78,7 +80,8 @@ def frostlord(H):
     nv=0x2A4270;n2=0x1B2C4E;st=0x6E94BE;s2=0x466A96;ic=0x9FE8FF;le=0x26365C;sk=0x5C8AB8
     f=Lean(H,False,1.10,1.10,ak=1.16,lk=1.08,cuff=.012);T=f.T;f.trunk(nv,y0=.90)
     # латы из чёрного льда: грани, кант, пластины по животу
-    f.add(T.shell(np.r_[1.14,1.20,1.27,1.34,1.40],16,lambda u,t:st if (t+11.25)%45<22.5 else s2,off=lambda U,t:.018+.012*np.maximum(0,np.cos(rad(t)))**3+.006*smooth(1.20,1.14,U),shade=lit(1.12,1.38,.86,1.12),rim=.012,crease=20),T.band(1.398,.020,.024,ic,14),*[T.shell([1.015+.050*i,1.045+.050*i,1.082+.050*i],14,s2 if i%2 else st,off=lambda U,t,i=i:.012+.012*smooth(1.07+.05*i,1.015+.05*i,U),rim=.009,crease=24) for i in range(3)])
+    cuirass(f,1.135,1.398,st,ic,.022,.018,1.17,.020)
+    f.add(T.band(1.398,.020,.024,ic,14),*[T.shell([1.015+.050*i,1.045+.050*i,1.082+.050*i],14,s2 if i%2 else st,off=lambda U,t,i=i:.012+.012*smooth(1.07+.05*i,1.015+.05*i,U),rim=.009,crease=60) for i in range(3)])
     f.belt(1.010,.054,le,ic,off=.036,studs=0);f.sleeve(nv,k=6);f.both(lambda sd,q:[f.A[sd].shell([.20,.245,.295],8,st,lambda U,t:.014+.010*smooth(.24,.295,U),rim=.010,crease=24)])
     f.bracer(.395,.560,st,ic,.014,flare=.016,bump=.005);f.hands(s2,glove=True,plate=(st,ic))
     f.legs(n2,k=6,n=7);f.both(lambda sd,q:[f.L[sd].shell([.46,.50,.545,.59],7,st,lambda U,t:.014+.030*np.exp(-((U-.54)/.024)**2)*np.maximum(0,np.cos(rad(t))),t0=-100,t1=100,rim=.011,crease=24)]);f.boots(s2,0x16223E,.43,0xDCE8F4,.07,straps=2,strapc=le,buckle=ic,toe=st,point=.4);return f.done()

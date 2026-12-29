@@ -112,6 +112,23 @@ def robe(rig,col,trim,lace,top=1.03,bot=.3,r0=.155,r1=.3,front=0,seed=2,zc=0.0,d
     if nn@(c.mean(0)*[1,0,1])<0: f=f[:,::-1];cc=[q[::-1] for q in cc]
     v=np.vstack([v,v*[.94,1,.94]]);F=np.vstack([f,f[:,::-1]+A]);C=np.vstack([np.array(fc),np.tile(I,(len(f),1))]);cc=np.concatenate([np.array(cc),np.tile(I,(len(f),3,1))])
     return M(v,F,C,sway_(rig,v,top,bot),None,60,None,cc)
+def tatters(rig,col,trim,inner,top=1.02,bot=.60,r0=.128,r1=.215,seed=31,jag=.12,dz=.84,k=8,zc=0.,rows=6,edge=.022,strips=11,fade=None):
+    """истлевший подол: складки, край висит языками разной длины, по самому краю выцветшая бахрома или кайма trim. fade — цвет, в который ткань выгорает книзу"""
+    rng=np.random.default_rng(seed);n=strips*4;a=np.arange(n)*2*np.pi/n;pk=rng.uniform(.25,1.,strips);x=np.arange(n)/4;i0=x.astype(int);t=x-i0;tri=1-np.abs(2*t-1);dp=pk[i0]*tri**.85+.10*rng.random(n)-.30        # язык: корень на стыках, острие посередине
+    ph=rng.uniform(0,6.3,3);pl=.60*np.cos(k*a+ph[0])+.40*np.cos((k*1.7//1)*a+ph[1]);us=np.r_[np.linspace(0,.72,rows-2),.88,1.];G=[];K=[];C0,T0=hexc(col),hexc(trim);F0=hexc(fade) if fade is not None else C0*.80+.06
+    for u in us:
+        q=(r0+(r1-r0)*u**.85)*(1+(.015+.075*u)*pl);y=top+(bot-top)*u-jag*np.clip((u-.45)/.55,0,1)**1.3*dp;G.append(np.c_[np.cos(a)*q,y,np.sin(a)*q*dz+zc]);w=np.clip((u-.35)/.65,0,1);s=(.66+.42*min(1,u*2.4))*(1+(.08+.24*u)*pl);K.append(np.clip((C0*(1-.55*w)+F0*.55*w)[None]*s[:,None],0,1))
+    e=G[-1]-np.array([0,edge,0])*(.6+.8*rng.random(n))[:,None];G.append(e);K.append(np.clip(T0[None]*(.86+.22*pl)[:,None],0,1));G=np.array(G);K=np.array(K);R=len(G)
+    v=G.reshape(-1,3);c=K.reshape(-1,3);f=[]
+    for i in range(R-1):
+        for j in range(n): p=i*n+j;q=i*n+(j+1)%n;f+=[[p,p+n,q+n],[p,q+n,q]] if (j//2)%2 else [[p,p+n,q],[q,p+n,q+n]]
+    f=np.array(f);z=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+    if (z*(v[f].mean(1)*[1,0,1])).sum()<0: f=f[:,::-1];z=-z
+    nn=np.zeros_like(v)
+    for j in range(3): np.add.at(nn,f[:,j],z)
+    nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-12;cc=c[f];last=np.repeat(np.arange(R-1),2*n)==R-2;cc[last]=cc[last]*.45+T0*.55*np.ones(3)      # граница каймы резкая
+    A=len(v);I=hexc(inner);vi=v-nn*.006;V2=np.vstack([v,vi]);F=np.vstack([f,f[:,::-1]+A]);ci=np.clip(I*(.8+.5*np.clip((top-vi[f[:,::-1]][...,1:2])/(top-bot),0,1)),0,1);N=np.concatenate([nn[f],-nn[f[:,::-1]]]);C=np.concatenate([cc,ci])
+    return M(V2,F,C.mean(1),sway_(rig,V2,top,bot),None,80,N,C)
 def sway_(rig,v,top,bot):
     u=np.clip((top-v[:,1])/(top-bot),0,1);side=1/(1+np.exp(-v[:,0]*16));w=np.zeros((len(v),len(rig.names)));k1=np.clip(u*1.6,0,.88);w[:,0]=1-k1;low=np.clip((u-.55)*1.1,0,.5)
     for s,x in(('.L',side),('.R',1-side)): w[:,rig.i('UpperLeg'+s)]+=k1*x*(1-low);w[:,rig.i('LowerLeg'+s)]+=k1*x*low

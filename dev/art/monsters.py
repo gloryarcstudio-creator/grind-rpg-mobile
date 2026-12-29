@@ -1,4 +1,4 @@
-from maw import hinge,orb,fangs,gape,gaze
+from maw import hinge,orb,fangs,gape,gaze;import polish as PL
 from fiend import *
 from make_heroes import *
 import make_heroes as MH
@@ -29,7 +29,10 @@ def rock(r,c,h,col,b,seed=1,rot=None,j=.16,em=0,sub=1,bev=.72):
     rng=np.random.default_rng(seed);t=trimesh.creation.icosphere(subdivisions=sub);v=t.vertices.copy();v=np.sign(v)*np.abs(v)**bev;v/=np.abs(v).max();v*=1+(rng.random((len(v),1))-.5)*2*j;v=trimesh.convex.convex_hull(v);F=v.faces;v=v.vertices*np.array(h)
     if rot is not None: v=rot.apply(v)
     m=solid(r,v+np.array(c),F,col,b,em,12);m.fc=np.clip(m.fc*(1+(rng.random((len(F),1))-.5)*.22),0,1);return m
-def hsave(n,r,m,height,st=.55,spr={}): return n,write_model(f'{OUT}/{n}.bytes',r,relief(m),'human',height,spr,st,rootscale=r.rs)
+def hsave(n,r,m,height,st=.55,spr={}):
+    m=relief(m)
+    if n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
+    return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
 def imphead(r,base,ember=0xFF7A2A,horn=0x2A2326,c=(0,1.66,.02),k=1.):
     """рогатая голова беса: лицо из fiend.py, рога с раскалёнными концами, шипы по темени"""
     c=np.array(c);e=lambda x,y,z:c+V(x,y,z)*k;o=grim(r,c,k,base,tuple_mix(base,.62),tuple_mix(base,1.14),ember,fire=.9)
@@ -75,7 +78,8 @@ def spirit(H,S):
     for bn,p in dict(Cape1=(0,.86,-.02),Cape2=(0,.62,-.06),Cape3=(0,.32,-.16)).items(): i=r.i(bn);r.pos[i]=V(*p);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
     sp={'Cape1':((0,-.24,-.04),(40,6,.5,35)),'Cape2':((0,-.3,-.1),(24,5,.6,45)),'Cape3':((0,-.3,-.06),(16,4,.6,55))};return r,M.join(o),2.0,sp
 def golem(H,S):
-    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));g1=0x7E5C44;g2=0x5A4032;g3=0x9C7454;L=0xFFA63A;o=[];p=lambda n:r.pos[r.i(n)];import giants as G_;by={};face={};tooth=[]
+    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));g1=0x7E5C44;g2=0x5A4032;g3=0x9C7454;L=0xFFA63A;o=[];p=lambda n:r.pos[r.i(n)];from dress import robe
+    import giants as G_;by={};face={};tooth=[]
     def rc(c,h,col,b,sd,rot=None,**k):
         big=not k.get('em') and b not in('Head','Maw');
         if b in('Head','Maw') and not k.get('em'): (tooth if col==0xCFC4B4 else face.setdefault(b,[])).append((c,h,sd,rot));return
@@ -167,7 +171,7 @@ def frost(H,S):
         for k in range(4): o.append(crystal(r,a+V(s*(.0+.075*k),.18-.025*k,-.08+.05*(k%2)),V(s*(.25+.28*k),1,-.25),.52-.09*k,.07,ic,'Shoulder'+sd,5,em=.6,mid=.25))
         w=p('Wrist'+sd);e=p('LowerArm'+sd);o.append(rod(r,[e+V(s*.06,0,0),e+V(s*.14,0,0),w-V(s*.02,0,0)],[.10,.125,.10],st,'LowerArm'+sd,8));o.append(crystal(r,e+V(s*.12,.06,0),V(-s*.5,1,0),.24,.045,ic,'LowerArm'+sd,5,em=.6));o+=G_.cuff(r,e+V(s*.055,0,0),V(-s,0,0),.105,'LowerArm'+sd,7+s)+G_.cuff(r,w-V(s*.035,0,0),V(s,0,0),.108,'LowerArm'+sd,17+s)
         for u in(.35,.68): q=e+(w-e)*u;o.append(rod(r,[q-V(s*.020,0,0),q+V(s*.020,0,0)],[.127,.127],0x9FD6F2,'LowerArm'+sd,8,em=.12))
-    sk=skirt(H,nv,ic,top=1.06,bot=.16,r0=.18,r1=.33,seed=9,inner=0x101B30,dz=.88,front=.25);cp=cape(H,0x1B2F57,0x9FD6F2,0x0F1B33,bot=.06,w0=.21,w1=.44,jag=.16,seed=12,rows=11,z1=-.34,sign='snow',sc=(0xDFF6FF,0x9FD6F2),sy=.36,sk=.175);o+=[reshape(H,r,sk),reshape(H,r,cp)]
+    sk=robe(H,0x28416E,ic,(0xDFF6FF,0x5FA4DC),top=1.06,bot=.16,r0=.18,r1=.335,seed=9,inner=0x101B30,dz=.88,front=.25,k=9,teeth=22);cp=cape(H,0x1B2F57,0x9FD6F2,0x0F1B33,bot=.06,w0=.21,w1=.44,jag=.16,seed=12,rows=11,z1=-.34,sign='snow',sc=(0xDFF6FF,0x9FD6F2),sy=.36,sk=.175);o+=[reshape(H,r,sk),reshape(H,r,cp)]
     fur=sculpt(r,[ell(p('Chest')+V(.27*np.cos(q),.16+.03*np.sin(q*4),-.03+.21*np.sin(q)),(.12,.10,.11),0xEAF2FA if i%2 else 0xC6D8E8,'Chest',k=.05) for i,q in enumerate(np.linspace(0,2*np.pi,14)[:-1])],.036,520,noise=.014,nf=16);from dress import ruff;o.append(ruff(r,fur,.13,.30,.36,COOL,seed=6))
     c=p('Chest');o+=G_.breast(r,c,ic,b);o+=[reshape(H,r,q) for q in G_.tabard(H,sk,1.0,.36,.080,.125,0x3A5F9C,0x9FD6F2,0xDFF6FF)]
     import smithy as FG;g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.5;q,z,x,bn=FG.frame(r,'.R',hand,g)

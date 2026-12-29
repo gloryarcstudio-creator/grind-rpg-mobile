@@ -3,6 +3,7 @@
 import os,sys
 from concurrent.futures import ProcessPoolExecutor
 from bandits import *
+from dress import robe
 import brawn,hats,backs,smithy as FG
 from fire import EU,SDS,COAL,SOOT,ASH,LAVA,HOT,SUN
 from titan import flame
@@ -33,7 +34,7 @@ def zealot(H,Sr):
     hd=drop(hd,CR2);cw=hood(H,CR2,tuple_mix(CR2,.86),BRONZE,0x1A0E10)      # остроконечный капюшон со складками
     import hoods;cw=flatl([cw,hoods.candles(H,cw)])
     c=H.pos[H.i('Head')]+V(0,.100,.004);mask=ironmask(H,c)+eyeslits(H,c)
-    rb=skirt(H,BLK2,CR,top=1.03,bot=.34,r0=.160,r1=.285,n=16,rows=6,seed=21,dz=.86,inner=0x1E1618,front=.06)
+    rb=robe(H,BLK2,CR,(BRONZE,0xE86A2A),top=1.03,bot=.34,r0=.160,r1=.285,seed=21,dz=.86,inner=0x1E1618,front=.06,k=9,teeth=20)
     hem=[flame(H,(np.cos(q)*.268,.345,np.sin(q)*.235),(np.cos(q)*.4,1,np.sin(q)*.4),.105+.03*(i%2),.020,'Body',(LAVA,HOT,SUN),(np.cos(q),0,np.sin(q)),-.1) for i,q in enumerate(np.arange(9)*2*np.pi/9+.2)]
     for m in hem: m.w[:]=0;x=m.v[:,0];u=np.clip((x+.10)/.20,0,1);m.w[:,H.i('LowerLeg.L')]=u*.5;m.w[:,H.i('LowerLeg.R')]=(1-u)*.5;m.w[:,H.i('Body')]=.5
     mant=cape(H,CR2,BRONZE,0x3E1412,top=1.47,bot=1.02,w0=.17,w1=.27,jag=.12,wrap=.12,z1=-.20,rows=5,seed=19)
