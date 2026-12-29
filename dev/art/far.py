@@ -1,4 +1,4 @@
-"""Дали за хозяевами земель: шесть широких картин, которые стоят у горизонта, когда камера опускается к земле (Vista.cs).
+"""Дали за хозяевами земель: семь широких картин, которые стоят у горизонта, когда камера опускается к земле (Vista.cs).
 Горы, дюны и вулкан это настоящий рельеф с оврагами, замок, пирамиды и уступы карьера собраны из блоков, деревья взяты из игры.
 Всё снимается far.js с мягким светом, потом здесь ложится дымка и вырезается небо.
   py/bin/python far.py build ПАПКА [0 1 …]   собрать рельеф
@@ -65,10 +65,10 @@ class Scene:
     def disc(s,c,r,n=12,ph=0.,sq=1.): a=np.arange(n)*2*np.pi/n+ph;return np.c_[np.cos(a)*r+c[0],np.full(n,c[1]),np.sin(a)*r*sq+c[2]]
     def box(s,c,h,col,yaw=0.,jit=.05,top=None):
         c=np.asarray(c,float);x,y,z=h;q=np.array([[-x,-z],[-x,z],[x,z],[x,-z]])[::-1];k,n=np.cos(yaw),np.sin(yaw);q=q@np.array([[k,-n],[n,k]]);f=lambda v:np.c_[q[:,0]+c[0],np.full(4,c[1]+v),q[:,1]+c[2]];s.ring([f(-y),f(y)],[col,top if top is not None else col],jit=jit)
-    def save(s,dir,n,**o):
+    def save(s,where,n,**o):
         P=np.concatenate(s.T).astype('<f4');N=np.concatenate(s.N).astype('<f4');K=(np.clip(np.concatenate(s.K),0,1)*255).astype(np.uint8);C=(np.concatenate(s.C)*255+.5).astype(np.uint8)
-        with open(f'{dir}/{n}.bin','wb') as f: f.write(struct.pack('<I',len(P)));f.write(P.tobytes());f.write(N.tobytes());f.write(C.tobytes());f.write(K.tobytes())
-        k=.5 if os.environ.get('SMALL') else 2;json.dump(dict(dict(w=int(2048*k),h=int(512*k),low=LOW,top=TOP,eye=s.eye,half=62,mid=-40,dir=[-.72,.62,.42]),**o),open(f'{dir}/{n}.json','w'));return len(P)
+        with open(f'{where}/{n}.bin','wb') as f: f.write(struct.pack('<I',len(P)));f.write(P.tobytes());f.write(N.tobytes());f.write(C.tobytes());f.write(K.tobytes())
+        k=.5 if os.environ.get('SMALL') else 2;json.dump(dict(dict(w=int(2048*k),h=int(512*k),low=LOW,top=TOP,eye=s.eye,half=62,mid=-40,dir=[-.72,.62,.42]),**o),open(f'{where}/{n}.json','w'));return len(P)
 MODELS={};LEAFY=('palm','tree','pine','snowpine','yew') # у листвы в прозрачности записано качание, а не свет
 def env(n):
     if n not in MODELS:
@@ -160,7 +160,7 @@ def volcano():
         z=r.uniform(-34,8);sx=r.uniform(-15,15);x=s.at(sx,z);y=float(s.H(np.array([x]),np.array([z]))[0]);h=r.uniform(1.2,3.4);w=h*r.uniform(.16,.26);le=r.uniform(-.25,.25)*h
         q=[s.disc((x+le*t*t,y-.4+h*t,z),w*(1-t)**.8+.02,6,r.uniform(0,1)) for t in(0,.3,.6,.85,1)];s.ring(q,[hexc(0x4A3040)*k for k in(.8,.9,1.,1.15)],jit=.16)
     scatter(s,26,['charred0','charred1'],10,-30,.7,1.15,lambda x,y,z,ny:ny>.75);return s,dict(rock=(.55,.6,.55,.5),kin=(.0,0,1.2),cut=(.97,.70))
-def tower(s,x,y,z,r,h,col,roof,win,n=36,crown=True,k=1.7):
+def tower(s,x,y,z,r,h,col,roof,win,n=36,crown=True,k=1.7,lamp=0xA8FF72):
     rng=s.rng;f=lambda v,q:s.disc((x,y+v,z),q,n,.2);m=max(9,int(h/(r*.26)));R=lambda t:r*(1.10-.10*t+.10*(1-t)**8)
     s.ring([f(-2,R(0)*1.02)]+[f(h*i/m,R(i/m)) for i in range(m+1)],[col*(.80+.24*i/m) for i in range(m+1)],jit=.085)
     s.ring([f(h-.30*r,r*1.01),f(h-.02*r,r*1.16),f(h+r*.10,r*1.28),f(h+r*.62,r*1.28)],[col*.70,col*.85,col*1.08],jit=.06)
@@ -174,7 +174,7 @@ def tower(s,x,y,z,r,h,col,roof,win,n=36,crown=True,k=1.7):
         s.ring(L,c,jit=.13);s.ring([f(h+r*(.52+k*1.40),.02*r),f(h+r*(.60+k*1.45),.07*r),f(h+r*(.68+k*1.45),.07*r),f(h+r*(.95+k*1.45),.005)],hexc(0xD8B45A),jit=.05)
     for v,a in win:
         d=np.array([np.sin(a),0,np.cos(a)]);t=np.array([np.cos(a),0,-np.sin(a)]);p=np.array([x,y+h*v,z])+d*R(v)*1.02;w,q=r*.15,r*.32;E=lambda w_,q_:[-t*w_-[0,q_,0]]+[t*np.cos(b)*w_+np.array([0,q_*.45+np.sin(b)*q_*.75,0]) for b in np.linspace(0,np.pi,9)[::-1]][::-1][::1]
-        for q_,w_,c,e,o in((q*1.32,w*1.6,col*.55,0.,.03),(q,w,hexc(0xA8FF72),1.,.07)):
+        for q_,w_,c,e,o in((q*1.32,w*1.6,col*.55,0.,.03),(q,w,hexc(lamp),1.,.07)):
             u=np.array([p+d*o*r+t*w_-[0,q_,0]]+[p+d*o*r+t*np.cos(b)*w_+[0,q_*.40+np.sin(b)*q_*.8,0] for b in np.linspace(0,np.pi,9)]+[p+d*o*r-t*w_-[0,q_,0]]);m_=u.mean(0);s.tris(np.stack([np.broadcast_to(m_,u.shape),u,np.roll(u,-1,0)],1),c,e,np.broadcast_to(d,(len(u),3,3)))
         for g in(-1,1): s.box(p+d*r*.09+t*w*.36*g-[0,q*.1,0],(r*.012,q*.95,r*.012),col*.35,a,0)
 def wallto(s,a,b,h,col,th=.35):
@@ -233,10 +233,31 @@ def beyond():
             for q in(1.,.62,.7): e=d+r.uniform(-.45,.45,3)*(q<1);shard(s,c+d*k*.80+r.uniform(-.06,.06,3)*w,e,w*.135*q)
     for i,(sx,sy,z,k,top) in enumerate(((-1.9,3.5,-40,1.15,[('deadtree0',.1,.1,.30),('grave0',-.45,.4,.34)]),(2.2,4.3,-52,1.,[('ruin0',0,.1,.17)]),(.6,2.7,-60,.8,[('deadtree1',0,.1,.28)]),(-9.4,4.5,-60,1.15,[('chapel0',-.05,-.1,.15),('deadtree2',.55,.3,.2)]),(9.9,4.4,-60,.95,[('deadtree1',-.2,.1,.32)]),(-4.6,4.7,-66,.8,[]))): isle(s,s.at(sx,z),s.high(sy,z),z,s.at(k,z)*.62,K,i+40,top)
     return s,dict(rock=(.5,.8,.5,.4),kin=(.3,.2,1.),cut=(.93,.6))
-LANDS={0:quarry,1:snowpass,2:sands,3:volcano,4:yard,5:beyond}
+def vale():
+    """Долина отряда на закате: еловые холмы, река с блеском неба, деревня с огнями, сторожевая башня и снежные вершины вдали"""
+    s=Scene(3.,17);L=[spot(s,5.4,-96,5.5,6.6,1.1),spot(s,1.6,-112,3.6,5.0,1.2),spot(s,-6.4,-104,5.2,7.0,1.15),spot(s,12.8,-88,4.6,6.2),spot(s,-13.6,-92,4.6,6.2),spot(s,-1.4,-118,2.8,4.6,1.3)]
+    M=[(s.at(-9.5,-44),-44,s.high(1.55,-44),17.,1.5),(s.at(9.6,-40),-40,s.high(1.75,-40),16.,1.4),(s.at(-13,-20),-20,s.high(1.5,-20),13.,1.2),(s.at(13.6,-16),-16,s.high(1.3,-16),12.,1.2),(s.at(4.4,-62),-62,s.high(1.0,-62),13.,1.5),(s.at(-3.6,-66),-66,s.high(.95,-66),12.,1.5)]
+    way=lambda z:s.at(1.1,z)*0+3.4*np.sin(z*.085+.7)+1.9*np.sin(z*.041-.4)+np.clip(-z-40,0,60)*.10-1.0
+    def H(x,z):
+        h=peaks(x,z,L,43,.46,2.5);m=np.zeros(x.shape)
+        for cx,cz,q,w,e in M: r=np.hypot((x-cx)/(w*e),(z-cz)/w);m=np.maximum(m,(q+1.2)*np.exp(-r*r*1.9))
+        d=np.abs(x-way(z));bank=smooth(1.0,7.5,d);return np.maximum(h,m*bank-1.2+(1.1*fbm(x*.10,z*.10,8,4)+.35)*bank)-.55*(1-smooth(.8,2.4,d))
+    grass,gold,deep=hexc(0x6E8A3C),hexc(0xC2A046),hexc(0x35582F);rock,dark,snow,blue=hexc(0x7F7AA0),hexc(0x4B4676),hexc(0xFFF1E4),hexc(0xC2B8E2);sky,shine=hexc(0xF6C79A),hexc(0xFFF0CC)
+    def C(x,y,z,ny):
+        n=fbm(x*.35,z*.35,21,4);far=smooth(-70,-80,z)*smooth(1.0,4.0,y);g=mix(mix(grass,gold,smooth(-.1,.4,fbm(x*.15,z*.15,51,3))),deep,smooth(.1,.5,n));t=smooth(.50,.70,ny+n*.2+smooth(6,18,y)*.10-.10);r=mix(mix(rock,dark,smooth(-.3,.35,n)),mix(snow,blue,smooth(.0,.5,fbm(x*.16,z*.16,31,3))*.7),t)
+        c=mix(g,r,far);d=np.abs(x-way(z))+fbm(x*.5,z*.5,61,3)*.5;w=smooth(1.75,1.35,d)*(1-far)*smooth(-86,-70,z);glint=smooth(.10,.42,fbm(x*.7,z*2.6,71,3));c=mix(c,hexc(0xB9A070),smooth(2.5,1.8,d)*(1-w)*.75*(1-far));c=mix(c,mix(sky,shine,glint),w);return c,w*.62
+    s.land(H,C,nx=440,nz=800);off=lambda x,z,k:abs(x-float(way(np.array(z))))>k;town=[(-6.5,-33),(-5.0,-37),(-7.6,-36),(-3.9,-42),(-5.9,-41),(-2.9,-52)]
+    clear=lambda x,z:all(np.hypot(x-s.at(a,b),z-b)>2.4 for a,b in town)
+    def leaf(r): k=r.uniform(.8,1.1);return np.array([[1.,1.,1.],[1.05,.98,.80],[.86,.98,1.02]][r.integers(3)])*k
+    def wood(n,names,z0,z1,k0,k1,lim=-.18): scatter(s,n,names,z0,z1,k0,k1,lambda x,y,z,ny:ny>.62 and y<9.5 and off(x,z,2.9) and clear(x,z) and noise(np.array([x*.12]),np.array([z*.12]),5)[0]>lim,15,leaf)
+    wood(980,['pine0','pine1'],6,-72,.44,.78);wood(90,['tree0','tree1','tree2','tree3'],8,-34,.42,.66,-.4)
+    for i,(sx,z) in enumerate(town): s.model('house0',s.at(sx,z),z,.56,(.5,-.4,.9,.2,-.7,.4)[i])
+    x,z=s.at(8.3,-36),-36.;y=float(H(np.array([x]),np.array([z]))[0]);tower(s,x,y-.6,z,.80,4.3,hexc(0xA89AA6),hexc(0xA5452E),((.80,.1),(.50,-.35)),k=1.9,lamp=0xFFC45A)
+    return s,dict(rock=(.42,.55,.5,.35),kin=(0,0,1.25),cut=(.84,.56),dir=[-.80,.46,.38])
+LANDS={0:quarry,1:snowpass,2:sands,3:volcano,4:yard,5:beyond,6:vale}
 # воздух у горизонта, сколько дымки вдали и у ног, как в Vista.cs
-AIR={0:0xE8DDBE,1:0xDDEBF4,2:0xF5E4B8,3:0x9A5A48,4:0xAA9CB8,5:0x6C5C92}
-MIST={0:120,1:130,2:170,3:115,4:80,5:85}
+AIR={0:0xE8DDBE,1:0xDDEBF4,2:0xF5E4B8,3:0x9A5A48,4:0xAA9CB8,5:0x6C5C92,6:0xE6AE94}
+MIST={0:120,1:130,2:170,3:115,4:80,5:85,6:112}
 def tone(c,sat=1.12,punch=.35): g=c@[.3,.59,.11];c=np.clip(g[...,None]+(c-g[...,None])*sat,0,1.4);c=np.where(c<.7,c,.7+.3*(1-np.exp(-np.maximum(c-.7,0)/.3)));return c+punch*(c*c*(3-2*c)-c)
 def compose(dir,n):
     im=np.asarray(Image.open(f'{dir}/{n}.png').convert('RGB')).astype(np.float32);h=im.shape[0]//3;w=im.shape[1];o=json.load(open(f'{dir}/{n}.json'));c,d,g=im[:h]/255.,im[h:2*h],im[2*h:]/255.

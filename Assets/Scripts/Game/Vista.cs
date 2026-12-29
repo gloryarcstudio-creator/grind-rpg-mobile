@@ -17,16 +17,17 @@ namespace Ember.Game
         /// <summary>Картина дали: половина ширины, низ и верх в метрах от горизонта, как в art/far.py. По бокам она продолжается зеркально.</summary>
         const float Half = 14, Low = -1.2f, Top = 5.8f;
 
-        /// <summary>Воздух земель: каменоломня, перевал, пески, гора, погост и то, что за порталом.</summary>
-        static readonly Color[] haze = { Hex(0xE8DDBE), Hex(0xDDEBF4), Hex(0xF5E4B8), Hex(0x9A5A48), Hex(0xAA9CB8), Hex(0x6C5C92) };
-        static readonly Color[] skies = { Hex(0x9CBAD2), Hex(0x8CB6DA), Hex(0x9DC3D8), Hex(0x4E3040), Hex(0x4C4874), Hex(0x221C44) };
+        /// <summary>Воздух земель: каменоломня, перевал, пески, гора, погост, то, что за порталом, и родная долина отряда: её видно только с помоста.</summary>
+        static readonly Color[] haze = { Hex(0xE8DDBE), Hex(0xDDEBF4), Hex(0xF5E4B8), Hex(0x9A5A48), Hex(0xAA9CB8), Hex(0x6C5C92), Hex(0xE6AE94) };
+        static readonly Color[] skies = { Hex(0x9CBAD2), Hex(0x8CB6DA), Hex(0x9DC3D8), Hex(0x4E3040), Hex(0x4C4874), Hex(0x221C44), Hex(0x4E56A0) };
+        public const int Vale = 6;
         static readonly float[] rows = { 0, 0.25f, 0.5f, 0.75f, 1 }, dense = { 0, 0.1f, 0.35f, 0.7f, 1 };
         static readonly float[] steps = { -0.4f, 1.5f, 4, 8, 14, 60 };
 
         readonly MeshRenderer near, sky, high, far;
         readonly Material picture;
         int seen = -1;
-        readonly Mesh[] nears = new Mesh[6], heavens = new Mesh[6], puffs = new Mesh[6];
+        readonly Mesh[] nears = new Mesh[7], heavens = new Mesh[7], puffs = new Mesh[7];
         Mood of;
         Color day; // свет круга относительно обычного дня
 
@@ -71,8 +72,8 @@ namespace Ember.Game
             haze = v.nears[land];
         }
 
-        static readonly Texture2D[] held = new Texture2D[6];
-        static readonly int[] holds = new int[6];
+        static readonly Texture2D[] held = new Texture2D[7];
+        static readonly int[] holds = new int[7];
         /// <summary>Картина дали и сколько хозяев на неё смотрят: сцены боссов и помост. Последний отпускает её из памяти.</summary>
         public static Texture2D Hold(int land)
         {
@@ -237,9 +238,11 @@ namespace Ember.Game
             }
         }
 
+        static bool Gloomy(int land) { return land >= 3 && land != Vale; }
+
         void Lights(MeshKit m, int land)
         {
-            bool dark = land >= 3;
+            bool dark = Gloomy(land);
             if (of == Mood.Of(1) || of == Mood.Of(3))
                 for (int i = 0; i < 70; i++)
                 {
@@ -254,7 +257,8 @@ namespace Ember.Game
                 Disc(m, -2.2f, 1.6f, 1.9f, new Color(1, 0.93f, 0.7f, 1), new Color(1, 0.8f, 0.45f, 1));
             }
             else if (of == Mood.Of(3)) for (int i = 0; i < 3; i++) Ribbon(m, i);
-            else if (land >= 4) Halo(m, land, false);
+            else if (dark && land >= 4) Halo(m, land, false);
+            else if (land == Vale) Disc(m, -5.2f, 1.2f, 9, new Color(1, 0.8f, 0.52f, 0.85f), new Color(1, 0.6f, 0.42f, 0)); // солнце уже за горой
             else if (!dark)
             {
                 Disc(m, -4.2f, 4.4f, 6.5f, new Color(1, 0.97f, 0.82f, 0.8f), new Color(1, 0.95f, 0.8f, 0));
@@ -300,8 +304,8 @@ namespace Ember.Game
         Sheet Clouds(int land, Color air)
         {
             var s = new Sheet();
-            bool dark = land >= 3, night = of == Mood.Of(1);
-            if (night || land >= 4 && of != Mood.Of(2) && of != Mood.Of(3))
+            bool dark = Gloomy(land), night = of == Mood.Of(1);
+            if (night || dark && land >= 4 && of != Mood.Of(2) && of != Mood.Of(3))
             {
                 Vector3 at = MoonAt(land, night);
                 Color c = MoonColor(land, night);
@@ -309,6 +313,7 @@ namespace Ember.Game
             }
             Color top = Lit(dark ? Color.Lerp(skies[land], haze[land], 0.8f) : Color.white), low = Color.Lerp(top, air, dark ? 0.35f : 0.5f);
             if (land == 3) { top = Lit(Hex(0x7A4A4C)); low = Lit(Hex(0xD07A4E)); }
+            if (land == Vale) { top = Lit(Hex(0xC79AC0)); low = Lit(Hex(0xFFC49C)); }
             top.a = dark ? 0.75f : 0.95f;
             low.a = dark ? 0.6f : 0.85f;
             // x, y, ширина и который из четырёх. В каждой земле ряд начинается с другого облака

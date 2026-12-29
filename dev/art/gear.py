@@ -1,5 +1,5 @@
 """Снаряжение Искры: оружие, шлемы, щиты. Каждая вещь лежит в осях своей кости, игра вешает её на эту кость.
-Файлы: env/gear_ИМЯ (оружие в правой руке), env/gear_ИМЯ_l (в левой), сундук env/hoard, его крышка hoard_lid и содержимое hoard_loot.
+Файлы: env/gear_ИМЯ (оружие в правой руке), env/gear_ИМЯ_l (в левой). Сундуки лепит coffer.py.
 gear.py [look ПАПКА]: look собирает Искру с каждым набором одной моделью, чтобы посмотреть через view.js, и вещи прямо для значков.
 gear.py fits ПАПКА [герои]: каждый герой в каждом шлеме."""
 from make_heroes import *
@@ -90,54 +90,6 @@ def make(H,n,sd='.R'):
 def static(m,name,strength=.55):
     s=S();s.mesh(m,strength);return s.save(name)
 def local(H,m,b): i=H.i(b);m.v=H.rot[i].inv().apply(m.v-H.pos[i]);return m
-# --- сундук на карте
-def hoard(rich=0):
-    """ящик сундука. rich: сундук элиты, крашеный и с камнями"""
-    from props import RG,B
-    W,D,Hh=.52,.36,.36;w1,w2,ir=(0x6A4FC0,0x5740A6,0xC9D3E6) if rich else (0x9A5F34,0x84502C,0x6B7686);o=[]
-    for i in range(3):
-        y=.07+i*.115
-        o.append(loftbox(RG,V(0,y+.03,0),W-.02,.056,D-.02,w1 if i%2==0 else w2,B))
-    o.append(loftbox(RG,V(0,.045,0),W+.03,.045,D+.03,0x342466 if rich else 0x5E3A22,B))
-    for s in(-1,1):
-        o.append(loftbox(RG,V(s*(W-.09),.2,0),.055,.2,D+.022,GOLD,B));o.append(loftbox(RG,V(s*(W-.09),.2,0),.03,.18,D+.034,0xD9952A,B))
-        o.append(rod(RG,[V(s*(W+.0),.27,-.1),V(s*(W+.06),.22,-.09),V(s*(W+.075),.18,0),V(s*(W+.06),.22,.09),V(s*(W+.0),.27,.1)],[.018]*5,ir,B,6))
-    o.append(loftbox(RG,V(0,.385,0),W+.02,.028,D+.02,GOLD,B));o.append(loftbox(RG,V(0,.417,0),W-.05,.012,D-.05,0x2A1A14,B))
-    if rich:
-        for s in(-1,1):
-            o.append(crystal(RG,V(s*(W-.09),.2,D+.03),V(0,0,1),.05,.055,0xFF5A6E,B,6,em=.5,mid=.4))
-            for z in(-1,1): o.append(loftbox(RG,V(s*(W+.0),.03,z*(D+.0)),.07,.05,.07,GOLD,B)) # ножки
-        o.append(loftbox(RG,V(0,.2,D+.0),.2,.1,.018,GOLD,B));o.append(loftbox(RG,V(0,.2,D+.012),.165,.068,.018,0x3B2A78,B))
-        o.append(crystal(RG,V(0,.2,D+.02),V(0,0,1),.05,.06,0x66E0FF,B,6,em=.7,mid=.4))
-    return M.join(o)
-def loot():
-    """то, что лежит в сундуке: исчезает, когда его забрали"""
-    from props import RG,B
-    W,D=.52,.36;o=[loftbox(RG,V(0,.426,0),W-.1,.012,D-.1,0xFFCF5A,B,em=1)];rng=np.random.default_rng(2)
-    for i in range(16): c=V((rng.random()-.5)*2*(W-.17),.44+.03*rng.random(),(rng.random()-.5)*2*(D-.15));q=R.from_euler('xyz',rng.random(3)*2-1);o.append(loft(RG,[q.apply(np.c_[np.cos(np.arange(7)*2*np.pi/7)*.055,np.full(7,h),np.sin(np.arange(7)*2*np.pi/7)*.055])+c for h in(-.009,.009)],0xFFD35A,B,em=.35,crease=20))
-    for x,z,c in((-.2,.05,0x59C2EA),(.17,-.06,0xE0402E),(.02,.1,0x7BD88F)): o.append(crystal(RG,V(x,.43,z),V(.15,1,.1),.13,.045,c,B,6,em=.6,mid=.45))
-    return M.join(o)
-def lid(rich=0):
-    """крышка: ось петель в нуле, сама крышка впереди неё. rich: с короной из камней по гребню"""
-    from props import RG,B
-    W,D=.52,.36;o=[];n=7;a=np.linspace(0,np.pi,n)
-    arc=lambda x,k=1.,h=.24: np.array([V(x,.0+np.sin(t)*h*k,D+np.cos(t)*D*k) for t in a]+[V(x,-.005,D-D*k),V(x,-.005,D+D*k)])
-    for i in range(5): x0=-W+.02+i*(2*W-.04)/5;o.append(loft(RG,[arc(x0+.004,.98),arc(x0+(2*W-.04)/5-.004,.98)],(0x7458CC if i%2 else 0x5F47B2) if rich else 0x9A5F34 if i%2 else 0x87522D,B,crease=25))
-    for s in(-1,1): o.append(loft(RG,[arc(s*(W-.09)-.055,1.07),arc(s*(W-.09)+.055,1.07)],GOLD,B,crease=25));o.append(loft(RG,[arc(s*(W-.09)-.03,1.10),arc(s*(W-.09)+.03,1.10)],0xD9952A,B,crease=25))
-    o.append(loftbox(RG,V(0,.02,D),W+.02,.026,D+.02,GOLD,B))
-    o.append(loftbox(RG,V(0,-.006,D),W-.06,.01,D-.06,0x2E2158 if rich else 0x4A2C1A,B)) # изнанка крышки
-    o.append(loftbox(RG,V(0,.005,2*D+.03),.085,.095,.028,0xFFD35A,B));o.append(loftbox(RG,V(0,-.005,2*D+.06),.018,.032,.008,0x2A1A14,B));o.append(rod(RG,[V(0,.02,2*D+.05),V(0,.02,2*D+.066)],[.028,.026],0x2A1A14,B,8))
-    if rich:
-        for x,h,c in((-.27,.1,0xFFD35A),(0,.17,0x66E0FF),(.27,.1,0xFFD35A)): # гребень
-            o.append(loftbox(RG,V(x,.245,D),.07,.03,.09,GOLD,B));o.append(crystal(RG,V(x,.26,D),V(0,1,.0),h,.05,c,B,6,em=.6,mid=.45))
-        for s in(-1,1): t=.95;o.append(crystal(RG,V(s*(W-.09),np.sin(t)*.24*1.1,D+np.cos(t)*D*1.1),V(0,np.sin(t),np.cos(t)),.045,.05,0xFF5A6E,B,6,em=.5,mid=.4))
-    return M.join(o)
-def closed(rich,pile=0):
-    """закрытый сундук или горка из трёх: для значков"""
-    def one(yaw,at,k=1.):
-        top=lid(rich);top.v=E(-6,0,0).apply(top.v)+V(0,.41,-.36);b=M.join([hoard(rich),top]);b.v=E(0,yaw,0).apply(b.v*k)+V(*at);return b
-    m=M.join([one(14,(-.57,0,.25)),one(-16,(.57,0,.25)),one(-3,(0,.5,-.42),1.08)]) if pile else one(0,(0,0,0))
-    m.v=E(14 if pile else 16,-5 if pile else -24,0).apply(m.v);lo,hi=m.v.min(0),m.v.max(0);m.v=(m.v-(lo+hi)/2)/(hi-lo)[:2].max();m.v[:,1]+=.5;return m
 def upright(H,n):
     """вещь прямо, лицом к зрителю: для значка"""
     if n in WEAPONS:
@@ -149,11 +101,6 @@ def upright(H,n):
     lo,hi=m.v.min(0),m.v.max(0);m.v=(m.v-(lo+hi)/2)/np.abs(hi-lo)[:2].max();m.v[:,1]+=.5;return m
 def job(a):
     H=hrig(human()[1]);n,side=a
-    if n=='hoard': return static(hoard(),'hoard')
-    if n=='hoard_lid': return static(lid(),'hoard_lid')
-    if n=='hoard_loot': return static(loot(),'hoard_loot')
-    if n=='elite': return static(hoard(1),'elite')
-    if n=='elite_lid': return static(lid(1),'elite_lid')
     m,b=make(H,n,side);return static(local(H,m,b),'gear_'+n+('_l' if n in WEAPONS and side=='.L' else ''))
 def sets(a):
     """Искра с набором вещей одной моделью"""
@@ -182,7 +129,6 @@ if __name__=='__main__':
         with ProcessPoolExecutor(4) as ex: print(list(ex.map(sets,[(i,T) for i in range(len(WEAPONS))])))
         props.OUT=T;H=hrig(human()[1])
         for n in[*WEAPONS,*HELMETS,*SHIELDS]: static(upright(H,n),'icon_'+n)
-        for n,a in(('hoard',(0,)),('veteran',(0,1)),('elite',(1,)),('champion',(1,1))): static(closed(*a),'icon_'+n)
     else:
-        L=[(n,'.R') for n in[*WEAPONS,*HELMETS,*SHIELDS,'hoard','hoard_lid','hoard_loot','elite','elite_lid']]+[(n,'.L') for n in WEAPONS]
+        L=[(n,'.R') for n in[*WEAPONS,*HELMETS,*SHIELDS]]+[(n,'.L') for n in WEAPONS]
         with ProcessPoolExecutor(4) as ex: print('вещи:',', '.join(f'{r[0]} {r[2]}' for r in ex.map(job,L)))

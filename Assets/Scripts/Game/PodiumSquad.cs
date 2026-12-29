@@ -96,7 +96,7 @@ namespace Ember.Game
             squadOn = on;
             stand.gameObject.SetActive(!on);
             for (int i = 0; i < plinths.Length; i++) { plinths[i].gameObject.SetActive(on); rings[i].gameObject.SetActive(on); }
-            for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (on ? 0.52f : 2.15f), Ground, on ? 2.4f : 0.9f);
+            for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (on ? 0.8f : 2.15f), Ground, on ? 4.6f : 0.9f);
         }
 
         void SquadAway()

@@ -16,8 +16,8 @@ namespace Ember.Game
         const float HeroHigh = 1.15f, BoxHigh = 2.45f;
         public const float BoxRoom = 3.7f;
 
-        readonly Transform root, rays, halo;
-        readonly MeshRenderer raysLook, haloLook;
+        readonly Transform root, rays, cross, halo;
+        readonly MeshRenderer raysLook, crossLook, haloLook;
         readonly Fx fx;
         readonly Dictionary<string, Actor> actors = new Dictionary<string, Actor>();
         Actor now;
@@ -49,19 +49,11 @@ namespace Ember.Game
             stand = Put("stand", Vector3.zero, 0, 1);
             braziers[0] = Put("brazier", new Vector3(-2.15f, -0.6f, 0.9f), 0, 1);
             braziers[1] = Put("brazier", new Vector3(2.15f, -0.6f, 0.9f), 60, 1);
-            var r = new MeshKit();
-            const int beams = 14;
-            for (int i = 0; i < beams; i++)
-            {
-                float a = i * Mathf.PI * 2 / beams, w = (i % 2 == 0 ? 0.13f : 0.08f), far = i % 2 == 0 ? 4.6f : 3.6f;
-                Color c = new Color(1, 1, 1, 0.5f), none = new Color(1, 1, 1, 0);
-                Vector3 mid = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0), left = new Vector3(Mathf.Cos(a + w), Mathf.Sin(a + w), 0), right = new Vector3(Mathf.Cos(a - w), Mathf.Sin(a - w), 0);
-                r.Tri(Vector3.zero, left * far, mid * far, c, none, none);
-                r.Tri(Vector3.zero, mid * far, right * far, c, none, none);
-            }
-            raysLook = Gfx.Make("rays", r.Build("podium rays"), Gfx.Shine, root, false);
+            raysLook = Gfx.Make("rays", Beams(9, 3), Gfx.Shine, root, false);
             rays = raysLook.transform;
-                        var h = new MeshKit();
+            crossLook = Gfx.Make("cross rays", Beams(7, 8), Gfx.Shine, root, false);
+            cross = crossLook.transform;
+            var h = new MeshKit();
             const int sides = 32;
             for (int i = 0; i < sides; i++)
             {
@@ -106,6 +98,31 @@ namespace Ember.Game
             if (world.TitanLevel > 0) yield return () => { if (!Shown && titan == null) { BuildTitan(); Fit(false); } };
         }
 
+        /// <summary>Веер лучей с мягкими краями. Ширина и длина у всех разные, поэтому два веера навстречу друг другу мерцают.</summary>
+        static Mesh Beams(int count, int seed)
+        {
+            var k = new MeshKit();
+            float[] far = { 0.25f, 1.1f, 2.4f, 4.4f }, dense = { 0, 0.62f, 0.4f, 0 };
+            Color none = new Color(1, 1, 1, 0);
+            for (int i = 0; i < count; i++)
+            {
+                float a = (i + (MeshKit.Hash(seed + i * 3) - 0.5f) * 0.4f) * Mathf.PI * 2 / count, w = 0.10f + 0.15f * MeshKit.Hash(seed + i * 5 + 1), size = 0.75f + 0.35f * MeshKit.Hash(seed + i * 7 + 2);
+                for (int j = 0; j + 1 < far.Length; j++)
+                {
+                    float near = far[j] * (j == 0 ? 1 : size), next = far[j + 1] * size;
+                    Color c0 = new Color(1, 1, 1, dense[j]), c1 = new Color(1, 1, 1, dense[j + 1]);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Vector3 mid = Spoke(a), side = Spoke(a - s * w);
+                        k.Tri(mid * near, s > 0 ? side * next : mid * next, s > 0 ? mid * next : side * next, c0, s > 0 ? none : c1, s > 0 ? c1 : none);
+                        k.Tri(mid * near, s > 0 ? side * near : side * next, s > 0 ? side * next : side * near, c0, none, none);
+                    }
+                }
+            }
+            return k.Build("podium rays");
+        }
+        static Vector3 Spoke(float a) { return new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0); }
+
         Transform Put(string name, Vector3 place, float yaw, float size, Transform to = null)
         {
             var t = Gfx.Make(name, Models.Env(name).Mesh, Gfx.Lit, to ?? root).transform;
@@ -115,29 +132,6 @@ namespace Ember.Game
             return t;
         }
 
-        /// <summary>Гряда гор: ломаная линия вершин, книзу тонет в тумане.</summary>
-        void Ridge(float z, float low, float high, Color color, int seed, Transform to)
-        {
-            var k = new MeshKit();
-            const int n = 26;
-            Color foot = Color.Lerp(color, MeshKit.Hex(0x6E4C68), 0.55f);
-            Vector3 last = Vector3.zero;
-            for (int i = 0; i <= n; i++)
-            {
-                float side = Mathf.Abs(i / (float)n - 0.5f) * 2; // к середине ниже, чтобы за героем было небо
-                var top = new Vector3(-20 + 40f * i / n, Mathf.Lerp(low, high, MeshKit.Hash(seed * 31 + i) * (0.35f + 0.65f * side)), 0);
-                if (i > 0)
-                {
-                    Vector3 a = new Vector3(last.x, -3, 0), b = new Vector3(top.x, -3, 0);
-                    k.Tri(a, last, top, foot, color, color);
-                    k.Tri(a, top, b, foot, color, foot);
-                }
-                last = top;
-            }
-            Gfx.Make("ridge", k.Build("podium ridge"), Gfx.Flat, to, false).transform.localPosition = new Vector3(0, 0, z);
-        }
-
-        /// <summary>Сверху на помост падает сундук. rich: сундук элиты, glow: цвет лучшего, что внутри.</summary>
         public Casket Drop(bool rich, Color glow)
         {
             this.glow = glow;
@@ -167,10 +161,23 @@ namespace Ember.Game
         }
 
         /// <summary>На какой высоте лучи: за спиной героя или за карточкой над сундуком.</summary>
-        void Backlight(float y)
+        void Backlight(float y) { shine = y; }
+        /// <summary>На какой высоте за спиной сходятся лучи.</summary>
+        float shine;
+
+        /// <summary>Лучи и сияние висят у самого неба, а не за спиной: деревья и земля их заслоняют и не белеют. На экране они там же, где были бы за героем.</summary>
+        void Behind(Vector3 eye)
         {
-            rays.localPosition = new Vector3(0, y, 2.6f);
-            halo.localPosition = new Vector3(0, y - 0.05f, 2.7f);
+            const float back = 2.6f, wall = 12.7f;
+            Vector3 cam = eye - root.position;
+            float k = (wall - cam.z) / (back - cam.z);
+            var place = new Vector3(cam.x * (1 - k), cam.y + (shine - cam.y) * k, wall);
+            rays.localPosition = place;
+            cross.localPosition = place + new Vector3(0, 0, 0.02f);
+            halo.localPosition = place + new Vector3(0, 0, 0.05f);
+            Vector3 size = Vector3.one * k;
+            rays.localScale = cross.localScale = size * (1 + blow * 0.5f);
+            halo.localScale = size * (1 + blow * 0.6f);
         }
 
         /// <summary>В холодном свете стоит тот, кого у отряда ещё нет.</summary>
@@ -353,13 +360,15 @@ namespace Ember.Game
             blow = Mathf.MoveTowards(blow, 0, dt * 1.1f);
             if (dawn == null) bright = Mathf.MoveTowards(bright, party ? 1 : 0.4f, dt * 2.5f);
             TickDawn(dt);
-            float wave = (0.9f + Mathf.Sin(time * 2.1f) * 0.1f) * (land > 0 ? 0.6f : 1), veil = land > 0 ? 0.42f : 1; // за героем светлая даль, лучи её не прячут
+            float wave = (0.9f + Mathf.Sin(time * 2.1f) * 0.1f) * 0.8f; // за героем светлая даль, лучи её не прячут
+            const float veil = 0.42f;
             rays.localRotation = Quaternion.Euler(0, 0, time * 9);
-            rays.localScale = Vector3.one * (1 + blow * 0.5f);
-            Gfx.Color(raysLook, new Color(glow.r, glow.g, glow.b, Mathf.Min(1, (bright * 0.5f + blow * 0.4f) * wave)), Color.clear);
-            halo.localScale = Vector3.one * (1 + blow * 0.6f);
+            cross.localRotation = Quaternion.Euler(0, 0, -time * 6);
+            var ray = new Color(glow.r, glow.g, glow.b, Mathf.Min(1, (bright * 0.5f + blow * 0.4f) * wave));
+            Gfx.Color(raysLook, ray, Color.clear);
+            Gfx.Color(crossLook, ray, Color.clear);
             Gfx.Color(haloLook, new Color(glow.r, glow.g, glow.b, Mathf.Min(1, bright * 0.5f + blow * 0.5f) * veil), Color.clear);
-            Gfx.Edge(Color.Lerp(glow, Color.white, 0.5f), 0.35f, 0); // за спиной героя лучи, они и обводят его
+            Gfx.Edge(Color.Lerp(glow, contours[land], 0.65f), 0.62f, 0); // за спиной небо и лучи, они и обводят героя
             if (treeOn) { Gfx.FireAt(root.position + new Vector3(0, 1f, -1.6f), 5.5f, treeAwake ? new Color(0.16f, 0.42f, 0.5f, 1) : new Color(0, 0, 0, 1)); return; }
             float heat = 0.92f + Mathf.Sin(time * 9) * 0.06f;
             Gfx.FireAt(root.position + new Vector3(-1.9f, 1.5f, 0.9f), 5.5f, new Color(0.85f * heat, 0.45f * heat, 0.17f * heat, 1));
@@ -405,7 +414,8 @@ namespace Ember.Game
                 arbor.localScale = Vector3.one * (1 - near);
             }
             QualitySettings.shadowDistance = distance + 10;
-            Skyward(cam.transform.position, dawn != null ? DimSky : 1);
+            Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1);
+            Behind(cam.transform.position);
         }
     }
 }

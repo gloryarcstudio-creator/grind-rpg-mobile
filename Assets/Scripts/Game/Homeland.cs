@@ -16,7 +16,7 @@ namespace Ember.Game
         /// <summary>Цвет земли от помоста к горизонту.</summary>
         static readonly Color[][] soil =
         {
-            new[] { MeshKit.Hex(0x7C8A4E), MeshKit.Hex(0x66763F), MeshKit.Hex(0x3C4A34), MeshKit.Hex(0x23283E) },
+            new[] { MeshKit.Hex(0x7C8A4E), MeshKit.Hex(0x6E8044), MeshKit.Hex(0x6A7A44), MeshKit.Hex(0xA88E60) },
             new[] { MeshKit.Hex(0x86806E), MeshKit.Hex(0x767A58), MeshKit.Hex(0x7A7A5E), MeshKit.Hex(0x9A9078) },
             new[] { MeshKit.Hex(0xB2C2DA), MeshKit.Hex(0xA2B5D2), MeshKit.Hex(0x93A9CC), MeshKit.Hex(0x9FB4D6) },
             new[] { MeshKit.Hex(0xC29F6A), MeshKit.Hex(0xB48E5C), MeshKit.Hex(0xAD8858), MeshKit.Hex(0xB89868) },
@@ -27,12 +27,12 @@ namespace Ember.Game
         /// <summary>Свет поляны. Он близок у всех земель, чтобы герои не меняли своих цветов.</summary>
         static readonly Mood[] lights =
         {
-            new Mood { Sun = MeshKit.Hex(0xFFE6C4), Power = 0.92f, Sky = MeshKit.Hex(0x6F7FB4), Side = MeshKit.Hex(0x5A5684), Low = MeshKit.Hex(0x4A4058), Back = MeshKit.Hex(0x1A2038) },
-            new Mood { Sun = MeshKit.Hex(0xFFE8C8), Power = 0.95f, Sky = MeshKit.Hex(0x7888B4), Side = MeshKit.Hex(0x666688), Low = MeshKit.Hex(0x56505C), Back = MeshKit.Hex(0xC2B596) },
-            new Mood { Sun = MeshKit.Hex(0xFFF0E0), Power = 0.88f, Sky = MeshKit.Hex(0x7C90C4), Side = MeshKit.Hex(0x6472A0), Low = MeshKit.Hex(0x5A648C), Back = MeshKit.Hex(0xC8D8EC) },
-            new Mood { Sun = MeshKit.Hex(0xFFE4B8), Power = 0.96f, Sky = MeshKit.Hex(0x7486AE), Side = MeshKit.Hex(0x6E6680), Low = MeshKit.Hex(0x6A5650), Back = MeshKit.Hex(0xE6CB92) },
-            new Mood { Sun = MeshKit.Hex(0xFFDCB8), Power = 0.92f, Sky = MeshKit.Hex(0x7A6C96), Side = MeshKit.Hex(0x6C5070), Low = MeshKit.Hex(0x643C40), Back = MeshKit.Hex(0x7E4238) },
-            new Mood { Sun = MeshKit.Hex(0xF6E4E0), Power = 0.86f, Sky = MeshKit.Hex(0x7470B0), Side = MeshKit.Hex(0x5C5088), Low = MeshKit.Hex(0x4C4064), Back = MeshKit.Hex(0x7C7094) }
+            new Mood { Sun = MeshKit.Hex(0xFFE6C4), Power = 1.01f, Sky = MeshKit.Hex(0x5F6D9A), Side = MeshKit.Hex(0x4D4971), Low = MeshKit.Hex(0x3F374B), Back = MeshKit.Hex(0xE6AE94) },
+            new Mood { Sun = MeshKit.Hex(0xFFE8C8), Power = 1.04f, Sky = MeshKit.Hex(0x67749A), Side = MeshKit.Hex(0x575774), Low = MeshKit.Hex(0x49444F), Back = MeshKit.Hex(0xC2B596) },
+            new Mood { Sun = MeshKit.Hex(0xFFF0E0), Power = 0.97f, Sky = MeshKit.Hex(0x6A7BA8), Side = MeshKit.Hex(0x566289), Low = MeshKit.Hex(0x4D5678), Back = MeshKit.Hex(0xC8D8EC) },
+            new Mood { Sun = MeshKit.Hex(0xFFE4B8), Power = 1.05f, Sky = MeshKit.Hex(0x637395), Side = MeshKit.Hex(0x5E576E), Low = MeshKit.Hex(0x5B4944), Back = MeshKit.Hex(0xE6CB92) },
+            new Mood { Sun = MeshKit.Hex(0xFFDCB8), Power = 1.01f, Sky = MeshKit.Hex(0x685C81), Side = MeshKit.Hex(0x5C4460), Low = MeshKit.Hex(0x563337), Back = MeshKit.Hex(0x7E4238) },
+            new Mood { Sun = MeshKit.Hex(0xF6E4E0), Power = 0.95f, Sky = MeshKit.Hex(0x636097), Side = MeshKit.Hex(0x4F4474), Low = MeshKit.Hex(0x413756), Back = MeshKit.Hex(0x7C7094) }
         };
 
         /// <summary>
@@ -54,6 +54,9 @@ namespace Ember.Game
             "deadtree1 -3.5 4.4 30 1.05,statue0 3.5 4.9 200 .95,yew0 -5.4 3.2 0 1.1,deadtree0 5.7 3.6 100 1.1,crypt0 -8 6.4 40 1,yew0 7.8 5.8 80 1.2,yew0 -1.9 8 0 1," +
             "grave0 -3 2 -14 .8,grave1 3 2 12 .8,gravelamp -2.35 .5 180 .7,candles 2.2 -.7 0 1,glowshroom -2.1 -1 40 1.1,pebbles5 1.5 -1.5 20 1"
         };
+
+        /// <summary>Свет от неба за спиной: он обводит края героя.</summary>
+        static readonly Color[] contours = { MeshKit.Hex(0xFFC49C), MeshKit.Hex(0xFFEBC4), MeshKit.Hex(0xCFE4FF), MeshKit.Hex(0xFFE2AC), MeshKit.Hex(0xFFA066), MeshKit.Hex(0xCDB8FF) };
 
         readonly Glade[] glades = new Glade[6];
         Material picture;
@@ -78,7 +81,7 @@ namespace Ember.Game
             if (to != land && glades[land] != null) glades[land].Root.gameObject.SetActive(false);
             land = to;
             glades[to].Root.gameObject.SetActive(true);
-            Paint(to - 1);
+            Paint(Afar(to));
             if (lamp != null) Light(lamp, lens);
         }
 
@@ -88,7 +91,7 @@ namespace Ember.Game
             int to = HomeOf(hero);
             if (Shown && land > 0 || Models.Coming) return; // помост занят, его картину не трогаем
             Raise(to);
-            Paint(to - 1);
+            Paint(Afar(to));
         }
 
         /// <summary>Собирает поляну заранее и прячет.</summary>
@@ -118,64 +121,55 @@ namespace Ember.Game
                 string[] p = thing.Split(' ');
                 Put(p[0], new Vector3(Num(p[1]), Ground, Num(p[2])), Num(p[3]), Num(p[4]), g.Root);
             }
-            if (of == 0) Dusk(g.Root); else Distance(g, of - 1);
+            Distance(g, Afar(of));
             return g;
         }
 
-        static readonly float[] rounds = { 0, 1.7f, 2.3f, 3, 3.9f, 5, 6.4f, 8.2f, 10.5f, 14, 24 };
-        /// <summary>Земля в мелких гранях, как у всех моделей игры: у помоста ровная, дальше в буграх. Пятна чуть разного тона.</summary>
+        /// <summary>Земля вокруг помоста: у него ровная, дальше в мягких буграх. Пятна разного тона плывут без граней и швов.</summary>
         static Mesh Field(Color[] c, int seed)
         {
-            const int sides = 44;
-            var k = new MeshKit();
-            var last = new Vector3[sides + 1];
-            var lastTone = new Color[sides + 1];
-            for (int i = 0; i < rounds.Length; i++)
+            const int sides = 72, lap = 1, cols = sides + 1 + lap * 2, rows = 22;
+            var points = new Vector3[cols * rows];
+            var tones = new Color[points.Length];
+            for (int i = 0; i < rows; i++)
             {
-                float r = rounds[i], swell = Mathf.Clamp01((r - 1.6f) * 0.12f) * (i == rounds.Length - 1 ? 0 : 1);
-                Color tone = r < 3.2f ? Color.Lerp(c[0], c[1], r / 3.2f) : r < 8 ? Color.Lerp(c[1], c[2], (r - 3.2f) / 4.8f) : Color.Lerp(c[2], c[3], (r - 8) / 6);
-                var now = new Vector3[sides + 1];
-                var tones = new Color[sides + 1];
-                for (int j = 0; j <= sides; j++)
+                float r = 0.6f + 23.4f * Mathf.Pow(i / (rows - 1f), 1.9f), swell = Mathf.Clamp01((r - 1.7f) * 0.14f) * Mathf.Clamp01((23 - r) * 0.2f);
+                for (int j = 0; j < cols; j++)
                 {
-                    int id = seed * 1009 + i * 97 + j % sides;
-                    float a = (j + (MeshKit.Hash(id) - 0.5f) * 0.7f + (i % 2) * 0.5f) * Mathf.PI * 2 / sides, far = r * (1 + (MeshKit.Hash(id + 331) - 0.5f) * 0.12f);
-                    now[j] = new Vector3(Mathf.Sin(a) * far, Ground + (MeshKit.Hash(id + 557) - 0.5f) * swell, Mathf.Cos(a) * far);
-                    tones[j] = MeshKit.Shade(tone, 0.93f + 0.14f * MeshKit.Hash(id + 773));
+                    float a = (j - lap) * Mathf.PI * 2 / sides, x = Mathf.Sin(a) * r, z = Mathf.Cos(a) * r;
+                    float patch = Cloudy(x * 0.9f, z * 0.9f, seed) * 0.6f + Cloudy(x * 2.3f, z * 2.3f, seed + 5) * 0.4f;
+                    points[i * cols + j] = new Vector3(x, Ground + (Cloudy(x * 0.45f, z * 0.45f, seed + 9) - 0.5f) * 1.1f * swell, z);
+                    Color tone = r < 3.2f ? Color.Lerp(c[0], c[1], r / 3.2f) : r < 8 ? Color.Lerp(c[1], c[2], (r - 3.2f) / 4.8f) : Color.Lerp(c[2], c[3], (r - 8) / 6);
+                    tones[i * cols + j] = MeshKit.Shade(tone, 0.58f + 0.36f * patch);
                 }
-                for (int j = 0; j < sides && i > 0; j++)
-                {
-                    // Разрез клетки чередуется, иначе видны спицы
-                    if (i > 1 && (i + j) % 2 == 0) k.Tri(last[j], now[j], last[j + 1], lastTone[j], tones[j], lastTone[j + 1]); else if (i > 1) k.Tri(last[j], now[j], now[j + 1], lastTone[j], tones[j], tones[j + 1]);
-                    if (i == 1 || (i + j) % 2 == 0) k.Tri(last[j + 1], now[j], now[j + 1], lastTone[j + 1], tones[j], tones[j + 1]); else k.Tri(last[j], now[j + 1], last[j + 1], lastTone[j], tones[j + 1], lastTone[j + 1]);
-                }
-                last = now;
-                lastTone = tones;
             }
+            var k = new MeshKit();
+            k.Sheet(points, cols, tones, lap);
             return k.Build("podium ground");
         }
 
+        /// <summary>Плавные пятна от 0 до 1.</summary>
+        static float Cloudy(float x, float y, int seed)
+        {
+            int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y);
+            float u = x - i, v = y - j;
+            u = u * u * (3 - 2 * u);
+            v = v * v * (3 - 2 * v);
+            return Mathf.Lerp(Mathf.Lerp(Spot(i, j, seed), Spot(i + 1, j, seed), u), Mathf.Lerp(Spot(i, j + 1, seed), Spot(i + 1, j + 1, seed), u), v);
+        }
+        static float Spot(int i, int j, int seed) { return MeshKit.Hash((i + 64) * 131 + (j + 64) * 7 + seed * 977); }
+
         static float Num(string s) { return float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); }
 
-        /// <summary>Лес отряда: небо в сумерках, полосы от тёплого края у земли к синеве, и две гряды гор.</summary>
-        void Dusk(Transform to)
-        {
-            var k = new MeshKit();
-            Color[] bands = { MeshKit.Hex(0x54405E), MeshKit.Hex(0x6E4C68), MeshKit.Hex(0x4A4574), MeshKit.Hex(0x2A3260), MeshKit.Hex(0x171C3A), MeshKit.Hex(0x10142A) };
-            float[] ys = { -9, 0.6f, 3.4f, 7.5f, 13, 26 };
-            for (int i = 0; i + 1 < ys.Length; i++) k.Quad(new Vector3(-30, ys[i], 0), new Vector3(30, ys[i], 0), new Vector3(30, ys[i + 1], 0), new Vector3(-30, ys[i + 1], 0), bands[i], bands[i + 1]);
-            // Прозрачные слои рисуются от дальнего к ближнему, поэтому глубина задана местом объекта, а не вершинами
-            Gfx.Make("sky", k.Build("podium sky"), Gfx.Flat, to, false).transform.localPosition = new Vector3(0, 0, 14);
-            Ridge(12.5f, 2.6f, 5.4f, MeshKit.Hex(0x3C3A66), 3, to);
-            Ridge(11f, 1.2f, 3.4f, MeshKit.Hex(0x2C2C50), 8, to);
-        }
+        /// <summary>Какая картина стоит за этой землёй: у леса своя долина, у остальных та, что видна от хозяина прошлой земли.</summary>
+        static int Afar(int land) { return land == 0 ? Vista.Vale : land - 1; }
 
         /// <summary>Высота горизонта над полом помоста и насколько мельче рисуется даль: на телефоне видно восемь метров в ширину.</summary>
         const float Skyline = 0.55f, FarSize = 0.62f;
         /// <summary>Сдвиг картины вбок: вершина, пирамида или замок выглядывают из-за плеча героя.</summary>
-        static readonly float[] shifts = { -3.1f, -1.3f, -0.2f, 1.1f, 0.2f };
+        static readonly float[] shifts = { -3.1f, -1.3f, -0.2f, 1.1f, 0.2f, 0, -1.6f };
         /// <summary>Насколько темнее небо и даль: на светлом небе не видно лучей и надписей.</summary>
-        static readonly Color[] dusks = { new Color(0.66f, 0.66f, 0.84f, 1), new Color(0.62f, 0.7f, 0.9f, 1), new Color(0.78f, 0.68f, 0.76f, 1), new Color(1, 0.96f, 1, 1), new Color(0.88f, 0.88f, 1, 1) };
+        static readonly Color[] dusks = { new Color(0.66f, 0.66f, 0.84f, 1), new Color(0.62f, 0.7f, 0.9f, 1), new Color(0.78f, 0.68f, 0.76f, 1), new Color(1, 0.96f, 1, 1), new Color(0.88f, 0.88f, 1, 1), Color.white, new Color(0.72f, 0.7f, 0.86f, 1) };
 
         /// <summary>Та же даль, что стоит за хозяевами земель: небо, облака, горы и дымка у горизонта.</summary>
         void Distance(Glade g, int far)
@@ -208,10 +202,10 @@ namespace Ember.Game
             float line = Mathf.Max(Ground + 0.4f, cam.y + (Ground - cam.y) * (wall - cam.z) / (edge - cam.z));
             g.Sky.transform.localPosition = new Vector3(0, line, wall + 1);
             g.Clouds.transform.localPosition = new Vector3(0, line, wall + 0.8f);
-            g.Far.transform.localPosition = new Vector3(shifts[land - 1], line + 0.35f, wall + 0.4f);
+            g.Far.transform.localPosition = new Vector3(shifts[Afar(land)], line + 0.35f, wall + 0.4f);
             g.Haze.transform.localPosition = new Vector3(0, Ground, wall);
             g.Haze.transform.localScale = new Vector3(1, line - Ground, 1);
-            Color dusk = dusks[land - 1], c = new Color(dusk.r * dim, dusk.g * dim, dusk.b * dim, 1);
+            Color dusk = dusks[Afar(land)], c = new Color(dusk.r * dim, dusk.g * dim, dusk.b * dim, 1);
             Gfx.Color(g.Sky, c, Color.clear);
             Gfx.Color(g.Clouds, c, Color.clear);
             Gfx.Color(g.Far, c, Color.clear);

@@ -12,9 +12,10 @@ def flame(r,c,d,L,w,b,col=(LAVA,HOT,SUN),side=(1,0,0),bend=.25):
     import smithy;return smithy.flame(r,c,d,L,w,b,col,side,bend)
 KH=1.24   # голова крупнее человеческой: лицо должно читаться сверху
 def gem():
-    """огранённый самоцвет, вершиной вниз; белый, чтобы игра красила его в нужный цвет"""
-    n=8;a=np.arange(n)*2*np.pi/n;R_=lambda r,y,t=0:np.c_[np.cos(a+t)*r,np.full(n,y),np.sin(a+t)*r];m=loft(RG,[R_(.004,-.30),R_(.155,-.08),R_(.215,.05,np.pi/n),R_(.16,.145),R_(.075,.18,np.pi/n)],[0xB8B8C4,0xD6D6E0,0xF2F2FA,0xFFFFFF],RB,em=.45,crease=1)
-    rng=np.random.default_rng(3);m.fc=np.clip(m.fc*(1+(rng.random((len(m.f),1))-.5)*.7),0,1);return m
+    """огранённый самоцвет, вершиной вниз; белый, чтобы игра красила его в нужный цвет. Грани светлые и тёмные через одну: камень играет и без отражений"""
+    n=10;a=np.arange(n)*2*np.pi/n;h=np.pi/n;R_=lambda r,y,t=0.:np.c_[np.cos(a+t)*r,np.full(n,y),np.sin(a+t)*r];m=loft(RG,[R_(.004,-.30),R_(.112,-.150,h),R_(.213,.030),R_(.218,.052),R_(.172,.130,h),R_(.112,.176)],0xFFFFFF,RB,em=.45,crease=1)
+    f=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]]);f/=np.linalg.norm(f,axis=1)[:,None]+1e-9;c=m.v[m.f].mean(1);rng=np.random.default_rng(3);k=V(-.42,.62,.66);k/=np.linalg.norm(k);z=V(.5,.1,.86);z/=np.linalg.norm(z)
+    q=np.clip(f@k,0,1);w=np.clip(f@z,0,1)**6;j=np.arange(len(m.f))%2;low=c[:,1]<.03;t=np.where(low,.16+.34*q+.30*j+.42*w,.40+.46*q+.20*j);t=np.where(f[:,1]>.95,.93+.07*j,t)+rng.uniform(-.06,.06,len(t));m.fc=np.clip(np.repeat(t[:,None],3,1)*V(.98,.98,1.04),.16,1);return m
 AR=2.9
 def stone_at(i):
     """место камня i относительно середины алтаря: то же, что Map.AltarStone; x здесь зеркальный, как у всех моделей"""
