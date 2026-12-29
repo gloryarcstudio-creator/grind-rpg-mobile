@@ -249,19 +249,23 @@ namespace Ember.Game
             Vector2 left = new Vector2(0, 0.5f);
             Color tone = Ui.RarityColor(h.Rarity);
             Transform card = Ui.Pic("panel", box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), Ui.Card, 1.7f).transform;
-            Ui.Icn("hero_" + h.Id, card, left, new Vector2(70, 0), 132);
-            Image shade = Ui.Pic("panel", card, left, new Vector2(70, 0), new Vector2(130, 130), new Color(0.04f, 0.06f, 0.1f, 0.62f), 1.8f);
-            locks.Add(new Lock { Look = Ui.Icn("lock", card, left, new Vector2(70, -4), 74), Shade = shade, From = new Vector2(70, -4), At = free });
-            float room = wide - 150, x = 144 + room * 0.5f;
-            Ui.Label(h.Name, card, left, new Vector2(x, 44), new Vector2(room, 40), 31, Ui.Gold, TextAnchor.MiddleLeft);
-            Ui.Label(RarityName(h.Rarity), card, left, new Vector2(x, 13), new Vector2(room, 28), 20, tone, TextAnchor.MiddleLeft);
-            Ui.Icn(Ui.TypeIcon(h.Type), card, left, new Vector2(156, -16), 26);
-            Ui.Label(KindName(h.Type), card, left, new Vector2(x + 28, -16), new Vector2(room, 28), 19, Color.white, TextAnchor.MiddleLeft);
+            Ui.Icn("hero_" + h.Id, card, left, new Vector2(64, 0), 118);
+            Image shade = Ui.Pic("panel", card, left, new Vector2(64, 0), new Vector2(116, 116), new Color(0.04f, 0.06f, 0.1f, 0.62f), 1.8f);
+            locks.Add(new Lock { Look = Ui.Icn("lock", card, left, new Vector2(64, -4), 74), Shade = shade, From = new Vector2(64, -4), At = free });
+            const float from = 130, sign = 30;
+            bool slim = wide < 400; // двое в ряд: вид оружия показывает один значок рядом с именем
+            float room = wide - from - 6, x = from + room * 0.5f;
+            float spare = slim ? room - 36 : room; // справа от имени стоит значок
+            Ui.Label(h.Name, card, left, new Vector2(x, slim ? 47 : 54), new Vector2(room, 40), Mathf.Min(31, Mathf.FloorToInt(31 * spare / Ui.Wide(h.Name, 31))), Ui.Gold, TextAnchor.MiddleLeft);
+            Ui.Label(RarityName(h.Rarity), card, left, new Vector2(x, slim ? 15 : 23), new Vector2(room, 28), 21, tone, TextAnchor.MiddleLeft);
+            Ui.Icn(Ui.TypeIcon(h.Type), card, left, slim ? new Vector2(wide - 28, 48) : new Vector2(from + 11, -7), slim ? 32 : 26);
+            if (!slim) Ui.Label(KindName(h.Type), card, left, new Vector2(x + sign * 0.5f, -7), new Vector2(room - sign, 28), 21, Color.white, TextAnchor.MiddleLeft);
             Enemy cage = world.Enemies.Find(e => e.Def.Static && e.Def.Hero == h.Id);
             if (cage != null)
             {
-                Ui.Icn("cage", card, left, new Vector2(156, -48), 26);
-                Ui.Label(Story.Lands[Ember.Core.Map.ZoneOf(cage.Home)], card, left, new Vector2(x + 14, -50), new Vector2(room - 28, 40), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
+                float low = slim ? -32 : -42;
+                Ui.Icn("cage", card, left, new Vector2(from + 11, low), 28);
+                Ui.Label(Story.Lands[Ember.Core.Map.ZoneOf(cage.Home)], card, left, new Vector2(x + sign * 0.5f, low), new Vector2(room - sign, 54), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             }
             return card;
         }

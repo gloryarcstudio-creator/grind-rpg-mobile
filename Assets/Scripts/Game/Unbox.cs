@@ -39,7 +39,7 @@ namespace Ember.Game
             public bool Out;
         }
 
-        const float FindWide = 300, FindTall = 404, BarWide = 252, UnboxLow = 200, UnboxTop = 130;
+        const float FindWide = 300, FindTall = 404, BarWide = 246, FindBar = -358, UnboxLow = 200, UnboxTop = 130;
         /// <summary>Сколько сундук трясётся, через сколько вылетает первая карточка, сколько она летит и сколько ждёт следующую.</summary>
         const float ShakeTime = 0.95f, FirstWait = 0.32f, FlyTime = 0.55f, NextWait = 0.8f, RareWait = 1.3f;
 
@@ -162,31 +162,36 @@ namespace Ember.Game
             Color main = Ui.RarityColor(f.Rarity);
             f.Card = Ui.Node("find " + f.Icon, area, C, Vector2.zero, new Vector2(FindWide, FindTall));
             // Рубашка: видна, пока карточка кувыркается
-            string cell = Ui.Cell((int)f.Rarity);
-            var back = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f);
-            Ui.Icn("star", back.transform, C, Vector2.zero, 150).color = new Color(1, 1, 1, 0.55f);
-            f.Back = back.gameObject;
+            Vector2 whole = new Vector2(FindWide + 40, FindTall + 40); // у рамы поле под ленту, навершие и тень
+            f.Back = Ui.Pic("card_rear", f.Card, C, Vector2.zero, whole, Color.white).gameObject;
 
-            var front = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f);
+            // Лицо снизу вверх: цвет редкости, портрет, рама с лентой, надписи. Картинки рисует art/cards.py
+            int kind = (int)f.Rarity;
+            Image front = Ui.Pic("cardback_" + kind, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white);
             Transform face = front.transform;
             f.Face = face.gameObject;
-            var sky = Ui.Pic("glow", face, top, new Vector2(0, -126), new Vector2(300, 260), Color.Lerp(main, Color.white, 0.25f));
-            bool hero = Ui.Portrait(f.Icon);
-            Ui.Icn(f.Icon, sky.transform, C, Vector2.zero, hero ? 220 : 204);
+            if (Ui.Portrait(f.Icon)) Ui.Pic("splash_" + f.Icon.Substring(5), face, top, new Vector2(0, -139), new Vector2(276, 262), Color.white);
+            else
+            {
+                Ui.Pic("glow", face, top, new Vector2(0, -136), new Vector2(320, 300), Color.Lerp(main, Color.white, 0.45f));
+                Ui.Icn(f.Icon, face, top, new Vector2(0, -140), 206);
+            }
+            Ui.Pic("card_" + kind, face, C, Vector2.zero, whole, Color.white);
             if (f.Gain != null)
             {
-                var pill = Ui.Pic("panel", sky.transform, new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).transform;
+                var pill = Ui.Pic("panel", face, top, new Vector2(0, -226), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).transform;
                 Ui.Icn("up", pill, new Vector2(0, 0.5f), new Vector2(26, 0), 32);
                 Ui.Label(f.Gain, pill, C, new Vector2(16, 0), new Vector2(230, 36), 24, Ui.Leaf);
             }
-            Ui.Label(f.Name, face, top, new Vector2(0, -250), new Vector2(276, 44), Ui.Wide(f.Name, 36) > 262 ? 27 : 36, Color.white);
-            Ui.Label(f.Kind, face, top, new Vector2(0, f.From < 0 ? -314 : -286), new Vector2(276, 64), f.From < 0 ? 20 : 18, Ui.Cream, TextAnchor.MiddleCenter, false);
+            float broad = Ui.Wide(f.Name, 36);
+            Ui.Label(f.Name, face, top, new Vector2(0, -273), new Vector2(290, 46), broad > 272 ? Mathf.Max(24, Mathf.FloorToInt(36 * 272 / broad)) : 36, Color.white);
+            Ui.Label(f.Kind, face, top, new Vector2(0, f.From < 0 ? -346 : -319), new Vector2(264, 64), 21, Ui.Cream, TextAnchor.MiddleCenter, false);
             if (f.From >= 0)
             {
-                Ui.Pic("panel", face, top, new Vector2(0, -342), new Vector2(BarWide + 8, 40), Ui.Ink, 2.7f);
-                f.Bar = Ui.Pic("panel", face, top, new Vector2(-BarWide / 2, -342), new Vector2(0, 32), f.Full ? Ui.Gold : Ui.Ember, 3.4f).rectTransform;
+                Ui.Pic("panel", face, top, new Vector2(0, FindBar), new Vector2(BarWide + 8, 40), Ui.Ink, 2.7f);
+                f.Bar = Ui.Pic("panel", face, top, new Vector2(-BarWide / 2, FindBar), new Vector2(0, 32), f.Full ? Ui.Gold : Ui.Ember, 3.4f).rectTransform;
                 f.Bar.pivot = new Vector2(0, 0.5f);
-                Ui.Label(f.Line, face, top, new Vector2(0, -342), new Vector2(BarWide, 36), 21, Color.white);
+                Ui.Label(f.Line, face, top, new Vector2(0, FindBar), new Vector2(BarWide, 36), 21, Color.white);
             }
             if (f.Tag != null)
             {

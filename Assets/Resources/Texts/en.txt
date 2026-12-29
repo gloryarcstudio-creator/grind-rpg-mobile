@@ -1508,7 +1508,7 @@
 "РОЗЫСК" = "WANTED"
 "ОХОТА" = "HUNT"
 "Победить: " = "Defeat: "
-"Втрое крепче, бьёт больнее" = "Three times tougher, hits harder"
+"Втрое крепче, бьёт больнее" = "3× as tough, hits harder"
 "ВЫПОЛНЕНО" = "DONE"
 "Заказы" = "Orders"
 "Во главе " = "Leader: "

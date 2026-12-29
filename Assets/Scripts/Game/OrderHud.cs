@@ -20,7 +20,7 @@ namespace Ember.Game
             public bool Paid;
         }
 
-        static readonly Color Paper = MeshKit.Hex(0xEADCB4), PaperDark = MeshKit.Hex(0xD6C08C), PaperInk = MeshKit.Hex(0x3A2A1E), Seal = MeshKit.Hex(0xB8322A), Planks = MeshKit.Hex(0x6B4830), Gap = MeshKit.Hex(0x4A3020);
+        static readonly Color Paper = MeshKit.Hex(0xEADCB4), PaperDark = MeshKit.Hex(0xD6C08C), PaperInk = MeshKit.Hex(0x3A2A1E), Seal = MeshKit.Hex(0xB8322A);
         const float OrderChipAt = -254, OrderChipStep = 58;
 
         readonly OrderChip[] orderChips = new OrderChip[Content.BoardSlots];
@@ -118,9 +118,7 @@ namespace Ember.Game
             Transform box = Open(Content.Hamlets[land].Name, 776, "board");
             Opened = "board";
             Vector2 top = new Vector2(0.5f, 1), low = new Vector2(0.5f, 0);
-            Transform wood = Ui.Pic("panel", box, top, new Vector2(0, -352), new Vector2(640, 540), Planks, 2f).transform;
-            for (int i = 1; i < 5; i++) Ui.Pic("panel", wood, top, new Vector2(0, -108 * i), new Vector2(632, 5), Gap, 12f);
-            for (int side = -1; side <= 1; side += 2) for (int i = 0; i < 5; i++) Ui.Pic("circle", wood, top, new Vector2(side * 306, -54 - 108 * i), new Vector2(12, 12), Gap);
+            Transform wood = Ui.Pic("planks", box, top, new Vector2(0, -352), new Vector2(640, 540), Color.white).transform;
             for (int i = 0; i < Content.BoardSlots; i++) Sheet(wood, land, i);
 
             Transform thanks = Ui.Pic("panel", box, low, new Vector2(0, 104), new Vector2(628, 62), Ui.Card, 2f).transform;
@@ -138,20 +136,19 @@ namespace Ember.Game
         {
             Order o = world.OrderAt(land, slot);
             bool paid = world.OrderPaid(land, slot);
-            RectTransform page = Ui.Pic("panel", wood, C, new Vector2((slot - 1) * 206, slot == 1 ? -5 : 3), new Vector2(198, 502), paid ? Color.Lerp(Paper, PaperDark, 0.6f) : Paper, 4f).rectTransform;
+            RectTransform page = Ui.Node("sheet", wood, C, new Vector2((slot - 1) * 208, slot == 1 ? -5 : 3), new Vector2(198, 502));
+            // Листок рисует art/cards.py: на нём уже есть рамка, гвоздь, место под картинку и строчки под награду
+            Ui.Pic(o.Beast ? "sheet_2" : "sheet_" + slot % 2, page, C, Vector2.zero, new Vector2(222, 526), paid ? new Color(0.78f, 0.76f, 0.72f, 1) : Color.white);
             page.localRotation = Quaternion.Euler(0, 0, slot == 0 ? 1.1f : slot == 1 ? -0.7f : 0.9f);
             Vector2 top = new Vector2(0.5f, 1);
-            Ui.Label(o.Beast ? Lang.T("РОЗЫСК") : Lang.T("ОХОТА"), page, top, new Vector2(0, -42), new Vector2(190, 38), o.Beast ? 30 : 26, o.Beast ? Seal : PaperInk, TextAnchor.MiddleCenter, false);
-            Ui.Pic("circle", page, top, new Vector2(0, -13), new Vector2(20, 20), Ui.Ink);
-            Ui.Pic("circle", page, top, new Vector2(-1, -12), new Vector2(14, 14), o.Beast ? Ui.Red : Ui.Grey);
-            Transform photo = Ui.Pic("panel", page, top, new Vector2(0, -138), new Vector2(168, 146), o.Beast ? Seal : PaperInk, 3f).transform;
-            Transform back = Ui.Pic("panel", photo, C, Vector2.zero, new Vector2(158, 136), o.Beast ? MeshKit.Hex(0xE0B27A) : PaperDark, 3.2f).transform;
-            Image face = Ui.Icn("who_" + o.Prey.Id, back, C, Vector2.zero, 130);
+            string head = o.Beast ? Lang.T("РОЗЫСК") : Lang.T("ОХОТА");
+            Ui.Label(head, page, top, new Vector2(0, -42), new Vector2(190, 38), Snug(head, o.Beast ? 30 : 26), o.Beast ? Seal : PaperInk, TextAnchor.MiddleCenter, false);
+            Image face = Ui.Icn("who_" + o.Prey.Id, page, top, new Vector2(0, -137), 136);
             if (paid) face.color = new Color(1, 1, 1, 0.55f);
             string name = o.Beast ? o.Name : o.Prey.Name;
-            Ui.Tiny(Ui.Label(name, page, top, new Vector2(0, -232), new Vector2(194, 34), 24, PaperInk, TextAnchor.MiddleCenter, false), Mathf.Min(24, Mathf.FloorToInt(306f / name.Length)));
+            Ui.Tiny(Ui.Label(name, page, top, new Vector2(0, -232), new Vector2(194, 34), 24, PaperInk, TextAnchor.MiddleCenter, false), Snug(name, 24));
             string sub = o.Beast ? o.Prey.Name : Lang.T("Победить: ") + o.Need;
-            Ui.Tiny(Ui.Label(sub, page, top, new Vector2(0, -258), new Vector2(194, 28), 21, PaperInk, TextAnchor.MiddleCenter, false), Mathf.Min(21, Mathf.FloorToInt(306f / sub.Length)));
+            Ui.Tiny(Ui.Label(sub, page, top, new Vector2(0, -258), new Vector2(194, 28), 21, PaperInk, TextAnchor.MiddleCenter, false), Snug(sub, 21));
             if (o.Beast) Ui.Label(Lang.T("Втрое крепче, бьёт больнее"), page, top, new Vector2(0, -295), new Vector2(190, 50), 21, Seal, TextAnchor.MiddleCenter, false);
             else
             {
@@ -183,12 +180,17 @@ namespace Ember.Game
             else Ui.Label(prey == null ? Lang.T("Вернётся\nзавтра") : Lang.T("Вернётся\nчерез ") + Ui.Clock(prey.RespawnLeft), page, top, new Vector2(0, -446), new Vector2(180, 60), 18, PaperInk, TextAnchor.MiddleCenter, false);
         }
 
+        /// <summary>Размер букв, при котором строка не вылезает за рваный край листка.</summary>
+        static int Snug(string text, int size)
+        {
+            return Mathf.Min(size, Mathf.FloorToInt(size * 176 / Mathf.Max(1, Ui.Wide(text, size))));
+        }
+
         static void Fee(Transform page, float y, string icon, string text)
         {
             var top = new Vector2(0.5f, 1);
-            Ui.Pic("panel", page, top, new Vector2(0, y), new Vector2(168, 38), PaperDark, 3.4f);
             Ui.Icn(icon, page, top, new Vector2(-58, y), 34);
-            Ui.Label(text, page, top, new Vector2(16, y), new Vector2(116, 34), 22, PaperInk, TextAnchor.MiddleCenter, false);
+            Ui.Label(text, page, top, new Vector2(16, y), new Vector2(116, 34), 24, PaperInk, TextAnchor.MiddleCenter, false);
         }
     }
 }
