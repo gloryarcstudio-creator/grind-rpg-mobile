@@ -1,5 +1,5 @@
 #!/bin/bash
-# Портреты героев, питомцев, жителей, зверей и значки вещей из готовых моделей: ./portraits.sh ПАПКА_ИКОНОК [heroes pets bosses gear folk beasts] — без списка все
+# Портреты героев, питомцев, жителей и зверей из готовых моделей: ./portraits.sh ПАПКА_ИКОНОК [heroes pets bosses folk beasts] — без списка все
 cd "$(dirname "$0")"; [ -d models ] || py/bin/python press.py open; I=$1; shift; mkdir -p "$I"
 # герои для портрета собираются вместе со своими уборами: в игре убор снимается и лежит отдельно
 heroes() { local T=$(mktemp -d) U=$(mktemp -d); mkdir -p $U/env; cp models/human.anim.bytes $U
@@ -8,15 +8,10 @@ MODELS=$U node view.js $T portrait hero_iskra:Idle:.2:3.45:1.6:.05 hero_grom:Idl
 python3 portraits.py $T "$I"; }
 pets() { local T=$(mktemp -d); TWIST='{"Maw":6}' node view.js $T portrait titan:Idle:.2:3.45:.86:.2
 node view.js $T portrait pet_cub:Idle:.2:3.5:1.75:.06 pet_stone:Idle:.2:3.45:1.4:.05 pet_pup:Idle:.2:3.55:1.6:.08 pet_fawn:Idle:.2:3.55:1.75:.12 pet_owl:Idle:.1:3.4:1.5:.02 pet_fire:Idle:.2:3.6:2.1:.02 pet_drake:Idle:.2:3.55:1.6:.04 pet_mosol:Idle:.2:3.55:1.6:.08
-python3 portraits.py $T "$I"; }
+py/bin/python gloss.py $T "$I" 256 3; }
 # боссы: портрет для полоски здоровья наверху
-bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:.9:.06 king:Idle:.2:3.27:.50:.02 dragon:Roar:.5:3.75:.62:.2 necro:Idle2:.2:3.45:1.15:.12
-python3 portraits.py $B/a $B/b 192; for f in $B/b/*.png; do cp $f "$I/boss_$(basename $f)"; done; }
-# вещи: прямые копии моделей из gear.py look, снимок и тот же контур
-gear() { local OUT="${OUT:-models}"; export OUT; local G=$(mktemp -d); mkdir -p $G/shots/env; py/bin/python gear.py look $G > /dev/null
-MODELS=$G node view.js $G/shots portrait $(for n in sword cleaver icicle sun fang sickle; do echo env/icon_$n::0:3.35:.98:0; done) $(for n in cap:.98 bearhood:.88 icecrown:.80 sandcrown:.88 wyrmhelm:.92 hornskull:.97; do echo env/icon_${n%:*}::0:3.6:${n#*:}:0; done) $(for n in boards slab shell mirror scales tomb; do echo env/icon_$n::0:3.62:.98:0; done) env/icon_hoard::0:3.14:.96:0 env/icon_veteran::0:3.14:.96:0 env/icon_elite::0:3.14:.96:0 env/icon_champion::0:3.14:.96:0 2>&1 | grep -v 404
-python3 portraits.py $G/shots/env "$I" 192
-for n in veteran elite champion; do mv "$I/gear_$n.png" "$I/chest_$n.png"; done; }
+bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:.9:.06 king:Idle:.2:3.27:.50:.02 dragon:Roar:.35:3.75:.50:.16 necro:Idle2:.2:3.45:1.15:.12
+py/bin/python gloss.py $B/a $B/b 192 3.2; for f in $B/b/*.png; do cp $f "$I/boss_$(basename $f)"; done; }
 # жители: портрет по пояс для разговора, две позы: talk говорит, glad радуется, у каждого свои (миг клипа из manners.py). Мягкий свет, тонкие линии по краям рук (bust в view.html).
 # Лицо в разговоре живое: те же снимки с закрытыми веками и открытым ртом, talkface.py вырезает из них только глаза и рот
 # и печатает строки для таблицы faces в Talk.cs. Потом лицо для таблички задания
@@ -34,5 +29,5 @@ beasts() { local W=$(mktemp -d); mkdir -p $W/{a,b,c,d,e}; local L=(); for x in $
 for k in 0 1 2 3; do PX=512 TWIST='{"Maw":3}' node view.js $W/d portrait ${L[@]:$((k*7)):7} & done; wait
 PX=1024 node view.js $W/a portrait cactusman:Idle:.2:3.75:.42:0 rider:Idle:.2:3.75:.42:0 courser:Idle:.2:3.75:.42:0 &
 PX=1024 node view.js $W/b portrait $(for n in imp imp_archer spirit yeti djinn tomb cinder stoker skeleton bonearcher ghost butcher bandit robber chief bowman brute raider hunter goblin zealot pyro smith graveguard bonemage; do echo $n:Idle:.2:3.45:.55:-.25; done) & wait
-python3 faces.py $W/a $W/c 1; python3 faces.py $W/b $W/c .55; for f in $W/d/*.png; do cp $f $W/c/who_$(basename $f); done; python3 portraits.py $W/c "$I" 144; }
-for part in ${@:-heroes pets bosses gear folk beasts}; do $part; done
+python3 muzzles.py $W/a $W/c 1; python3 muzzles.py $W/b $W/c .55; for f in $W/d/*.png; do cp $f $W/c/who_$(basename $f); done; py/bin/python gloss.py $W/c "$I" 144 3.4; }
+for part in ${@:-heroes pets bosses folk beasts}; do $part; done
