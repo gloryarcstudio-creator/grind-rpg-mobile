@@ -1,0 +1,136 @@
+using Ember.Core;
+using UnityEngine;
+
+namespace Ember.Game
+{
+    /// <summary>Общие материалы, создание объектов с мешем и общие для всех шейдеров значения.</summary>
+    public static class Gfx
+    {
+        /// <summary>Lit — персонажи и предметы, Leaves — деревья: качаются на ветру и растворяются перед отрядом,
+        /// Embers — деревья Огненной горы и погоста: светятся и тоже растворяются, Flat — круги на земле, Shine — то же, но светится.</summary>
+        public static Material Lit, Leaves, Embers, Flat, Shine, Ground, Grass, Particles;
+        /// <summary>Solid — дома, ворота, статуи и камни, которые светятся, Firm — такие же, но с тканью и ветками на ветру.
+        /// Они растворяются только там, где за ними боец (Gaps.cs), остальных показывает силуэт. Ours и Theirs — силуэты своих и чужих.</summary>
+        public static Material Solid, Firm, Ours, Theirs;
+        /// <summary>Заклинания: Bloom — терновник, лёд и земля, растут и вянут, Ghost — прозрачные серпы и ветер, Blaze — пламя (Strikes.cs), Whirl — вихрь, Shroud — саван (Souls.cs).</summary>
+        public static Material Bloom, Ghost, Blaze, Whirl, Shroud, Trail, Peril, Pool;
+        /// <summary>Порядок: сначала то, что заслоняет, поверх него силуэты, потом бойцы и земля. Так силуэт не проступает ни сквозь землю, ни сквозь самого бойца.</summary>
+        const int Cover = 2000, Behind = 2010, Open = 2020;
+        static MaterialPropertyBlock block;
+        static readonly int TintId = Shader.PropertyToID("_Tint"), FlashId = Shader.PropertyToID("_Flash"), HolePosId = Shader.PropertyToID("_HolePos"),
+            FireId = Shader.PropertyToID("_Fire"), FireColorId = Shader.PropertyToID("_FireColor"), WindId = Shader.PropertyToID("_Wind"),
+            GapId = Shader.PropertyToID("_Gap"), GapLeanId = Shader.PropertyToID("_GapLean"), EdgeId = Shader.PropertyToID("_Edge"), OwnId = Shader.PropertyToID("_Own"), CloudId = Shader.PropertyToID("_Cloud");
+
+        public static void Init()
+        {
+            Lit = Load("EmberLit");
+            Lit.renderQueue = Open;
+            Solid = Load("EmberLit");
+            Solid.renderQueue = Cover;
+            Firm = Load("EmberLit");
+            Firm.SetFloat("_Sway", 1f);
+            Firm.renderQueue = Cover;
+            Leaves = Load("EmberLit");
+            Leaves.SetFloat("_Hole", 1f);
+            Leaves.SetFloat("_Sway", 1f);
+            Leaves.enableInstancing = true;
+            Leaves.renderQueue = Cover;
+            Embers = Load("EmberLit");
+            Embers.SetFloat("_Hole", 1f);
+            Embers.enableInstancing = true;
+            Embers.renderQueue = Cover;
+            Ours = Load("EmberVeil");
+            Ours.renderQueue = Behind;
+            Theirs = Load("EmberVeil");
+            Theirs.renderQueue = Behind;
+            Theirs.SetFloat("_Foe", 1f);
+            Bloom = Load("EmberBloom");
+            Bloom.renderQueue = Open;
+            Ghost = Load("EmberGhost");
+            Blaze = Load("EmberGhost");
+            Blaze.SetFloat("_Burn", 1f);
+            Whirl = Load("EmberGhost");
+            Whirl.SetFloat("_Burn", 2f);
+            Shroud = Load("EmberGhost");
+            Shroud.SetFloat("_Burn", 3f);
+            Trail = Load("EmberTrail");
+            Peril = Load("EmberPeril");
+            Pool = Load("EmberPool");
+            Flat = Load("EmberFlat");
+            Shine = Load("EmberFlat");
+            Shine.SetFloat("_Add", 1f);
+            Ground = Load("EmberGround");
+            Grass = Load("EmberGrass");
+            Ground.renderQueue = Grass.renderQueue = Open;
+            Particles = Load("EmberParticles");
+            Particles.SetTexture("_MainTex", Resources.Load<Texture2D>("Models/env/particles"));
+            Ground.SetTexture("_Detail", Resources.Load<Texture2D>("Models/env/detail"));
+            Ground.SetTexture("_Soil", Resources.Load<Texture2D>("Models/env/soil"));
+            Ground.SetTexture("_Lava", Resources.Load<Texture2D>("Models/env/lava"));
+            Shader.SetGlobalTexture("_Shade", Resources.Load<Texture2D>("Models/env/lava"));
+            foreach (var m in new[] { Solid, Firm, Leaves, Embers }) m.SetFloat("_Cover", 1f);
+            block = new MaterialPropertyBlock();
+        }
+
+        public static Material Load(string shader) { return new Material(Resources.Load<Shader>("Shaders/" + shader)); }
+
+        public static MeshRenderer Make(string name, Mesh mesh, Material mat, Transform parent, bool shadows = true)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = shadows;
+            return r;
+        }
+
+        /// <summary>tint — множитель цвета, его альфа меньше единицы растворяет тело кусками. flash — цвет поверх, сила в альфе.</summary>
+        public static void Color(Renderer r, Color tint, Color flash)
+        {
+            block.SetColor(TintId, tint);
+            block.SetColor(FlashId, flash);
+            r.SetPropertyBlock(block);
+        }
+
+        /// <summary>
+        /// Откуда камере нужен просвет сквозь кроны, wide — его радиус. spare больше нуля — камера у самой земли: растворяется всё,
+        /// что стоит между ней и точкой p, а не только кроны, но последние spare метров перед точкой остаются целыми, а у живых на alive метров больше.
+        /// </summary>
+        public static void HoleAt(Vector3 p, float wide = 1.9f, float spare = 0, float alive = 0)
+        {
+            clear = spare;
+            kept = alive;
+            Shader.SetGlobalVector(HolePosId, new Vector4(p.x, p.y + 0.8f, p.z, wide));
+        }
+
+        /// <summary>Просветы в крышах, по одному на бойца: середина на экране, единица на радиус, расстояние до камеры. Пустые места — нули.</summary>
+        public static void Gaps(Vector4[] all, float lean) { Shader.SetGlobalVectorArray(GapId, all); Shader.SetGlobalFloat(GapLeanId, lean); }
+
+        /// <summary>Камера у самой земли: перед ней и так растворяется всё.</summary>
+        public static bool Low { get { return clear > 0; } }
+
+        static float clear, kept;
+        /// <summary>Тёплый свет ближайшего очага.</summary>
+        public static void FireAt(Vector3 p, float radius, Color color) { Shader.SetGlobalVector(FireId, new Vector4(p.x, p.y, p.z, radius)); Shader.SetGlobalVector(FireColorId, new Vector4(color.r, color.g, color.b, 1)); }
+        /// <summary>Контровой свет: обводит края бойцов, зверей и вещей из Lit, чтобы они не сливались с землёй. lift — на сколько они светлее остального.</summary>
+        public static void Edge(Color light, float power, float lift) { Shader.SetGlobalVector(EdgeId, new Vector4(light.r * power, light.g * power, light.b * power, lift)); }
+        /// <summary>
+        /// Живые сохраняют свои цвета: свет земли красит их только отчасти. light — весь свет вокруг, keep — какую часть его окраски снять.
+        /// </summary>
+        public static void Own(Color light, float keep)
+        {
+            float grey = light.r * 0.3f + light.g * 0.59f + light.b * 0.11f;
+            Shader.SetGlobalVector(OwnId, new Vector4(Bleach(grey, light.r) * keep, Bleach(grey, light.g) * keep, Bleach(grey, light.b) * keep, 0));
+        }
+
+        static float Bleach(float grey, float c) { return Mathf.Clamp(grey / Mathf.Max(0.01f, c), 0.6f, 1.7f) - 1; }
+
+        /// <summary>Тени облаков: куда они уплыли и насколько густы. gust — куда добежал порыв ветра.</summary>
+        public static void Cloud(Vector2 drift, float power, float gust) { Shader.SetGlobalVector(CloudId, new Vector4(drift.x, drift.y, power, gust)); }
+
+        public static void Wind(float time, float power) { Shader.SetGlobalVector(WindId, new Vector4(time, power, clear, kept)); }
+        public static Vector3 W(V2 p, float y = 0f) { return new Vector3(p.x, y, p.y); }
+    }
+}

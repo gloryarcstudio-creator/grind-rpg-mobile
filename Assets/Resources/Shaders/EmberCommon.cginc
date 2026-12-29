@@ -1,0 +1,140 @@
+// Общий свет игры: мягкий переход тени, тёплый отсвет костра, светлый контур.
+#ifndef EMBER_COMMON
+#define EMBER_COMMON
+
+float4 _Fire;      // xyz — ближайший горящий очаг, w — радиус света
+float4 _FireColor;
+float4 _Edge;      // rgb — свет сзади, который обводит бойцов и зверей, w — на сколько они светлее всего вокруг
+float4 _Own;       // rgb — насколько свет на живых отличается от света на земле: красный закат не должен перекрашивать самих бойцов
+float4 _HolePos;   // xyz — точка отряда, w — радиус просвета в кронах
+float4 _Wind;      // x — время, y — сила, z больше нуля, когда низкой камере мешает всё, что стоит между ней и точкой _HolePos: столько метров перед точкой не трогать, w — на сколько метров больше для живых
+
+// Просветы: крыша или вышка растворяется ровно там, где за ней стоит боец. xy — середина бойца на экране, z — единица, делённая на радиус, w — далеко ли он от камеры
+#define EMBER_GAPS 10
+float4 _Gap[EMBER_GAPS];
+float _GapLean;    // насколько голова стоящего бойца ближе к камере, чем пояс
+
+// 0 — здесь боец, 1 — здесь никого. deep — далеко ли от камеры сама крыша
+half EmberGap (float2 at, float deep)
+{
+    float2 wide = float2(_ScreenParams.x / _ScreenParams.y * 1.3, 1);
+    float k = 1;
+    for (int i = 0; i < EMBER_GAPS; i++)
+    {
+        float2 to = at - _Gap[i].xy, q = to * wide * _Gap[i].z;
+        k = min(k, dot(q, q) + step(_Gap[i].w * (1 - to.y * _GapLean) - 0.3, deep));
+    }
+    return smoothstep(0.55, 1, k);
+}
+
+sampler2D _Shade;   // мягкие пятна в синем канале: по ним плывут тени облаков и бегут порывы ветра
+float4 _Cloud;      // xy — куда уплыли облака, z — как густа их тень, w — куда добежал ветер
+
+// Чем больше число, тем раньше этот кусок уходит из просвета. У куска свой тон, поэтому просвет выламывается целыми кусками, а не точками.
+// У листвы (leafy = 1) вместо сколов мягкие дыры между ветками
+half EmberChip (float3 p, half3 n, half leafy)
+{
+    half3 a = abs(n);
+    float2 q = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;
+    half3 s = tex2Dlod(_Shade, float4((q + p.yx * 0.17) * (0.6 + 0.3 * leafy), 0, 1)).rgb;
+    return lerp(0.05 + s.g * 0.72 + (1 - smoothstep(0, 0.3, s.r)) * 0.1, 0.24 + saturate((s.b - 0.2) * 1.7) * 0.64, leafy);
+}
+
+// Павший рассыпается по трещинам: сперва между кусками проступает свет, потом куски выпадают один за другим. left — сколько тела
+// осталось. Возвращает, как близко точка к краю пролома: там жар ярче всего
+half EmberBreak (float3 p, half3 n, half left)
+{
+    half3 a = abs(n);
+    float2 q = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;
+    half3 s = tex2D(_Shade, q * 0.62 + p.yx * 0.11).rgb;
+    half r = 0.01 + s.g * 0.66 + (1 - smoothstep(0, 0.55, s.r)) * 0.32;
+    clip(left - r);
+    return smoothstep(left - 0.13, left, r) * (1 - 0.8 * smoothstep(0.06, 0.34, s.r)); // светится сама трещина, а не весь кусок
+}
+
+// Тень облака над этой точкой: 0 — солнце. Солнца в ней меньше, а свет неба прежний, как в тени дерева
+half EmberCloud (float3 p)
+{
+    float2 q = p.xz * 0.021 + _Cloud.xy;
+    return smoothstep(0.45, 0.62, tex2D(_Shade, q).b + (tex2D(_Shade, q * 2.7 + 0.3).b - 0.44) * 0.28) * _Cloud.z;
+}
+
+// Просвет в кроне: больше нуля там, где луч проходит между листьями. Пятно тянется вдоль луча, поэтому дыра сквозная,
+// а ветер понемногу переставляет листья, и солнечные пятна под деревом дрожат
+half EmberLace (float3 p, float3 light)
+{
+    float2 q = p.xz - light.xz * (p.y / max(light.y, 0.2));
+    q += sin(_Wind.x * float2(1.3, 1.7) + q.yx * 0.9) * (0.05 * _Wind.y);
+    return tex2D(_Shade, q * 0.62).b + (tex2D(_Shade, q * 1.9 + 0.4).b - 0.44) * 0.6 - 0.54;
+}
+
+// Порыв ветра: светлая волна, которая бежит по траве
+half EmberGust (float2 p)
+{
+    return smoothstep(0.48, 0.72, tex2Dlod(_Shade, float4(p * float2(0.034, 0.055) - _Cloud.w * float2(1, 0.4), 0, 0)).b);
+}
+
+half4 LightingEmber (SurfaceOutput s, half3 lightDir, half atten)
+{
+    half d = smoothstep(-0.12, 0.62, dot(s.Normal, lightDir)) * atten * (1 - s.Gloss); // в Gloss лежит тень облака
+    return half4(s.Albedo * _LightColor0.rgb * d, s.Alpha);
+}
+
+half3 EmberFire (float3 p, half3 n)
+{
+    float3 to = _Fire.xyz - p;
+    float d = length(to);
+    half a = saturate(1 - d / max(_Fire.w, 0.01));
+    return _FireColor.rgb * a * a * (0.35 + 0.65 * saturate(dot(n, to / max(d, 0.01))));
+}
+
+half3 EmberRim (half3 albedo, half3 n, half3 view)
+{
+    half r = 1 - saturate(dot(n, view));
+    return half3(0.55, 0.62, 0.75) * (r * r * r * 0.35 * (0.4 + 0.6 * saturate(n.y + 0.3))) * (albedo * 0.7 + 0.3);
+}
+
+// Контровой свет для живых: загораются верхние и задние края тела, поэтому тёмный зверь виден и на тёмной земле
+half3 EmberEdge (half3 albedo, half3 n, half3 view)
+{
+    half r = 1 - saturate(dot(n, view));
+    return _Edge.rgb * (smoothstep(0.36, 0.72, r) * (0.25 + 0.75 * saturate(dot(n, half3(0, 0.55, 0.83)))) * (albedo * 0.6 + 0.4));
+}
+
+// Золото: от своей окраски остаётся только светлое и тёмное, остальное рисует воображаемое небо, которое в нём отражается.
+// Верх светлый, бока жёлтые, под брюхом бурая тень, и раз в три секунды по телу пробегает блик. glint — сколько этого блика здесь
+half3 EmberGold (half3 own, half3 n, half3 view, float3 at, out half glint)
+{
+    half3 away = reflect(-view, n);
+    half sky = smoothstep(-0.25, 0.85, away.y), tone = sqrt(saturate(dot(own, half3(0.3, 0.55, 0.15)))) * 0.66 + sky * 0.56 - 0.04;
+    half3 c = lerp(half3(0.26, 0.11, 0.03), half3(0.76, 0.43, 0.07), saturate(tone * 2.9));
+    c = lerp(c, half3(1, 0.74, 0.16), saturate((tone - 0.35) * 2.9));
+    c = lerp(c, half3(1, 0.93, 0.6), saturate((tone - 0.72) * 3));
+    float run = frac(dot(at, float3(0.13, 0.22, 0.09)) - _Wind.x * 0.33);
+    glint = smoothstep(0, 0.035, run) * (1 - smoothstep(0.05, 0.11, run)) * saturate(away.y + 0.45);
+    return c;
+}
+
+// Мягкий предел яркости: снег и блики не выгорают в белое пятно
+half3 EmberSoft (half3 c)
+{
+    return min(c, 0.7) + 0.3 * (1 - exp(-max(c - 0.7, 0) / 0.3));
+}
+
+// Качание на ветру: weight — насколько гибкая вершина
+float3 EmberSway (float3 world, float weight)
+{
+    float a = _Wind.x * 1.7 + world.x * 0.55 + world.z * 0.4;
+    float gust = sin(a) + 0.5 * sin(a * 2.3 + world.y * 1.5);
+    return float3(gust, -abs(gust) * 0.15, gust * 0.5) * (weight * 0.075 * _Wind.y);
+}
+
+// Дрожь листвы: соседние листья колышутся вразнобой, порыв пробегает по кроне волной
+float3 EmberFlutter(float3 world, float weight)
+{
+    float b = _Wind.x * 4.6 + dot(world, float3(9.1, 7.3, 8.7));
+    float wave = 0.55 + 0.45 * sin(_Wind.x * 1.1 + world.x * 0.9 + world.z * 0.7);
+    return float3(sin(b), sin(b * 1.31 + 1.7) * 0.7, cos(b * 0.87)) * (weight * weight * 0.022 * wave * _Wind.y);
+}
+
+#endif

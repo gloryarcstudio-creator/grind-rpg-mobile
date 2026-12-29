@@ -1,0 +1,20 @@
+// Записывает звук игры в /tmp/shots/game.wav: лес, бой, ворота в карьер, босс, снег, пустыня. node snd.js
+const S=require('./shots.js');const fs=require('fs');
+(async()=>{const g=await S.start();const p=g.p;
+await p.evaluate(async()=>{for(let i=0;i<100&&!sound.files.size;i++)await new Promise(r=>setTimeout(r,50));sound.wake();const c=sound.ctx,n=c.createScriptProcessor(4096,2,2);self.rec=[];n.onaudioprocess=e=>{rec.push([e.inputBuffer.getChannelData(0).slice(),e.inputBuffer.getChannelData(1).slice()]);};sound.out.connect(n);n.connect(c.destination);
+ let last=performance.now();self.drive=setInterval(()=>{const t=performance.now();let d=(t-last)/1000;last=t;while(d>0){const s=Math.min(d,.034);game.ex.Step(s);d-=s;}},30);self.t0=c.currentTime;});
+const mark=async n=>console.log((await p.evaluate('sound.ctx.currentTime-t0')).toFixed(1),n,await p.evaluate(`[...sound.want].filter(([i,w])=>w.volume>.01).map(([i,w])=>w.name.replace('Audio/','')+':'+w.volume.toFixed(2)+(sound.live.has(i)?'':'(молчит)')).join('  ')`));
+const wait=s=>p.waitForTimeout(s*1000);
+await wait(6);await mark('лес, лагерь');
+await g.dbg('stat',0,50000);await g.dbg('go',9,19);await wait(5);await mark('волки');
+await g.dbg('go',0,-9);await wait(6);await mark('снова лагерь');
+await g.dbg('gates',3,9);await g.dbg('go',9,45);await wait(7);await mark('карьер');
+await g.dbg('go',0,70.5);await wait(6);await mark('голем');
+await g.dbg('kill:golem');await wait(6);await mark('голем побеждён');
+await g.dbg('go',-3,92);await wait(6);await mark('снег');
+await g.dbg('go',9,133);await wait(7);await mark('пустыня, оазис');
+await g.dbg('go',0,155.5);await wait(7);await mark('царь-скорпион');
+const sr=await p.evaluate('clearInterval(drive),sound.ctx.sampleRate');
+const b=Buffer.from(await p.evaluate(()=>{const n=rec.length*4096,o=new Int16Array(n*2);let k=0;for(const[l,r]of rec)for(let i=0;i<4096;i++){o[k++]=Math.max(-1,Math.min(1,l[i]))*32767;o[k++]=Math.max(-1,Math.min(1,r[i]))*32767;}let s='';const u=new Uint8Array(o.buffer);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);}),'base64');
+const h=Buffer.alloc(44);h.write('RIFF',0);h.writeUInt32LE(36+b.length,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(2,22);h.writeUInt32LE(sr,24);h.writeUInt32LE(sr*4,28);h.writeUInt16LE(4,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(b.length,40);
+fs.writeFileSync('/tmp/shots/game.wav',Buffer.concat([h,b]));console.log('записано',(b.length/4/sr).toFixed(1),'с');await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1);});

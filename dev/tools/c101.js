@@ -1,0 +1,10 @@
+// новая земля после победы кадр за кадром: node c101.js ИМЯ ВОРОТА(0..4, 5 портал) КАДРОВ ШАГ → ИМЯ_00… CIRCLE=n круг, SKIP=1 коснуться экрана во время полёта, ON=n на кадре n нажать «Вперёд!», COST=1 вместо картинок вызовы и тысячи треугольников
+const S=require('./shots.js');(async()=>{const[,,N,k='0',F='14',ST='20']=process.argv,E=process.env,i=+k;const g=await S.start(+E.W||390,+E.H||844);const p=g.p;
+const cost=()=>p.evaluate(()=>{const gl=game.gl,draw=gl.renderBufferDirect;let a=[0,0];gl.renderBufferDirect=function(cam,sc,geo){const s=geo.attributes.position.count;a[0]++;a[1]+=Math.min(geo.index?geo.index.count:s,geo.drawRange.count)/3;return draw.apply(gl,arguments);};game.ex.Draw();gl.renderBufferDirect=draw;return a[0]+'/'+Math.round(a[1]/1000);});
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};const ys=[36,80,123,168,212,257],bosses=['bear','golem','frost','king','dragon','necro'];
+await g.step(20);if(+E.CIRCLE)await g.dbg('circle',+E.CIRCLE);await g.dbg('slots',4);for(const h of(E.TEAM||'iskra,sever,yara').split(','))await g.dbg('hero:'+h,3);await g.dbg('heard',99);await g.dbg('gates',i,9);await g.dbg('stat',0,9e8);await g.dbg('hush',0);await g.dbg('go',0,ys[i]-15);await g.step(150);
+await g.dbg('kill:'+bosses[i]);for(let n=0;n<120;n++){await g.step(5);const s=await g.state();if(s.feast){await g.step(20);await press('feast');}else if(s.window=='spoils')break;else if(s.window)await press('close');}
+await g.step(60);for(let n=0;n<60&&!await press('onward');n++)await g.step(3);
+for(let n=0;n<60;n++){await g.step(2);const s=await g.state();if(s.feast){await g.step(20);await press('feast');break;}if(s.scene&&n>20)break;}
+for(let n=0;n<+F;n++){if(E.SKIP&&n==2)await press('passage');if(E.ON==n)await press('onward');await g.step(+ST);if(E.COST)console.log('кадр',n,await cost());else await g.shot(N+'_'+String(n).padStart(2,'0'));}
+console.log(JSON.stringify(await g.state()).slice(0,200));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

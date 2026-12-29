@@ -1,0 +1,45 @@
+<!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Слои и трещины камня кладутся один раз по точкам картины (tN, tC), дальше свет берёт готовое.
+// Снимает даль из файла far.py: свет складывается из многих теней, поэтому горы мягкие, как в портретах. Отдаёт цвет, глубину и то, что светится само.
+import * as T from 'three';T.ColorManagement.enabled=false;
+const R=new T.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(1);document.body.append(R.domElement);
+const mat=new T.ShaderMaterial({uniforms:T.UniformsUtils.merge([T.UniformsLib.lights,{mode:{value:0},dir:{value:new T.Vector3()},rock:{value:new T.Vector4(.5,1.6,.5,.3)},kin:{value:new T.Vector3(1,0,0)},cut:{value:new T.Vector2(.9,.6)},size:{value:new T.Vector2()}}]),lights:true,vertexShader:`attribute vec4 color;attribute float kind;varying float vK;varying vec4 vC;varying vec3 vN,vP;
+#include <common>
+#include <shadowmap_pars_vertex>
+void main(){vC=color;vK=kind;vN=normal;vec4 worldPosition=modelMatrix*vec4(position,1.);vP=worldPosition.xyz;vec3 transformedNormal=normalMatrix*normal;gl_Position=projectionMatrix*viewMatrix*worldPosition;
+#include <shadowmap_vertex>
+}`,fragmentShader:`uniform float mode;uniform vec3 dir;uniform vec4 rock;uniform vec3 kin;uniform vec2 cut,size;uniform sampler2D tN,tC;varying float vK;varying vec4 vC;varying vec3 vN,vP;
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+float hs(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return ns(p)*.5+ns(p*2.03+7.1)*.27+ns(p*4.1+3.7)*.15+ns(p*8.3+1.9)*.08;}
+// высота камня: полки слоёв (kin.x, наклон kin.y), гребни сколов (kin.z) и трещины. rock: частота, слоёв на метр, сила, сколько цвета
+float rg(vec3 p){return 1.-abs(ns(p)*2.-1.);}
+float strata(vec3 p){float f=rock.x,h=fb(p*f*1.4)*.9;
+if(kin.x>0.){float l=(p.y+kin.y*p.x)*rock.y+fb(p*f*.35)*2.8+ns(vec3(3.,p.y*rock.y*.45,5.))*2.2,i=floor(l),u=l-i,s=smoothstep(0.,.22,u)*(1.-smoothstep(.55,1.,u)*.8),v=smoothstep(.25,.6,ns(p*f*.55+vec3(11.,i*2.3,0.)));h+=kin.x*mix(.62,s,v)*(.6+.4*hs(vec3(i,3.,7.)))-kin.x*.42*v*smoothstep(.88,1.,rg(p*vec3(f*1.3,f*.35,f*1.3)+i*3.7));}
+if(kin.z>0.){vec3 q=vec3(p.x+p.y*.55,p.y*.8-p.x*.25,p.z)*f;float a=rg(q*.6),b=rg(q*1.5+4.3),c=rg(q*3.4+8.1);h+=kin.z*(a*a*1.1+b*b*.5*a+c*c*.22*b);}
+return h;}
+void main(){vec3 n=normalize(vN);
+if(mode>3.5){float w=vK*smoothstep(cut.x,cut.y,n.y);if(mode<4.5){if(w>.01){float e=.035*max(1.,(cameraPosition.z-vP.z)/60.),h=strata(vP);vec3 g=(vec3(strata(vP+vec3(e,0,0)),strata(vP+vec3(0,e,0)),strata(vP+vec3(0,0,e)))-h)/e;g-=n*dot(g,n);n=normalize(n-g*rock.z*w);}gl_FragColor=vec4(n,1.);}
+else{vec3 c=vC.rgb;if(w>.01){float h=strata(vP);c*=clamp(1.+(h-kin.x*.75-kin.z*.62-.45)*rock.w*w,.45,1.6);}gl_FragColor=vec4(c,vC.a);}return;}
+vec2 at=gl_FragCoord.xy/size;n=texture2D(tN,at).xyz;vec4 vC=texture2D(tC,at);if(mode>2.5){gl_FragColor=vec4(vC.rgb*(1.-vC.a),1.);return;}if(mode>1.5){float d=(cameraPosition.z-vP.z)*200.;gl_FragColor=vec4(floor(d/256.)/255.,mod(d,256.)/255.,clamp(vP.y*.05,0.,1.),1.);return;}
+float q=max(0.,dot(n,dir))*getShadowMask();vec3 c=mode<.5?mix(vec3(.60,.54,.56),vec3(.62,.72,.95),dir.y*.5+.5)*q*1.55:vec3(1.08,.95,.76)*q*1.0;gl_FragColor=vec4(vC.rgb*c*vC.a*.5,1.);}`,side:T.DoubleSide});mat.uniforms.tN={value:null};mat.uniforms.tC={value:null};
+window.far=async(url,w,h,o)=>{const b=await(await fetch(url)).arrayBuffer(),n=new DataView(b).getUint32(0,true),P=new Float32Array(b,4,n*9),N=new Float32Array(b,4+n*36,n*9),C=new Uint8Array(b,4+n*72,n*12),K_=new Uint8Array(b,4+n*84,n*3);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,4,true));g.setAttribute('kind',new T.BufferAttribute(K_,1,true));if(o.rock)mat.uniforms.rock.value.set(...o.rock);if(o.kin)mat.uniforms.kin.value.set(...o.kin);if(o.cut)mat.uniforms.cut.value.set(...o.cut);mat.uniforms.size.value.set(w,h);const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;const s=new T.Scene();s.add(m);
+ R.setSize(w,h);R.setClearColor(0,0);const S=new T.DirectionalLight(0xffffff,1);S.castShadow=true;S.shadow.mapSize.set(4096,4096);const H=o.half;Object.assign(S.shadow.camera,{left:-H,right:H,top:H*.62,bottom:-H*.62,near:1,far:H*4});S.shadow.normalBias=.12;S.shadow.bias=-.0004;s.add(S,S.target);S.target.position.set(0,0,o.mid);
+ const cam=new T.PerspectiveCamera(1,1,1,400);cam.position.set(0,o.eye,60);{const k=1/60;cam.projectionMatrix.makePerspective(-14*k,14*k,o.top*k,o.low*k,1,400);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();}
+ const gl=R.getContext(),B=new Uint8Array(w*h*4),acc=new Float32Array(w*h*3),K=o.sun||8,Q=o.sky||16;let al=null;
+ const shot=(mode,d,k)=>{mat.uniforms.mode.value=mode;mat.uniforms.dir.value.copy(d);S.position.copy(d).multiplyScalar(H*2).add(S.target.position);R.render(s,cam);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,B);if(k)for(let i=0,j=0;i<w*h*4;i+=4,j+=3){acc[j]+=B[i]*k;acc[j+1]+=B[i+1]*k;acc[j+2]+=B[i+2]*k;}};
+ for(const[k,m]of[['tN',4],['tC',5]]){const rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});mat.uniforms[k].value=null;mat.uniforms.mode.value=m;R.setRenderTarget(rt);R.render(s,cam);R.setRenderTarget(null);window['_'+k]=rt.texture;}
+ mat.uniforms.tN.value=window._tN;mat.uniforms.tC.value=window._tC;
+ const D=new T.Vector3(...o.dir).normalize();for(let i=0;i<K;i++){const a=i*2.4,r=.10*Math.sqrt((i+.5)/K);shot(1,new T.Vector3(D.x+r*Math.cos(a),D.y+r*Math.sin(a),D.z).normalize(),2/K);}
+ for(let i=0;i<Q;i++){const y=1-1.05*(i+.5)/Q,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996;shot(0,new T.Vector3(r*Math.cos(a),y,Math.abs(r*Math.sin(a))*.9+.05).normalize(),2/Q);}
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h*3;const x2=cv.getContext('2d'),im=x2.createImageData(w,h*3),z=new T.Vector3(0,1,0);shot(2,z,0);al=B.slice();shot(3,z,0);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((h-1-y)*w+x),j=(y*w+x)*4,q=w*h*4;im.data.set([Math.min(255,acc[i*3]),Math.min(255,acc[i*3+1]),Math.min(255,acc[i*3+2]),255],j);im.data.set([al[i*4],al[i*4+1],al[i*4+3],255],j+q);im.data.set([B[i*4],B[i*4+1],B[i*4+2],255],j+2*q);}
+ x2.putImageData(im,0,0);return cv.toDataURL('image/png');};window.ready=true;
+</script>

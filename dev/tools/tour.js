@@ -1,0 +1,7 @@
+// прогулка полным отрядом с настоящими боями: node tour.js ИМЯ "x,y x,y …" [КАДРОВ_ЖДАТЬ]. TEAM, STAT — урон отряда, CIRCLE — круг мира; снимки /tmp/shots/ИМЯ_N.jpg
+const S=require('./shots.js');(async()=>{const[,,N='tour',L='0,20',W='40']=process.argv;const g=await S.start(+process.env.W||390,+process.env.H||844);const p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.unbox)await press('unbox done');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else if(i>2)break;await g.step(6);}};
+await g.step(20);await g.dbg('slots',5);for(const h of(process.env.TEAM||'iskra,yara,vikhr,sever,grom').split(','))await g.dbg('hero:'+h,20);await clear();if(process.env.CIRCLE)await g.dbg('circle',+process.env.CIRCLE);await g.dbg('heard',99);await g.dbg('gates',9,99);await g.dbg('stat',0,9e8);if(process.env.STAT)for(const k of[2,3,4])await g.dbg('stat',k,+process.env.STAT);await clear();
+let i=0;for(const q of L.split(' ')){const[x,y]=q.split(',').map(Number);await g.dbg('go',x,y);await g.step(12);await clear();await g.step(+W);await clear();await g.shot(N+'_'+i++);}
+await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

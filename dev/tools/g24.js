@@ -1,0 +1,16 @@
+// приметные места и святыни: node g24.js a [номера] — вид каждого места; b — святыня отдаёт силу и гаснет; c — карта; d — совет и значки; e — ходьба по мосткам и под костями
+const S=require('./shots.js');const what=process.argv[2]||'a',pick=(process.argv[3]||'').split(',').filter(Boolean);
+const spots={l0:[17.2,24.2],l1:[17.2,28],l2:[13.4,25],s0:[-5,56.4],s1:[-5,59],s2:[1.6,37],i0:[-11.2,112.6],i1:[-10.4,113.9],r0:[6,149],r1:[.95,134.6],r2:[.95,136.6],d0:[-6.9,174],d1:[-10,171.6],d2:[-4.3,170.4],w0:[-8.8,38]};
+const press=g=>async n=>{await g.p.evaluate(()=>game.ex.Draw());const r=await g.p.evaluate(n=>game.ex.Press(n),n);if(r===false)console.log('нет кнопки',n);await g.step(1);};
+const strong=async g=>{await g.dbg('slots',4);for(const h of['lisa','grom','sever'])await g.dbg('hero:'+h,3);await g.dbg('stat',0,900000);await g.dbg('gates',4,6);await g.dbg('heard',99);await g.dbg('titan',0,0);};
+const T={
+ async a(g){await strong(g);let first=true;for(const k of(pick.length?pick:Object.keys(spots))){await g.dbg('go',...spots[k]);await g.dbg('hush',16);await g.step(first?170:40);first=false;await g.dbg('hush',16);await g.step(2);await g.shot('g_'+k);}},
+ async b(g){await strong(g);await g.dbg('go',-5,56.2);await g.dbg('hush',16);await g.step(150);await g.shot('g_b0');await g.axis(0,1);await g.step(14);await g.axis(0,0);for(let i=1;i<7;i++){await g.step(i<3?7:26);await g.shot('g_b'+i);}
+  for(let i=0;i<5;i++)await g.dbg('bless',i,240-i*40);await g.step(30);await g.shot('g_b7');for(let i=0;i<5;i++)await g.dbg('bless',i,i?.4:9);await g.step(26);await g.shot('g_b8');await g.dbg('day',1);await g.step(40);await g.shot('g_b9');},
+ async c(g){const P=press(g);await strong(g);for(let y=-8;y<=192;y+=11)for(const x of[-19,-6,6,19]){await g.dbg('go',x,y);await g.step(1);}
+  let n=0;for(const k of['l0','s0','i0','r0','d0']){await g.dbg('go',...spots[k]);await g.dbg('hush',16);await g.step(60);await g.shot('g_c'+n++);await P('map');await g.step(20);const s={l0:[17.2,30.2],s0:[-5,60.6],i0:[-11.2,115.3],r0:[6,151.2],d0:[-6.9,176.1]}[k];await g.p.evaluate(()=>game.ex.Draw());await g.p.evaluate(([x,y])=>game.ex.TapMap(x,y),s);await g.step(20);await g.shot('g_c'+n++);await P('close');}},
+ async d(g){await g.dbg('gates',0,6);await g.dbg('stat',0,900000);await g.dbg('hero:lisa',3);await g.dbg('heard',99);for(let i=0;i<8;i++){await g.axis(i%2?1:-1,0);await g.step(20);}await g.axis(0,0);await g.dbg('kill:boar');await g.dbg('kill:wolf');await g.step(60);await g.dbg('go',17.2,23.4);await g.dbg('hush',16);let s;for(let i=0;i<160;i++){s=await g.state();if(s.tip==='Shrine')break;await g.step(20);await g.dbg('hush',16);}await g.step(16);console.log('совет',s.tip);await g.shot('g_d0');},
+ async e(g){await strong(g);await g.dbg('go',17.2,22.6);await g.dbg('hush',16);await g.step(100);await g.axis(0,1);for(let i=0;i<5;i++){await g.step(16);await g.shot('g_e'+i);}await g.axis(0,-1);for(let i=5;i<8;i++){await g.step(16);await g.shot('g_e'+i);}console.log(JSON.stringify(await g.state()).slice(0,160));
+  await g.dbg('go',-17,170.6);await g.dbg('hush',20);await g.step(60);await g.axis(1,.18);for(let i=0;i<4;i++){await g.step(22);await g.shot('g_f'+i);}},
+};
+(async()=>{const g=await S.start(390,844);await T[what](g);await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1)});

@@ -1,0 +1,7 @@
+{
+    "name": "Ember.Editor",
+    "rootNamespace": "Ember.EditorTools",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

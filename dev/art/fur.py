@@ -1,0 +1,146 @@
+"""Шерсть и чешуя зверей. Готовое тело обрастает прядями: прядь лежит на шкуре по направлению роста,
+сидит на той же кости, что и место под ней, у корня темнее, на кончике светлее. Тень между прядями тёплая или холодная по масти."""
+from sculpt import *
+from scipy.spatial import cKDTree
+import os
+# Спокойная шерсть: пряди лежат на теле, светятся вместе с ним и мало отличаются от него цветом, поэтому сверху видно зверя, а не ворох щепок. Грива и хвост остаются лохматыми. 0 — как было до версии 159
+CALM=float(os.environ.get("CALM","1"));EDGE=float(os.environ.get("EDGE","1"));MANE=float(os.environ.get("MANE",".64"));MARKS=float(os.environ.get("MARKS","1"))
+WARM=(.82,1.06,1.22);COOL=(1.22,1.04,.80);EVEN=(1.,1.,1.)
+SUN={WARM:(1.,.84,.52),COOL:(.90,.97,1.),EVEN:(1.,.96,.88)}
+def hue(c,k,t=WARM):
+    """темнее единицы: цвет уходит в глубину, светлее: к свету"""
+    c=np.asarray(c,float);d=c*np.power(np.clip(k,.05,1.),t);return np.clip(d if k<=1 else d+(k-1)*(np.array(SUN[t])-c*.35),0,1)
+unit=lambda a:a/max(1e-9,np.linalg.norm(a))
+def bones(r): return {n:r.pos[i] for i,n in enumerate(r.names)}
+def grow(r):
+    """куда растёт шерсть в каждой части тела"""
+    p=bones(r);neck=unit(p['Neck1']-p['Head']);t=[p[n] for n in('Tail1','Tail4') if n in p];tail=unit(t[-1]-t[0]) if len(t)>1 else V(0,-.7,-.7)
+    def f(b,x,n):
+        side=np.clip(1-abs(n[1])*1.2,0,1)
+        if b.startswith('Neck'): return neck+V(0,-.5*side,-.2)
+        if b=='Head': return V(np.sign(x[0])*.25,-.25,-1.)
+        if b.startswith('Tail'): return tail
+        if 'Leg' in b or b.startswith('FF'): return V(0,-1,-.30)
+        if 'Shoulder' in b: return V(0,-.8,-.7)
+        return V(0,-.15-.75*side-(.5 if n[1]<-.3 else 0),-1.)
+    return f
+def spots(m,n,gap,ok,seed=1,near=None,order=None):
+    """места прядей: равномерно по шкуре, не ближе gap друг к другу. gap(p,кость) -> расстояние.
+    order(p,кость) -> число: места занимаются по порядку, и чешуя ложится рядами, а не вразброс"""
+    rng=np.random.default_rng(seed);a=m.v[m.f];c=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);ar=np.linalg.norm(c,axis=1);N=c/np.maximum(ar,1e-12)[:,None]
+    vn=np.zeros_like(m.v)
+    for k in range(3): np.add.at(vn,m.f[:,k],c)
+    vn/=np.maximum(np.linalg.norm(vn,axis=1,keepdims=True),1e-12);i=rng.choice(len(m.f),n,p=ar/ar.sum());u=rng.random((n,2));s=np.sqrt(u[:,0]);B=np.c_[1-s,s*(1-u[:,1]),s*u[:,1]]
+    P=(a[i]*B[:,:,None]).sum(1);W=(m.w[m.f[i]]*B[:,:,None]).sum(1);Q=(vn[m.f[i]]*B[:,:,None]).sum(1);Q/=np.maximum(np.linalg.norm(Q,axis=1,keepdims=True),1e-9);b=W.argmax(1)
+    g=np.array([gap(P[j],b[j],Q[j]) if ok(P[j],b[j],Q[j]) else 0. for j in range(n)]);T=cKDTree(P);off=g<=0;o=[]
+    for j in range(n) if order is None else np.argsort([order(P[j],b[j]) for j in range(n)]):
+        if off[j]: continue
+        o.append(j);off[T.query_ball_point(P[j],g[j])]=True
+    return [(P[j],Q[j],W[j],m.fc[i[j]],b[j]) for j in o]
+def lock(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.03,round_=.35,even=0.):
+    """прядь: корень утоплен в мех и тёмный, кончик светлый и приподнят; свет ложится как на саму шкуру"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);e=unit(d+n*lift);u=unit(n-e*(n@e)+d*.25);A=p-n*L*sink-d*L*.1;m=A+e*L*.42;v=[A,m+x*W,A+e*L,m-x*W];N=[n]+[unit(q*(1-even)+n*even) for q in(unit(u+x*round_),u,unit(u-x*round_))]
+    C=[hue(c,k[0],t),hue(c,k[1],t),hue(c,k[2],t),hue(c,k[1]*.94,t)];f=[[0,1,2],[0,2,3]]
+    if np.cross(v[1]-v[0],v[2]-v[0])@n<0: f=[q[::-1] for q in f]
+    return v,f,[c,c],[[N[a] for a in q] for q in f],[[C[a] for a in q] for q in f]
+def wisp(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.55,even=0.):
+    """клок: широкий корень утоплен в мех, по спинке ребро, конец острый и загнут к шкуре. Три грани вместо плоского ромба, поэтому один бок светлее другого"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);e=unit(d+n*lift);u=unit(n-e*(n@e));A=p-d*L*.16-n*L*sink;v=[A+x*W,A-x*W,A+e*L*.40+u*W*.62,p+d*L*.84+n*L*lift*.55];a=unit(u+x*round_);b=unit(u-x*round_);N=[unit(q*(1-even)+n*even) for q in(a,b,u,unit(u+d*.3))]
+    C=[hue(c,k[0],t),hue(c,k[0]*.94,t),hue(c,k[1],t),hue(c,k[2],t)];f=[[0,2,1],[0,3,2],[2,3,1]];sd=[N[2],N[0],N[1]]
+    if np.cross(v[2]-v[0],v[1]-v[0])@n<0: f=[q[::-1] for q in f]
+    return v,f,[c]*3,[[unit(N[a_]*.55+sd[i]*.45) for a_ in q] for i,q in enumerate(f)],[[C[a_] for a_ in q] for q in f]
+def tuft(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.03,round_=.35):
+    """клок длинной шерсти: из одного корня три кончика разной длины. Втрое больше прядей на глаз при тех же местах"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);e=unit(d+n*lift);u=unit(n-e*(n@e)+d*.25);A=p-n*L*sink-d*L*.1;j=.5+.5*np.sin(p@np.array([91.,57.,73.]));g=.74+.20*j;h=.94-.20*j
+    q=lambda a,s,z=0.: A+e*L*a+x*W*s+u*W*z
+    v=[A,q(.34,1.),q(g,1.22,-.10),q(.60,.34,.16),q(1.,.06*(j-.5)),q(.58,-.34,.16),q(h,-1.22,-.10),q(.34,-1.)];N=[n]+[unit(u+x*round_*s) for s in(1,1.1,.3,0,-.3,-1.1,-1)];C=[hue(c,k[i]*z,t) for i,z in((0,1),(1,.92),(2,.97),(1,.86),(2,1.),(1,.82),(2,.94),(1,.88))]
+    f=[[0,1,3],[1,2,3],[0,3,5],[3,4,5],[0,5,7],[5,6,7]]
+    if np.cross(v[1]-v[0],v[3]-v[0])@n<0: f=[a[::-1] for a in f]
+    return v,f,[c]*6,[[N[a] for a in q_] for q_ in f],[[C[a] for a in q_] for q_ in f]
+def under_(m,S,gp,under,tone):
+    """подшёрсток темнеет и сглаживается только там, где есть пряди: углы треугольников становятся общими, точек втрое меньше"""
+    if not S: return
+    D,_=cKDTree(np.array([s[0] for s in S])).query(m.v[m.f].mean(1));i=np.where((D<gp[m.w[m.f[:,0]].argmax(1)]*1.5)&(m.em<=0))[0]
+    if not len(i): return
+    A=np.zeros((len(m.v),3));K=np.zeros(len(m.v));c=np.array([hue(q,under,tone) for q in m.fc[i]])
+    for k in range(3): np.add.at(A,m.f[i,k],c);np.add.at(K,m.f[i,k],1)
+    A/=np.maximum(K,1)[:,None];m.fc[i]=c;m.cc=m.own('cc').copy();m.cc[i]=A[m.f[i]];m.cr=m.cr.copy();m.cr[i]=np.maximum(m.cr[i],75)
+def edge(b,p,n,front=9.):
+    """где шерсть лохматая: грива до лопаток, хвост, щёки, подол вдоль живота и задний край ног. Спина, бока и круп гладкие: видно, где у зверя перед и где зад"""
+    if b[:4] in('Neck','Head','Tail'): return True
+    if 'Leg' in b or 'Lower' in b or 'Upper' in b or 'FF' in b: return n[2]<-.30
+    if p[2]>front+.05*np.sin(p[0]*31+p[1]*23) and n[1]>-.5: return True
+    return -.85<n[1]<-.12 or MARKS<1 and np.sin(p[2]*16+abs(p[0])*9+1.)*np.sin(p[1]*21+np.sign(p[0])*2.+p[2]*5)>MARKS and n[1]<.75
+sm=lambda x,a,b:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
+def coat(m,nm,bare,tone,ok,paint):
+    """гладкая шкура под прядями: цвет переливается без граней, вдоль хребта темнее, к брюху светлее. Пятна с чёткими краями остаются прядям"""
+    a=m.v[m.f];c=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);vn=np.zeros_like(m.v)
+    for k in range(3): np.add.at(vn,m.f[:,k],c)
+    vn/=np.maximum(np.linalg.norm(vn,axis=1,keepdims=True),1e-12);fn=c/np.maximum(np.linalg.norm(c,axis=1,keepdims=True),1e-12);fb=m.w[m.f[:,0]].argmax(1);vb=m.w.argmax(1);o=a.mean(1)
+    i=np.array([j for j in np.where(m.em<=0)[0] if not bare[fb[j]] and (ok is None or ok(o[j],nm[fb[j]],fn[j]))],int)
+    if not len(i): return
+    F=m.f[i];C=m.fc[i].copy()
+    for _ in range(3):
+        A=np.zeros((len(m.v),3));K=np.zeros(len(m.v))
+        for k in range(3): np.add.at(A,F[:,k],C);np.add.at(K,F[:,k],1)
+        A/=np.maximum(K,1)[:,None];C=A[F].mean(1)
+    for j in np.unique(F):
+        p,n,q=m.v[j],vn[j],A[j];g=q if paint is None else np.asarray(paint(p,nm[vb[j]],n,q),float);g=q if np.abs(g-q).max()>.22 else g
+        A[j]=hue(g,1-.26*sm(n[1],.45,.97)*(1-sm(abs(p[0]),.03,.19))+.16*sm(.35-n[1],0,.9),tone)
+    m.fc[i]=A[F].mean(1);m.cc=m.own('cc').copy();m.cc[i]=A[F];m.cr=m.cr.copy();m.cr[i]=np.maximum(m.cr[i],85)
+def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,n=9000,k=(.62,.95,1.12),under=.80,ok=None,flow=None,mix=.10,cap=9999,paint=None,crease=24,piece=None,stray=.16,order=None,calm=None):
+    """обрастить тело. L — длина пряди; short/long: начало имени кости -> множитель длины; skip — голые кости;
+    ok(p,кость,нормаль) — где растёт, paint(p,кость,нормаль,цвет) -> цвет пряди"""
+    from plush import tuft as soft_
+    G=flow or grow(r);nm=r.names;rng=np.random.default_rng(seed+50);calm=(CALM if piece in(None,lock,wisp) else 0.) if calm is None else calm;piece=piece or (soft_ if calm else lock)
+    def size(b):
+        for q,z in {**short,**long}.items():
+            if nm[b].startswith(q): return z
+        return 1.
+    sz=[size(b) for b in range(len(nm))];root=any(x.startswith(('Back','Torso','Hips')) for x in nm)      # у птиц Body и есть тело, у остальных пустой корень
+    bare=[(nm[b]=='Body' and root) or any(nm[b].startswith(q) for q in skip) or sz[b]<=0 for b in range(len(nm))]
+    flat=calm and EDGE>0;mark=lambda p,b,q,c:paint is not None and np.abs(np.asarray(paint(p,b,q,c),float)-c).max()>.22
+    tb=[x for x in nm if x[:4] in('Tors','Back')];z1=max([Q[1] for Q in ((x,r.pos[nm.index(x)][2]) for x in nm if x=='Neck1')] or [9.]);z0=min([r.pos[nm.index(x)][2] for x in tb] or [0.]);front=z0+(z1-z0)*MANE
+    if flat: coat(m,nm,bare,tone,ok,paint)
+    fb=m.w[m.f[:,0]].argmax(1);tint={b:m.fc[(fb==b)&(m.em<=0)].mean(0) for b in np.unique(fb[m.em<=0])};base=lambda b:tint.get(b,np.array([.5,.5,.5]))
+    B=bones(r);low={x:B[y+x[-2:]][1] for x in nm for z_,y in(('FrontLower','FF'),('BackLower','FFB')) if x.startswith(z_)}       # пряди голени не свисают ниже щиколотки
+    S=spots(m,n,lambda p,b,q:L*sz[b]*gap,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (not flat or edge(nm[b],p,q,front) or mark(p,nm[b],q,base(b))) and (ok is None or ok(p,nm[b],q)),seed,None,None if order is None else lambda p,b:order(p,nm[b]))[:cap];vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0
+    for p,q,w,c,b in S:
+        l=L*sz[b]*rng.uniform(.85,1.2);g=c if paint is None else np.asarray(paint(p,nm[b],q,c),float);c=c if flat and np.abs(g-c).max()<=.22 else g;h=calm*(.5 if sz[b]>1.1 else 1.);d=unit(G(nm[b],p,q))+rng.normal(size=3)*stray*(1-.5*h);g=1+rng.uniform(-mix,mix)*(1-.5*h)
+        v,f,q1,q2,q3=piece(p,q,d,l,l*W*rng.uniform(.85,1.15)*(1+.35*h),lift*rng.uniform(.6,1.5)*(1-.6*h),c,tone,tuple((1+(x-1)*(1-.6*h))*g for x in k) if not (flat and q[1]>-.12 and nm[b][:4] in('Tors','Back','Hips')) else (1.,1.03,1.07),**({'even':.65*h} if h else {}));vs+=v;fs+=[[a+z for a in t] for t in f];cs+=q1;ns+=q2;cc+=q3;ws+=[w]*len(v);z+=len(v)
+    if not flat: under_(m,S,np.array([max(.2,z_) for z_ in sz])*L*gap,under,tone)
+    return M(vs,fs,cs,np.array(ws),None,crease,np.array(ns),np.array(cc))
+def crest(r,line,L,W,lift,col,rows=(0,),tone=WARM,seed=1,k=(.72,.95,1.18),fan=.5,up=(0,1,0)):
+    """грива торчком: line — [(точка, кость, направление)], rows — смещения вбок"""
+    rng=np.random.default_rng(seed);o=[]
+    for i,(p,b,d) in enumerate(line):
+        for q in rows:
+            c=hexc(col[(i+int(q*7))%len(col)] if isinstance(col,(list,tuple)) else col);n=unit(V(q*fan*6,0,0)+V(*up));l=L*rng.uniform(.8,1.2)*(1-abs(q)*1.2)
+            v,f,q1,q2,q3=lock(V(*p)+V(q,-abs(q)*.6,rng.uniform(-.2,.2)*L),n,V(*d)+rng.normal(size=3)*.10,l,l*W,lift*rng.uniform(.8,1.2),c,tone,k);o.append(M(v,f,q1,wrow(r,4,b),None,24,np.array(q2),np.array(q3)))
+    return M.join(o)
+def clouds(r,m,R,gap,ok=None,paint=None,size=None,seed=1,n=6000,rise=.62,N=8,k=(.62,.92,1.06),under=.62):
+    """крупные мягкие клубки шерсти: купол из двух колец, шов между клубками тёмный, макушка светлая"""
+    nm=r.names;rng=np.random.default_rng(seed+9);S=spots(m,n,lambda p,b,q:R*gap*(size(p,nm[b]) if size else 1),lambda p,b,q:ok is None or ok(p,nm[b],q),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0
+    for p,q,w,c,b in S:
+        s=R*rng.uniform(.9,1.14)*(size(p,nm[b]) if size else 1);c=c if paint is None else np.asarray(paint(p,nm[b],q,c),float);x=unit(np.cross(q,V(.3,.1,1.)));y=np.cross(q,x);t=rng.uniform(0,6.28)+np.arange(N)*2*np.pi/N;e=[x*np.cos(a)+y*np.sin(a) for a in t]
+        P=[p-q*s*.22+d*s*rng.uniform(.94,1.06) for d in e]+[p+q*s*rise*.66+d*s*.66 for d in e]+[p+q*s*rise];Q=[unit(d+q*.35) for d in e]+[unit(d*.62+q) for d in e]+[q];C=[c*k[0]]*N+[c*k[1]]*N+[np.clip(c*k[2],0,1)]
+        F=[]
+        for i in range(N): j=(i+1)%N;F+=[[i,j,N+j],[i,N+j,N+i],[N+i,N+j,2*N]]
+        if np.cross(P[1]-P[0],P[N]-P[0])@Q[0]<0: F=[f[::-1] for f in F]
+        for f in F: fs.append([z+i for i in f]);ns.append([Q[i] for i in f]);cc.append([C[i] for i in f]);cs.append(c)
+        vs+=P;ws+=[w]*len(P);z+=len(P)
+    under_(m,S,np.full(len(nm),R*gap),under,EVEN)
+    return M(vs,fs,cs,np.array(ws),None,24,np.array(ns),np.array(cc))
+def curls(r,m,R,gap,tone=EVEN,seed=1,n=6000,ok=None,k=(.84,1.,1.07),paint=None,rise=.55,under=.80,N=7,size=None,mix=.06):
+    """круглые шапочки с тёмным краем: тугие завитки овцы, а плоские и мелкие (rise поменьше) ложатся чешуёй ящеров"""
+    nm=r.names;rng=np.random.default_rng(seed+9);S=spots(m,n,lambda p,b,q:R*gap*(size(p,nm[b]) if size else 1),lambda p,b,q:ok is None or ok(p,nm[b],q),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0
+    for p,q,w,c,b in S:
+        s=R*rng.uniform(.82,1.18)*(size(p,nm[b]) if size else 1);c=c if paint is None else np.asarray(paint(p,nm[b],q,c),float);x=unit(np.cross(q,V(.3,.1,1.)));y=np.cross(q,x);g=1+rng.uniform(-mix,mix);t0=rng.uniform(0,6.28)
+        t=t0+np.arange(N)*2*np.pi/N;e=np.c_[np.cos(t),np.sin(t)];rim=[p-q*s*.10+(x*a+y*b_)*s for a,b_ in e];o=V(*(rng.normal(size=2)*.08),0);top=p+q*s*rise+(x*o[0]+y*o[1])*s;vs+=rim+[top]
+        rn=[unit(q*.9+x*a+y*b_) for a,b_ in e];d=[hue(c,(k[0]+(k[1]-k[0])*(.5+.5*a_))*g,tone) for a_ in np.sin(t-t0)];l=hue(c,k[2]*g,tone)
+        for i in range(N): j=(i+1)%N;fs.append([z+i,z+j,z+N]);ns.append([rn[i],rn[j],q]);cc.append([d[i],d[j],l]);cs.append(c)
+        if np.cross(rim[1]-rim[0],top-rim[0])@(q+rn[0])<0:
+            for a_ in range(-N,0): fs[a_]=fs[a_][::-1];ns[a_]=ns[a_][::-1];cc[a_]=cc[a_][::-1]
+        ws+=[w]*(N+1);z+=N+1
+    under_(m,S,np.full(len(nm),R*gap),under,tone)
+    return M(vs,fs,cs,np.array(ws),None,24,np.array(ns),np.array(cc))

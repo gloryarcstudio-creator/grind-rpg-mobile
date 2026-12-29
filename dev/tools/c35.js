@@ -1,0 +1,11 @@
+// Сильный удар как награда и окно «Характеристики». c35.js i — окно в начале и позже, e — награды над врагами, g — первая прибавка и потолок
+const S=require('./shots.js');const w=process.argv[2]||'ieg';const L=process.env.LG?'_'+process.env.LG:'';
+(async()=>{const g=await S.start(390,+process.env.H||844);const press=async n=>{await g.p.evaluate(n=>{game.ex.Draw();if(!game.ex.Press(n))console.warn('нет кнопки '+n);},n);await g.step(4);};
+await g.dbg('heard',99);await g.step(60);
+if(/i/.test(w)){await press('squad');await press('stats');await g.shot('x_i0'+L);await press('close');}
+await g.dbg('gates',3,14);await g.dbg('slots',4);for(const b of['bear','golem','frost'])await g.dbg('beat:'+b);for(const h of['lisa','grom','sever'])await g.dbg('hero:'+h,12);for(const i of[0,1,2,3])await g.dbg('lit',i);await g.dbg('stat',0,20000);await g.dbg('stat',2,9000);await g.dbg('stat',3,4000);await g.dbg('stat',5,60);await g.dbg('stat',7,25);
+if(/i/.test(w)){await g.dbg('stat',9,.12);await g.dbg('stat',10,.44);await g.dbg('stat',6,.6);await g.dbg('boon',1,3);await g.dbg('boon',0,3);await g.dbg('boon',4,2);await g.dbg('gear:cleaver',4);await g.dbg('gear:bearhood',3);await g.dbg('pet:cub',90);await g.dbg('bless',3,99);await g.step(20);
+ await press('squad');await g.shot('x_i1'+L);await press('stats');await g.shot('x_i2'+L);await press('stat Crit');await press('find');await g.step(60);await g.shot('x_i3'+L);await g.dbg('stat',9,-.12);await g.dbg('stat',10,-.44);}
+if(/e/.test(w)){let n=0;for(const id of['chief','hunter','brute','rider','tomb']){const at=JSON.parse(await g.p.evaluate(i=>game.ex.Where(i),id));await g.dbg('go',at.x,at.y-4.2);await g.step(12);await g.shot('x_e'+n+++L);}}
+if(/g/.test(w)){await g.dbg('go',0,-8);await g.step(20);await g.dbg('kill:rider');await g.step(26);await g.shot('x_g0'+L);await g.step(120);await g.dbg('stat',9,.335);await g.dbg('kill:rider');await g.step(30);await g.shot('x_g1'+L);await g.step(30);await g.shot('x_g2'+L);const at=JSON.parse(await g.p.evaluate(i=>game.ex.Where(i),'rider'));await g.dbg('go',at.x,at.y-4.2);await g.step(12);await g.shot('x_g3'+L);await press('squad');await press('stats');await g.shot('x_g4'+L);}
+console.log(JSON.stringify(await g.state()).slice(0,300));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,600));process.exit(1)});

@@ -1,0 +1,7 @@
+// Победа над боссом там, куда его увели: node c119.js ИМЯ БОСС X,Y [КАДРОВ] [ШАГ]. Отряд стоит в точке, босс рядом (OFF=dx,dy)
+const S=require('./shots.js');const E=process.env;(async()=>{const[,,N,id='bear',at='4,21',F='8',ST='22']=process.argv;const g=await S.start(+E.W||390,+E.H||844);const p=g.p;
+const press=async b=>{await p.evaluate(()=>game.ex.Draw());await p.evaluate(b=>game.ex.Press(b),b);await g.step(4);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else break;await g.step(6);}};
+await g.step(20);const k=['bear','golem','frost','king','dragon','necro'].indexOf(id);await g.dbg('slots',4);await clear();await g.dbg('heard',99);await g.dbg('gates',Math.max(1,k),34);for(const h of['lisa','grom'])await g.dbg('hero:'+h,3);await g.dbg('stat',0,9e6);await clear();
+const e=JSON.parse(await p.evaluate(id=>game.ex.Where(id),id));await g.dbg('stout',5e6,16);await g.dbg('go',e.x,e.y-4);for(let i=0;i<60;i++){await clear();const s=await g.state();if(s.duel===id&&!s.scene)break;await g.step(6);}
+const[x,y]=at.split(',').map(Number),o=(E.OFF||'0,3').split(',').map(Number);await g.dbg('go',x,y);await g.step(10);await g.dbg('bring:'+id,o[0],o[1]);await g.step(20);await g.dbg('kill:'+id);for(let i=0;i<+F;i++){await g.step(+ST);await g.shot(N+'_'+i);}await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

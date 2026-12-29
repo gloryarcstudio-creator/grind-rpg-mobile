@@ -1,0 +1,316 @@
+{
+ "light": [
+  30,
+  -34,
+  1.0
+ ],
+ "0": {
+  "boss": "bear",
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "GuardBlades",
+    "at": 0.4,
+    "x": 0,
+    "y": -7.9,
+    "face": 180
+   }
+  ],
+  "bossPose": {
+   "clip": "Idle",
+   "at": 0.3,
+   "face": 180,
+   "size": 1.62
+  },
+  "cam": {
+   "pitch": -5,
+   "dist": 8,
+   "high": 2.25,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  },
+  "bossLight": [
+   30,
+   -32,
+   1.25
+  ]
+ },
+ "1": {
+  "boss": "golem",
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "GuardBlades",
+    "at": 0.4,
+    "x": 0,
+    "y": -7.9,
+    "face": 170
+   },
+   {
+    "who": "lisa",
+    "clip": "Snipe",
+    "at": 0.5,
+    "x": 0.86,
+    "y": -6.9,
+    "face": 160
+   },
+   {
+    "who": "veresk",
+    "clip": "Bless",
+    "at": 0.5,
+    "x": -0.84,
+    "y": -6.9,
+    "face": 195
+   }
+  ],
+  "bossPose": {
+   "clip": "Roar",
+   "at": 0.7,
+   "face": 180,
+   "size": 1.36
+  },
+  "cam": {
+   "pitch": -5,
+   "dist": 8,
+   "high": 2.25,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  }
+ },
+ "2": {
+  "boss": "frost",
+  "lead": 9,
+  "dx": 0.8,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "Reave",
+    "at": 0.25,
+    "x": 0,
+    "y": -7.9,
+    "face": 180
+   },
+   {
+    "who": "grom",
+    "clip": "Haul",
+    "at": 0.7,
+    "x": -0.86,
+    "y": -6.9,
+    "face": 175
+   },
+   {
+    "who": "klyk",
+    "clip": "Hipshot",
+    "at": 0.45,
+    "x": 0.86,
+    "y": -6.9,
+    "face": 180
+   }
+  ],
+  "bossPose": {
+   "clip": "GuardFrost",
+   "at": 0.4,
+   "face": 180,
+   "size": 1.16
+  },
+  "cam": {
+   "pitch": -5,
+   "dist": 8,
+   "high": 2.25,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  }
+ },
+ "3": {
+  "boss": "king",
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "Whirl",
+    "at": 0.4,
+    "x": 0,
+    "y": -7.9,
+    "face": 180
+   },
+   {
+    "who": "sever",
+    "clip": "Storm",
+    "at": 0.6,
+    "x": -0.82,
+    "y": -6.9,
+    "face": 190
+   },
+   {
+    "who": "yara",
+    "clip": "GuardLance",
+    "at": 0.4,
+    "x": 0.9,
+    "y": -6.9,
+    "face": 172
+   }
+  ],
+  "bossPose": {
+   "clip": "Roar",
+   "at": 0.7,
+   "face": 180,
+   "size": 1.35
+  },
+  "cam": {
+   "pitch": 3,
+   "dist": 8,
+   "high": 2.2,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  }
+ },
+ "4": {
+  "boss": "dragon",
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "GuardBlades",
+    "at": 0.4,
+    "x": 0,
+    "y": -7.9,
+    "face": 192
+   },
+   {
+    "who": "vikhr",
+    "clip": "GuardRings",
+    "at": 0.4,
+    "x": -0.88,
+    "y": -6.9,
+    "face": 185
+   },
+   {
+    "who": "zola",
+    "clip": "GuardPyre",
+    "at": 0.4,
+    "x": 0.86,
+    "y": -6.9,
+    "face": 185
+   }
+  ],
+  "bossPose": {
+   "clip": "Roar",
+   "at": 0.36,
+   "face": 180,
+   "size": 0.88
+  },
+  "cam": {
+   "pitch": -5,
+   "dist": 8,
+   "high": 2.25,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  },
+  "wait": 30
+ },
+ "5": {
+  "boss": "necro",
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "Rend",
+    "at": 0.25,
+    "x": 0,
+    "y": -7.9,
+    "face": 180
+   },
+   {
+    "who": "bulat",
+    "clip": "GuardClaymore",
+    "at": 0.4,
+    "x": -0.86,
+    "y": -6.9,
+    "face": 180
+   },
+   {
+    "who": "voron",
+    "clip": "Level",
+    "at": 0.45,
+    "x": 0.86,
+    "y": -6.9,
+    "face": 185
+   }
+  ],
+  "bossPose": {
+   "clip": "Bestow",
+   "at": 0.4,
+   "face": 180,
+   "size": 0.86
+  },
+  "cam": {
+   "pitch": -5,
+   "dist": 8,
+   "high": 2.25,
+   "y": -5.2,
+   "fov": 44,
+   "clip": 3.2
+  },
+  "near": 9
+ },
+ "icon": {
+  "boss": "bear",
+  "land": 0,
+  "lead": 9,
+  "dx": 0,
+  "dy": 0,
+  "heroes": [
+   {
+    "who": "iskra",
+    "clip": "Raise",
+    "at": 0.6,
+    "x": 0,
+    "y": -7.9,
+    "face": 192
+   }
+  ],
+  "bossPose": {
+   "clip": "Roar",
+   "at": 0.7,
+   "face": 180,
+   "size": 1.3
+  },
+  "cam": {
+   "pitch": -2,
+   "dist": 1.5,
+   "high": 1.7,
+   "y": -7.9,
+   "fov": 34,
+   "clip": 0.5,
+   "x": -0.115
+  }
+ },
+ "bossLight": [
+  34,
+  -40,
+  0.95
+ ],
+ "rim": [
+  26,
+  150,
+  1.6
+ ]
+}

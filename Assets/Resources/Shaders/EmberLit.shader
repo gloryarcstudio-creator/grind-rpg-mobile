@@ -1,0 +1,103 @@
+// Персонажи и предметы. Цвет берётся из вершин, альфа вершин — свечение (255 — нет) или, при _Sway, гибкость на ветру.
+// _Flash — вспышка при ударе, _Hole — растворяет крону, которая закрывает отряд. _Cover — крыша, вышка или скала: растворяется только там, где за ней боец (EmberGap), по краям просвета виден силуэт из EmberVeil.
+// Когда камера у самой земли (_Wind.z больше нуля), растворяется всё, что стоит между ней и героем кадра, кроме последних _Wind.z метров. У живых (_Cover = 0) запас больше.
+Shader "Ember/Lit"
+{
+    Properties
+    {
+        _Tint ("Tint, alpha below 1 crumbles, blue above 1.5 is gold", Color) = (1,1,1,1)
+        _Flash ("Flash", Color) = (0,0,0,0)
+        _Hole ("See-through", Float) = 0
+        _Sway ("Wind", Float) = 0
+        _Cover ("Part of the scenery", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" }
+        LOD 150
+        CGPROGRAM
+        #pragma surface surf Ember finalcolor:soft vertex:vert addshadow fullforwardshadows nolightmap
+        #pragma target 3.0
+        #include "EmberCommon.cginc"
+
+        half4 _Tint; // синий больше полутора означает золото
+        fixed4 _Flash;
+        float _Hole;
+        float _Sway;
+        float _Cover;
+
+        struct Input
+        {
+            float4 color : COLOR;
+            float3 worldPos;
+            float3 worldNormal;
+            float3 viewDir;
+            float4 screenPos;
+        };
+
+        void vert (inout appdata_full v)
+        {
+            if (_Sway > 0.5)
+            {
+                float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
+                v.vertex.xyz += mul((float3x3)unity_WorldToObject, EmberSway(w, 1 - v.color.a) + EmberFlutter(w, 1 - v.color.a));
+            }
+        }
+
+        void soft (Input IN, SurfaceOutput o, inout fixed4 color) { color.rgb = EmberSoft(color.rgb); }
+
+        void surf (Input IN, inout SurfaceOutput o)
+        {
+            half cut = 1; // сколько осталось до края просвета
+            #ifndef UNITY_PASS_SHADOWCASTER
+            float3 ray = _HolePos.xyz - _WorldSpaceCameraPos, to = IN.worldPos - _WorldSpaceCameraPos;
+            float reach = length(ray), ahead = dot(to, ray / reach);
+            half seen = 1;
+            if (_Wind.z > 0.5 ? IN.worldPos.y > 0.12 && ahead < reach - _Wind.z - _Wind.w * (1 - _Cover) : _Hole > 0.5 && IN.worldPos.y > 0.9 && IN.worldPos.z < _HolePos.z)
+            {
+                // расстояние от луча «камера — отряд» до точки
+                float d = length(to - ray / reach * ahead);
+                seen = smoothstep(_HolePos.w * 0.5, _HolePos.w, d);
+            }
+            if (_Cover > 0.5 && IN.worldPos.y > 0.4) seen = min(seen, EmberGap(IN.screenPos.xy / max(IN.screenPos.w, 0.001), IN.screenPos.w));
+            if (seen < 0.99)
+            {
+                cut = seen - EmberChip(IN.worldPos, normalize(IN.worldNormal), _Hole);
+                clip(cut);
+            }
+            #else
+            // Крона пропускает солнце: тень под деревом кружевная. У глубины сцены (в ней смещения теней нет) дыр не бывает
+            if (_Sway > 0.5 && IN.color.a < 0.93 && unity_LightShadowBias.z != 0) clip(-EmberLace(IN.worldPos, _WorldSpaceLightPos0.xyz));
+            #endif
+            half hot = 0;
+            half3 heat = 0;
+            if (_Tint.a < 0.999)
+            {
+                hot = EmberBreak(IN.worldPos, normalize(IN.worldNormal), _Tint.a);
+                heat = dot(_Flash.rgb, 1) > 0.01 ? _Flash.rgb : half3(1, 0.8, 0.4); // чем светится пролом: у огненных жаром, у ледяных холодом
+            }
+            half glow = _Sway > 0.5 ? 0 : 1 - IN.color.a;
+            half3 n = normalize(IN.worldNormal), view = normalize(IN.viewDir), edge = 0;
+            half turned = 1 - saturate(dot(n, view)), flash = _Flash.a < 0 ? -_Flash.a * (0.45 + 0.55 * turned) : _Flash.a;
+            half glint = 0;
+            half3 own = _Tint.b > 1.5 ? EmberGold(IN.color.rgb, n, view, IN.worldPos, glint) : IN.color.rgb * _Tint.rgb;
+            half3 c = lerp(own, _Flash.rgb, flash);
+            c = lerp(c, heat, hot * 0.8);
+            half frost = saturate(_Tint.a - 1), rime = 0;
+            if (frost > 0.001)
+            {
+                // Иней ложится сверху, снизу остаются свои цвета, только холоднее
+                rime = smoothstep(0.7 - 0.45 * frost, 1.05, n.y + 0.1 * turned) * frost;
+                c = lerp(lerp(c, c * half3(0.62, 0.84, 1.06) + half3(0.01, 0.05, 0.1), frost), half3(0.8, 0.92, 1), rime * 0.7);
+            }
+            c = lerp(c, c * 0.6 + half3(0.4, 0.37, 0.3), (1 - smoothstep(0.05, 0.14, cut)) * (1 - _Hole)); // светлый скол по краю просвета
+            if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = EmberEdge(c, n, view); }
+            o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
+            o.Emission = c * (1.25 * glow) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
+            o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
+            o.Alpha = 1;
+        }
+        ENDCG
+    }
+    FallBack "Diffuse"
+}

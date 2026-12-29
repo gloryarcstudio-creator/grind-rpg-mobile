@@ -1,0 +1,9 @@
+// живые лица. node c81.js ИМЯ talk [ЖИТЕЛЬ] — разговор по кадрам (0 Мирон, 1 Рада…); hero ГЕРОЙ — карточка героя и моргание; squad — окно отряда; fight ЗВЕРЬ — бой вблизи
+const S=require('./shots.js');(async()=>{const[name,what='talk',who='0']=process.argv.slice(2);const g=await S.start(+process.env.W||390,+process.env.H||844),p=g.p;
+const has=n=>p.evaluate(n=>{game.ex.Draw();return game.ex.Has(n);},n),press=async n=>{await p.evaluate(()=>game.ex.Draw());const r=await p.evaluate(n=>game.ex.Press(n),n);await g.step(3);return r;};
+const calm=async()=>{for(let k=0;k<40;k++){const s=await g.state();if(s.talk>=0)await press('talk');else if(s.scene)await press('tour');else if(s.feast)await press('feast');else break;await g.step(14);}};
+if(what==='talk'){const f=+who,F=[[1.9,-2.7],[-8.9,20.2],[-7,42.2],[6,86.2],[-7.5,129.2]][f],n=[0,4,10,15,18][f];await g.step(60);await g.dbg('gates',3,n);await g.dbg('heard',n-1);await g.dbg('lit',f);await g.dbg('go',F[0]+(f%2||f===4?1.6:-1.6),F[1]-.5);
+ for(let i=0;i<60&&(await g.state()).talk<0;i++)await g.step(3);console.log('говорит',(await g.state()).talk);
+ await g.step(14);const N=+process.env.N||6;for(let i=0;i<N;i++){await g.step(+process.env.STEP||4);await g.shot(`${name}_${i}`);}}
+else if(what==='hero'){await g.dbg('slots',4);await g.dbg('gates',5,34);await g.dbg('heard',99);await g.step(20);for(const h of['lisa','veresk','grom','klyk','sever','yara','vikhr','zola','mara'])await g.dbg('hero:'+h,5);await g.step(30);await calm();await press('squad');await press('unit '+who);await press('about');await p.waitForTimeout(500);await g.step(30);const N=+process.env.N||4;for(let i=0;i<N;i++){await g.step(+process.env.STEP||3);await g.shot(`${name}_${i}`);}}
+await g.end();})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,600));process.exit(1)});

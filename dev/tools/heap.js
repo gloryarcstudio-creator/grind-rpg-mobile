@@ -1,0 +1,6 @@
+// Сколько памяти игра выделяет на ходу и как часто её убирают: node heap.js ЗЕМЛЯ. Каждая уборка — это рывок
+const S=require('./shots.js');(async()=>{const land=+process.argv[2]||0;const g=await S.start();const p=g.p;p.on('console',m=>{if(/^HEAP/.test(m.text()))console.log(m.text());});
+const press=async b=>{await p.evaluate(()=>game.ex.Draw());await p.evaluate(b=>game.ex.Press(b),b);await g.step(4);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else break;await g.step(6);}};
+await g.step(20);await clear();await g.dbg('heard',99);await g.dbg('gates',Math.max(1,land),34);await g.dbg('slots',4);for(const h of['lisa','grom','veresk'])await g.dbg('hero:'+h,3);await g.dbg('stat',0,9e6);await clear();
+await g.step(+process.argv[3]||0);for(let k=0;k<5;k++){await g.dbg('heap');const r=await p.evaluate(()=>{const o=[];for(let i=0;i<300;i++){if(i%90==0)game.ex.Axis(i%180?-.7:.7,.6);const t=performance.now();game.ex.Step(1/30);const x=performance.now()-t;if(x>14)o.push(i+':'+x.toFixed(0));}return o.join(' ');});console.log('  300 кадров, рывки:',r);}await g.dbg('heap');await g.end();})();

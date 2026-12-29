@@ -1,0 +1,12 @@
+// превращение в Титана по кадрам. node c87.js ИМЯ [X Y] [кадры через запятую]: второй раз сцена короткая. env WHO=wolf:6 — враги рядом, TWICE=1 — снять повтор, SKIP=1 — пропустить касанием, TEAM, W, H, LG
+const S=require('./shots.js');(async()=>{const [N,X='-4',Y='10',FR='6,14,20,24,30,36,42,54,66,78,88,98']=process.argv.slice(2);const g=await S.start(+process.env.W||390,+process.env.H||844),p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());const r=await p.evaluate(n=>game.ex.Press(n),n);return r;};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.unbox)await press('unbox done');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else break;await g.step(6);}};
+await g.step(20);await g.dbg('slots',5);for(const h of (process.env.TEAM||'grom,lisa,yara').split(','))await g.dbg('hero:'+h,3);await clear();await g.dbg('gates',5,34);await g.dbg('heard',99);for(let i=0;i<7;i++)await g.dbg('lit',i);for(const s of[0,2])await g.dbg('stat',s,+process.env.STAT||4000);await clear();
+await g.dbg('go',+X,+Y);await g.dbg('titan',+process.env.LEVEL||1,1);await g.step(60);await clear();
+if(process.env.WHO){const[id,n]=process.env.WHO.split(':');await g.dbg('stage:'+id,0,+n);await g.dbg('stout',5e6,16);await g.step(26);await clear();}
+const cost=()=>p.evaluate(()=>{const gl=game.gl,draw=gl.renderBufferDirect;let a=[0,0];gl.renderBufferDirect=function(cam,sc,geo){const s=geo.attributes.position.count;a[0]++;a[1]+=Math.min(geo.index?geo.index.count:s,geo.drawRange.count)/3;return draw.apply(gl,arguments);};game.ex.Draw();gl.renderBufferDirect=draw;return Math.round(a[1]/1000)+'/'+a[0];});
+const film=async tag=>{let n=0;const top=[];if(process.env.COST)top.push('до сцены '+await cost());if(!await press('titan'))console.log('нет кнопки');await press('titan go').catch(()=>0);for(const f of FR.split(',').map(Number)){await g.step(f-n);n=f;if(process.env.COST){top.push(await cost());}
+ if(process.env.SKIP&&f>=20&&!film.s){film.s=1;console.log('пропуск',await press('rising'));}await g.shot(N+tag+'_'+String(f).padStart(3,'0'));}if(process.env.COST)console.log('кадр за кадром, тыс. треуг./вызовы',top.join(' '));console.log(JSON.stringify(await g.state()).slice(0,200));};
+await film('');if(process.env.TWICE){await g.step(400);await clear();await g.dbg('titan',+process.env.LEVEL||1,1);await g.step(20);await film('b');}
+await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

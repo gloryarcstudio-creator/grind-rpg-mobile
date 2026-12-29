@@ -1,0 +1,17 @@
+// Раскладывает модели по пачкам превью. Сначала семь замеров: node homes.js ЗЕМЛЯ СОХРАНЕНИЕ (−1 без сохранения — новичок, 0..5 — земли), потом node homes.js → WebPreview/packs.txt.
+// Замер открывает игру, запоминает, какие файлы она спросила, и достраивает землю целиком. Запускать, когда появились новые модели: иначе они едут последней пачкой и могут придержать кадр
+const fs=require('fs'),path=require('path'),edge=[-1000,36,80,123,168,212,1000],land=process.argv[2],all=[-1,0,1,2,3,4,5],model=n=>n.startsWith('Models/')?n.slice(7):null;
+async function look(l){if(process.argv[3])process.env.SAVE=process.argv[3];const S=require('./shots.js'),g=await S.start(320,560,'?test'),read=async f=>(await g.p.evaluate('game.ex.'+f+'()')).split('|');
+ const first=await read('Read');for(let i=0;i<3;i++)await g.step(40);await g.p.evaluate('game.ex.Press("fight")');for(let i=0;i<6;i++)await g.step(40);
+ const early=await read('Read');await g.dbg('land',edge[Math.max(0,l)],edge[Math.max(0,l)+1]);fs.writeFileSync('/tmp/homes'+l+'.json',JSON.stringify({first,early,hearth:+((process.env.SAVE?fs.readFileSync(process.env.SAVE,'utf8'):'').match(/;num=[^;]*,(\d+);/)||[])[1]||0,all:await read('Homes')}));console.log(l,'при открытии',first.length,'за первые секунды',early.length,'дозагрузок',await g.p.evaluate('(self.hurried||[]).join(" ")'));await g.end();}
+function sum(){const root=path.join(__dirname,'../UnityProject/Assets/Resources/Models/'),size={},use={};const walk=d=>{for(const f of fs.readdirSync(root+d,{withFileTypes:true}))if(f.isDirectory())walk(d+f.name+'/');else if(f.name.endsWith('.bytes'))size[d+f.name.slice(0,-6)]=fs.statSync(root+d+f.name).size;};walk('');
+ const D=Object.fromEntries(all.map(l=>[l,JSON.parse(fs.readFileSync('/tmp/homes'+l+'.json'))])),had=(l,k)=>new Set(D[l][k].map(model).filter(n=>n in size)),first=all.map(l=>had(l,'first')),early=all.map(l=>had(l,'early'));
+ for(const n in size)use[n]=new Set();
+ for(const l of all)for(const e of D[l].all){const i=e.lastIndexOf(':'),n=model(e.slice(0,i)),z=+e.slice(i+1);if(n in size&&z>=0&&z===Math.max(0,l))use[n].add(z);}
+ const around=l=>{const y=[-6,17,39,83,126,173,216][D[l].hearth];return[0,1,2,3,4,5].filter(z=>edge[z]<y+59&&edge[z+1]>y-31);},own=n=>/^(hero_|pet_|env\/(hat|under|wear|gear|star)_)/.test(n),packs={}; // отряд, спутники, вещи и знаки звёзд
+ for(const n in size){const base=own(n)?first[0].has(n)&&!use[n].size:/^env\/(shot|gain|left|elite|hexskull)/.test(n)||use[n].size>2||!use[n].size&&early.some(s=>s.has(n))||all.some((l,i)=>first[i].has(n)&&![...use[n]].some(z=>around(l).includes(z))); // сразу нужны снаряды, знаки прибавок и то, что появляется в бою; последнее — вещи одной земли, которые нужны при открытии в другой
+  
+  const where=base?['base']:[...use[n]];if(own(n)&&!base&&early.some(s=>s.has(n)))where.push('crew');const k=where.length?where.sort().join(','):'rest';(packs[k]=packs[k]||[]).push(n);}
+ fs.writeFileSync(path.join(__dirname,'WebPreview/packs.txt'),'Какая модель в какой пачке превью едет. Собирает tools/homes.js, читает pack.py\n'+Object.keys(packs).sort().map(k=>k+': '+packs[k].sort().join(' ')).join('\n')+'\n');
+ for(const k of['base','crew','0','1','2','3','4','5','rest']){const L=Object.keys(packs).filter(p=>p.split(',').includes(k)).flatMap(p=>packs[p]);console.log(k,L.length,'шт.',L.reduce((a,n)=>a+size[n],0)>>10,'КБ');}}
+land===undefined?sum():look(+land);

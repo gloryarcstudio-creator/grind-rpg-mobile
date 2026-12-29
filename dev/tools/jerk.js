@@ -1,0 +1,8 @@
+// Рывки в игре: самые долгие кадры кода за прогулку. node jerk.js ЗЕМЛЯ [кадров]. Печатает худшие кадры и что было на них
+const S=require('./shots.js');(async()=>{const land=+process.argv[2]||0,n=+process.argv[3]||1800;const g=await S.start();const p=g.p;p.on('console',m=>{if(/^ZZ/.test(m.text()))console.log(m.text());});
+const press=async b=>{await p.evaluate(()=>game.ex.Draw());await p.evaluate(b=>game.ex.Press(b),b);await g.step(4);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else break;await g.step(6);}};
+await g.step(20);await clear();await g.dbg('heard',99);await g.dbg('gates',Math.max(1,land),34);await g.dbg('slots',4);for(const h of['lisa','grom','veresk'])await g.dbg('hero:'+h,3);await g.dbg('stat',0,9e6);await g.dbg('stat',2,300*4**land);await clear();
+const Y=[[-2,34],[38,78],[82,121],[125,166],[170,210],[214,252]][land];await g.dbg('go',0,Y[0]+4);await g.step(30);await clear();
+const r=await p.evaluate(([n,Y])=>{const all=[];let x=1,y=1;for(let i=0;i<n;i++){if(i%90===0){const s=JSON.parse(game.ex.State());y=s.y>Y[1]-6?-1:s.y<Y[0]+6?1:y;x=s.x>14?-1:s.x<-14?1:(i/90%3)-1;game.ex.Axis(x*.8,y*.7);}const t=performance.now();game.ex.Step(1/30);all.push([performance.now()-t,i]);}const s=all.map(a=>a[0]).sort((a,b)=>a-b);return{mean:s.reduce((a,b)=>a+b)/n,p99:s[n*.99|0],worst:all.sort((a,b)=>b[0]-a[0]).slice(0,8)};},[n,Y]);
+console.log('земля',land,'средний',r.mean.toFixed(2),'мс, 99%',r.p99.toFixed(1),'худшие',r.worst.map(a=>a[0].toFixed(0)+'@'+a[1]).join(' '));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

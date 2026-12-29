@@ -1,0 +1,4 @@
+// счёт на кадр: время логики C#, вызовы отрисовки, треугольники
+const S=require('./shots.js');(async()=>{const g=await S.start();for(const[h,n]of[['lisa',2],['grom',6],['veresk',5]]){await g.dbg('slots',4);await g.dbg('hero:'+h,n);}await g.dbg('stat',0,9000);await g.dbg('gates',3,6);
+for(const[x,y]of[[1,2],[6,12],[2,50],[0,96],[8,133],[1,150]]){await g.dbg('go',x,y);await g.step(30);const r=await g.p.evaluate(()=>{const t=performance.now();for(let i=0;i<60;i++)game.ex.Step(1/60);const a=(performance.now()-t)/60,r=game.gl.render;game.gl.render=()=>{};const u=performance.now();for(let i=0;i<30;i++)game.ex.Draw();const b=(performance.now()-u)/30;game.gl.render=r;game.gl.info.autoReset=false;game.gl.info.reset();game.ex.Draw();const i=game.gl.info.render;return[a.toFixed(2),b.toFixed(2),i.calls,i.triangles]});console.log(x,y,'логика мс',r[0],'подготовка мс',r[1],'вызовы',r[2],'треугольники',r[3]);}
+await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1)});

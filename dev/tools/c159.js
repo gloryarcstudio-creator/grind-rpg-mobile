@@ -1,0 +1,7 @@
+// Лава в движении: node c159.js ИМЯ X Y [КАДРОВ] [ШАГ] → /tmp/shots/ИМЯ_N.jpg, камера игры без панелей. DIST — высота, PITCH — наклон (53 как в игре, 14 — у самой земли)
+const S=require('./shots.js'),fs=require('fs');const E=process.env;(async()=>{const[,,N='t159',X='-14',Y='184',F='6',ST='30']=process.argv;const g=await S.start(+E.W||390,+E.H||760),p=g.p;const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let k=0;k<8;k++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else break;await g.step(4);}};
+await g.step(40);await g.dbg('heard',99);await g.dbg('quality',2);await g.dbg('gates',9);await g.dbg('stat',0,9e8);await clear();await g.dbg('go',+X,+Y);await g.dbg('hush',22);await g.step(20);await clear();await g.step(14);await clear();
+for(let i=0;i<+F;i++){await g.step(+ST);await p.evaluate(s=>game.ex.Stage(s),['cam',+E.YAW||0,+E.PITCH||53,+E.DIST||16,+X+(+E.DX||0),.4,+Y+(+E.DY||2),38,4,1].join(':'));
+const d=await p.evaluate(()=>{game.ex.Draw();const w=game.world;w.gl.render(w.scene,w.camera);return document.getElementById('gl').toDataURL('image/jpeg',.93);});fs.writeFileSync(`/tmp/shots/${N}_${i}.jpg`,Buffer.from(d.split(',')[1],'base64'));}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,800));process.exit(1)});

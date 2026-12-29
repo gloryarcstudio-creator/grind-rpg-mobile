@@ -1,0 +1,9 @@
+// жители у очагов вблизи: SAVE=saves/necro.txt node tools/c203.js ИМЯ "0,1,2" КАДРОВ ШАГ (YAW — откуда смотреть, DIST PITCH UP; FAR=1 — отряд стоит поодаль и не мешает; DO="talk" — разговор)
+const AT=[[1.9,-2.7],[-8.9,20.2],[-7,42.2],[6,86.2],[-7.5,129.2],[6.5,176.3],[-7,219.2]];
+const S=require('/root/ember/tools/shots.js'),fs=require('fs');const E=process.env;const[,,N,W='0,1,2,3,4,5,6',F=10,D=0.35]=process.argv;(async()=>{const g=await S.start(420,460,'?test'),p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let k=0;k<9;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.window==='spoils')await press('onward');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else break;await g.step(4);}};
+await g.step(30);await clear();await g.dbg('gates',9,99);await g.dbg('calm',99);if(!E.CALLS)await g.dbg('heard',99);
+for(const i of W.split(',').map(Number)){const q={x:AT[i][0],y:AT[i][1]};const far=E.FAR?7.5:+(E.NEAR||3.2);await g.dbg('go',q.x+far*.6,q.y-far*.8);await g.step(40);await clear();await g.step(+(E.WAIT||20));await clear();
+ for(let k=0;k<+F;k++){await g.step(Math.max(1,Math.round(+D*30)),1/30);const u=await p.evaluate(s=>{game.ex.Stage(s);game.ex.Draw();const w=game.world;w.gl.render(w.scene,w.camera);const u=document.getElementById('gl').toDataURL('image/jpeg',.88);game.ex.Stage('');return u;},`cam:${E.YAW||0}:${E.PITCH||12}:${E.DIST||5}:${q.x}:${E.UP||1.1}:${q.y}:32:${[36,80,123,168,212].filter(b=>q.y>b).length}:1`);fs.writeFileSync(`/tmp/shots/${N}_${i}_${String(k).padStart(2,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'));}}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',e);process.exit(1)});

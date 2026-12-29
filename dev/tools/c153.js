@@ -1,0 +1,15 @@
+// Обход всех окон подряд: [SAVE=файл] TIGHT=1 node c153.js [СЕКУНД] — жмёт каждую кнопку каждого окна по разу и печатает слова, которым тесно, с окном, где они стоят. LG=en — на английском, ROOTS=squad,map — какие кнопки поля открывать, RICH=1 — открыть героев, вещи и питомцев, GO=x,y — где стоять, DO="down;step 90" — команды до обхода
+const S=require('./shots.js');(async()=>{const E=process.env,sec=+process.argv[2]||60,g=await S.start(+E.W||390,+E.H||844),p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());const r=await p.evaluate(n=>game.ex.Press(n),n);await g.step(4);return r;};
+const names=async()=>{const s=await p.evaluate(()=>{game.ex.Draw();return game.ex.Buttons();});return s?s.split('|'):[];};
+await g.step(40);await press('fight');
+if(E.RICH){await g.dbg('heard',99);await g.dbg('slots',6);for(const b of['bear','golem','frost','king','dragon','necro'])await g.dbg('beat:'+b);await g.dbg('gems',9e5);for(const h of['lisa','veresk','grom','klyk','sever','yara','vikhr','zola','bulat','mara','voron'])await g.dbg('hero:'+h,5+(h.length*7)%40);for(const w of['cleaver','cap','slab'])await g.dbg('gear:'+w,3);await g.dbg('stat',0,9e4);await g.dbg('stat',2,300);}
+const skip=/^(reset|language|terms|privacy|restart|erase|wipe|check|fast|vip reset)/,seen=new Set(),again=new Map(),from=new Map(),t0=Date.now();let n=0,idle=0;
+await p.evaluate(()=>{self.tight=new Set()});
+const only=E.ROOTS?E.ROOTS.split(','):null;let field=[];for(const c of(E.DO||'').split(';').filter(Boolean)){const[n,x,y]=c.split(' ');if(n==='step')await g.step(+x);else if(n==='press')await press(x);else await g.dbg(n,+x||0,+y||0);}if(E.GO){const[x,y]=E.GO.split(',').map(Number);await g.dbg('go',x,y);await g.step(60);}
+while(Date.now()-t0<sec*1000){const st=await g.state();const key=st.feast?'feast':st.window||(st.talk>=0?'talk':st.scene?'scene':'field');let N=await names();if(key==='field'){field=N;if(only)N=N.filter(x=>only.includes(x)||x.startsWith('talk')||x==='feast');}else if(key!=='talk'&&key!=='scene')N=N.filter(x=>!field.includes(x));
+const fresh=await p.evaluate(()=>{const o=[...self.tight];self.tight.clear();return o;});for(const t of fresh)if(!from.has(t))from.set(t,key);
+let k=N.find(x=>x!=='close'&&!skip.test(x)&&!seen.has(key+'>'+x));if(!k&&key==='field'){k=N.find(x=>!skip.test(x)&&(again.get(x)||0)<6);if(k)again.set(k,(again.get(k)||0)+1);}
+if(!k){k=['close','feast','skip','tour','onward','unbox done','unbox skip','unbox','rise','back'].find(x=>N.includes(x));if(!k||key==='field'){if(++idle>25)break;await g.step(8);continue;}}else idle=0;
+seen.add(key+'>'+k);n++;await press(k);}
+console.log('встал на',(await g.state()).window,'|',(await names()).join(','));console.log('нажатий',n,[...new Set([...seen].map(x=>x.split('>')[0]))].join(','),'окон',new Set([...seen].map(x=>x.split('>')[0])).size,'секунд',Math.round((Date.now()-t0)/1000));for(const[t,w]of from)console.log('ТЕСНО',w,'|',t);if(E.LIST)console.log([...seen].join(', '));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,900));process.exit(1)});

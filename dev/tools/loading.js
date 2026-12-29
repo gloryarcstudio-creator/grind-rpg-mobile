@@ -1,0 +1,8 @@
+// Экран загрузки: node loading.js ИМЯ ЗЕМЛЯ КАДРОВ. HIDE=1 прячет экран страницы, тогда видно тот, что рисует сама игра. W, H, LG=en или uk, WIDE=1
+const {chromium}=require('/opt/node-tools/node_modules/playwright');const S=require('./shots.js');(async()=>{const[,,name,land='0',count='6']=process.argv,E=process.env;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:+E.W||390,height:+E.H||844},deviceScaleFactor:+E.DPR||1,locale:E.LG==='en'?'en-US':'ru-RU'});
+p.on('console',m=>{if(m.type()==='error')console.log('[page]',m.text().slice(0,400))});p.on('pageerror',e=>console.log('[err]',String(e.stack||e).slice(0,800)));
+await p.addInitScript(([land,tip,hide,lang])=>{try{if(lang)localStorage.setItem('ember.lang',lang);localStorage.setItem('ember.land',land);localStorage.setItem('ember.tip',tip);}catch{}if(hide)self.peek=1;if(hide)addEventListener('DOMContentLoaded',()=>document.getElementById('load').style.display='none');},[land,E.TIP||'0',E.HIDE,E.LG]);
+await p.goto('http://localhost:'+(E.PORT||8123)+'/index.html',{waitUntil:'commit'});if(E.WIDE)await p.addStyleTag({content:'#stage{max-width:none!important}'}).catch(()=>{});const t=Date.now();
+for(let i=0;i<+count;i++){await p.waitForTimeout(E.GAP?+E.GAP:300);const w=await p.evaluate(()=>[document.querySelector('#bar i')?.style.width,self.ready]).catch(()=>[]);await p.screenshot({path:`/tmp/shots/${name}_${i}.jpg`,type:'jpeg',quality:88}).catch(e=>console.log(String(e).slice(0,100)));console.log(i,Date.now()-t,'мс',w.join(' '));}
+await b.close();process.exit(0);})();

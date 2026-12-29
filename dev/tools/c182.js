@@ -1,0 +1,7 @@
+// Сцена победы над боссом: три кадра. NAME=имя node c182.js bear,golem…
+const S=require('./shots.js');(async()=>{const g=await S.start(390,844,'?test');const p=g.p;p.on('console',m=>{if(/^ZZ/.test(m.text()))console.log(m.text());});const press=async b=>{await p.evaluate(()=>game.ex.Draw());await p.evaluate(b=>game.ex.Press(b),b);await g.step(4);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');}else if(s.window==='spoils')await press('onward');else if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else break;await g.step(6);}};
+await g.step(140);await clear();await g.dbg('heard',99);await g.dbg('slots',4);for(const h of['lisa','veresk','grom'])await g.dbg('hero:'+h,3);await g.dbg('stat',0,1e8);let n=0;const all='bear,golem,frost,king,dragon,necro'.split(',');
+for(const b of(process.argv[2]||'bear,golem').split(',')){await g.dbg('gates',all.indexOf(b),99);const e=JSON.parse(await p.evaluate(b=>game.ex.Where(b),b));if(!e){console.log(b,'нет');continue;}await g.dbg('go',e.x,e.y-4);await g.step(40);await clear();await g.step(+process.env.WAIT||150);await clear();await g.dbg('kill:'+b);
+for(const t of[25,45,40]){await g.step(t,1/30);await g.shot(process.env.NAME+'_'+b+'_'+t);}for(let i=0;i<8;i++){await clear();await g.step(20);}}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,600));process.exit(1)});

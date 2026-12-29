@@ -1,0 +1,7 @@
+# файлы лежат как есть, без замены концов строк
+* -text
+*.bytes binary
+*.png binary
+*.jpg binary
+*.glb binary
+*.ttf binary

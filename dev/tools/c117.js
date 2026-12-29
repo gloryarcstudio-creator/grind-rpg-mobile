@@ -1,0 +1,9 @@
+// Обычный бой, как в видео, по пять кадров в секунду: node c117.js ИМЯ ЗВЕРЬ КАДРОВ ШАГ. TEAM=lisa,grom, STAT=2:15,0:200 (что прибавить), FROM=dx,dy откуда идти; отряд сам подходит (палец ведёт к зверю)
+const S=require('./shots.js');const E=process.env;(async()=>{const[,,N,id='wolf',F='20',ST='6']=process.argv;const g=await S.start(+E.W||390,+E.H||844);const p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.unbox)await press('unbox done');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else if(i>2)break;await g.step(6);}};
+await g.step(20);await g.dbg('slots',5);await g.dbg('gates',9,99);if(E.TEAM)for(const h of E.TEAM.split(','))await g.dbg('hero:'+h,+E.COPIES||3);for(const q of(E.STAT||'').split(',').filter(Boolean)){const[a,b]=q.split(':');await g.dbg('stat',+a,+b);}await clear();await g.dbg('heard',99);
+const where=async()=>JSON.parse(await p.evaluate(n=>game.ex.Where(n),id));let w=await where();const[dx,dy]=(E.FROM||'-1.5,-7').split(',').map(Number);await g.dbg('go',w.x+dx,w.y+dy);await g.step(+E.WAIT||40);await clear();w=await where()||w;
+const me=await g.state();const ax=w.x-me.x,ay=w.y-me.y,l=Math.hypot(ax,ay);const X=(+E.W||390)/2,Y=(+E.H||844)*.62;await p.mouse.move(X,Y);await p.mouse.down();await p.mouse.move(X+ax/l*70,Y-ay/l*70,{steps:3});
+let held=true;for(let i=0;i<+F;i++){await g.step(+ST);if(held){const s=await g.state(),q=await where();if(!q||Math.hypot(q.x-s.x,q.y-s.y)<2.3){await p.mouse.up();held=false;}}await g.shot(N+'_'+String(i).padStart(2,'0'));}
+await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

@@ -1,0 +1,9 @@
+// Отряд среди врагов в шести землях, крупно и без панелей: WEB=… node c168.js ИМЯ [земли] — видно, не красит ли свет земли самих бойцов. TEAM, CIRCLE — круг (1 ночь), STORM=1 — непогода, AT="x,y …", WAIT, DIST
+const S=require('./shots.js'),fs=require('fs');const E=process.env;(async()=>{const[,,N='own',L='0,1,2,3,4,5']=process.argv;const g=await S.start(480,480),p=g.p;const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const P=(E.AT||'-9.5,8.5 -8,52 7,100 8,135 6,181 -10,226').split(' ');
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.unbox)await press('unbox done');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else if(i>2)break;await g.step(6);}};
+await g.step(20);await g.dbg('slots',5);for(const h of(E.TEAM||'iskra,lisa,sever,grom').split(','))await g.dbg('hero:'+h,20);await clear();await g.dbg('heard',99);if(E.CIRCLE)await g.dbg('circle',+E.CIRCLE);await g.dbg('gates',9,99);if(E.GEAR){for(const q of E.GEAR.split(','))await g.dbg('gear:'+q,5);}await g.dbg('stat',0,9e8);await clear();
+for(const l of L.split(',')){const[x,y]=P[l].split(',').map(Number);await g.dbg('go',x,y);if(E.STORM)await g.dbg('storm');await g.step(12);await clear();await g.step(+E.WAIT||(E.STORM?200:30));await clear();const w=await g.state();
+await p.evaluate(s=>game.ex.Stage(s),['cam',0,52,+E.DIST||11,w.x,.6,w.y,38,[36,80,123,168,212].filter(b=>y>b).length,1].join(':'));
+const d=await p.evaluate(()=>{game.ex.Draw();const w=game.world;w.gl.render(w.scene,w.camera);return document.getElementById('gl').toDataURL('image/jpeg',.92);});fs.writeFileSync(`/tmp/shots/${N}_${l}.jpg`,Buffer.from(d.split(',')[1],'base64'));await p.evaluate(()=>game.ex.Stage(''));}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,800));process.exit(1)});

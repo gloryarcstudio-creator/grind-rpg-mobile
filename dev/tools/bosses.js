@@ -1,0 +1,14 @@
+// боссы по кругу: node bosses.js СДВИГ. CIRCLE=n — в облике круга. Каждый босс впадает в ярость, показывает приём, гибнет и открывает окно с добычей; печатает память и самый тяжёлый кадр
+const S=require('./shots.js');(async()=>{const seed=+process.argv[2]||0;const g=await S.start();await g.step(20);
+const press=async n=>{await g.p.evaluate(()=>game.ex.Draw());const r=await g.p.evaluate(n=>game.ex.Press(n),n);await g.step(1);return r;};
+const mem=()=>g.p.evaluate(()=>[game.gl.info.memory.geometries,game.gl.info.memory.textures,JSON.parse(game.ex.State()).renderers].join('/'));
+const cost=()=>g.p.evaluate(()=>{const gl=game.gl,o=gl.renderBufferDirect;let t=0,n=0;gl.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){const ic=geo.index?geo.index.count:geo.attributes.position.count;t+=Math.min(ic,geo.drawRange.count)/3*(obj.isInstancedMesh?obj.count:1);n++;return o.apply(gl,arguments);};game.ex.Draw();gl.renderBufferDirect=o;return[n,Math.round(t/1000)];});
+const where=id=>g.p.evaluate(id=>game.ex.Where(id),id).then(JSON.parse);
+if(process.env.CIRCLE)await g.dbg('circle',+process.env.CIRCLE);await g.dbg('gates',6,34);await g.dbg('heard',99);for(let i=0;i<7;i++)await g.dbg('lit',i);await g.dbg('stat',0,(+process.env.HP||3e7));await g.dbg('slots',4);for(const h of['lisa','grom','veresk'])await g.dbg('hero:'+h,3);
+const ids=['bear','golem','frost','king','dragon','necro'];let windows=0,moves={},top=[0,0],r=seed*7919+13;const R=()=>(r=(r*48271)%2147483647)/2147483647;
+for(let k=0;k<+(process.argv[3]||12);k++){const id=ids[(k+seed)%6];if(k&&k%6===0){await g.dbg('go',0,-2);await g.dbg('rise');await g.step(10);}const p=await where(id);if(!p){console.log('нет',id);continue;}
+ await g.dbg('go',p.x,p.y-4);for(let i=0;i<40;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.window)await press('close');if(s.duel===id&&!s.scene)break;await g.step(8);}
+ for(let n=0;n<3;n++){await g.dbg('hp',(+process.env.HP||3e7));await g.dbg('fury',.3,id==='dragon'?3:id==='necro'?n:0);for(let i=0;i<24;i++){await g.axis(R()*2-1,R()*2-1);await g.step(5);const s=await g.state();if(s.act&&s.act!=='None')moves[s.act]=(moves[s.act]||0)+1;if(i%6===3){const c=await cost();if(c[0]>top[0])top=[...c,id,s.act];}}}
+ await g.axis(0,0);await g.dbg('kill:'+id);for(let i=0;i<30;i++){await g.step(8);const s=await g.state();if(s.window==='spoils'){windows++;await g.step(80);if(!await press('onward'))console.log('кнопка закрыта',id);if((await g.state()).window==='spoils'){await g.step(80);if(!await press('onward'))console.log('второй шаг закрыт',id);}break;}if(s.feast)await press('feast');}
+ if(k%6===5)console.log('бой',k+1,'окон',windows,'память',await mem());}
+console.log('приёмы',JSON.stringify(moves),'тяжёлый кадр: вызовы, тыс. треугольников',JSON.stringify(top),JSON.stringify(await g.state()).slice(0,200));await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1)});

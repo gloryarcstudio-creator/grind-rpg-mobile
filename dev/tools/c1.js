@@ -1,0 +1,9 @@
+// круги: node c1.js a|b  (портал до победы, после, окно, круг 2; круги 3 и 4)
+const S=require('./shots.js');
+const tap=async(g,x,y)=>{await g.p.evaluate(()=>game.ex.Draw());await g.p.mouse.click(x,y);await g.step(3);};
+const enter=async(g)=>{await g.dbg('win');await g.dbg('go',0,164.2);await g.step(4);await g.axis(0,1);await g.step(20);await g.axis(0,0);};
+const run={
+c:async g=>{await g.dbg('stat',0,90000);await enter(g);await g.shot('c3');await tap(g,195,565);await g.step(60);for(const[n,x,y]of[['n0',-3,6],['n1',9,43],['n2',-3,93]]){await g.dbg('gates',3,1);await g.dbg('go',x,y);await g.step(90);await g.shot(n);}},
+a:async g=>{await g.dbg('stat',0,90000);await g.dbg('gates',3,21);await g.dbg('go',0,156);await g.step(50);await g.shot('c0');await g.dbg('hero:lisa',3);await g.dbg('hero:veresk',2);await g.dbg('kill:king');await g.step(6);await g.shot('c1');await g.dbg('go',0,117.6);await g.step(140);await g.shot('c2');await g.axis(0,1);await g.step(20);await g.axis(0,0);await g.shot('c3');await tap(g,195,565);await g.step(14);await g.shot('c4');await g.step(16);await g.shot('c5');await g.step(20);await g.shot('c6');await g.dbg('go',5,4);await g.step(60);await g.shot('c7');console.log(JSON.stringify(await g.state()));},
+b:async g=>{await g.dbg('stat',0,90000);await g.dbg('slots',4);await g.dbg('hero:lisa',3);await g.dbg('hero:grom',2);for(let i=1;i<4;i++){await enter(g);await tap(g,195,565);await g.step(60);await g.dbg('stat',0,9e6);await g.shot('m'+i+'0');await g.dbg('go',8,17);await g.step(30);await g.shot('m'+i+'1');await g.dbg('gates',3,1);await g.dbg('go',12,56);await g.step(50);await g.shot('m'+i+'2');await g.dbg('go',2,100);await g.step(50);await g.shot('m'+i+'3');console.log(JSON.stringify(await g.state()));}}};
+(async()=>{const g=await S.start();const t=Date.now();await run[process.argv[2]](g);console.log(process.argv[2],Date.now()-t,'ms');await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1)});

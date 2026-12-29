@@ -1,0 +1,19 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild*/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+.vs/
+.utmp/
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+# рабочая папка моделей и проб
+/dev/art/py/
+/dev/art/out/
+/dev/tools/**/bin/
+/dev/tools/**/obj/

@@ -1,0 +1,10 @@
+// Очаги без панелей: node c121.js ИМЯ [очаги 0…6] [КАДРОВ] [ШАГ] → /tmp/shots/ИМЯ_ОЧАГ[_КАДР].jpg. COLD=1 — ещё не зажжён, DEN=1 — костры в логовах, NIGHT=1 — тёмный круг, SQUAD=1 — отряд на заставочных местах
+const S=require('./shots.js'),fs=require('fs');const E=process.env;(async()=>{const[,,name='u121',which='0,1,2,3,4,5,6',frames=1,step=3]=process.argv;
+const all=E.DEN?[[-19,27],[20.8,60.5],[21.4,104],[-21,129.5],[22.5,200.5],[21.2,233.5]]:[[0,-4],[-7,19],[-5,41],[4,85],[-5.5,128],[4.5,175],[-5,218]],land=E.DEN?[0,1,2,3,4,5]:[0,0,1,2,3,4,5];
+const g=await S.start(+E.W||480,+E.H||420);await g.step(40);await g.dbg('heard',99);await g.dbg('quality',2);await g.dbg('gates',9);if(E.NIGHT)await g.dbg('circle',+E.NIGHT);await g.dbg('stat',0,9e8);await g.dbg('stat',6,-3);
+const press=async n=>{await g.p.evaluate(()=>game.ex.Draw());return g.p.evaluate(n=>game.ex.Press(n),n);};
+for(const i of which.split(',').map(Number)){const[x,y]=all[i];if(!E.COLD&&!E.DEN){await g.dbg('go',x,y-2);await g.step(8);for(let k=0;k<4;k++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');await g.step(3);}await g.step(E.LIT?+E.LIT:90);}if(!E.SQUAD){await g.dbg('go',x+(E.DEN?0:1.5),y-9);await g.dbg('stout',9e8,30);await g.step(30);}
+for(let k=0;k<4;k++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');await g.step(3);}
+for(let k=0;k<+frames;k++){if(k)await g.step(+step);await g.p.evaluate(s=>game.ex.Stage(s),['cam',+E.YAW||0,+E.PITCH||44,+E.DIST||8,x,.6,y,40,land[i],1].join(':'));
+const d=await g.p.evaluate(()=>{game.ex.Draw();const w=game.world;w.gl.render(w.scene,w.camera);return document.getElementById('gl').toDataURL('image/jpeg',.92);});fs.writeFileSync(`/tmp/shots/${name}_${i}${frames>1?'_'+k:''}.jpg`,Buffer.from(d.split(',')[1],'base64'));}}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,800));process.exit(1)});

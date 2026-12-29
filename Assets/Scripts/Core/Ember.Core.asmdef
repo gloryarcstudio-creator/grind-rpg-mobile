@@ -1,0 +1,7 @@
+{
+    "name": "Ember.Core",
+    "rootNamespace": "Ember.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

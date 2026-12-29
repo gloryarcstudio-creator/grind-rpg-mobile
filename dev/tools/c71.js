@@ -1,0 +1,11 @@
+// c71.js ИМЯ КРУГ ПОВАДКА(1 прыжок, 2 взрыв, 3 щит) [зверь] [шаги между кадрами]: зверь с повадкой в бою. LEARN=6 — повадка у всех в шести метрах, STAT сила отряда, FAR с какого расстояния
+const S=require('./shots.js');(async()=>{const [N='c71',C='1',K='1',id='',ST='0,10,8,8,10,14,14']=process.argv.slice(2);const g=await S.start(+process.env.W||390,+process.env.H||844);const p=g.p;
+const press=async b=>{await p.evaluate(()=>game.ex.Draw());await p.evaluate(b=>game.ex.Press(b),b);await g.step(4);};
+const clear=async()=>{for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.window)await press('close');else break;await g.step(6);}};
+const at=async()=>JSON.parse(await p.evaluate(w=>game.ex.Where(w),'habit'+K+(id?':'+id:'')));
+await g.step(20);await g.dbg('slots',4);for(const h of['lisa','grom','veresk'])await g.dbg('hero:'+h,3);await clear();
+await g.dbg('circle',+C);await g.step(10);await g.dbg('gates',5,34);await g.dbg('heard',99);for(let i=0;i<7;i++)await g.dbg('lit',i);await g.dbg('stat',0,3e12);for(const s of[2,3,4])await g.dbg('stat',s,+process.env.STAT||4e4);await g.step(20);await clear();
+let w=await at();if(!w)throw new Error('нет зверя с повадкой '+K+' '+id);console.log(JSON.stringify(w));const far=+process.env.FAR||4.6;
+const back=+process.env.BACK||0;if(back){await g.dbg('go',w.x,w.y-back);await g.step(150);await clear();w=await at();}await g.dbg('go',w.x,w.y-far);await g.step(+process.env.WAIT||30);await clear();await p.waitForTimeout(400);await g.step(2);if(process.env.LEARN)await g.dbg('learn',+K,+process.env.LEARN);
+if(process.env.AIR)for(let i=0;i<200;i++){const e=await at();if(e&&e.air>0)break;await g.step(1);}let n=0;for(const st of ST.split(',').map(Number)){for(let i=0;i<st;i++){if(K!=='1'&&i%3===0){const e=await at(),me=await g.state();if(e){const dx=e.x-me.x,dy=e.y-me.y,d=Math.hypot(dx,dy);if(d>1.6&&d<9)await g.axis(dx/d,dy/d);else await g.axis(0,0);}else await g.axis(0,0);}await g.step(1);}await g.shot(N+'_'+n++);}
+console.log(JSON.stringify(await at()),JSON.stringify(await g.state()).slice(0,200));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack).slice(0,500));process.exit(1)});

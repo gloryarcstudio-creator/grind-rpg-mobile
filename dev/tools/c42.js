@@ -1,0 +1,10 @@
+// первые минуты: node c42.js СЦЕНА (w рощицы издали и вблизи, q нажали на задание, f нажали в бою, t совет новичку)
+const S=require('./shots.js'),{execSync}=require('child_process');(async()=>{const q=process.argv[2]||'w',tag=process.argv[3]||'';const g=await S.start(+process.env.W||390,+process.env.H||844);
+const spots={};for(const l of execSync('dotnet /root/ember/tools/Tests/bin/Release/net8.0/Tests.dll plan').toString().split('\n')){const[a,id,x,y]=l.split(' ');if(a==='S')(spots[id]=spots[id]||[]).push([+x,+y]);}
+const press=async n=>{await g.p.evaluate(()=>game.ex.Draw());const r=await g.p.evaluate(n=>game.ex.Press(n),n);if(r===false)console.log('нет кнопки',n);await g.step(1);};
+await g.step(20);
+if(q==='w'){await g.dbg('heard',99);await g.shot('f42'+tag+'_0');for(const[i,s]of[['a',spots.fir[0]],['b',spots.fir[4]],['c',spots.copper[0]]].entries()){await g.dbg('gates',2);await g.dbg('go',s[1][0]-3.6,s[1][1]-4.6);await g.dbg('hush',5);await g.step(20);await g.shot('f42'+tag+'_'+s[0]+'0');await g.dbg('go',s[1][0]-1,s[1][1]-2.4);await g.step(16);await g.shot('f42'+tag+'_'+s[0]+'1');}}
+if(q==='q'){const steps=+(process.argv[4]||0);await g.dbg('heard',99);if(steps){await g.dbg('gates',+(process.argv[5]||1),steps);await g.dbg('heard',99);}await g.step(30);await g.shot('q42'+tag+'_0');await press('quest');for(let i=1;i<9;i++){await g.step(i<4?8:12);await g.shot('q42'+tag+'_'+i);}await g.step(60);await g.shot('q42'+tag+'_9');}
+if(q==='f'){await g.dbg('heard',99);const s=spots.wolf[0];await g.dbg('hp',1e6);await g.dbg('stat',0,5000);await g.dbg('go',s[0]+1,s[1]);await g.step(+(process.argv[4]||90));await press('quest');for(let i=0;i<4;i++){await g.step(12);await g.shot('q42f'+tag+i);}}
+if(q==='t'){await g.axis(1,0);await g.step(40);await g.axis(-1,0);await g.step(40);await g.axis(0,0);for(let i=0;i<40;i++){await g.dbg('heard',99);const s=spots.rabbit[i%6];if(i<12)await g.dbg('go',s[0],s[1]-1);await g.step(30);await g.dbg('hp',1e6);if(i>12)await g.shot('q42t'+tag+i);}}
+await g.end();})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,900));process.exit(1)});

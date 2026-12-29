@@ -1,0 +1,13 @@
+// пустыня: node d1.js a|b|c|d|e  (вход и очаг; оазис и лагеря; враги; босс и яд; отряд, герои, портал)
+const S=require('./shots.js');
+const tap=async(g,x,y)=>{await g.p.evaluate(()=>game.ex.Draw());await g.p.mouse.click(x,y);await g.step(3);};
+const prep=async g=>{await g.dbg('stat',0,90000);await g.dbg('gates',3,17);await g.dbg('slots',4);await g.dbg('hero:lisa',3);await g.dbg('hero:sever',2);await g.dbg('hero:yara',5);await g.dbg('kill:rabbit');await g.step(75);};
+const run={
+a:async g=>{await g.dbg('stat',0,90000);await g.dbg('gates',2,15);await g.dbg('go',0,120.4);await g.step(20);await g.shot('d_gate');await prep(g);await g.dbg('go',0,121);await g.step(70);await g.shot('d_in');await g.dbg('go',-4,127.5);await g.step(130);await g.shot('d_fire');},
+b:async g=>{await prep(g);await g.dbg('go',8,133);await g.step(60);await g.shot('d_oasis');await g.dbg('go',13,130.5);await g.step(40);await g.shot('d_oasis2');await g.dbg('go',-19,127.5);await g.step(40);await g.shot('d_camp');await g.dbg('go',-15,147);await g.step(12);await g.shot('d_west');},
+c:async g=>{await prep(g);for(const[n,x,y]of[['d_e1',5,146],['d_e2',13,155],['d_e3',-19,157],['d_e4',-13,133]]){await g.dbg('go',x,y);await g.step(26);await g.shot(n);}},
+d:async g=>{await prep(g);await g.dbg('hero:iskra',5);await g.dbg('go',0,155.5);await g.dbg('slam');await g.step(20);await g.shot('d_k0');await g.step(24);await g.shot('d_k1');await g.step(8);await g.shot('d_k2');await g.step(40);await g.shot('d_k3');await g.dbg('kill:king');await g.step(30);await g.shot('d_k4');await g.dbg('go',0,163.4);await g.step(30);await g.shot('d_k5');},
+e:async g=>{await prep(g);await g.dbg('win');await g.dbg('hero:vikhr',5);await g.dbg('hero:grom',2);await g.dbg('go',2,141);await g.step(24);await g.shot('d_v1');await g.step(9);await g.shot('d_v2');await tap(g,304,808);await g.step(4);await g.shot('d_squad');},
+f:async g=>{await g.dbg('stat',0,90000);await g.dbg('gates',3,17);await g.dbg('slots',3);await g.dbg('hero:vikhr',5);await g.dbg('hero:yara',5);await g.dbg('kill:rabbit');await g.step(75);await g.dbg('go',-13,133);for(let i=0;i<4;i++){await g.step(8);await g.shot('d_t'+i);}await g.dbg('win');await g.dbg('go',0,164.2);await g.step(4);await g.axis(0,1);await g.step(20);await g.axis(0,0);await g.shot('d_p');await tap(g,195,565);await g.step(60);await g.dbg('stat',0,9e6);await g.dbg('gates',3,9);await g.dbg('go',7,131);await g.step(60);await g.shot('d_n');await g.dbg('go',0,156);await g.step(40);await g.shot('d_n2');},
+};
+(async()=>{const g=await S.start();const t=Date.now();await run[process.argv[2]](g);console.log(process.argv[2],Date.now()-t,'ms');await g.end();})().catch(e=>{console.log('FAIL',e);process.exit(1)});

@@ -1,0 +1,6 @@
+{
+    "name": "Ember.Game",
+    "rootNamespace": "Ember.Game",
+    "references": ["Ember.Core", "UnityEngine.UI"],
+    "autoReferenced": true
+}

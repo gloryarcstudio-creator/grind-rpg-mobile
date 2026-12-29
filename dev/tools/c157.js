@@ -1,0 +1,9 @@
+// Спокойна ли земля: [AT="x,y x,y" свои места] node c157.js ИМЯ [номера мест] → /tmp/shots/ИМЯ_N.jpg, двенадцать мест глазами игровой камеры без панелей, по два на землю. Мера ряби: python busy.py ИМЯ
+const S=require('./shots.js'),fs=require('fs');const E=process.env;(async()=>{const[,,N='t157',W='0,1,2,3,4,5,6,7,8,9,10,11']=process.argv;const at=E.AT?E.AT.split(" ").map(s=>s.split(",").map(Number)):[[3,14],[13,26],[-13,48],[11,64],[-8,100],[11,93],[-8,140],[11,151],[-14,184],[9,192],[-10,228],[12,241]];
+const g=await S.start(+E.W||390,+E.H||760),p=g.p;const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let k=0;k<8;k++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else break;await g.step(4);}};
+await g.step(40);await g.dbg('heard',99);await g.dbg('quality',2);await g.dbg('gates',9);await g.dbg('slots',3);await g.dbg('hero:lisa',3);await g.dbg('hero:grom',3);await g.dbg('stat',0,9e8);await g.dbg('stat',6,-3);await clear();
+for(const i of W.split(',').map(Number)){const[x,y]=at[i];await g.dbg('go',x,y);await g.dbg('stout',9e8,30);await g.step(20);await clear();await g.step(14);await clear();
+const land=[36,80,123,168,212].filter(b=>y>b).length;await p.evaluate(s=>game.ex.Stage(s),['cam',0,53,+E.DIST||19,x,.6,y-.5,38,land,1].join(':'));
+const d=await p.evaluate(()=>{game.ex.Draw();const w=game.world;w.gl.render(w.scene,w.camera);return document.getElementById('gl').toDataURL('image/jpeg',.93);});fs.writeFileSync(`/tmp/shots/${N}_${i}.jpg`,Buffer.from(d.split(',')[1],'base64'));}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,800));process.exit(1)});
