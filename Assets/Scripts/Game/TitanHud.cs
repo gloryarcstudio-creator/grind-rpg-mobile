@@ -108,7 +108,7 @@ namespace Ember.Game
             titanLock.gameObject.SetActive(!known);
             titanText.text = on ? Mathf.CeilToInt(world.TitanLeft).ToString() : ready ? Lang.T("Титан!") : known ? Mathf.FloorToInt(world.Rage * 100) + "%" : world.GemsFound + "/" + Content.GemCount;
             titanText.color = on || ready ? Ui.Gold : Ui.Cream;
-            titanText.fontSize = on ? 34 : 28;
+            Ui.Size(titanText, on ? 34 : 28);
         }
 
         Enemy Guardian(int gem)

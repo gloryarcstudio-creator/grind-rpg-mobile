@@ -63,7 +63,7 @@ namespace Ember.Game
             float wide = 620;
             if (small)
             {
-                toastText.fontSize = 24;
+                Ui.Size(toastText, 24);
                 float words = Mathf.Min(Ui.Wide(t.Title, 24), 560);
                 wide = words + 92;
                 toastText.rectTransform.anchoredPosition = new Vector2(24, 0);
@@ -71,7 +71,7 @@ namespace Ember.Game
             }
             else
             {
-                toastText.fontSize = Mathf.Min(32, Mathf.FloorToInt(480 / (t.Title.Length * 0.64f))); // длинное название мельче, чтобы не залезло на вторую строку
+                Ui.Size(toastText, Mathf.Min(32, Mathf.FloorToInt(480 / (t.Title.Length * 0.64f)))); // длинное название мельче, чтобы не залезло на вторую строку
                 toastText.rectTransform.anchoredPosition = new Vector2(52, 23);
                 toastText.rectTransform.sizeDelta = new Vector2(480, 44);
             }

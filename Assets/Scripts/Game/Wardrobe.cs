@@ -90,11 +90,11 @@ namespace Ember.Game
                 int slot = s;
                 var at = new Vector2(76, GearCard + 86 + (slots - 1 - s) * 134);
                 shelfRim[s] = Ui.Pic("panel", area, Vector2.zero, at, new Vector2(126, 126), Color.white, 1.8f);
-                shelf[s] = Ui.Btn("shelf " + s, area, Vector2.zero, at + new Vector2(0, 2), new Vector2(116, 114), Ui.Card, () => Pick((world.Worn[slot] ?? FirstOf(slot)).Id));
+                shelf[s] = Ui.Btn("shelf " + s, area, Vector2.zero, at + new Vector2(0, 2), new Vector2(116, 114), Color.white, () => Pick((world.Worn[slot] ?? FirstOf(slot)).Id), "cell_off", 1.15f);
                 Transform face = shelf[s].targetGraphic.transform;
                 shelfPic[s] = Ui.Icn("gear_sword", face, C, new Vector2(0, 12), 86);
-                shelfLevel[s] = Ui.Label("", face, corner, new Vector2(40, -16), new Vector2(70, 26), 17, Color.white, TextAnchor.MiddleLeft);
-                Transform strip = Ui.Pic("panel", face, low, new Vector2(0, 16), new Vector2(110, 30), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 3.4f).transform;
+                shelfLevel[s] = Ui.Label("", face, corner, new Vector2(46, -19), new Vector2(70, 26), 17, Color.white, TextAnchor.MiddleLeft);
+                Transform strip = Ui.Pic("panel", face, low, new Vector2(0, 19), new Vector2(102, 28), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 3.4f).transform;
                 Ui.Icn(SlotIcons[s], strip, side, new Vector2(17, 0), 28);
                 shelfSum[s] = Ui.Label("", strip, side, new Vector2(69, 0), new Vector2(76, 28), 20, Ui.Gold);
             }
@@ -107,8 +107,8 @@ namespace Ember.Game
             Ui.Label(Content.GearPrice.ToString(), price, side, new Vector2(72, 0), new Vector2(60, 32), 23, Color.white);
             var masterDot = Dot(master.targetGraphic.transform, new Vector2(1, 1), new Vector2(-6, -6), 30);
 
-            var rim = Ui.Pic("panel", area, low, new Vector2(0, GearCard * 0.5f - 4), new Vector2(712, GearCard + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, GearCard), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, low, new Vector2(0, GearCard * 0.5f - 4), new Vector2(700, GearCard), out rim, false);
             rim.raycastTarget = true;
             RectTransform goods = Ui.Node("goods", box, C, Vector2.zero, new Vector2(700, GearCard)), chest = Ui.Node("chest", box, C, Vector2.zero, new Vector2(700, GearCard));
 
@@ -121,10 +121,10 @@ namespace Ember.Game
                 int k = i;
                 var at = new Vector2((i - (kinds - 1) * 0.5f) * 112, -78);
                 frames[i] = Ui.Pic("panel", goods, top, at, new Vector2(114, 132), Color.white, 1.8f);
-                cells[i] = Ui.Btn("item " + i, goods, top, at + new Vector2(0, 3), new Vector2(104, 118), Ui.Card, () => Pick(shown[k].Id));
+                cells[i] = Ui.Btn("item " + i, goods, top, at + new Vector2(0, 3), new Vector2(106, 119), Color.white, () => Pick(shown[k].Id), "cell_off", 1.2f);
                 Transform face = cells[i].targetGraphic.transform;
                 faces[i] = Ui.Icn("gear_sword", face, C, new Vector2(0, 6), 90);
-                levels[i] = Ui.Label("", face, Vector2.zero, new Vector2(42, 16), new Vector2(72, 28), 18, Color.white, TextAnchor.MiddleLeft);
+                levels[i] = Ui.Label("", face, Vector2.zero, new Vector2(47, 20), new Vector2(72, 28), 18, Color.white, TextAnchor.MiddleLeft);
                 ticks[i] = Ui.Icn("check", face, new Vector2(1, 1), new Vector2(-16, -16), 34);
                 locks[i] = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-19, 21), 32);
             }
@@ -150,7 +150,7 @@ namespace Ember.Game
             var suitPic = new Image[slots]; var suitTick = new GameObject[slots]; var suitPlate = new Image[slots];
             for (int s = 0; s < slots; s++)
             {
-                suitPlate[s] = Ui.Pic("panel", suit.transform, side, new Vector2(50 + s * 78, 0), new Vector2(72, 78), Ui.Card, 2.4f);
+                suitPlate[s] = Ui.Pic("cell_off", suit.transform, side, new Vector2(50 + s * 78, 0), new Vector2(76, 82), Color.white, 1.6f);
                 suitPic[s] = Ui.Icn("gear_sword", suitPlate[s].transform, C, Vector2.zero, 64);
                 suitTick[s] = Ui.Icn("check", suitPlate[s].transform, new Vector2(1, 0), new Vector2(-10, 12), 28).gameObject;
             }
@@ -206,7 +206,7 @@ namespace Ember.Game
                 {
                     GearDef on = world.Worn[s];
                     shelfRim[s].gameObject.SetActive(s == slot && !gearChest);
-                    Ui.SetFace(shelf[s], on != null ? Ui.RarityColor(on.Rarity) : Ui.Card);
+                    Ui.SetCell(shelf[s], on != null ? (int)on.Rarity : -1);
                     shelfPic[s].sprite = Ui.Icon("gear_" + (on ?? FirstOf(s)).Id);
                     shelfPic[s].color = on != null ? Color.white : new Color(0, 0, 0, 0.45f);
                     shelfLevel[s].text = on != null ? Lang.T("Ур. ") + world.GearLevel(on.Id) : "";
@@ -219,7 +219,7 @@ namespace Ember.Game
                     shown[i] = g;
                     cells[i].gameObject.name = "item " + g.Id;
                     frames[i].gameObject.SetActive(g == p);
-                    Ui.SetFace(cells[i], have > 0 ? Ui.RarityColor(g.Rarity) : Ui.Card);
+                    Ui.SetCell(cells[i], have > 0 ? (int)g.Rarity : -1);
                     faces[i].sprite = Ui.Icon("gear_" + g.Id);
                     faces[i].color = have > 0 ? Color.white : new Color(0.36f, 0.39f, 0.47f, 1);
                     levels[i].text = have > 0 ? Lang.T("Ур. ") + have : "";
@@ -228,7 +228,7 @@ namespace Ember.Game
                 }
 
                 name.text = p.Name;
-                name.fontSize = Ui.Wide(p.Name, 31) > wide ? 25 : 31;
+                Ui.Size(name, Ui.Wide(p.Name, 31) > wide ? 25 : 31);
                 kind.text = gearWord ?? Lang.T(RarityNames)[(int)p.Rarity] + (level > 0 || open ? Lang.T(" вещь") : "") + (level > 0 ? Lang.T(", уровень ") + level + Lang.T(" из ") + Content.GearMaxLevel : open ? Lang.T(", ещё не найдена") : Lang.T(", после ") + Content.Enemy(p.Boss).Of);
                 kind.color = gearWord != null ? Ui.Green : Ui.Cream;
                 for (int i = 0; i < pips.Length; i++) pips[i].color = i < level ? Ui.Gold : Ui.Ink;
@@ -257,7 +257,7 @@ namespace Ember.Game
                     own &= has;
                     suitPic[s].sprite = Ui.Icon("gear_" + g.Id);
                     suitPic[s].color = has ? Color.white : new Color(0, 0, 0, 0.5f);
-                    suitPlate[s].color = has ? Ui.RarityColor(g.Rarity) : Ui.Card;
+                    suitPlate[s].sprite = Ui.Icon(Ui.Cell(has ? (int)g.Rarity : -1));
                     suitTick[s].SetActive(world.Worn[s] == g);
                 }
                 bool ready = own && part < slots;

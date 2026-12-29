@@ -107,7 +107,7 @@ namespace Ember.Game
         void Windows()
         {
             for (int i = 0; i < Content.TowerBosses.Length; i++) { Picture("mini_" + i); Picture("boss_" + Content.TowerBosses[i]); }
-            foreach (var h in Content.Heroes) Picture("hero_" + h.Id);
+            foreach (var h in Content.Heroes) { Picture("hero_" + h.Id); Picture("face_" + h.Id); }
             foreach (string name in Pictures) Picture(name);
         }
 

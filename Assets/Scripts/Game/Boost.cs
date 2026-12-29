@@ -53,8 +53,10 @@ namespace Ember.Game
 
         void Fill()
         {
+            bool hero = Ui.Portrait(shown.Icon);
             face.sprite = Ui.Icon(shown.Icon);
-            frame.color = shown.Frame;
+            face.rectTransform.sizeDelta = Vector2.one * (hero ? 108 : 84); // у портрета рама своя
+            frame.color = hero ? Ui.Ink : shown.Frame;
             badge.text = shown.Badge;
             note.text = shown.Note;
             string left = shown.Was.Length == 0 || shown.Was == shown.Now ? shown.What : shown.What + " " + shown.Was + " ›";

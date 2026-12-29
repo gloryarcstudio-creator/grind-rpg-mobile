@@ -100,15 +100,14 @@ def zola(H,Sr):
     q=np.arange(14)*2*np.pi/14;cr=[loft(H,[np.c_[np.cos(q)*rr,1.782+dy+.014*np.sin(q),np.sin(q)*rr*1.06-.004] for dy,rr in((-.012,.128),(-.008,.136),(.010,.136),(.014,.128))],[0x3A343C,0x5A5058,0x3A343C],'Head',cap=False,crease=24)]
     for i in range(5): a=np.pi/2+(i-2)*.46;c=V(.134*np.cos(a),1.800-.003*abs(i-2),.142*np.sin(a)-.004);cr.append(flame(H,c,(np.cos(a)*.25,1,np.sin(a)*.25),.17-.030*abs(i-2),.026,'Head',(LAVA,HOT,0xFFF0B0),(1,0,0),.08*(i-2)))
     sk1=skirt(H,dr,HOT,top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=skirt(H,rd,0xD9762A,top=1.05,bot=.66,r0=.158,r1=.258,n=14,rows=3,seed=15,dz=.86,inner=0x5A1E18,front=-.10);cp=cape(H,0x5A2230,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,sign='ember',sc=(HOT,0xFFF0B0),sy=.62,sk=.125)
-    fur_=sculpt(H,[ell((.120*np.cos(t),1.475+.016*np.sin(t*4),-.010+.100*np.sin(t)),(.058,.046,.054),0x4A444C if i%2 else 0x5E5660,'Chest',k=.025) for i,t in enumerate(np.linspace(0,2*np.pi,12)[:-1])],.018,420,noise=.008,nf=26);fur_=ruff(H,fur_);
-    sl=[]
-    for sd,s in SDS: sl+=[rod(H,[V(s*.36,1.433,.01),V(s*.45,1.425,.02),V(s*.57,1.405,.035)],[.045,.058,.088],[dr,rd],'LowerArm'+sd,9),rod(H,[V(s*.56,1.405,.035),V(s*.575,1.403,.036),V(s*.585,1.402,.037)],[.086,.095,.084],HOT,'LowerArm'+sd,9,em=.4)]
+    fur_=TL.furs(H,(0,1.474,-.014),(.120,.098),.038,(0x6A6270,0x544C58,0x7C7482,0x5E5664),seed=6)
     g,z,x,bn=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;I=0x3A343C      # посох: чугунная чаша, в ней огонь
     st=[rod(H,[p(-.86),p(-.82),p(-.3,.008),p(.2,-.008),p(.60)],[.010,.022,.020,.021,.022],0x4A2E2A,bn,7)]+[rod(H,[p(a-.02),p(a),p(a+.02)],[.024,.030,.024],0xC98A32,bn,7) for a in(-.14,.14,.52)]
     rg=lambda a,r_:np.array([p(a)+(x*np.cos(t)+y*np.sin(t))*r_ for t in np.arange(8)*np.pi/4]);st.append(loft(H,[rg(.58,.030),rg(.64,.085),rg(.72,.105),rg(.735,.112),rg(.72,.090),rg(.66,.060)],[I,0x5A5058,0xC98A32,I,HOT],bn,crease=20))
     for k in range(4): t=k*np.pi/2+.4;d=x*np.cos(t)+y*np.sin(t);st.append(rod(H,[p(.70)+d*.100,p(.82)+d*.125,p(.95)+d*.070],[.014,.012,.002],[I,0xC98A32],bn,4,crease=20))
-    m=sculpt(H,[ell(p(.76),(.075,.075,.075),SUN,bn,k=.02)],.022,110);m.em[:]=1;st.append(m);st+=[flame(H,p(.76,.03*(k-1),.02*(-1)**k),z*1.+x*(k-1)*.35,.34-.08*abs(k-1),.062,bn,(LAVA,HOT,0xFFF0B0),y,.12*(k-1)) for k in range(3)]
-    return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,sl,st]),springs(True,True,.17)
+    m=sculpt(H,[ell(p(.73),(.074,.074,.040),0xF08A24,bn,k=.02)],.020,110,crease=80,smooth=.01,jit=0.);m.em[:]=1;st.append(m)
+    for k in range(7): t=k*np.pi/3;d=(x*np.cos(t)+y*np.sin(t))*(k<6);st.append(flame(H,p(.725)+d*.050,z+d*.42,(.20,.27,.17,.25,.21,.28,.40)[k],.030 if k<6 else .046,bn,(0xD8380F,0xFF8A1E,0xFFD25A),np.cross(z,d) if k<6 else y,(.20,-.16,.18,-.22,.15,-.18,.14)[k]))
+    return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]),springs(True,True,.17)
 def bulat(H,Sr):
     """Булат: драконий рыцарь. Багровые латы чешуёй, шлем-пасть с рогами, плащ-перепонка, чёрный меч с раскалённой кромкой"""
     mo=Sr['m'];rd=0x9A2C20;dk=0x3A2A32;dk2=0x241C24;bn_=0xEBDCB8
@@ -132,8 +131,8 @@ def bulat(H,Sr):
     # лицо под шлемом: смуглый, с тёмной бородой
     under(mo.get({'Head'},{SK:0xB9805A,'Hair_White':0x2A2026,'Eyebrows':0x1E161A,'Face':dict(iris=0x8A5A2A,tilt=9,brow=1.4,jaw=1.1,ridge=1.2,nose=1.15,stub=.4,scars=[([(.030,1.745),(.040,1.722),(.052,1.668),(.050,1.650)],.0022,0x8A4A3C)])},HD,skip=('Gold',)),sculpt(H,[ell((0,1.60,.070),(.098,.062,.066),0x2A2026,'Head',k=.04),cone((0,1.585,.095),(0,1.47,.135),.070,.016,0x3A2A2E,'Head',k=.05),cone((0,1.645,.130),(.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012),cone((0,1.645,.130),(-.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012)],.014,320))
     for sd,s in SDS:      # наплечники в три чешуи с шипами
-        for k,(x,y,rr) in enumerate(((.200,1.500,.118),(.250,1.455,.108),(.290,1.405,.092))): o.append(sculpt(H,[ell((s*x,y,.008),(rr,rr*.60,rr*1.10),(rd,0x7E241C,rd)[k],'UpperArm'+sd if k else 'Shoulder'+sd,E(0,0,-s*(20+8*k)),k=.01),ell((s*x,y-.078,.008),(rr*1.4,.056,rr*1.5),GOLD,'Shoulder'+sd,E(0,0,-s*(20+8*k)),k=.014,sub=True)],.017,190))
-        for k in range(3): q=V(s*(.150+.055*k),1.565-.020*k,.012);o.append(rod(H,[q-V(0,.03,0),q+V(s*.022,.065,-.012),q+V(s*.060,.125-.015*k,-.035)],[.030,.022,.002],[dk,bn_],'Shoulder'+sd,5,crease=20))
+        o+=TL.pauldron(H,s,sd,(.200,1.494,.008),(.126,.078,.132),rd,GOLD,tilt=20,low=[0x7E241C,rd,0x7E241C],ridge=.18,ak=1.12,u=(.165,.302))
+        for k in range(3): o.append(TL.thorn(H,V(s*(.148+.055*k),1.560-.022*k,.010),V(s*(.25+.22*k),1,-.18),.150-.018*k,.028,[dk,0xA8906A,bn_,0xFFF8E6],'Shoulder'+sd,(s*.10,0,-.25)))
         o+=[rod(H,[V(s*(.42+.05*k),1.480,.014),V(s*(.41+.05*k),1.525,.0),V(s*(.385+.05*k),1.555,-.01)],[.020,.014,.001],[dk,bn_],'LowerArm'+sd,4,crease=15) for k in range(2)]
     cp=cape(H,0xB5441E,0xFFB03A,0x5A1A16,top=1.47,bot=.26,w0=.20,w1=.40,jag=.20,seed=21,rows=11,sign='shield',sc=(0xFFB03A,0x7E241C),sy=.40,sk=.165);o.append(cp)
     tr=[rod(H,[V(s*.05,1.44,-.165),V(s*.13,.90,-.275),V(s*.26,.30,-.335)],[.020,.014,.006],dk,'Cape1' if s else 'Cape1',5) for s in(-1,1)]

@@ -95,7 +95,7 @@ namespace Ember.Game
             if (floorTold == now) return;
             floorTold = now;
             floorNumber.text = f.N.ToString();
-            floorNumber.fontSize = f.N > 99 ? 32 : 42;
+            Ui.Size(floorNumber, f.N > 99 ? 32 : 42);
             floorTwist.text = TwistName(f.Twist);
             floorIcon.sprite = Ui.Icon(TwistIcon(f.Twist));
             floorGoText.text = world.FloorWon ? Lang.T("Дальше") : sure > 0 ? Lang.T("Точно?") : Lang.T("Сдаться");
@@ -240,7 +240,7 @@ namespace Ember.Game
                 }
                 bool shut = world.FloorLocked, sale = !shut && left_ <= 0 && world.TriesForSale > 0, poor = world.Crystals < Content.TowerTryPrice;
                 goText.text = shut ? Lang.T("Сначала победи ") + f.Boss.Of + Lang.T(" на карте") : sale ? Lang.T("Ещё попытка") : left_ <= 0 ? Lang.T("Приходи завтра") : Lang.T("Подняться на этаж ") + f.N;
-                goText.fontSize = shut ? Mathf.Min(27, Mathf.FloorToInt(900f / goText.text.Length)) : 32;
+                Ui.Size(goText, shut ? Mathf.Min(27, Mathf.FloorToInt(900f / goText.text.Length)) : 32);
                 goText.rectTransform.anchoredPosition = new Vector2(sale ? -58 : 0, 0);
                 goGem.gameObject.SetActive(sale);
                 goPrice.text = sale ? Content.TowerTryPrice.ToString() : "";

@@ -162,20 +162,19 @@ namespace Ember.Game
             Color main = Ui.RarityColor(f.Rarity);
             f.Card = Ui.Node("find " + f.Icon, area, C, Vector2.zero, new Vector2(FindWide, FindTall));
             // Рубашка: видна, пока карточка кувыркается
-            var back = Ui.Pic("panel", f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Ui.Ink, 1.1f);
-            Ui.Pic("panel", back.transform, C, Vector2.zero, new Vector2(FindWide - 14, FindTall - 14), MeshKit.Shade(main, 0.7f), 1.2f);
+            string cell = Ui.Cell((int)f.Rarity);
+            var back = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f);
             Ui.Icn("star", back.transform, C, Vector2.zero, 150).color = new Color(1, 1, 1, 0.55f);
             f.Back = back.gameObject;
 
-            var rim = Ui.Pic("panel", f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Ui.Ink, 1.1f);
-            f.Face = rim.gameObject;
-            Transform face = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(FindWide - 12, FindTall - 12), main, 1.2f).transform;
-            var sky = Ui.Pic("panel", face, top, new Vector2(0, -118), new Vector2(264, 212), MeshKit.Shade(main, 0.62f), 1.7f);
-            Ui.Pic("circle", sky.transform, C, new Vector2(0, 2), new Vector2(190, 190), new Color(1, 1, 1, 0.16f));
-            Ui.Icn(f.Icon, sky.transform, C, new Vector2(0, 2), 204);
+            Transform face = Ui.Pic(cell, f.Card, C, Vector2.zero, new Vector2(FindWide, FindTall), Color.white, 0.62f).transform;
+            f.Face = face.gameObject;
+            var sky = Ui.Pic("glow", face, top, new Vector2(0, -126), new Vector2(300, 260), Color.Lerp(main, Color.white, 0.25f));
+            bool hero = Ui.Portrait(f.Icon);
+            Ui.Icn(f.Icon, sky.transform, C, Vector2.zero, hero ? 220 : 204);
             if (f.Gain != null)
             {
-                var pill = Ui.Pic("panel", sky.transform, new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).transform;
+                var pill = Ui.Pic("panel", sky.transform, new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).transform;
                 Ui.Icn("up", pill, new Vector2(0, 0.5f), new Vector2(26, 0), 32);
                 Ui.Label(f.Gain, pill, C, new Vector2(16, 0), new Vector2(230, 36), 24, Ui.Leaf);
             }

@@ -146,9 +146,7 @@ namespace Ember.Game
             sheetPicture = Minimap.Layer(frame, Map.Atlas.Picture, size);
             sheetPicture.color = Strain.Paper(world.Circle);
             for (int i = 0; i < sheets.Length; i++) { sheets[i] = Minimap.Layer(frame, null, size); sheets[i].color = sheetPicture.color; sheets[i].gameObject.SetActive(false); }
-            var shade = Ui.Pic("panel", frame, C, Vector2.zero, size, Shade);
-            shade.sprite = null;
-            shade.type = Image.Type.Simple;
+            var shade = Ui.Pic(Ui.Flat, frame, C, Vector2.zero, size, Shade);
             sheetSky = Clouds.Over(frame, Map.Atlas, size, Metre);
             var hit = Ui.Pic("panel", frame, C, Vector2.zero, size, Color.clear);
             hit.raycastTarget = true;
@@ -366,11 +364,9 @@ namespace Ember.Game
                 {
                     bool shut = world.Locked(e);
                     string id = world.HeroOf(e);
-                    Pin p = Put(e.Home, e.Def.Static ? 44 : 38, 0, () => CageCard(who));
+                    Pin p = Put(e.Home, e.Def.Static ? 56 : 50, 0, () => CageCard(who));
                     p.Half = 28;
-                    Ui.Pic("circle", p.Look, C, new Vector2(0, -2), new Vector2(56, 56), Ui.Ink);
-                    Ui.Pic("circle", p.Look, C, new Vector2(0, -2), new Vector2(48, 48), shut || !e.Alive ? Ui.Grey : Ui.RarityColor(Content.Hero(id).Rarity));
-                    Face(p, "hero_" + id, shut || !e.Alive ? Dim : Color.white);
+                    Face(p, "face_" + id, shut || !e.Alive ? Dim : Color.white);
                     if (shut) Ui.Icn("lock", p.Look, new Vector2(1, 0), new Vector2(-6, 8), 24);
                 }
                 else if (world.HoldsGem(e) && Known(e.Home)) Face(Put(e.Home, 38, 0, () => GuardCard(who)), "gem_" + (e.Def.Gem - 1), Color.white);
@@ -750,8 +746,9 @@ namespace Ember.Game
             float left = 22, right = travel || lead ? 210 : 16;
             if (c.Icon != null)
             {
-                Ui.Pic("panel", cardBox, top, new Vector2(62, -62), new Vector2(92, 92), Ui.Panel, 2f);
-                Ui.Icn(c.Icon, cardBox, top, new Vector2(62, -62), 80).color = c.Tint;
+                bool hero = Ui.Portrait(c.Icon);
+                if (!hero) Ui.Pic("panel", cardBox, top, new Vector2(62, -62), new Vector2(92, 92), Ui.Panel, 2f);
+                Ui.Icn(c.Icon, cardBox, top, new Vector2(62, -62), hero ? 100 : 80).color = c.Tint;
                 left = 122;
             }
             float room = wide - left - right;

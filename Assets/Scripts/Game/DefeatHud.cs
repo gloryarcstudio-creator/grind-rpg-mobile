@@ -143,9 +143,10 @@ namespace Ember.Game
             List<Advice> tips = world.Advise(FallTips);
             const float row = 84, gap = 8;
             float tall = 236 + tips.Count * (row + gap) + 112;
-            var box = Ui.Pic("panel", area, new Vector2(0.5f, 0), new Vector2(0, tall * 0.5f + 14), new Vector2(684, tall), Ui.Panel, 1.3f).rectTransform;
-            Vector2 home = box.anchoredPosition;
-            slides.Add(new Slide { Rect = box, Look = box.gameObject.AddComponent<CanvasGroup>(), Home = home, Off = new Vector2(0, -160), In = 0.12f });
+            Image rim;
+            RectTransform box = Ui.Window(area, new Vector2(0.5f, 0), new Vector2(0, tall * 0.5f + 22), new Vector2(676, tall), out rim, false);
+            Vector2 home = rim.rectTransform.anchoredPosition;
+            slides.Add(new Slide { Rect = rim.rectTransform, Look = rim.gameObject.AddComponent<CanvasGroup>(), Home = home, Off = new Vector2(0, -160), In = 0.12f });
 
             SlayerCard(box, new Vector2(0, -98));
             Ui.Label(Lang.T("Стань сильнее"), box, top, new Vector2(0, -206), new Vector2(620, 38), 24, Ui.Gold);

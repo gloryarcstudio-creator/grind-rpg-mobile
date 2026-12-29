@@ -3,7 +3,7 @@
 exports.on=p=>p.evaluate(()=>{self.blind=true;const met=new Map();self.clashes=met;self.frames=0;
  self.clash=(d,n,texts,lines,ctx,c)=>{const H=c.height,all=[];ctx.setTransform(1,0,0,1,0,0);
   for(let i=0;i<n;i++){const k=i*24,t=d[k],w=d[k+7],h=d[k+8],a=d[k+12];if(a<.45||t===3)continue;const sx=d[k+1],sy=d[k+4],x0=d[k+5],y1=H-d[k+6],y0=y1-sy*h;
-   let r=[x0,y0,x0+sx*w,y1],name='';if(t===5){const s=d[k+14];ctx.font=`800 ${s}px Rubik`;const l=lines(d[k+13],s,w),tw=Math.max(...l.map(q=>ctx.measureText(q).width)),lh=s*1.185*l.length;if(!tw)continue;const al=d[k+15],x=al===0?0:al===2?w-tw:(w-tw)/2,y=(h-lh)*d[k+17]/2;r=[x0+sx*x,y0+sy*y+sy*s*.2,x0+sx*(x+tw),y0+sy*(y+lh)-sy*s*.2];name=texts[d[k+13]];}
+   let r=[x0,y0,x0+sx*w,y1],name='';if(t===5){const s=d[k+14];ctx.font=face(s);const l=lines(d[k+13],s,w),tw=Math.max(...l.map(q=>ctx.measureText(q).width)),lh=s*1.185*l.length;if(!tw)continue;const al=d[k+15],x=al===0?0:al===2?w-tw:(w-tw)/2,y=(h-lh)*d[k+17]/2;r=[x0+sx*x,y0+sy*y+sy*s*.2,x0+sx*(x+tw),y0+sy*(y+lh)-sy*s*.2];name=texts[d[k+13]];}
    else if(t===1||t===0||t===2){if(w<=2||h<=2)continue;if(t===2)r=[r[0]+(r[2]-r[0])*.15,r[1]+(r[3]-r[1])*.15,r[2]-(r[2]-r[0])*.15,r[3]-(r[3]-r[1])*.15];}
    if(r[2]<0||r[0]>c.width||r[3]<0||r[1]>H)continue;all.push({t,r,name,i,big:(r[2]-r[0])*(r[3]-r[1])});}
   self.frames++;const seen=new Set();

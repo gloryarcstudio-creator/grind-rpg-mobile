@@ -21,6 +21,7 @@ namespace Ember.Game
         /// <summary>Открыто окно питомцев: рост показывают в нём.</summary>
         public bool PetsOpen { get { return petsOpen; } }
 
+        static int PetRank(PetDef p) { return p.Vip > 0 ? 3 : p.Circle > 0 ? 2 : 1; }
         static Color PetColor(PetDef p) { return p.Vip > 0 ? MeshKit.Hex(0x8F5BD0) : p.Circle > 0 ? MeshKit.Hex(0xE08A2E) : MeshKit.Hex(0x4FA35A); }
 
         /// <summary>Чем питомец помогает на этом уровне.</summary>
@@ -102,8 +103,8 @@ namespace Ember.Game
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 44);
 
-            var rim = Ui.Pic("panel", area, low, new Vector2(0, PetCard * 0.5f - 4), new Vector2(712, PetCard + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, PetCard), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, low, new Vector2(0, PetCard * 0.5f - 4), new Vector2(700, PetCard), out rim, false);
             rim.raycastTarget = true;
 
             // Все питомцы в ряд
@@ -113,10 +114,10 @@ namespace Ember.Game
                 int k = i;
                 var spot = new Vector2((i - (n - 1) * 0.5f) * 84, -58);
                 frames[i] = Ui.Pic("panel", box, top, spot, new Vector2(86, 96), Color.white, 2.1f);
-                cells[i] = Ui.Btn("pet " + Content.Pets[i].Id, box, top, spot + new Vector2(0, 2), new Vector2(77, 86), PetColor(Content.Pets[i]), () => ChoosePet(k));
+                cells[i] = Ui.Btn("pet " + Content.Pets[i].Id, box, top, spot + new Vector2(0, 2), new Vector2(80, 88), Color.white, () => ChoosePet(k), "cell_off", 1.5f);
                 Transform face = cells[i].targetGraphic.transform;
-                faces[i] = Ui.Icn("pet_" + Content.Pets[i].Id, face, C, new Vector2(0, 4), 74);
-                levels[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(40, 26), 20, Color.white, TextAnchor.MiddleRight);
+                faces[i] = Ui.Icn("pet_" + Content.Pets[i].Id, face, C, new Vector2(0, 3), 70);
+                levels[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-28, 17), new Vector2(40, 26), 20, Color.white, TextAnchor.MiddleRight);
                 locks[i] = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-15, 17), 30).gameObject;
                 var flag = Ui.Pic("circle", face, corner, new Vector2(12, -12), new Vector2(34, 34), Ui.Ink);
                 Ui.Icn("paw", flag.transform, C, Vector2.zero, 26);
@@ -184,7 +185,7 @@ namespace Ember.Game
                     PetDef q = Content.Pets[i];
                     bool own = world.HasPet(q.Id);
                     frames[i].color = i == petShown ? Color.white : Ui.Ink;
-                    Ui.SetFace(cells[i], own ? PetColor(q) : MeshKit.Hex(0x39465C));
+                    Ui.SetCell(cells[i], own ? PetRank(q) : -1);
                     faces[i].color = own ? Color.white : Ui.Absent;
                     levels[i].text = own ? world.PetLevel(q.Id).ToString() : "";
                     locks[i].SetActive(!own);

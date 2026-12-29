@@ -115,9 +115,7 @@ namespace Ember.Game
         {
             if (curtain == null)
             {
-                curtain = Ui.Pic("panel", canvas, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.clear);
-                curtain.sprite = null;
-                curtain.type = Image.Type.Simple;
+                curtain = Ui.Pic(Ui.Flat, canvas, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.clear);
                 curtain.raycastTarget = false;
                 var r = curtain.rectTransform;
                 r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;

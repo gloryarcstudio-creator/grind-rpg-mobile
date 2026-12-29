@@ -1,32 +1,21 @@
-"""Иконка приложения: Искра с поднятым мечом на ночном небе, за спиной огонь. python appicon.py ИМЯ КУДА.png
-Снимок бойца делает tools/poster.js: WIDE=1 W=1024 H=1024 node poster.js ИМЯ icon"""
-import sys,math,random
+"""Иконка приложения: python appicon.py [КУДА.png]. Лицо Искры крупно из painted/p_iskra_1.png, за спиной ночь, снизу зарево и искры. Углы скругляют сами магазины"""
+import sys,os
 import numpy as np
-from PIL import Image,ImageDraw,ImageFilter,ImageEnhance
-from poster import layers,bleed
-N=1024
-def tongue(d,x,y,w,h,lean,fill):
-    """язык огня: капля с загнутым кончиком"""
-    L=[];Rr=[]
-    for i in range(25): t=i/24;b=w*.5*(.62+.50*math.sin(math.pi*min(1,t*1.5+.12)) if t<.5 else .62+.50*math.sin(math.pi*.87))*(1-t*t)**.9*(1-.35*t);c=x+lean*(1-math.cos(t*4.2))*.7;L.append((c-b,y-h*t));Rr.append((c+b,y-h*t))
-    d.polygon(L+Rr[::-1],fill=fill)
-def back():
-    y,x=np.mgrid[0:256,0:256]/255.;r=np.hypot(x-.56,y-.44);top,low=np.array([22,34,74.]),np.array([74,30,84.]);c=top+(low-top)*y[...,None]
-    glow=np.clip(1-r/.62,0,1)[...,None]**1.5;c=c+(np.array([255,176,64.])-c)*glow*.95;im=Image.fromarray(c.clip(0,255).astype(np.uint8)).resize((N,N),Image.BICUBIC)
-    ray=Image.new('L',(N,N),0);d=ImageDraw.Draw(ray);cx,cy=.56*N,.44*N
-    for k in range(14): a=k*2*math.pi/14+.1;d.polygon([(cx,cy),(cx+1500*math.cos(a-.10),cy+1500*math.sin(a-.10)),(cx+1500*math.cos(a+.10),cy+1500*math.sin(a+.10))],fill=46)
-    im.paste((255,214,120),(0,0),ray.resize((512,512)).filter(ImageFilter.GaussianBlur(2)).resize((N,N)))
-    big=Image.new('RGB',(N*2,N*2));big.paste(im.resize((N*2,N*2)));d=ImageDraw.Draw(big);F=[(.00,.30,.42,.05),(.15,.24,.30,-.04),(.31,.24,.34,.05),(.52,.26,.34,-.04),(.72,.24,.40,.05),(.87,.24,.50,-.05),(1.0,.28,.62,.04)]
-    for s,col in((1.,(214,52,28)),(.74,(246,120,30)),(.46,(255,204,70))):
-        for q,w,h,l in F: tongue(d,q*2*N,2.05*N,w*2*N*s,h*2*N*s*(1 if s==1 else .92),l*2*N,col)
-    return big.resize((N,N),Image.LANCZOS)
-if __name__=='__main__':
-    _,f=layers(sys.argv[1],'icon');f=bleed(f).resize((N,N),Image.LANCZOS);a=f.getchannel('A');im=back().convert('RGBA')
-    f=ImageEnhance.Color(ImageEnhance.Brightness(f).enhance(1.05)).enhance(1.12);f.putalpha(a)
-    ring=a.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(1.5)).point(lambda v:min(255,int(v*1.4)));halo=a.resize((256,256)).filter(ImageFilter.GaussianBlur(9)).resize((N,N))
-    im.paste((255,190,80),(0,0),halo.point(lambda v:int(v*.55)));im.paste((24,18,34),(0,0),ring);im.alpha_composite(f)
-    d=ImageDraw.Draw(im);rng=random.Random(11)      # искры
-    for _ in range(13):
-        x,y,s=rng.uniform(.03,.97)*N,rng.uniform(.05,.75)*N,rng.uniform(5,13)
-        if a.getpixel((int(x),int(y)))<8 and ring.getpixel((int(x),int(y)))<8: d.polygon([(x,y-s*1.4),(x+s,y),(x,y+s*1.4),(x-s,y)],fill=(255,226,120))
-    im.convert('RGB').save(sys.argv[2],optimize=True)
+from PIL import Image,ImageFilter
+from scipy import ndimage as nd
+HERE=os.path.dirname(os.path.abspath(__file__));OUT=sys.argv[1] if len(sys.argv)>1 else HERE+'/../UnityProject/Assets/Art/AppIcon.png';N=1024
+im=Image.open(HERE+'/painted/p_iskra_1.png').convert('RGB');W=im.width;x,y,s=.10,.02,.74
+im=im.crop((int(x*W),int(y*W),int((x+s)*W),int((y+s)*W))).resize((N,N),Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2,60,2));a=np.asarray(im,float)/255
+Y,X=np.mgrid[0:N,0:N]/N;L=a.max(-1);sat=nd.gaussian_filter(L,2)
+# Фон на живописи тёмный: заливаем его от краёв, фигура остаётся как есть
+dark=nd.gaussian_filter(L,3)<.30;lab,n=nd.label(dark);keep=set(np.unique(np.r_[lab[0],lab[:int(N*.62),0],lab[:int(N*.60),-1]]))-{0};bg=np.isin(lab,list(keep))
+bg=nd.binary_opening(bg,iterations=9);m=nd.gaussian_filter(nd.binary_erosion(bg,iterations=2).astype(float),5)[...,None]*np.clip((.93-Y)/.20,0,1)[...,None]
+# Рыжее на синем видно лучше всего
+r=np.hypot((X-.52)/.62,(Y-.40)/.62);C=np.array([[.20,.66,.80],[.08,.38,.60],[.07,.17,.42],[.06,.07,.22]]);g=np.stack([np.interp(r,[0,.55,1.05,1.5],C[:,i]) for i in range(3)],-1)
+g=g+np.array([1.,.42,.10])*(np.clip((Y-.52)/.34,0,1)**1.6*.75)[...,None]
+rng=np.random.default_rng(5);f=sum(nd.zoom(rng.random((int(N/q)+4,int(N/(q*.5))+4)),(q,q*.5),order=3)[:N,:N]*w for q,w in((240,.5),(110,.3),(50,.2)));f=(f-f.mean())/f.std();g=np.clip(g*(1+.13*f)[...,None],0,1)
+o=a*(1-m)+np.clip(g+a*.35,0,1)*m
+for _ in range(38):
+    cx,cy,q=rng.random()*N,rng.random()*N*.8,rng.uniform(3,9);d2=(X*N-cx)**2+((Y*N-cy)*.8)**2;k=m[...,0];e=(np.exp(-d2/(2*q*q*5))*.6*k)[...,None];o=o*(1-e)+np.array([1,.45,.10])*e;e=(np.exp(-d2/(2*q*q*.5))*k)[...,None];o=o*(1-e)+np.array([1,.86,.45])*e
+o*=np.clip(1.12-.42*np.clip(np.hypot(X-.5,Y-.45)-.35,0,1),.6,1.12)[...,None];o=np.clip(o*1.05,0,1)
+Image.fromarray((o*255+.5).astype('uint8')).save(OUT,optimize=True)

@@ -4,12 +4,12 @@ import os, re, sys
 from PIL import ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import words
-FONT = words.ROOT + 'Resources/Fonts/Rubik-ExtraBold.ttf'
+FONT = words.ROOT + 'Resources/Fonts/Ember%s.ttf'  # от 27 капитель, мельче обычные буквы: Ui.Loud
 code = sys.argv[1] if len(sys.argv) > 1 else 'en'
 d = {k.replace('\\n', '\n'): v.replace('\\n', '\n') for k, v in words.table(f'{words.ROOT}Resources/Texts/{code}.txt').items()}
 fonts = {}
 def wide(s, size):
-    f = fonts.setdefault(size, ImageFont.truetype(FONT, size))
+    f = fonts.setdefault(size, ImageFont.truetype(FONT % ('Caps' if size >= 27 else 'Text'), size))
     return f.getlength(s)
 def lines(s, size, w):
     n = 0

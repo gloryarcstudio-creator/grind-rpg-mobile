@@ -35,18 +35,25 @@ def lock(r,pts,w,cols,t=.42,n=7,shape=(.55,.95,1.,.92,.74,.44,.04),bone='Head',o
     for i in range(n-1):
         for j in range(m): a=i*m+j;b=i*m+(j+1)%m;f+=[[a,b,b+m],[a,b+m,a+m]]
     v=np.array(v);f=np.array(f);cc=np.array(cc);x=v[f];nn=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);ok=np.linalg.norm(nn,axis=1)>1e-11
-    if (nn*(x.mean(1)-c[np.repeat(np.arange(n-1),2*m)])).sum()<0: f=f[:,::-1]
-    f=f[ok];wt=np.zeros((len(v),len(r.names)));uu=np.repeat(u,m);e=np.zeros(len(f)) if em is None else np.where(u[np.minimum(f.min(1)//m,n-1)]>=em,.8,0.)
-    if isinstance(bone,np.ndarray): return M(v,f,cc[f].mean(1),np.tile(bone,(len(v),1)),e,52,None,cc[f])
+    # прядь круглая: свет плавно переходит через спинку, у изнанки он свой. По бокам прядь повёрнута в сторону, поэтому соседние пряди видны порознь
+    G=v.reshape(n,m,3);tg=np.gradient(G.mean(1),axis=0);tg/=np.maximum(np.linalg.norm(tg,axis=1,keepdims=True),1e-9);FR=np.zeros((n,m,3));BK=np.zeros((n,m,3));last=m-1 if m>3 else m-1
+    for i in range(n):
+        X=G[i,last if m==3 else 3]-G[i,0];X=X-tg[i]*(X@tg[i]);X/=max(np.linalg.norm(X),1e-9);U=np.cross(X,tg[i]);U=U*(1 if (G[i,1]-G[i,0])@U>=0 else -1)
+        dw=np.gradient(W)[i]/max(np.linalg.norm(np.gradient(c,axis=0)[i]),1e-9)      # где прядь сужается, свет чуть повёрнут к концу
+        for j,(px,py) in enumerate(prof): q=U*(.42+.58*max(py,0.))+X*px*(.86 if m>3 else .7)-tg[i]*np.clip(dw,-.6,.6);FR[i,j]=q/np.linalg.norm(q);q=-U+X*px*.35;BK[i,j]=q/np.linalg.norm(q)
+    FR=FR.reshape(-1,3);BK=BK.reshape(-1,3);back=np.tile(np.repeat(np.arange(m)>=(m-2 if m>3 else m-1),2),n-1);NN=np.where(back[:,None,None],BK[f],FR[f])
+    if (nn*(x.mean(1)-c[np.repeat(np.arange(n-1),2*m)])).sum()<0: f=f[:,::-1];NN=NN[:,::-1]
+    f=f[ok];NN=NN[ok];wt=np.zeros((len(v),len(r.names)));uu=np.repeat(u,m);e=np.zeros(len(f)) if em is None else np.where(u[np.minimum(f.min(1)//m,n-1)]>=em,.8,0.)
+    if isinstance(bone,np.ndarray): return M(v,f,cc[f].mean(1),np.tile(bone,(len(v),1)),e,52,NN,cc[f])
     B=[(bone,0)] if isinstance(bone,str) else bone
     wt=weights(r,B,uu)
-    return M(v,f,cc[f].mean(1),wt/wt.sum(1,keepdims=True),e,52,None,cc[f])
+    return M(v,f,cc[f].mean(1),wt/wt.sum(1,keepdims=True),e,52,NN,cc[f])
 def cap_(r,col,line=62.,low=1.62,ears=True,fat=0.,tris=420,back=.0):
     """гладкая основа: темя и затылок. line — на какой высоте лба начинаются волосы, low — докуда они спускаются сзади"""
     p=[ell((0,1.742,-.012),(.1015+fat,.0960+fat,.1115+fat),col,'Head'),ell((0,(1.70+low)/2,-.052-back),(.088+fat,(1.76-low)/2,.062+fat),col,'Head',k=.03)]
     y=C0[1]+RAD[1]*np.sin(np.radians(line));p.append(ell((0,y-.118,.128),(.092,.118,.115),col,'Head',k=.012,sub=True))
     if ears: p+=[ell((s*.112,1.688,.004),(.026,.036,.030),col,'Head',k=.012,sub=True) for s in(-1,1)]
-    return sculpt(r,p,.0085,tris,crease=60,jit=0.)
+    return sculpt(r,p,.0085,tris,crease=60,jit=0.,smooth=.006)
 def braid(r,pts,w,cols,n=9,bone='Head',end=None,tip=None,out=None,k=.62,fine=4):
     """коса: пары встречных зёрен вдоль пути, к концу тоньше. end — цвет завязки, tip — цвет кисточки"""
     c=curve(pts,n+1);o=[];O=C0 if out is None else V(*out);L=len(cols)
@@ -84,9 +91,10 @@ def mane(r,y0,cols,w,em=None,even=0.,off=0.):
 def iskra(r,c=(0x9E3216,0xF0642B,0xFFB03C),tie=0xFFB627):
     """высокий хвост языком пламени: волосы гладко убраны назад, над лбом вихор"""
     a,b,d=c;knot=V(0,1.800,-.128);o=[cap_(r,0xC84A1E,55,1.655,back=-.006)];m=0xD9522A
-    for i,az in enumerate(np.linspace(-104,104,13)):      # от лица к узлу
-        s=np.sign(az);e0=48 if abs(az)<36 else 48-(abs(az)-36)*.72;o.append(lock(r,[on(az,e0,.004),on(az*1.12,min(80,e0+28),.017) if abs(az)<60 else on(az+s*26,e0+12,.015),on(180-(180-abs(az))*.55 if abs(az)>60 else s*150 if s else 180,58,.018) if s else on(180,72,.020),knot+V(s*.012,0,-.004)],.0235,[a,m,b],n=7,shape=(.5,.95,1.05,1.,.8,.55,.35),seed=i))
-    for i,az in enumerate((-160,-125,125,160)): o.append(lock(r,[on(az,-34,.004),on(az,4,.014),knot+V(np.sign(az)*.010,-.012,-.006)],.026,[a,m,b],n=5,shape=(.5,1.,.95,.7,.4),seed=20+i))
+    def sweep(az,el,h=.016,n=5):      # по голове кратчайшим путём к узлу, приподнявшись над кожей
+        p=unit_((on(az,el,0.)-C0)/RAD);k=unit_((knot-C0)/RAD);t=np.arccos(np.clip(p@k,-1,1));return [C0+(p*np.sin((1-u)*t)+k*np.sin(u*t))/np.sin(t)*(RAD+(.002+h*np.sin(min(1.,u*1.5)*np.pi*.62))) for u in np.linspace(0,.94,n)]+[knot]
+    for i,az in enumerate(np.linspace(-106,106,15)): s=np.sign(az);e0=49 if abs(az)<36 else 49-(abs(az)-36)*.74;o.append(lock(r,sweep(az,e0,.015+.003*(i%2)),.0215,[a,m,b],n=9,t=.50,shape=(.55,.95,1.05,1.05,1.,.85,.62,.42),seed=i))
+    for i,(az,el) in enumerate(((-176,-40),(-150,-36),(-126,-22),(126,-22),(150,-36),(176,-40))): o.append(lock(r,sweep(az,el,.013+.003*(i%2),4),.0265,[a,m,b],n=8,t=.42,shape=(.5,1.,1.05,1.,.85,.6,.4),seed=20+i))
     f=[]      # вихор: пряди встают ото лба и ложатся набок
     for i,(x,z,h,sx,L,w) in enumerate(((-.040,.100,.050,.050,.066,.024),(-.018,.108,.064,.078,.080,.027),(.008,.108,.054,.086,.100,.027),(.034,.102,.036,.066,.106,.023),(-.054,.090,.030,-.034,.080,.019))):
         p=V(x,1.795,z);f.append(lock(r,[p-V(0,.012,.030),p+V(sx*.10,h*.70,.012),p+V(sx*.62,h*.86,.030),p+V(sx*1.15,h*.86-L,.026)],w,[m,b,b,d],n=8,t=.50,shape=(.6,.95,1.05,1.,.85,.62,.34,.03),seed=30+i))

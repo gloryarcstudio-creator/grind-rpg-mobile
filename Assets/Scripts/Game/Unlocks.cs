@@ -146,7 +146,7 @@ namespace Ember.Game
             arriveAge = 0;
             arriveIcon.sprite = Ui.Icon(a.Icon);
             arriveTitle.text = a.Title;
-            arriveTitle.fontSize = Mathf.Min(34, Mathf.FloorToInt(300 / (a.Title.Length * 0.64f)));
+            Ui.Size(arriveTitle, Mathf.Min(34, Mathf.FloorToInt(300 / (a.Title.Length * 0.64f))));
             arriveHeld = 0;
             ((RectTransform)arrivePlate).anchoredPosition = ArriveAt;
             arrivePlateLook.alpha = 0;

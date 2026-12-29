@@ -293,8 +293,8 @@ namespace Ember.Game
             b.Amount.rectTransform.anchoredPosition = new Vector2(hero || gem ? 40 : 34, hero || gem ? 32 : 28);
             bool gives = !e.Bare || e == w.RaidLead; // за стаю в башне и за слуг некроманта ничего не дают, а у толпы прибавка видна, когда враг пал
             b.Reward.gameObject.SetActive(!hero && !gem && gives);
-            if (hero) { HeroDef h = Content.Hero(who); b.Face.sprite = Ui.Icon("hero_" + who); b.RewardBack.color = Ui.RarityColor(h.Rarity); b.Amount.text = e.Def.Static ? h.Name : "+1"; if (b.Locked) SetLock(b, w.Locked(e)); }
-            else if (gem) { b.Face.sprite = Ui.Icon("gem_" + (e.Def.Gem - 1)); b.Face.color = Color.white; b.RewardBack.color = Ui.Ink; b.Amount.text = Content.GemNames[e.Def.Gem - 1]; }
+            if (hero) { HeroDef h = Content.Hero(who); b.Face.sprite = Ui.Icon("hero_" + who); b.Face.rectTransform.sizeDelta = Vector2.one * 50; b.RewardBack.color = Ui.Ink; b.Amount.text = e.Def.Static ? h.Name : "+1"; if (b.Locked) SetLock(b, w.Locked(e)); }
+            else if (gem) { b.Face.sprite = Ui.Icon("gem_" + (e.Def.Gem - 1)); b.Face.color = Color.white; b.Face.rectTransform.sizeDelta = Vector2.one * 40; b.RewardBack.color = Ui.Ink; b.Amount.text = Content.GemNames[e.Def.Gem - 1]; }
             else if (!gives) b.Amount.text = "";
             else { b.Reward.sprite = Ui.Icon(Ui.StatIcon(e.Gives)); b.Amount.text = Ui.Amount(e.Gives, e.Amount); }
             int n = 0;
@@ -356,7 +356,7 @@ namespace Ember.Game
                 flies.Add(f);
             }
             f.From = from; f.Life = 1;
-            f.Icon.sprite = Ui.Icon("hero_" + hero);
+            f.Icon.sprite = Ui.Icon("face_" + hero);
             f.Root.gameObject.SetActive(true);
         }
 

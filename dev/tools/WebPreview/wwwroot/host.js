@@ -23,33 +23,38 @@ const host={
 };
 const tints=new Map();
 function tinted(id,r,g,b){const i=tex.get(id);if(r>.99&&g>.99&&b>.99)return i;const q=v=>Math.round(v*31),key=id+'_'+q(r)+'_'+q(g)+'_'+q(b);let c=tints.get(key);if(!c){if(!i.width||i.complete===false)return i;c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${r*255},${g*255},${b*255})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(i,0,0);tints.set(key,c);}return c;}
+// Крупное набрано капителью, мелкое обычными буквами: та же граница, что Ui.Loud
+const face=s=>s>=27?`${s}px EmberCaps`:`${s}px EmberText`;self.face=face;
 const wraps=new Map();
 function lay(words,w){const l=[];let cur='';for(const word of words){const t=cur?cur+' '+word:word;if(cur&&ctx.measureText(t).width>w){l.push(cur);cur=word;}else cur=t;}l.push(cur);return l;}
 function tie(words){const l=[];let hold=false;for(const w of words){if(hold)l[l.length-1]+=' '+w;else l.push(w);hold=/\d$/.test(w)||w.length<3&&/\p{L}$/u.test(w);}return l;}
 // Слова делятся между строками поровну, как в EvenText.cs
 function lines(id,size,w){const key=id+'_'+size+'_'+(w|0);let l=wraps.get(key);if(l)return l;l=[];for(const para of texts[id].split('\n')){let words=para.split(' ');let p=lay(words,w);if(p.length>1&&p.length<5){const tied=tie(words);if(lay(tied,w).length===p.length)words=tied;let a=Math.max(...words.map(q=>ctx.measureText(q).width)),b=w;for(let i=0;i<9&&b>a;i++){const m=(a+b)/2;if(lay(words,m).length>p.length)a=m;else b=m;}p=lay(words,b);}l.push(...p);}if(wraps.size>3000)wraps.clear();wraps.set(key,l);return l;}
-// Объём таблички, как в EmberPlate.shader: сверху светлее, снизу темнее, по краю светлая грань. Числа те же
-const plates=new Map(),EDGE=4;
-function plate(r,g,b,h,e){const R=Math.round,key=(R(r*255)*65536+R(g*255)*256+R(b*255))*4096+R(h*2)%4096+R(e)/64;let q=plates.get(key);if(q)return q;
- const own=Math.min(1,(r*.3+g*.55+b*.15)*5),c=[r,g,b],up=c.map(v=>Math.min(1,v*1.2+.045*own)),low=c.map(v=>v*.78),line=c.map(v=>Math.min(1,v*1.45+.13*own)),mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),css=(v,a=1)=>`rgba(${v.map(x=>R(x*255))},${a})`;
- const f=ctx.createLinearGradient(0,0,0,h),x=Math.min(.5,e/h);f.addColorStop(0,css(up));f.addColorStop(x,css(mix(c,up,.12)));f.addColorStop(1-x,css(mix(c,low,.12)));f.addColorStop(1,css(low));
- let l=null;if(own>.05){l=ctx.createLinearGradient(0,0,0,h);l.addColorStop(0,css(line,.95));l.addColorStop(x,css(line,.4));l.addColorStop(1-x,css(line,.25));l.addColorStop(1,css(line,.1));}
- if(plates.size>1500)plates.clear();plates.set(key,q=[f,l]);return q;}
+// Табличка под краску, как в EmberPlate.shader: красный канал светлее, зелёный темнее, синий светлая грань, альфа форма. Формула та же
+const dyed=new Map(),looks=new Map();let room=0;
+function dye(id,r,g,b){const q=v=>Math.round(v*63),key=(q(r)*4096+q(g)*64+q(b))*4096+id;let c=dyed.get(key);if(c)return c;const im=tex.get(id);if(!im||!im.width||im.complete===false)return null;
+ c=document.createElement('canvas');const w=c.width=im.width,h=c.height=im.height,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),p=d.data,C=[r,g,b],own=Math.min(1,(r*.3+g*.55+b*.15)*5),cut=own>=.05?1:0,up=C.map(v=>Math.min(1,v*1.28+.06*own)),low=C.map(v=>v*.30),line=C.map(v=>Math.min(1,v*1.45+.16*own));
+ for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const a=p[i]/255,b2=p[i+1]/255,e=p[i+2]/255*cut;for(let k=0;k<3;k++){let v=C[k];v+=(up[k]-v)*a;v+=(low[k]-v)*b2;v+=(line[k]-v)*e;p[i+k]=v*255+.5;}}
+ x.putImageData(d,0,0);if(dyed.size>400)dyed.clear();dyed.set(key,c);return c;}
+// Рамка из девяти кусков собирается один раз в точках экрана и дальше рисуется целиком: у кусков нет швов
+function nine(id,r,g,b,w,h,m,edge,plate){const k=Math.max(.4,Math.min(uic.width/720,uic.height/1280)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k)),q=v=>Math.round(v*63),key=id+'_'+(q(r)*4096+q(g)*64+q(b))+'_'+cw+'_'+ch+'_'+m;let c=looks.get(key);if(c)return c;
+ const im=plate?dye(id,r,g,b):tinted(id,r,g,b);if(!im||!im.width||im.complete===false)return null;c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.imageSmoothingQuality='high';const W=im.width,H=im.height,e=edge/m*k,ex=Math.round(Math.min(e,cw/2)),ey=Math.round(Math.min(e,ch/2));
+ if(!edge)x.drawImage(im,0,0,cw,ch);else{const X=[0,edge,W-edge,W],Y=[0,edge,H-edge,H],U=[0,ex,cw-ex,cw],V=[0,ey,ch-ey,ch];for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(U[i+1]>U[i]&&V[j+1]>V[j])x.drawImage(im,X[i],Y[j],X[i+1]-X[i],Y[j+1]-Y[j],U[i],V[j],U[i+1]-U[i],V[j+1]-V[j]);}
+ room+=cw*ch;if(looks.size>900||room>3e7){looks.clear();room=cw*ch;}looks.set(key,c);return c;}
 // Объём крупных надписей, как в Relief.cs: чернила вокруг, торец внизу, буквы сверху светлее. Числа те же
 const letters=new Map();
 function relief(q,x,y,s,r,g,b){const key=((Math.round(r*255)*65536+Math.round(g*255)*256+Math.round(b*255))*256+s)*2;let v=letters.get(key);
  if(!v){const c=[r,g,b],w=Math.max(0,Math.min(1,(r-b)*1.5)),mix=(a,z)=>c.map((t,i)=>t*(a[i]+(z[i]-a[i])*w)),css=t=>`rgb(${t.map(e=>Math.round(e*255))})`;v=[css(c.map(t=>t+(1-t)*.5)),css(mix([.76,.86,.98],[.98,.8,.5])),css(mix([.36,.44,.6],[.62,.34,.2]))];letters.set(key,v);}
- const rim=1.5+s*.035,drop=s*.07;ctx.lineJoin='round';ctx.lineWidth=rim*2;ctx.strokeStyle='#1b2430';ctx.strokeText(q,x,y);ctx.strokeText(q,x,y+drop);ctx.fillStyle=v[2];ctx.fillText(q,x,y+drop);
+ const rim=1.5+s*.028,drop=s*.05;ctx.lineJoin='round';ctx.lineWidth=rim*2;ctx.strokeStyle='#15131d';ctx.strokeText(q,x,y);ctx.strokeText(q,x,y+drop);ctx.fillStyle=v[2];ctx.fillText(q,x,y+drop);
  const f=ctx.createLinearGradient(0,y-s*.72,0,y);f.addColorStop(0,v[0]);f.addColorStop(1,v[1]);ctx.fillStyle=f;ctx.fillText(q,x,y);}
 function paint(d,n){const H=uic.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,uic.width,H);
  for(let i=0;i<n;i++){const k=i*24,t=d[k],w=d[k+7],h=d[k+8];ctx.setTransform(d[k+1],-d[k+2],-d[k+3],d[k+4],d[k+5]+d[k+3]*h,H-d[k+6]-d[k+4]*h);ctx.globalAlpha=Math.min(1,d[k+12]);const col=`rgb(${d[k+9]*255},${d[k+10]*255},${d[k+11]*255})`;
   if(t===0){ctx.fillStyle=col;ctx.fillRect(0,0,w,h);}
-  else if(t===1){if(w<=0)continue;const e=Math.min(40/d[k+14],w/2,h/2),q=plate(d[k+9],d[k+10],d[k+11],h,Math.min(42/d[k+14],h/2)),z=Math.min(EDGE/d[k+14],e*.4);ctx.fillStyle=q[0];ctx.beginPath();ctx.roundRect(0,0,w,h,e);ctx.fill();
-   if(q[1]&&w>z*3){ctx.strokeStyle=q[1];ctx.lineWidth=z;ctx.beginPath();ctx.roundRect(z/2,z/2,w-z,h-z,e-z/2);ctx.stroke();}}
+  else if(t===1){if(w<=0||h<=0)continue;const c=nine(d[k+13],d[k+9],d[k+10],d[k+11],w,h,d[k+14],d[k+17],d[k+16]);if(c)ctx.drawImage(c,0,0,w,h);}
   else if(t===2){const im=tinted(d[k+13],d[k+9],d[k+10],d[k+11]);if(im.width)ctx.drawImage(im,0,0,w,h);}
   else if(t===3){ctx.strokeStyle=col;ctx.lineWidth=w*.2;ctx.beginPath();ctx.arc(w/2,h/2,w*.375,-Math.PI/2-Math.PI*2*d[k+15],-Math.PI/2);ctx.stroke();}
   else if(t===4){const im=tinted(d[k+13],d[k+9],d[k+10],d[k+11]),W=im.width,h2=im.height;let sx=d[k+14]*W,sy=(1-d[k+15]-d[k+17])*h2,sw=d[k+16]*W,sh=d[k+17]*h2;ctx.drawImage(im,sx,sy,sw,sh,0,0,w,h);}
-  else if(t===5){const s=d[k+14],a=d[k+15];ctx.font=`800 ${s}px Rubik`;const l=lines(d[k+13],s,w),lh=s*1.185;if(self.tight&&d[k+12]>.5&&(l.length>1&&l.length*lh>h*1.12||l.some(q=>ctx.measureText(q).width>w*1.03)))tight.add(texts[d[k+13]].replace(/\n/g,'/')+' | '+s+' | '+(w|0)+'x'+(h|0)+' | '+l.length);ctx.textAlign=a===0?'left':a===2?'right':'center';ctx.textBaseline='alphabetic';let y=(h-l.length*lh)*d[k+17]/2+s*.935;const x=a===0?0:a===2?w:w/2;for(const q of l){if(d[k+16]===2){relief(q,x,y,s,d[k+9],d[k+10],d[k+11]);y+=lh;continue;}if(d[k+16]){ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle='#1b2430';ctx.strokeText(q,x,y);}ctx.fillStyle=col;ctx.fillText(q,x,y);y+=lh;}}
+  else if(t===5){const s=d[k+14],a=d[k+15];ctx.font=face(s);const l=lines(d[k+13],s,w),lh=s*1.185;if(self.tight&&d[k+12]>.5&&(l.length>1&&l.length*lh>h*1.12||l.some(q=>ctx.measureText(q).width>w*1.03)))tight.add(texts[d[k+13]].replace(/\n/g,'/')+' | '+s+' | '+(w|0)+'x'+(h|0)+' | '+l.length);ctx.textAlign=a===0?'left':a===2?'right':'center';ctx.textBaseline='alphabetic';let y=(h-l.length*lh)*d[k+17]/2+s*.935;const x=a===0?0:a===2?w:w/2;for(const q of l){if(d[k+16]===2){relief(q,x,y,s,d[k+9],d[k+10],d[k+11]);y+=lh;continue;}if(d[k+16]){ctx.lineJoin='round';ctx.lineWidth=3.6;ctx.strokeStyle='#15131d';ctx.strokeText(q,x,y);}ctx.fillStyle=col;ctx.fillText(q,x,y);y+=lh;}}
  }}
 bar(12);
 // До первого кадра нужны общие модели, земли вокруг костра, где проснётся отряд, и сам отряд, если он уже собран. Остальное едет, когда игра открылась (см. pack.js)
@@ -61,7 +66,7 @@ const pack=Pack((name,d)=>ex.File(name,d)),soon=Promise.all(first.map(k=>pack.br
 const icons=n=>unwrap('icons/'+n+'.wasm','icons').then(r=>r.arrayBuffer()).then(b=>{const m=new Map();files(b,(name,d)=>{const i=new Image();i.src=URL.createObjectURL(new Blob([d],{type:'image/webp'}));m.set(name,i);ready.set(name,i);});return m;});
 // Среда .NET разворачивается, пока едут картинки
 const run=import('./net/dotnet.js').then(({dotnet})=>dotnet.withResourceLoader((type,name)=>name==='dotnet.native.wasm'?engine:name.endsWith('.wasm')?code.then(m=>new Response(m.get(name),{headers:{'content-type':'application/wasm'}})):null).create());
-await Promise.all([...['detail','soil','lava','particles'].map(n=>{const i=new Image();i.src='art/'+n+(n==='soil'?'.jpg':'.png');ready.set('Models/env/'+n,i);return i.decode();}),...['world.jpg','clouds.webp'].map(n=>{const i=new Image();i.src='atlas/'+n;ready.set('Atlas/'+n.split('.')[0],i);return i.decode();}),document.fonts.load('800 20px Rubik','Искра'),icons('first').then(m=>Promise.all([...m.values()].map(i=>i.decode().catch(()=>{}))))]);
+await Promise.all([...['detail','soil','lava','particles'].map(n=>{const i=new Image();i.src='art/'+n+(n==='soil'?'.jpg':'.png');ready.set('Models/env/'+n,i);return i.decode();}),...['world.jpg','clouds.webp'].map(n=>{const i=new Image();i.src='atlas/'+n;ready.set('Atlas/'+n.split('.')[0],i);return i.decode();}),document.fonts.load('20px EmberText','Искра'),document.fonts.load('20px EmberCaps','Искра'),icons('first').then(m=>Promise.all([...m.values()].map(i=>i.decode().catch(()=>{}))))]);
 const rt=await run;
 rt.setModuleImports('host',host);
 const ex=(await rt.getAssemblyExports(rt.getConfig().mainAssemblyName)).UnityEngine.Engine;

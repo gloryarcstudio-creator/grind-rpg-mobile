@@ -10,7 +10,8 @@
 - `goods.sh ПАПКА [имена]` собирает и снимает наборы для витрины лавки (`pack_*.png`): модели в `goods.py`, в самой игре их нет. Картинки окна VIP (`pack_vip_*.png`) собирает он же, `gild.py` красит снимки зверей в золото.
 - `mien.py` лепит лица людей, `talkface.py` вырезает из портретов моргание и движения губ для разговоров.
 - `maw.py` лепит морды чудищ: глаза с веками, клыки, шрамы и пасть на своей кости (`hinge`, `orb`, `fangs`, `scar`). Для обычных зверей: `gaze` сажает пару глаз на готовую шкуру, `gape` разрезает готовую морду по линии рта и отдаёт низ челюсти.
-- `portraits.sh ПАПКА [heroes pets bosses gear folk beasts]` снимает портреты героев, питомцев, боссов, жителей и значки вещей для `Assets/Resources/Icons`, `appicon.py` собирает иконку приложения.
+- `portraits.sh ПАПКА [heroes pets bosses gear folk beasts]` снимает портреты питомцев, боссов, жителей и значки вещей для `Assets/Resources/Icons`. Портреты героев собирает `faces.py` из `painted/`, рамы, кнопки и клетки рисует `frames.py`, шрифты готовит `letters.py`, логотип `logo.py`, иконку приложения `appicon.py`. Порядок: `frames.py`, потом `faces.py`.
+- `tailor.py` шьёт героям одежду и доспех: наплечники с пластинами внахлёст (`pauldron`, `lames`), капюшон (`cowl`), уши (`ear`).
 - `view.js` показывает модель в нужной позе, пример: `node view.js a.jpg 2 400 500 p=.6 hero_grom:Run:.3:3.5 bear:Slam:.6:3.5`.
 
 Нужны Python 3 с `numpy`, `scipy`, `scikit-image`, `trimesh`, `fast-simplification`, `meshoptimizer` и `Pillow` в окружении `py` и Node.js с пакетами из `package.json` и Playwright (путь к нему указан в начале `view.js`).

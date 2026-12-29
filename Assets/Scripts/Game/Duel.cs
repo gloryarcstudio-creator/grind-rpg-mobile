@@ -90,7 +90,7 @@ namespace Ember.Game
             duelOf = e;
             duelTrailAt = duelLast = e.Hp / e.MaxHp;
             duelName.text = world.NameOf(e);
-            duelName.fontSize = Mathf.Min(29, Mathf.FloorToInt(29f * 270 / Mathf.Max(1, Ui.Wide(duelName.text, 29)))); // «Багровый Хозяин Стужи» длиннее обычного
+            Ui.Size(duelName, Mathf.Min(29, Mathf.FloorToInt(29f * 270 / Mathf.Max(1, Ui.Wide(duelName.text, 29))))); // «Багровый Хозяин Стужи» длиннее обычного
             duelForm = Aspect.Of(world.FormOf(e));
             duelFace.sprite = Ui.Icon("boss_" + e.Def.Id);
             duelNotch.anchoredPosition = new Vector2(122 + DuelBar * e.Def.FuryAt, -1);
@@ -184,7 +184,7 @@ namespace Ember.Game
             cueTitle.text = head;
             cueTitle.color = color;
             cueText.text = text;
-            if (text != null) cueText.fontSize = Mathf.Min(24, Mathf.FloorToInt(1000f / text.Length)); // длинное мельче, чтобы осталось в одной строке
+            if (text != null) Ui.Size(cueText, Mathf.Min(24, Mathf.FloorToInt(1000f / text.Length))); // длинное мельче, чтобы осталось в одной строке
             cueText.transform.parent.gameObject.SetActive(text != null);
             cue.gameObject.SetActive(true);
         }
@@ -255,9 +255,7 @@ namespace Ember.Game
 
         static RectTransform Curtain(GameObject sheet, float side)
         {
-            Image bar = Ui.Pic("panel", sheet.transform, new Vector2(0.5f, side), Vector2.zero, new Vector2(4000, 340), new Color(0.03f, 0.04f, 0.07f, 1));
-            bar.sprite = null;
-            bar.type = Image.Type.Simple;
+            Image bar = Ui.Pic(Ui.Flat, sheet.transform, new Vector2(0.5f, side), Vector2.zero, new Vector2(4000, 340), new Color(0.03f, 0.04f, 0.07f, 1));
             return bar.rectTransform;
         }
 

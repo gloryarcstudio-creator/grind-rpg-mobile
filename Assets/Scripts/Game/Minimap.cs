@@ -33,9 +33,7 @@ namespace Ember.Game
             rim.raycastTarget = true;
             rim.gameObject.AddComponent<Button>().onClick.AddListener(open);
             frame = rim.rectTransform;
-            Image sheet = Ui.Pic("panel", frame, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size), Atlas.FogColor);
-            sheet.sprite = null;
-            sheet.type = Image.Type.Simple;
+            Image sheet = Ui.Pic(Ui.Flat, frame, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size), Atlas.FogColor);
             picture = Layer(frame, Atlas.Picture, new Vector2(size, size));
             picture.color = Strain.Paper(world.Circle);
             clouds = Clouds.Over(frame, Atlas, new Vector2(size, size), size / View);
@@ -98,9 +96,9 @@ namespace Ember.Game
                 Image dot = dots[n++];
                 dot.gameObject.SetActive(true);
                 bool boss = e.Def.Boss, hero = e.Def.Hero != null;
-                dot.sprite = Ui.Icon(e == world.RaidLead ? "den" : gem ? "gem_" + (e.Def.Gem - 1) : e.Wanted ? "wanted" : boss ? "skull" : world.Locked(e) ? "lock" : hero ? "hero_" + world.HeroOf(e) : "dot");
+                dot.sprite = Ui.Icon(e == world.RaidLead ? "den" : gem ? "gem_" + (e.Def.Gem - 1) : e.Wanted ? "wanted" : boss ? "skull" : world.Locked(e) ? "lock" : hero ? "face_" + world.HeroOf(e) : "dot");
                 dot.color = gem || boss || hero || e.Wanted || e == world.RaidLead ? Color.white : e.Haunted ? Grove.Light : e.Def.Vip > 0 ? Ui.Gold : e.Def.Damage > 0 ? Ui.Red : e.Def.Rooted ? Ui.Leaf : Ui.Cream;
-                dot.rectTransform.sizeDelta = Vector2.one * (boss || e == world.RaidLead ? 24 : gem || e.Wanted ? 22 : hero ? 20 : e.Haunted ? 15 : e.Def.Rooted ? 8 : 10);
+                dot.rectTransform.sizeDelta = Vector2.one * (boss || e == world.RaidLead ? 24 : gem || e.Wanted ? 22 : hero ? 24 : e.Haunted ? 15 : e.Def.Rooted ? 8 : 10);
                 dot.rectTransform.anchoredPosition = Place(e.Pos, c);
             }
             for (int i = n; i < dots.Count; i++) dots[i].gameObject.SetActive(false);

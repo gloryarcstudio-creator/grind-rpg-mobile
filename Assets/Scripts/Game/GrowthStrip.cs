@@ -36,13 +36,13 @@ namespace Ember.Game
                 when.rectTransform.anchoredPosition = new Vector2(-edge - 60, 0);
                 edge += Ui.Wide(later, 18) + 10;
             }
-            will.fontSize = words ? 25 : 31;
+            Ui.Size(will, words ? 25 : 31);
             will.text = next;
             will.color = full ? Ui.Gold : Ui.Green;
             will.rectTransform.anchoredPosition = new Vector2(-edge - 130, 0);
             edge += Ui.Wide(next, will.fontSize) + (words ? 24 : 10);
             arrow.gameObject.SetActive(both);
-            was.fontSize = words ? 21 : 27;
+            Ui.Size(was, words ? 21 : 27);
             was.text = old;
             if (both)
             {
@@ -53,7 +53,7 @@ namespace Ember.Game
             float room = wide - Edge - edge, size = 23;
             while (size > 16 && Ui.Wide(name, size) > room) size--;
             what.text = name;
-            what.fontSize = (int)size;
+            Ui.Size(what, (int)size);
             what.rectTransform.sizeDelta = new Vector2(room + 10, 40);
             what.rectTransform.anchoredPosition = new Vector2(Edge + room * 0.5f + 5, 0);
         }

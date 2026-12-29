@@ -1,0 +1,93 @@
+"""Рамы интерфейса: окно, кнопка, табличка, рамки портретов, линейка под заголовком. Рельеф считается как высота, свет падает слева сверху.
+frames.py [ПАПКА] — по умолчанию Icons проекта. Таблички (panel, button, circle) красит EmberPlate.shader: R светлее, G темнее, B светлая грань, A форма. Остальное сразу в цвете.
+Рамки портретов tile_* и их форма tile_mask ложатся в painted/frames: их накладывает faces.py"""
+import sys,os,numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+OUT=sys.argv[1] if len(sys.argv)>1 else '../UnityProject/Assets/Resources/Icons'
+TILES=os.path.join(os.path.dirname(os.path.abspath(__file__)),'painted/frames');os.makedirs(TILES,exist_ok=True)
+S=4
+rgb=lambda c:np.array([(c>>16)&255,(c>>8)&255,c&255])/255.
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def grid(w,h): y,x=(np.mgrid[0:h*S,0:w*S]+.5)/S;return x,y
+def down(a): h,w=a.shape[:2];return a.reshape(h//S,S,w//S,S,*a.shape[2:]).mean((1,3))
+def save(name,c,a,to=None):
+    """c с множителем не умножен на альфу; усредняем с весом альфы, чтобы края не темнели"""
+    A=down(a);C=down(c*a[...,None])/np.maximum(A,1e-4)[...,None]
+    Image.fromarray((np.clip(np.dstack([C,A]),0,1)*255+.5).astype(np.uint8),'RGBA').save(f'{to or OUT}/{name}.png')
+def box(x,y,w,h,r,cut=0.):
+    """сколько до края внутрь: прямоугольник с круглым углом, cut — насколько угол срезан наискось"""
+    q=np.maximum(np.stack([abs(x-w/2)-(w/2-r),abs(y-h/2)-(h/2-r)]),-1e9);d=r-(np.hypot(*np.maximum(q,0))+np.minimum(q.max(0),0))
+    if cut: d=np.minimum(d,((w/2-abs(x-w/2))+(h/2-abs(y-h/2))-cut)/1.4142)
+    return d
+RAMP=dict(bronze=(0x1E1418,0x5A4034,0xA97C48,0xE9C27A,0xFFF2CC),steel=(0x14151E,0x3C4356,0x7C8AA3,0xB9C8DC,0xF6FBFF),jade=(0x0C1A16,0x1F5140,0x3F9A62,0x93DC8E,0xEFFFDC),gold=(0x2A1408,0x8A4E12,0xE09A2C,0xFFD86A,0xFFFBE0),violet=(0x180C2C,0x4C2690,0x8F58E0,0xC9A2FF,0xFBF2FF),rose=(0x2A0A12,0x8E1F38,0xE0485A,0xFF9C92,0xFFF0E6))
+def metal(H,ramp,k=1.,spec=.55):
+    """железо по высоте H (в точках): наклон к лампе выбирает ступень цвета"""
+    gy,gx=np.gradient(H,1/S);n=np.stack([-gx,-gy,np.ones_like(H)/k]);n/=np.linalg.norm(n,axis=0);L=np.array([-.50,-.72,.52]);L=L/np.linalg.norm(L);d=np.tensordot(L,n,1);t=np.clip(.40+.62*(d-L[2]*.62)/.95,0,1)
+    C=np.array([rgb(c) for c in RAMP[ramp]]);u=np.linspace(0,1,5);c=np.stack([np.interp(t,u,C[:,i]) for i in range(3)],-1);r=2*d*n[2]-L[2];return np.clip(c+spec*np.clip(r,0,1)[...,None]**14*np.array([1,.96,.86]),0,1)
+def over(c,a,c2,a2): a2=a2[...,None] if a2.ndim==2 else a2;A=a[...,None];o=a2+A*(1-a2);return (c2*a2+c*A*(1-a2))/np.maximum(o,1e-5),o[...,0]
+aa=lambda d:np.clip(d*S+.5,0,1)          # гладкий край
+def rope(d,a,b,h): return h*np.sqrt(np.maximum(0,1-((d-(a+b)/2)/((b-a)/2))**2))      # валик между a и b
+def gemstone(x,y,cx,cy,r,col,c,a,sq=1.):
+    """огранённый камень ромбом в оправе"""
+    d=r-(abs(x-cx)/sq+abs(y-cy));u=(x-cx)/r;v=(y-cy)/r;C=rgb(col);k=np.where(v<0,np.where(u<0,1.55,1.10),np.where(u<0,.92,.52));k=np.where(abs(u)+abs(v)<.42,1.25,k);g=np.clip(C*k[...,None]+.10*(k>1.2)[...,None],0,1);g=np.clip(g+np.exp(-(((u+.25)**2+(v+.32)**2)/.018))[...,None]*.9,0,1);return over(c,a,g,aa(d))
+def ink(c,a,d,w=2.,col=0x0B0A12): return over(c,a,np.broadcast_to(rgb(col),c.shape),aa(d)*aa(w-d+0*d))
+# ---------- таблички под краску ----------
+def plate(name,R,Z,rim,line,gloss=0.,cut=0.,foot=.30,N=128):
+    x,y=grid(N,N);d=box(x,y,N,N,R,cut);a=aa(d);t=y/N
+    up=np.interp(y,[0,Z,N/2,N],[.80,.16,0,0]);low=np.interp(y,[0,N/2,N-Z,N],[0,0,.08,foot])
+    if gloss: up=np.maximum(up,gloss*sm(rim+line+1,rim+line+5,d)*(1-sm(N*.47,N*.51,y))*(.55+.45*(1-y/(N*.5))))
+    ring=aa(d-rim)*aa(rim+line-d);lit=np.interp(y,[0,Z,N-Z,N],[1.,.42,.22,.16]);edge=1-aa(d-rim);groove=aa(d-rim-line)*(1-sm(rim+line,rim+line+5,d))*np.interp(y,[0,N/2,N],[.40,.22,.05])
+    G=np.maximum(np.maximum(low,edge*.92),groove);Rr=up*(1-edge)*(1-ring);B=ring*lit
+    save(name,np.dstack([Rr,G*(1-ring),B]),a)
+# ---------- окно ----------
+def window(name='window',N=256,P=10,ramp='bronze',inner=(0x34324A,0x232231)):
+    """P — поле под мягкую тень вокруг. Растягивается всё, кроме углов по 96 точек"""
+    x,y=grid(N,N);X=x-P;Y=y-P;W=N-2*P;d=box(X,Y,W,W,20,12);c=np.zeros(x.shape+(3,));a=.62*np.exp(-np.maximum(0,-box(X,Y-3,W,W,20,12))**2/22.)*sm(P+3,0,-box(X,Y-3,W,W,20,12)+0*x)
+    face=rgb(inner[0])+(rgb(inner[1])-rgb(inner[0]))*np.clip(Y/W,0,1)[...,None];c,a=over(c,a,face,aa(d))
+    sh=np.exp(-np.maximum(0,d-13)/9.);c=c*(1-.42*sh*np.clip(1.15-Y/W,0,1)*aa(d-12))[...,None]                       # тень рамы внутрь
+    H=rope(d,2.2,12.4,3.4)+rope(d,8.6,11.8,1.3);m=metal(H,ramp,1.15);c,a=over(c,a,m,aa(d)*aa(12.6-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d)*aa(2.4-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d-12.4)*aa(14.6-d));c,a=over(c,a,np.broadcast_to(rgb(0x6A6482),c.shape),.55*aa(d-14.6)*aa(16-d)*np.clip(1.2-Y/W,.25,1))
+    # накладки по углам: косынка с завитым краем, заклёпка и камень
+    u=np.minimum(X,W-X);v=np.minimum(Y,W-Y);e=np.minimum(d-.6,(46-(u+v))/1.4142);e=np.minimum(e,np.hypot(u-46,v-46)-31.);sg=np.where(X<W/2,1,-1);sv=np.where(Y<W/2,1,-1)
+    q=np.where((u<90)&(v<90),e,-9.);h=2.6*sm(0,3.2,q)+1.1*np.exp(-((q-5.2)/1.3)**2);m=metal(h,ramp,1.3,.7);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(q+1.8)*aa(d));c,a=over(c,a,m,aa(q)*aa(d))
+    r=5.2-np.hypot(u-14.,v-14.);cc=metal(np.sqrt(np.maximum(0,5.2**2-np.maximum(0,5.2-r)**2))*.9,'gold' if ramp=='bronze' else ramp,1.);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(r+1.5));c,a=over(c,a,cc,aa(r))
+    save(name,c,a)
+# ---------- рамки портретов ----------
+def tile(name,ramp,gem,N=256,crest=0):
+    x,y=grid(N,N);d=box(x-3,y-3,N-6,N-6,30,16);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape)
+    w=17.;inn=np.exp(-np.maximum(0,d-w)/11.);c,a=over(c,a,np.zeros_like(c),.60*inn*aa(d-w+1)*np.clip(1.25-y/N*.6,0,1))      # тень рамки на портрет
+    low=sm(N*.62,N*.99,y)*.72*aa(d-w+1);c,a=over(c,a,np.broadcast_to(rgb(0x0C0B14),c.shape),low)          # внизу темнее: там звёзды
+    H=rope(d,2.4,w,4.6)+rope(d,10.5,w-1.2,1.9);m=metal(H,ramp,1.1,.65);c,a=over(c,a,m,aa(d)*aa(w-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d)*aa(3.-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d-w+.6)*aa(w+2.-d))
+    X=x-3;Y=y-3;W=N-6;u=np.minimum(X,W-X);v=np.minimum(Y,W-Y)
+    if crest>0:
+        e=np.minimum(d-.4,(40+crest*4-(u+v))/1.4142);q=np.where((u<80)&(v<80),e,-9.);h=3.4*sm(0,4.,q)+1.4*np.exp(-((q-6.6)/1.6)**2);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(q+2.4)*aa(d));c,a=over(c,a,metal(h,'gold' if crest>1 else ramp,1.2,.8),aa(q)*aa(d))
+        r=4.6+crest*.7;s=r-np.hypot(u-15,v-15);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(s+1.8));c,a=over(c,a,np.clip(rgb(gem)*(1.05-.55*((v-15)*np.where(Y<W/2,1,-1)/r+(u-15)*np.where(X<W/2,1,-1)/r)/1.6)[...,None]+np.exp(-(((u-15)*np.where(X<W/2,1,-1)+1.6)**2+((v-15)*np.where(Y<W/2,1,-1)+1.8)**2)/2.2)[...,None]*.9,0,1),aa(s))
+    save(name,c,a,TILES)
+    if name=='tile_0': Image.fromarray((down(aa(d-3.))*255+.5).astype(np.uint8)).save(f'{TILES}/tile_mask.png')
+def rule(name='rule',W=512,H=40):
+    x,y=grid(W,H);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);u=abs(x-W/2)/(W/2);t=2.1*(1-u)**.55+.25;d=t-abs(y-H/2);fade=sm(1.,.72,u);g=np.array([rgb(q) for q in(0xFFF0C0,0xE9B45A,0x8A5A2C)]);k=np.clip((y-H/2)/3+.5,0,1);col=np.stack([np.interp(k,[0,.45,1],g[:,i]) for i in range(3)],-1)
+    c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),.55*np.exp(-np.maximum(0,-(d-.5))**2/5.)*fade);c,a=over(c,a,col,aa(d)*fade)
+    for dx,r in((0,12.5),(-26,5.2),(26,5.2)):
+        e=r+2.-(abs(x-W/2-dx)+abs(y-H/2));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(e+1.6));c,a=over(c,a,metal(2.2*sm(0,2.6,e),'gold',1.2),aa(e))
+        if dx==0: c,a=gemstone(x,y,W/2,H/2,r-3.4,0xFF7A22,c,a)
+    save(name,c,a)
+def cell(name,ramp,gem,inner,N=128,crest=0):
+    """Клетка вещи или питомца: та же рамка редкости, но внутри свой тёмный цвет с подсветкой. Тянется девятью кусками, край 30"""
+    x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,15,8);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);w=8.5
+    r=np.hypot((x-N/2)/(N*.62),(y-N*.44)/(N*.62));k=np.clip(1-r,0,1)**1.3;bg=rgb(inner[1])*(1-k[...,None])+rgb(inner[0])*k[...,None];c,a=over(c,a,bg,aa(d-w+1));c,a=over(c,a,np.zeros_like(c),.55*np.exp(-np.maximum(0,d-w)/5.)*aa(d-w+1))
+    H=rope(d,1.2,w,2.6)+rope(d,5.4,w-.6,1.);c,a=over(c,a,metal(H,ramp,1.1,.65),aa(d)*aa(w-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d)*aa(1.7-d));c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(d-w+.4)*aa(w+1.1-d))
+    X=x-1.5;Y=y-1.5;W=N-3;u=np.minimum(X,W-X);v=np.minimum(Y,W-Y)
+    if crest>0:
+        e=np.minimum(d-.2,(20+crest*2-(u+v))/1.4142);q=np.where((u<40)&(v<40),e,-9.);h=1.9*sm(0,2.2,q)+.8*np.exp(-((q-3.4)/.9)**2);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(q+1.4)*aa(d));c,a=over(c,a,metal(h,'gold' if crest>1 else ramp,1.2,.8),aa(q)*aa(d))
+        r=2.6+crest*.3;s=r-np.hypot(u-7.6,v-7.6);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(s+1.));c,a=over(c,a,np.broadcast_to(rgb(gem),c.shape),aa(s))
+    save(name,c,a)
+RAMP['teal']=(0x061A1C,0x0F5258,0x1FA3A6,0x86EDE0,0xF0FFFC);RAMP['off']=(0x0C0B14,0x26253A,0x474560,0x6E6B8C,0xB8B4D0)
+def main():
+    for n,r,g,i,k in(('off','off',0,(0x2E2C44,0x1A1926),0),('0','steel',0,(0x4F6E94,0x1C2538),0),('1','jade',0,(0x3E8A5C,0x12301F),0),('2','gold',0xFF8A2B,(0xB06A22,0x3A1C0C),1),('3','violet',0xC58AFF,(0x7A4CC8,0x231142),2),('4','rose',0xFFB0A0,(0xB83A40,0x3C0C16),2),('5','teal',0x9CFFF0,(0x1C8C92,0x06282C),3)): cell('cell_'+n,r,g,i,crest=k)
+    plate('panel',30,42,3.2,3.0)
+    plate('button',30,42,3.4,3.2,gloss=.55,foot=.42)
+    plate('circle',64,63,3.6,4.4)
+    window()
+    for i,(r,g) in enumerate((('steel',0x8FB4D8),('jade',0x62E08A),('gold',0xFF8A2B),('violet',0xC58AFF),('rose',0xFFB0A0))): tile(f'tile_{i}',r,g,crest=(0,0,1,2,3)[i])
+    rule()
+if __name__=='__main__': main()

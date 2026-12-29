@@ -110,14 +110,14 @@ namespace Ember.Game
 
             // Низ: отряд, последнее место открывает VIP
             const int vipSlot = Content.MaxSlots - 1;
-            leadRim = Ui.Pic("panel", safe, new Vector2(0, 0), new Vector2(46, 66), new Vector2(90, 90), Ui.Gold, 1.7f);
+            leadRim = Ui.Pic("panel", safe, new Vector2(0, 0), new Vector2(46, 66), new Vector2(91, 93), Ui.Gold, 1.7f);
             for (int i = 0; i < slots.Length; i++)
             {
                 int k = i;
-                slots[i] = Ui.Btn("slot " + i, safe, new Vector2(0, 0), new Vector2(46 + i * 83, 66), new Vector2(78, 78), Ui.Panel, () => PressSlot(k));
+                slots[i] = Ui.Btn("slot " + i, safe, new Vector2(0, 0), new Vector2(46 + i * 83, 66), new Vector2(80, 80), Color.white, () => PressSlot(k), "cell_off", 1.5f);
                 Transform face = slots[i].targetGraphic.transform;
                 slotFace[i] = Ui.Icn("lock", face, C, Vector2.zero, 72);
-                slotType[i] = Ui.Icn("melee", face, new Vector2(0, 1), new Vector2(11, -9), 31);
+                slotType[i] = Ui.Icn("melee", Ui.Pic("circle", face, new Vector2(0, 1), new Vector2(10, -8), new Vector2(34, 34), Ui.Ink).transform, C, Vector2.zero, 25);
                 slotLevel[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-22, 14), new Vector2(70, 28), 20, Color.white);
                 BuildCharge(i);
             }
@@ -126,7 +126,7 @@ namespace Ember.Game
             slotVip = Ui.Label("", slots[vipSlot].targetGraphic.transform, new Vector2(0.5f, 0), new Vector2(0, 17), new Vector2(90, 26), 18, Ui.Gold);
             // За чертой место питомца
             Ui.Pic("panel", safe, new Vector2(0, 0), new Vector2(424, 66), new Vector2(4, 66), new Color(1, 1, 1, 0.55f), 20f);
-            petSlot = Ui.Btn("pet", safe, new Vector2(0, 0), new Vector2(471, 66), new Vector2(78, 78), Ui.Panel, OpenPets);
+            petSlot = Ui.Btn("pet", safe, new Vector2(0, 0), new Vector2(471, 66), new Vector2(81, 81), Color.white, OpenPets, "cell_off", 1.5f);
             petFace = Ui.Icn("paw", petSlot.targetGraphic.transform, C, Vector2.zero, 72);
             petLock = Ui.Icn("lock", petSlot.targetGraphic.transform, new Vector2(1, 0), new Vector2(-15, 16), 28);
             petLevel = Ui.Label("", petSlot.targetGraphic.transform, new Vector2(1, 0), new Vector2(-19, 14), new Vector2(70, 28), 20, Color.white);
@@ -168,9 +168,7 @@ namespace Ember.Game
             BuildDuel(questBox, purse.rectTransform, might.rectTransform, raidBox);
 
             // Экран поражения
-            fade = Ui.Pic("panel", canvas.transform, C, Vector2.zero, Vector2.zero, Color.clear, 1f);
-            fade.sprite = null;
-            fade.type = Image.Type.Simple;
+            fade = Ui.Pic(Ui.Flat, canvas.transform, C, Vector2.zero, Vector2.zero, Color.clear, 1f);
             Stretch(fade.rectTransform);
 
             Refresh();
@@ -233,11 +231,10 @@ namespace Ember.Game
                 HeroDef h = used ? Content.Hero(world.Team[at]) : null;
                 slotFace[i].gameObject.SetActive(!open || used);
                 slotFace[i].sprite = Ui.Icon(used ? "hero_" + h.Id : "lock");
-                slotFace[i].rectTransform.sizeDelta = Vector2.one * (used ? 73 : 38);
+                slotFace[i].rectTransform.sizeDelta = Vector2.one * (used ? 82 : 38);
                 slotFace[i].color = used ? Color.white : new Color(1, 1, 1, 0.6f);
-                slotType[i].gameObject.SetActive(used);
+                slotType[i].transform.parent.gameObject.SetActive(used);
                 slotLevel[i].gameObject.SetActive(used);
-                Ui.SetFace(slots[i], used ? Ui.RarityColor(h.Rarity) : open ? Ui.Card : Ui.Panel);
                 if (!used) continue;
                 slotType[i].sprite = Ui.Icon(Ui.TypeIcon(h.Type));
                 slotLevel[i].text = "×" + world.CopiesOf(h.Id);
@@ -271,7 +268,7 @@ namespace Ember.Game
             petFace.color = p != null || world.Pets.Count > 0 ? Color.white : new Color(1, 1, 1, 0.45f);
             petLock.gameObject.SetActive(world.Pets.Count == 0);
             petLevel.text = p == null ? "" : world.PetLevel(p.Id).ToString();
-            Ui.SetFace(petSlot, p != null ? PetColor(p) : Ui.Panel);
+            Ui.SetCell(petSlot, p != null ? PetRank(p) : -1);
         }
 
         void OpenVipSlot() { if (world.Perks.Slots > 0) OpenSquad(); else OpenVip(SlotVip); }
@@ -476,20 +473,17 @@ namespace Ember.Game
             Close();
             if (OnSound != null) OnSound(sound);
             Stick.Release();
-            Image shade = Ui.Pic("panel", canvas.transform, C, Vector2.zero, Vector2.zero, new Color(0.05f, 0.07f, 0.11f, 0.72f));
-            shade.sprite = null;
-            shade.type = Image.Type.Simple;
+            Image shade = Ui.Pic(Ui.Flat, canvas.transform, C, Vector2.zero, Vector2.zero, new Color(0.05f, 0.07f, 0.11f, 0.72f));
             shade.raycastTarget = true;
             Stretch(shade.rectTransform);
             window = shade.gameObject;
-            var rim = Ui.Pic("panel", shade.transform, C, Vector2.zero, new Vector2(672, height + 12), Ui.Ink, 1.1f);
-            var box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(660, height), Ui.Panel, 1.15f);
-            rim.raycastTarget = true;
-            Ui.Label(title, box.transform, new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(480, 56), 40, Ui.Gold);
-            var x = Ui.Btn("close", box.transform, new Vector2(1, 1), new Vector2(-46, -44), new Vector2(64, 64), Ui.Red, () => { Click(); Close(); });
+            Image rim;
+            Transform box = Ui.Window(shade.transform, C, Vector2.zero, new Vector2(660, height), out rim);
+            Ui.Label(title, box, new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(480, 56), 40, Ui.Gold);
+            var x = Ui.Btn("close", box, new Vector2(1, 1), new Vector2(-46, -44), new Vector2(64, 64), Ui.Red, () => { Click(); Close(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 42);
-            flow.Rise(title, window, shade, rim.rectTransform, box.transform);
-            return box.transform;
+            flow.Rise(title, window, shade, rim.rectTransform, box);
+            return box;
         }
 
         public void Close()

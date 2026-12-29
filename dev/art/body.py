@@ -62,7 +62,10 @@ class Surf:
         full=t1-t0>=359.9;ts=t0+(t1-t0)*np.arange(n if full else n+1)/n;d=tilt(ts) if tilt else 0.;R_=[(-.5,-.004),(-.40,h),(.40,h),(.5,-.004)];P=np.stack([s.at(u+w*a+d,ts,off+b) for a,b in R_])
         m=s.mesh(P,[edge or col,col,edge or col],np.array([[.72],[1.06],[1.06],[.72]]),em,24,full);U=np.stack([np.broadcast_to(u+w*a+d,ts.shape) for a,_ in R_]);nn=s.normal(U,np.stack([ts]*4)).reshape(-1,3);q=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]])
         if (q*nn[m.f].mean(1)).sum()<0: m.f=m.f[:,::-1];m.cc=m.cc[:,::-1]
-        return m
+        # вокруг руки или пояса обруч круглый, рёбра только вдоль кантов: свет усредняется внутри каждой полоски
+        K=P.shape[1];st=m.f.min(1)//K;c_=m.f%K;fn=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]]);A=np.zeros((4,K,3))
+        for j in range(3): np.add.at(A,(st,c_[:,j]),fn)
+        A/=np.maximum(np.linalg.norm(A,axis=2,keepdims=True),1e-12);m.nn=A[st[:,None],c_];return m
     def strap(s,path,w,h,col,off=0.,em=0,loop=False,edge=None,taper=False):
         """лента по точкам (u,t): ремень, шов, вышивка. w — число или список"""
         p=np.array(path,float);p=np.vstack([p,p[:1]]) if loop else p;C=s.at(p[:,0],p[:,1],off);N=s.normal(p[:,0],p[:,1]);d=np.gradient(C,axis=0) if len(C)>2 else np.array([C[1]-C[0]]*2)
@@ -164,14 +167,8 @@ def both(*f): return lambda U,T:sum(g(U,T) for g in f)
 def fist(H,sd,skin,k=1.,nail=None,glove=False,plate=None):
     """кисть, сжатая вокруг рукояти: ладонь, четыре пальца по три сустава и большой палец поверх"""
     s=1 if sd=='.L' else -1;b='Wrist'+sd;C=V(.655,1.415,.045);q=lambda x,y,z:(V(x,y,z)-C)*k*[1,1,1]+C;m=lambda p:p*[s,1,1];o=[];a=np.arange(8)*2*np.pi/8+.39
-    pal=[(.560,1.433,.037,.025,.031),(.590,1.434,.040,.025,.033),(.626,1.432,.044,.028,.044),(.664,1.430,.046,.029,.051),(.692,1.428,.046,.020,.050)]
-    o.append(loft(H,[np.array([m(q(x,y+np.sign(np.sin(t))*abs(np.sin(t))**.75*ry,z+np.sign(np.cos(t))*abs(np.cos(t))**.75*rz)) for t in a]) for x,y,z,ry,rz in pal],skin,b,crease=70))
-    dk=lambda c,x:(int(((c>>16)&255)*x)<<16)|(int(((c>>8)&255)*x)<<8)|int((c&255)*x);r0=.0158 if glove else .0146
-    for i in range(4):
-        z=.0835-.0252*i;d=(.0,.004,.002,-.006)[i];P=[(.672,1.436,z),(.712+d,1.440,z),(.7365+d,1.420,z),(.7360+d,1.392,z),(.710+d,1.3730,z),(.678+d,1.3790,z)];r=np.array([1.0,1.10,1.04,1.0,.96,.72])*r0*(.90 if i==3 else 1.)
-        o.append(rod(H,[m(q(*p)) for p in P],r*k,[skin,dk(skin,.97),skin,dk(skin,.95),dk(skin,.90)],b,6,crease=70))
-    o.append(rod(H,[m(q(*p)) for p in((.600,1.424,.062),(.628,1.406,.090),(.658,1.388,.101),(.687,1.374,.090),(.703,1.369,.074))],np.array([1.50,1.42,1.25,1.15,.70])*.0145*k,skin,b,6,crease=70))
-    lump=rod(H,[m(q(*p)) for p in((.700,1.406,.098),(.702,1.406,.080),(.702,1.406,.022),(.699,1.404,.002))],np.array([.012,.026,.026,.012])*k,dk(skin,.74),b,6);o.append(lump)      # мякоть ладони: в пустом кулаке нет дыры, а рукоять проходит сквозь неё
+    dk=lambda c,x:(int(((c>>16)&255)*x)<<16)|(int(((c>>8)&255)*x)<<8)|int((c&255)*x)
+    import tailor;o.append(tailor.grip(H,sd,skin,k,glove))
     if plate:      # латная рукавица: пластины на тыле ладони и на костяшках
         c1,c2=plate;o.append(loftbox_(H,m(q(.640,1.460,.044)),.034*k,.007,.043*k,c1,b,0,.8,(V(s,-.05*s,0),V(0,1,0),V(0,0,1))))
         for i in range(4): z=.0815-.0238*i;o.append(loftbox_(H,m(q(.706,1.449,z)),.017*k,.007,.0108*k,c2,b,0,.75,(V(s*.9,-.35,0)/np.hypot(.9,.35),V(s*.35,.9,0)/np.hypot(.9,.35),V(0,0,1))))

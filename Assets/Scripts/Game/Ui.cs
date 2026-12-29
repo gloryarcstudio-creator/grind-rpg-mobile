@@ -11,11 +11,11 @@ namespace Ember.Game
     {
         /// <summary>Таким оттенком нарисован портрет того, кого ещё нет: видно, кто это, и видно, что он не с нами.</summary>
         public static readonly Color Absent = new Color(0.42f, 0.46f, 0.6f, 1);
-        public static readonly Color Ink = MeshKit.Hex(0x1B2430), Panel = MeshKit.Hex(0x26384A), Card = MeshKit.Hex(0x34495E), Cream = MeshKit.Hex(0xFFF3DC),
-            Ember = MeshKit.Hex(0xFF8A2B), Gold = MeshKit.Hex(0xFFC247), Green = MeshKit.Hex(0x7BE36A), Leaf = MeshKit.Hex(0x62C46A), Red = MeshKit.Hex(0xFF5A4D), Blue = MeshKit.Hex(0x3F86D8), Grey = MeshKit.Hex(0x5B6B7C);
+        public static readonly Color Ink = MeshKit.Hex(0x15131D), Panel = MeshKit.Hex(0x2B2A3C), Card = MeshKit.Hex(0x3D3B54), Cream = MeshKit.Hex(0xFFF1D8),
+            Ember = MeshKit.Hex(0xFF8A2B), Gold = MeshKit.Hex(0xFFC247), Green = MeshKit.Hex(0x7BE36A), Leaf = MeshKit.Hex(0x62C46A), Red = MeshKit.Hex(0xE0443E), Blue = MeshKit.Hex(0x3E78C8), Grey = MeshKit.Hex(0x625F78);
 
         static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
-        static Font font;
+        static Font caps, plain;
         static Material plate;
 
         public static Sprite Icon(string name)
@@ -23,7 +23,8 @@ namespace Ember.Game
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Resources.Load<Texture2D>("Icons/" + name);
-            Vector4 border = name == "panel" ? new Vector4(42, 42, 42, 42) : Vector4.zero;
+float edge = name == "window" ? 96 : name == "panel" || name == "button" ? 42 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
+            Vector4 border = new Vector4(edge, edge, edge, edge);
             s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
             sprites[name] = s;
             return s;
@@ -93,12 +94,7 @@ namespace Ember.Game
         }
 
         /// <summary>Примерная ширина строки в нашем шрифте.</summary>
-        public static float Wide(string s, float size)
-        {
-            float w = 0;
-            foreach (char c in s) w += c == ' ' ? 0.21f : c == ',' || c == '›' || c == '-' || c == '!' ? 0.32f : c == '1' ? 0.53f : 0.67f;
-            return w * size;
-        }
+        public static float Wide(string s, float size) { return EvenText.Span(s, size) * 1.03f; }
 
         public static string Clock(float seconds)
         {
@@ -134,18 +130,20 @@ namespace Ember.Game
             return r;
         }
 
+        /// <summary>Просто цвет без картинки: занавес, затемнение. Краска табличек ему не нужна, иначе цвет уйдёт.</summary>
+        public const string Flat = "";
         public static Image Pic(string sprite, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color, float corner = 1f)
         {
-            var img = Node(sprite, parent, anchor, pos, size).gameObject.AddComponent<Image>();
-            img.sprite = Icon(sprite);
+            var img = Node(sprite == Flat ? "flat" : sprite, parent, anchor, pos, size).gameObject.AddComponent<Image>();
+            if (sprite != Flat) img.sprite = Icon(sprite);
             img.color = color;
             img.raycastTarget = false;
-            if (sprite == "panel" || sprite == "circle")
+            if (sprite == "panel" || sprite == "button" || sprite == "circle")
             {
                 if (plate == null) plate = Gfx.Load("EmberPlate");
-                img.material = plate; // свет сверху и светлая грань
+                img.material = plate; // объём и грани, цвет даёт код
             }
-            if (sprite == "panel")
+            if (img.sprite != null && img.sprite.border.x > 0)
             {
                 img.type = Image.Type.Sliced;
                 img.pixelsPerUnitMultiplier = corner;
@@ -153,19 +151,34 @@ namespace Ember.Game
             return img;
         }
 
+        /// <summary>Окно: бронзовая рама с накладками по углам и мягкой тенью вокруг. Возвращает место внутри, size тоже про него.</summary>
+        public static RectTransform Window(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, out Image rim, bool titled = true)
+        {
+            rim = Pic("window", parent, anchor, pos, size + new Vector2(40, 40), Color.white);
+            rim.raycastTarget = true;
+            var box = Node("box", rim.transform, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            if (titled) Pic("rule", box, new Vector2(0.5f, 1), new Vector2(0, -75), new Vector2(Mathf.Min(size.x - 130, 520), 32), Color.white);
+            return box;
+        }
+
         public static Image Icn(string sprite, Transform parent, Vector2 anchor, Vector2 pos, float size) { return Pic(sprite, parent, anchor, pos, new Vector2(size, size), Color.white); }
 
         /// <summary>Мельче надписей в игре нет: на обычном телефоне это чуть больше одиннадцати точек, как советуют для экранов в руке.</summary>
         public const int Least = 21;
+        /// <summary>Портрет героя: hero_ — квадрат в раме по редкости, face_ — кружок для карты и мелких мест. Раму рисует art/faces.py, подкладка под портрет не нужна.</summary>
+        public static bool Portrait(string icon) { return icon != null && icon.StartsWith("hero_", System.StringComparison.Ordinal); }
+
+        /// <summary>С этого размера надпись набрана капителью. Ту же границу знает face() в host.js и EvenText.</summary>
+        public const int Loud = 27;
         /// <summary>С этого размера надпись считается заголовком: буквы у неё объёмные.</summary>
         public const int Grand = 36;
 
         public static Text Label(string text, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, Color color, TextAnchor align = TextAnchor.MiddleCenter, bool outline = true)
         {
-            if (font == null) font = Resources.Load<Font>("Fonts/Rubik-ExtraBold");
+            if (caps == null) { caps = Resources.Load<Font>("Fonts/EmberCaps"); plain = Resources.Load<Font>("Fonts/EmberText"); }
             Text t = Node("text", parent, anchor, pos, size).gameObject.AddComponent<EvenText>();
-            t.font = font;
             t.fontSize = Mathf.Max(Least, fontSize);
+            t.font = t.fontSize >= Loud ? caps : plain;
             t.text = text;
             t.color = color;
             t.alignment = align;
@@ -177,20 +190,23 @@ namespace Ember.Game
             {
                 var o = t.gameObject.AddComponent<Outline>();
                 o.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.95f);
-                o.effectDistance = new Vector2(2, -2);
+                o.effectDistance = new Vector2(1.6f, -1.6f);
             }
             return t;
         }
 
         /// <summary>Место кончилось, и слова всё-таки мельче обычного. Только для длинных имён: сначала попробуй другое место или фразу короче.</summary>
-        public static Text Tiny(Text t, int size) { t.fontSize = size; return t; }
+        public static Text Tiny(Text t, int size) { Size(t, size); return t; }
 
-        public static Button Btn(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color, UnityAction click, string sprite = "panel")
+        /// <summary>Новый кегль: вместе с ним меняется и набор, капитель или обычные буквы.</summary>
+        public static void Size(Text t, int size) { if (t.fontSize == size) return; t.fontSize = size; t.font = size >= Loud ? caps : plain; }
+
+        public static Button Btn(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color, UnityAction click, string sprite = "button", float thick = 2f)
         {
-            var lip = Pic(sprite, parent, anchor, pos + new Vector2(0, -5), size, MeshKit.Shade(color, 0.6f), 2f);
+            var lip = Pic(sprite, parent, anchor, pos + new Vector2(0, -5), size, MeshKit.Shade(color, 0.6f), thick);
             lip.gameObject.name = name;
             lip.raycastTarget = true;
-            var face = Pic(sprite, lip.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 5), size, color, 2f);
+            var face = Pic(sprite, lip.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 5), size, color, thick);
             face.gameObject.name = "face";
             var b = lip.gameObject.AddComponent<Button>();
             b.targetGraphic = face;
@@ -198,6 +214,12 @@ namespace Ember.Game
             lip.gameObject.AddComponent<Squash>().Face = face.rectTransform;
             return b;
         }
+
+        static readonly string[] Cells = { "cell_off", "cell_0", "cell_1", "cell_2", "cell_3", "cell_4", "cell_5" };
+        /// <summary>Клетка вещи или питомца в рамке своей редкости. rarity меньше нуля — пустая или закрытая. Рисует art/frames.py.</summary>
+        public static string Cell(int rarity) { return Cells[rarity + 1]; }
+        /// <summary>Кнопка, сделанная клеткой, меняет рамку.</summary>
+        public static void SetCell(Button b, int rarity) { b.GetComponent<Image>().sprite = b.targetGraphic.GetComponent<Image>().sprite = Icon(Cell(rarity)); }
 
         public static void SetFace(Button b, Color color)
         {

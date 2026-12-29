@@ -145,8 +145,8 @@ namespace Ember.Game
                 m.Ready = Ui.Icn("up", face, C, new Vector2(36, 36), 40).rectTransform;
             }
 
-            var rim = Ui.Pic("panel", area, low, new Vector2(0, GroveCard * 0.5f - 4), new Vector2(712, GroveCard + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, GroveCard), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, low, new Vector2(0, GroveCard * 0.5f - 4), new Vector2(700, GroveCard), out rim, false);
             rim.raycastTarget = true;
 
             // Возраст Древа: сколько уровней осталось до следующего роста и что за это упадёт

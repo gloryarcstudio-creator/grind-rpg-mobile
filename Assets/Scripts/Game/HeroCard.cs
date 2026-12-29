@@ -223,8 +223,8 @@ namespace Ember.Game
                 Ui.Icn("arrow", go.targetGraphic.transform, C, Vector2.zero, 44).transform.localRotation = Quaternion.Euler(0, 0, side < 0 ? 90 : -90);
             }
 
-            var rim = Ui.Pic("panel", area, new Vector2(0.5f, 0), new Vector2(0, CardHeight * 0.5f - 4), new Vector2(712, CardHeight + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, CardHeight), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, new Vector2(0.5f, 0), new Vector2(0, CardHeight * 0.5f - 4), new Vector2(700, CardHeight), out rim, false);
             rim.raycastTarget = true;
             Vector2 mid = new Vector2(0.5f, 1);
             // Пока облик не примеряли, над карточкой стоит подсказка, дальше только имя облика
@@ -321,7 +321,7 @@ namespace Ember.Game
                     fill.gameObject.SetActive(part > 0.04f);
                     fill.sizeDelta = new Vector2(658 * part, 28);
                 }
-                noteText.fontSize = Ui.Least;
+                Ui.Size(noteText, Ui.Least);
                 show.gameObject.SetActive(top);
                 noteMark.gameObject.SetActive(!top);
                 noteNeed.gameObject.SetActive(!top && !has);

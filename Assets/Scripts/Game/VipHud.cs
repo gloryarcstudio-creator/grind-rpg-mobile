@@ -101,8 +101,6 @@ namespace Ember.Game
             Ui.Label("VIP", box, top, new Vector2(0, -44), new Vector2(200, 60), 46, Ui.Gold);
             Ui.Icn("vip", box, top, new Vector2(-88, -44), 58);
             Ui.Icn("vip", box, top, new Vector2(88, -44), 58);
-            Ui.Pic("panel", box, top, new Vector2(0, -84), new Vector2(560, 4), Ui.Gold, 9f);
-            Ui.Pic("panel", box, top, new Vector2(0, -84), new Vector2(120, 8), MeshKit.Hex(0xFFF0B0), 9f);
             Star(box, top, new Vector2(-150, -30), 26, 0); Star(box, top, new Vector2(142, -62), 30, 1.4f); Star(box, top, new Vector2(18, -22), 22, 2.3f);
 
             // Колода: посередине карта уровня, по бокам соседние
@@ -142,7 +140,7 @@ namespace Ember.Game
                 b.targetGraphic = m.Rim;
                 b.onClick.AddListener(() => turn(m.Level));
                 m.Face = Ui.Pic("circle", m.Rim.transform, C, Vector2.zero, new Vector2(82, 82), Color.white);
-                if (m.Icon == TwoHeroes) { Ui.Icn("hero_grom", m.Rim.transform, C, new Vector2(13, 6), 52); Ui.Icn("hero_lisa", m.Rim.transform, C, new Vector2(-13, -5), 52); }
+                if (m.Icon == TwoHeroes) { Ui.Icn("face_grom", m.Rim.transform, C, new Vector2(13, 6), 52); Ui.Icn("face_lisa", m.Rim.transform, C, new Vector2(-13, -5), 52); }
                 else Ui.Icn(m.Icon, m.Rim.transform, C, new Vector2(0, 2), 68);
                 m.State = Ui.Label("", box, top, new Vector2(at.x, -998), new Vector2(102, 28), 19, Ui.Gold);
                 m.Done = Ui.Icn("check", m.Rim.transform, new Vector2(1, 0), new Vector2(-12, 14), 34).gameObject;
@@ -293,9 +291,9 @@ namespace Ember.Game
                 bool free = i == Content.MaxSlots - 1;
                 var at = new Vector2((i - (Content.MaxSlots - 1) * 0.5f) * step, 32);
                 if (free) Ui.Pic("glow", tile, C, at, new Vector2(184, 184), new Color(1, 0.83f, 0.35f, 0.7f));
-                Ui.Pic("panel", tile, C, at, new Vector2(110, 110), free ? Ui.Gold : Ui.Ink, 2.2f);
+                if (free) Ui.Pic("panel", tile, C, at, new Vector2(110, 110), Ui.Gold, 2.2f);
                 if (free) Ui.Label("+", tile, C, at + new Vector2(0, 4), new Vector2(100, 100), 84, Color.white);
-                else Ui.Icn("hero_" + row[i], tile, C, at, 102);
+                else Ui.Icn("hero_" + row[i], tile, C, at, 116);
             }
         }
 
@@ -314,7 +312,7 @@ namespace Ember.Game
             bool two = word.Length * 12.8f > size.x - 8; // подпись в две строки приподнимает картинку
             float lift = two ? 26 : 18;
             var eye = new Vector2(left + pic * 0.5f, lift);
-            if (p.Icon == TwoHeroes) { Ui.Icn("hero_grom", tile, side, eye + new Vector2(11, 4), pic * 0.76f); Ui.Icn("hero_lisa", tile, side, eye + new Vector2(-11, -4), pic * 0.76f); }
+            if (p.Icon == TwoHeroes) { Ui.Icn("face_grom", tile, side, eye + new Vector2(11, 4), pic * 0.76f); Ui.Icn("face_lisa", tile, side, eye + new Vector2(-11, -4), pic * 0.76f); }
             else Ui.Icn(p.Icon, tile, side, eye, pic);
             if (p.Value != "") Ui.Label(p.Value, tile, side, new Vector2(left + pic + gap + wide * 0.5f, lift), new Vector2(wide + 12, 50), (int)value, Ui.Gold);
             Ui.Label(word, tile, new Vector2(0.5f, 0), new Vector2(0, two ? 31 : 25), new Vector2(size.x - 6, two ? 52 : 34), 21, Color.white);

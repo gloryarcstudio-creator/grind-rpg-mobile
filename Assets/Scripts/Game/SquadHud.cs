@@ -64,8 +64,8 @@ namespace Ember.Game
             System.Action force = SquadForce(area, top);
             System.Action places = SquadPlaces(area);
 
-            var rim = Ui.Pic("panel", area, low, new Vector2(0, SquadHeight * 0.5f - 4), new Vector2(712, SquadHeight + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, SquadHeight), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, low, new Vector2(0, SquadHeight * 0.5f - 4), new Vector2(700, SquadHeight), out rim, false);
             rim.raycastTarget = true;
             System.Action heroes = SquadRoster(box, top), card = SquadCard(box, top), best = SquadBest(box, low);
             refreshWindow = () =>
@@ -164,7 +164,7 @@ namespace Ember.Game
                     s.Note.rectTransform.anchoredPosition = new Vector2(used ? 14 : 0, 0);
                     s.Note.rectTransform.sizeDelta = new Vector2(used ? 96 : 130, 34);
                     s.Note.color = Color.white;
-                    s.Note.fontSize = Ui.Least;
+                    Ui.Size(s.Note, Ui.Least);
                     if (!used) { s.Note.text = open ? Lang.T("свободно") : vip ? "VIP " + SlotVip : Lang.T("за задания"); continue; }
                     s.Icon.sprite = Ui.Icon(at == 0 ? "lead" : Ui.TypeIcon(h.Type));
                     if (!swap) { s.Note.text = h.Name; continue; }
@@ -198,15 +198,14 @@ namespace Ember.Game
                 var at = new Vector2((i % row - (row - 1) * 0.5f) * 113, -68 - i / row * 121);
                 HeroDef h = Content.Heroes[i];
                 var t = tiles[i] = new Tile { Hero = h };
-                t.Rim = Ui.Pic("panel", box, top, at, new Vector2(114, 121), Color.white, 1.9f);
-                t.Cell = Ui.Btn("unit " + h.Id, box, top, at + new Vector2(0, 2), new Vector2(105, 111), Ui.RarityColor(h.Rarity), () => PickHero(h.Id));
+                t.Rim = Ui.Pic("panel", box, top, at + new Vector2(0, 1), new Vector2(118, 124), Color.clear, 1.7f);
+                t.Cell = Ui.Btn("unit " + h.Id, box, top, at + new Vector2(0, 3), new Vector2(108, 109), Ui.Ink, () => PickHero(h.Id));
                 Transform face = t.Cell.targetGraphic.transform;
-                t.Face = Ui.Icn("hero_" + h.Id, face, C, new Vector2(0, 11), 90);
-                Ui.Pic("panel", face, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(97, 22), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 4f);
-                t.Stars = StarRow(face, new Vector2(0.5f, 0), new Vector2(0, 15), 17, 0);
-                Suited(Ui.Icn(Ui.TypeIcon(h.Type), face, left, new Vector2(15, -14), 30), h.Type);
-                t.Copies = Ui.Label("", face, right, new Vector2(-32, -13), new Vector2(60, 26), 19, Color.white, TextAnchor.MiddleRight);
-                t.Crown = Ui.Icn("evolve", face, right, new Vector2(-14, -36), 28);
+                t.Face = Ui.Icn("hero_" + h.Id, face, C, Vector2.zero, 111);
+                t.Stars = StarRow(face, new Vector2(0.5f, 0), new Vector2(0, 17), 17, 0);
+                Suited(Ui.Icn(Ui.TypeIcon(h.Type), Ui.Pic("circle", face, left, new Vector2(16, -16), new Vector2(33, 33), Ui.Ink).transform, C, Vector2.zero, 24), h.Type);
+                t.Copies = Ui.Label("", face, right, new Vector2(-40, -20), new Vector2(60, 26), 19, Color.white, TextAnchor.MiddleRight);
+                t.Crown = Ui.Icn("evolve", face, right, new Vector2(-15, -42), 28);
                 t.Tick = Ui.Icn("check", face, new Vector2(0, 0), new Vector2(17, 37), 32);
                 t.Lock = Ui.Icn("lock", face, new Vector2(0.5f, 0), new Vector2(h.Boss == null ? 0 : -16, 15), 26);
                 t.Boss = h.Boss == null ? null : Ui.Icn("boss_" + h.Boss, face, new Vector2(0.5f, 0), new Vector2(16, 17), 34);
@@ -217,9 +216,8 @@ namespace Ember.Game
                 {
                     int have = world.CopiesOf(t.Hero.Id), lit = world.StarsOf(t.Hero);
                     bool shut = have == 0 && !world.HeroOpen(t.Hero);
-                    t.Rim.color = t.Hero.Id == squadPick ? Color.white : Ui.Ink;
+                    t.Rim.color = t.Hero.Id == squadPick ? Ui.Cream : Color.clear;
                     t.Face.color = have > 0 ? Color.white : Ui.Absent;
-                    Ui.SetFace(t.Cell, have > 0 ? Ui.RarityColor(t.Hero.Rarity) : MeshKit.Hex(0x39465C));
                     t.Tick.gameObject.SetActive(world.Team.Contains(t.Hero.Id));
                     t.Crown.gameObject.SetActive(world.Ascended(t.Hero));
                     t.Copies.text = have > 0 ? "×" + have : "";
@@ -260,7 +258,7 @@ namespace Ember.Game
             fill.pivot = new Vector2(0, 0.5f);
             var copies = Ui.Label("", bar, C, Vector2.zero, new Vector2(620, 32), 20, Color.white);
             Image gift = Ui.Icn("star", card, corner, new Vector2(36, -133), 46);
-            var talent = Ui.Label("", card, corner, new Vector2(60 + 295, -133), new Vector2(590, 48), 19, Color.white, TextAnchor.MiddleLeft, false);
+            var talent = Ui.Label("", card, corner, new Vector2(64 + 293, -133), new Vector2(586, 48), 19, Color.white, TextAnchor.MiddleLeft, false);
 
             // Кнопки: место в отряде, кто ведёт и окно героя
             var wide = Ui.Btn("join", box, top, new Vector2(-89, -459), new Vector2(490, 74), Ui.Green, Enlist);
@@ -305,7 +303,7 @@ namespace Ember.Game
                     : used ? (can ? Lang.T("Убрать из отряда") : Lang.T("Ведёт отряд")) : squadNew == h.Id ? Lang.T("Отмена") : full ? Lang.T("Заменить") : Lang.T("В отряд");
                 Button b = ahead ? slim : wide;
                 (ahead ? slimText : wideText).text = word;
-                (ahead ? slimText : wideText).fontSize = ahead ? 24 : word.Length > 20 ? 23 : 30;
+                Ui.Size(ahead ? slimText : wideText, ahead ? 24 : word.Length > 20 ? 23 : 30);
                 b.interactable = can;
                 Ui.SetFace(b, !can ? Ui.Grey : have == 0 || used ? Ui.Blue : squadNew == h.Id ? Ui.Red : MeshKit.Hex(0x45B04F));
             };

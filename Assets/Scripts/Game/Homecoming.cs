@@ -65,8 +65,8 @@ namespace Ember.Game
 
             // Лист уходит за нижний край экрана, поэтому под вырезом телефона не остаётся щели
             home = Ui.Node("sheet", area, low, new Vector2(0, -HomeTall), new Vector2(760, HomeTall));
-            Ui.Pic("panel", home, top, new Vector2(0, -HomeTall * 0.5f - 90), new Vector2(772, HomeTall + 192), Ui.Ink, 1.1f).raycastTarget = true;
-            Ui.Pic("panel", home, top, new Vector2(0, -HomeTall * 0.5f - 96), new Vector2(760, HomeTall + 192), Ui.Panel, 1.15f);
+            Image rim;
+            Ui.Window(home, top, new Vector2(0, -HomeTall * 0.5f - 96), new Vector2(700, HomeTall + 192), out rim, false);
 
             bool dawn = world.DayTurned;
             string head = dawn ? Lang.T("Новый день: возрождения снова полные") : Lang.T("Пока тебя не было");

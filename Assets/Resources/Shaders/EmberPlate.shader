@@ -1,6 +1,6 @@
-// Табличка, кнопка, полоска: всё, что рисует картинка panel.png. Цвет задаёт код, а объём лежит в самой картинке:
+// Табличка, кнопка, кружок: всё, что рисуют картинки panel.png, button.png и circle.png из art/frames.py. Цвет задаёт код, а объём лежит в самой картинке:
 // красный канал — насколько здесь светлее (верх), зелёный — насколько темнее (низ), синий — светлая грань по краю, альфа — форма.
-// Те же числа стоят в plate() в tools/WebPreview/wwwroot/host.js.
+// Те же числа стоят в dye() в tools/WebPreview/wwwroot/host.js.
 Shader "Ember/Plate"
 {
     Properties
@@ -40,9 +40,9 @@ Shader "Ember/Plate"
                 half4 t = tex2D(_MainTex, i.uv);
                 half3 c = i.color.rgb;
                 half own = saturate(dot(c, half3(0.3, 0.55, 0.15)) * 5); // у чёрной тени граней нет
-                half3 line_ = min(1, c * 1.45 + 0.13 * own);
-                half3 o = lerp(c, min(1, c * 1.2 + 0.045 * own), t.r);
-                o = lerp(o, c * 0.78, t.g);
+                half3 line_ = min(1, c * 1.45 + 0.16 * own);
+                half3 o = lerp(c, min(1, c * 1.28 + 0.06 * own), t.r);
+                o = lerp(o, c * 0.3, t.g);
                 o = lerp(o, line_, t.b * step(0.05, own));
                 return fixed4(o, t.a * i.color.a);
             }

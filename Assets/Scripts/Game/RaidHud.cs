@@ -89,7 +89,7 @@ namespace Ember.Game
                 raidWas = 1;
                 raidCount = -1;
                 raidTitle.text = Lang.T("Набег: ") + Content.Hamlets[raidShown].Name;
-                raidTitle.fontSize = Mathf.Min(24, Mathf.FloorToInt(264 / (raidTitle.text.Length * 0.58f)));
+                Ui.Size(raidTitle, Mathf.Min(24, Mathf.FloorToInt(264 / (raidTitle.text.Length * 0.58f))));
             }
             float whole = world.RaidHouse;
             if (whole < raidWas - 0.03f) { raidWas = whole; raidShake = 1; }

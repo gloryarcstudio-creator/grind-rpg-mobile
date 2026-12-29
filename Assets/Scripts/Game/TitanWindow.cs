@@ -118,8 +118,8 @@ namespace Ember.Game
                 gemMarks.Add(new GemMark { Rect = (RectTransform)b.transform, Plate = plate.gameObject, State = Ui.Icn("lock", plate.transform, C, Vector2.zero, 26) });
             }
 
-            var rim = Ui.Pic("panel", area, new Vector2(0.5f, 0), new Vector2(0, TitanCard * 0.5f - 4), new Vector2(712, TitanCard + 12), Ui.Ink, 1.1f);
-            Transform box = Ui.Pic("panel", rim.transform, C, Vector2.zero, new Vector2(700, TitanCard), Ui.Panel, 1.15f).transform;
+            Image rim;
+            Transform box = Ui.Window(area, new Vector2(0.5f, 0), new Vector2(0, TitanCard * 0.5f - 4), new Vector2(700, TitanCard), out rim, false);
             rim.raycastTarget = true;
 
             // Сколько самоцветов собрано: табличка лежит на краю карточки
@@ -130,7 +130,7 @@ namespace Ember.Game
             Transform card = Ui.Pic("panel", box, top, new Vector2(0, -132), new Vector2(664, 176), Ui.Card, 1.7f).transform;
             Image edge = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(156, 156), Color.white, 1.9f);
             Transform plate2 = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(146, 146), MeshKit.Hex(0x2B2A3C), 2f).transform;
-            Image face = Ui.Icn("circle", plate2, C, Vector2.zero, 134);
+            Image face = Ui.Icn("star", plate2, C, Vector2.zero, 134);
             Image jewel = Ui.Icn("gem_0", card, side, new Vector2(156, -56), 62);
             RectTransform about = null;
             Button find = Ui.Btn("find", card, new Vector2(1, 0.5f), new Vector2(-92, 42), new Vector2(160, 68), Ui.Blue, () => { Seek = Guardian(titanGem); Flag = null; Click(); Close(); });
@@ -273,8 +273,8 @@ namespace Ember.Game
             wakeBox = Ui.Node("card", area, low, new Vector2(0, 130 + 150), new Vector2(680, 330));
             wakeLook = wakeBox.gameObject.AddComponent<CanvasGroup>();
             wakeLook.alpha = 0;
-            Ui.Pic("panel", wakeBox, C, Vector2.zero, new Vector2(688, 338), Ui.Gold, 1.35f);
-            Transform box = Ui.Pic("panel", wakeBox, C, Vector2.zero, new Vector2(680, 330), Ui.Panel, 1.4f).transform;
+            Image rim;
+            Transform box = Ui.Window(wakeBox, C, Vector2.zero, new Vector2(680, 330), out rim, false);
             Ui.Label(Lang.T("Мощь Титана: уровень ") + wakeLevel, box, top, new Vector2(0, -36), new Vector2(620, 48), 32, Color.white);
             List<Might> now = Mights(wakeLevel), was = Mights(wakeFrom);
             for (int i = 0; i < now.Count; i++)
@@ -286,9 +286,7 @@ namespace Ember.Game
             Ui.Label(Lang.T("Круглая кнопка справа внизу превратит\nведущего в Титана, она уже заряжена"), box, low, new Vector2(0, 46), new Vector2(620, 64), 22, Ui.Cream, TextAnchor.MiddleCenter, false);
             wakeTap = Ui.Label(Lang.T("Нажми, чтобы продолжить"), area, low, new Vector2(0, 76), new Vector2(600, 50), 27, Color.white).rectTransform;
             wakeTap.gameObject.SetActive(false);
-            wakeFlash = Ui.Pic("panel", wakeSheet.transform, C, Vector2.zero, new Vector2(3000, 3000), Color.clear);
-            wakeFlash.sprite = null;
-            wakeFlash.type = Image.Type.Simple;
+            wakeFlash = Ui.Pic(Ui.Flat, wakeSheet.transform, C, Vector2.zero, new Vector2(3000, 3000), Color.clear);
             var tap = Ui.Btn("titan done", wakeSheet.transform, C, Vector2.zero, new Vector2(2000, 3000), Color.clear, EndWake);
             tap.targetGraphic.color = Color.clear;
             tap.GetComponent<Image>().color = Color.clear;

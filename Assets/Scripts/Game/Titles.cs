@@ -98,7 +98,7 @@ namespace Ember.Game
             // В отряде некому бить по слабости, а в запасе такой герой есть
             titleEnd = AdviceLasts;
             Button take = Ui.Btn("advice", title, C, new Vector2(0, -82), new Vector2(400, 58), Ui.Blue, OpenSquad);
-            Ui.Icn("hero_" + ready.Id, take.targetGraphic.transform, new Vector2(0, 0.5f), new Vector2(38, 2), 56);
+            Ui.Icn("hero_" + ready.Id, take.targetGraphic.transform, new Vector2(0, 0.5f), new Vector2(36, 2), 60);
             Ui.Label(Lang.T("Возьми в отряд: ") + ready.Name, take.targetGraphic.transform, C, new Vector2(26, 0), new Vector2(320, 44), 24, Color.white);
         }
 

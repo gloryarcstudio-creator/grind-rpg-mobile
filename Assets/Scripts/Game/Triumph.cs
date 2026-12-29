@@ -111,8 +111,8 @@ namespace Ember.Game
         {
             var top = new Vector2(0.5f, 1);
             RectTransform sheet = Ui.Node("spoils", area, new Vector2(0.5f, 0), new Vector2(0, -height), new Vector2(660, height));
-            Ui.Pic("panel", sheet, top, new Vector2(0, -height * 0.5f - 90), new Vector2(772, height + 192), Ui.Ink, 1.1f).raycastTarget = true;
-            Ui.Pic("panel", sheet, top, new Vector2(0, -height * 0.5f - 96), new Vector2(760, height + 192), Ui.Panel, 1.15f);
+            Image rim;
+            Ui.Window(sheet, top, new Vector2(0, -height * 0.5f - 96), new Vector2(700, height + 192), out rim, false);
             return sheet;
         }
 

@@ -12,7 +12,7 @@ namespace Ember.Game
     public class Relief : BaseMeshEffect
     {
         const int Around = 8;
-        const float RimLeast = 1.5f, RimShare = 0.035f, DropShare = 0.07f, Ascent = 0.935f, Tall = 0.72f, InkAlpha = 0.95f;
+        const float RimLeast = 1.5f, RimShare = 0.028f, DropShare = 0.05f, Ascent = 0.935f, Tall = 0.72f, InkAlpha = 0.95f;
         static readonly List<UIVertex> from = new List<UIVertex>(), to = new List<UIVertex>();
 
         public override void ModifyMesh(VertexHelper mesh)

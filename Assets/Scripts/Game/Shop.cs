@@ -86,7 +86,7 @@ namespace Ember.Game
                         bool free = world.KitFree(s, size), can = free || world.Crystals >= Content.KitPrice[size];
                         sum.text = Ui.Amount(s, world.KitAmount(s, size));
                         price.text = free ? Lang.T("БЕСПЛАТНО") : Content.KitPrice[size].ToString();
-                        price.fontSize = price.text.Length > 9 ? 21 : 24;
+                        Ui.Size(price, price.text.Length > 9 ? 21 : 24);
                         price.rectTransform.anchoredPosition = new Vector2(free ? 0 : 18, 0);
                         gem.SetActive(!free);
                         dot.SetActive(free);
@@ -203,11 +203,10 @@ namespace Ember.Game
                 int line = i / row, inLine = Mathf.Min(row, n - line * row), lines = (n + row - 1) / row;
                 var at = new Vector2(430 + (i % row - (inLine - 1) * 0.5f) * (size + 8), (next == null ? -166 : -152) + ((lines - 1) * 0.5f - line) * (size + 8));
                 bool shut = i >= ready;
-                var mark = Ui.Pic("panel", card, new Vector2(0, 1), at, new Vector2(size, size), shut ? MeshKit.Hex(0x39465C) : Ui.RarityColor(inside[i].Rarity), 2.6f);
-                var face = Ui.Icn("hero_" + inside[i].Id, mark.transform, C, Vector2.zero, size - 4);
+                var face = Ui.Icn("hero_" + inside[i].Id, card, new Vector2(0, 1), at, size + 5);
                 if (!shut) continue;
                 face.color = Ui.Absent;
-                Ui.Icn("lock", mark.transform, new Vector2(1, 0), new Vector2(-15, 16), 34);
+                Ui.Icn("lock", face.transform, new Vector2(1, 0), new Vector2(-17, 18), 34);
             }
         }
 
@@ -238,8 +237,7 @@ namespace Ember.Game
                 bool open = world.HeroOpen(h);
                 float chance = world.ChestChance(h, kind);
                 Transform cell = Ui.Btn("look " + h.Id, box, top, new Vector2((i % row - (inLine - 1) * 0.5f) * (w + 8), -150 - h0 * 0.5f - line * (h0 + 8)), new Vector2(w, h0), open ? Ui.Card : Spent, () => OpenHero(h.Id, () => ShowOdds(which))).targetGraphic.transform;
-                var mark = Ui.Pic("panel", cell, top, new Vector2(0, -66), new Vector2(112, 112), Ui.RarityColor(h.Rarity), 2.2f);
-                Ui.Icn("hero_" + h.Id, mark.transform, C, Vector2.zero, 106).color = open ? Color.white : Ui.Absent;
+                Ui.Icn("hero_" + h.Id, cell, top, new Vector2(0, -66), 120).color = open ? Color.white : Ui.Absent;
                 Ui.Label(h.Name, cell, top, new Vector2(0, -140), new Vector2(w - 8, 30), 21, Color.white);
                 if (open && chance > 0) Ui.Label(Percent(Mathf.Round(chance * 1000) / 1000), cell, top, new Vector2(0, -174), new Vector2(w - 8, 40), 30, Ui.Gold);
                 else

@@ -112,12 +112,12 @@ def crystal(rig,c,d,L,r,col,b,n=6,em=1,mid=.35): d=np.array(d,float);d/=np.linal
 def staff(rig,wood=0x6B4A33,gem=0x7BF29A,kind='wood'):
     g,z,x,b=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;o=[]
     if kind=='wood':
-        o.append(rod(rig,[p(-.72),p(-.5,.012),p(-.2,-.01),p(.1,.008),p(.4,-.012),p(.62,.01)],[.013,.018,.02,.021,.022,.028],wood,b,6))
-        for k in range(3): a=k*2.094;c=np.cos(a);s=np.sin(a);o.append(rod(rig,[p(.58),p(.68,.07*c,.07*s),p(.8,.1*c,.1*s),p(.92,.055*c,.055*s),p(.97,.02*c,.02*s)],[.022,.021,.017,.012,.003],wood,b,5))
+        o.append(rod(rig,[p(-.72),p(-.5,.012),p(-.2,-.01),p(.1,.008),p(.4,-.012),p(.62,.01)],[.013,.018,.02,.021,.022,.028],wood,b,9,crease=70))
+        for k in range(3): a=k*2.094;c=np.cos(a);s=np.sin(a);o.append(rod(rig,[p(.58),p(.68,.07*c,.07*s),p(.8,.1*c,.1*s),p(.92,.055*c,.055*s),p(.97,.02*c,.02*s)],[.022,.021,.017,.012,.003],wood,b,7,crease=70))
         o.append(crystal(rig,p(.68),z,.22,.055,gem,b));o.append(rod(rig,[p(.52),p(.55),p(.58)],[.026,.036,.026],0xD8A63E,b,7))
-        for k in range(3): a=k*2.094+1;c=np.cos(a);s=np.sin(a);q=p(.45,.03*c,.03*s);o.append(M(np.array([q,q+x*c*.07+y*s*.07+z*.03,q+x*c*.13+y*s*.13-z*.02,q+x*c*.07+y*s*.07-z*.05]),[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],np.tile(hexc(0x5DAF57),(4,1)),wrow(rig,4,b),None,5))
+        for k in range(3): a=k*2.094+1;c=np.cos(a);s=np.sin(a);import tailor as TL;o.append(TL.leaflet(rig,p(.47,.026*c,.026*s),z*.28+x*c+y*s,z-(x*c+y*s)*.3,.150,.038,(0x3E8A3E,0x86D66E),b,bend=.30))
     else:
-        o.append(rod(rig,[p(-.75),p(-.6),p(.6)],[.004,.018,.02],[0xBDF1FF,0xDDEBF5],b,6));
+        o.append(rod(rig,[p(-.75),p(-.6),p(.6)],[.004,.018,.02],[0xBDF1FF,0xDDEBF5],b,9,crease=70));
         for a in(-.3,-.02,.3): o.append(rod(rig,[p(a-.02),p(a),p(a+.02)],[.02,.03,.02],0x5AB7DA,b,6))
         o.append(rod(rig,[p(.56),p(.6),p(.64)],[.022,.05,.03],0x5AB7DA,b,6));o.append(crystal(rig,p(.62),z,.36,.062,gem,b))
         for k in range(4): a=k*np.pi/2+.4;c=np.cos(a);s=np.sin(a);o.append(crystal(rig,p(.62,.035*c,.035*s),z+(x*c+y*s)*.75,.2,.03,gem,b,5))

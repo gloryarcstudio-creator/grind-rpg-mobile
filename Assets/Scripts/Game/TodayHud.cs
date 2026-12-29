@@ -318,7 +318,7 @@ namespace Ember.Game
             t.Icon.color = open ? done ? new Color(0.7f, 0.74f, 0.8f, 0.75f) : Color.white : Dusk;
             t.Count.text = !open ? "" : back != null ? back : done ? "" : boss ? Lang.T("ждёт") : d.Ready + "/" + d.All;
             t.Count.color = back != null ? Ui.Cream : boss ? Ui.Ember : Color.white;
-            t.Count.fontSize = boss ? 23 : 28;
+            Ui.Size(t.Count, boss ? 23 : 28);
             t.Done.color = Ui.Green;
             t.Done.gameObject.SetActive(done && back == null);
             Ui.SetFace(t.Root, done || !open ? Spent : Ui.Card);
@@ -330,7 +330,7 @@ namespace Ember.Game
             bool tribute = c == Chore.Tower && world.TributeReady, gift = c != Chore.Tower && d.Ready > 0 || tribute, done = d.Open && d.Ready == 0 && !tribute;
             t.Icon.color = d.Open ? done ? new Color(0.7f, 0.74f, 0.8f, 0.75f) : Color.white : Dusk;
             t.Count.text = !d.Open ? c == Chore.Chest ? "VIP " + Content.DailyVip : "" : done ? "" : tribute && d.Ready == 0 ? "+" + Content.TributeCrystals(world.Floor) : d.All > 1 ? d.Ready + "/" + d.All : Lang.T("ждёт");
-            t.Count.fontSize = d.Open && d.All == 1 && d.Ready > 0 || !d.Open ? 22 : 28;
+            Ui.Size(t.Count, d.Open && d.All == 1 && d.Ready > 0 || !d.Open ? 22 : 28);
             t.Count.color = gift ? Ui.Green : d.Open ? Color.white : Ui.Gold;
             t.Done.sprite = Ui.Icon(d.Open ? "check" : "lock");
             t.Done.color = d.Open ? Ui.Green : Color.white;

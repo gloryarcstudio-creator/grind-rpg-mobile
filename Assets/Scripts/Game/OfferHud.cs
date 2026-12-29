@@ -9,7 +9,7 @@ namespace Ember.Game
     {
         const float OfferBar = 88;
         RectTransform offer, offerFill, wrathChip, wrathFill;
-        Image offerIcon, offerRim;
+        Image offerIcon;
         Text offerText, wrathText;
         float wrathSize;
         int wrathTold;
@@ -19,7 +19,6 @@ namespace Ember.Game
             var o = Ui.Btn("offer", safe, new Vector2(0, 0.5f), new Vector2(66, -70), new Vector2(108, 118), Ui.Panel, TakeOffer);
             offer = (RectTransform)o.transform;
             Transform of = o.targetGraphic.transform;
-            offerRim = Ui.Pic("panel", of, C, new Vector2(0, 16), new Vector2(72, 72), Color.white, 2.6f);
             offerIcon = Ui.Icn("heart", of, C, new Vector2(0, 16), 60);
             Ui.Icn("play", of, new Vector2(1, 1), new Vector2(-12, -10), 40);
             offerText = Ui.Label("", of, C, new Vector2(0, -27), new Vector2(110, 30), 23, Ui.Cream);
@@ -44,10 +43,8 @@ namespace Ember.Game
             if (offer.gameObject.activeSelf != on) offer.gameObject.SetActive(on);
             if (!on) return;
             bool copy = world.Offer == OfferKind.Copy, stat = world.Offer == OfferKind.Stat;
-            offerRim.gameObject.SetActive(copy);
-            if (copy) offerRim.color = Ui.RarityColor(Content.Hero(world.OfferHero).Rarity);
             offerIcon.sprite = Ui.Icon(copy ? "hero_" + world.OfferHero : stat ? Ui.StatIcon(world.OfferStat) : OfferIcon(world.Offer));
-            offerIcon.rectTransform.sizeDelta = Vector2.one * (copy ? 66 : 60);
+            offerIcon.rectTransform.sizeDelta = Vector2.one * (copy ? 80 : 60);
             offerText.text = stat ? Ui.Amount(world.OfferStat, world.OfferAmount) : world.Offer == OfferKind.Wrath ? "×" + (int)world.OfferAmount : "+" + (int)world.OfferAmount;
             offerFill.sizeDelta = new Vector2(OfferBar * Mathf.Clamp01(world.OfferLeft / Content.OfferLasts), 10);
             offer.localScale = Vector3.one * (1 + Mathf.Sin(time * 4) * 0.025f);

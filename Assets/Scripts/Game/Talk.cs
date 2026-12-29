@@ -67,8 +67,9 @@ namespace Ember.Game
             talkBlinkIn = 1.4f;
             talkBlink = 1;
             talkMouth = 0;
-            talkPanel = Ui.Pic("panel", area, low, Vector2.zero, new Vector2(700, TalkHeight), Ui.Ink, 1.1f).rectTransform;
-            Transform box = Ui.Pic("panel", talkPanel, C, Vector2.zero, new Vector2(690, TalkHeight - 10), Ui.Panel, 1.15f).transform;
+            talkPanel = Ui.Node("talk", area, low, Vector2.zero, new Vector2(700, TalkHeight));
+            Image rim;
+            Transform box = Ui.Window(talkPanel, C, Vector2.zero, new Vector2(690, TalkHeight - 10), out rim, false);
             // Имя на ленте, которая лежит на верхнем крае таблички
             Transform ribbon = Ui.Pic("panel", talkPanel, new Vector2(0, 1), new Vector2(178, 2), new Vector2(312, 52), Ui.Ember, 2.2f).transform;
             Ui.Label(d.Name + ", " + d.Trade, ribbon, C, new Vector2(0, 1), new Vector2(306, 44), d.Name.Length + d.Trade.Length > 16 ? 23 : 26, Color.white);
