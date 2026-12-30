@@ -52,7 +52,7 @@ def boss(n,k,H,S,V,al,size,plain,glow):
     if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
     if n=='dragon': k[(al!=250)&((H<26)|(H>335))&(S>.45)]=SCALE;k[(al!=250)&((H<30)|(H>330))&(S>.4)&(size>.9)]=HIDE;k[plain&(H>12)&(H<62)&(S<.55)&(V>.25)]=HORN
     if n=='necro': k[plain&(H>12)&(H<70)&(S<.52)&(V>.18)]=HORN;k[(al!=250)&(H>100)&(H<180)&(size>.10)]=CLOTH
-    if n=='titan': k[plain&((S<.30)|(H>200))]=ROCK;k[plain&warm&(S>.55)]=ROCK
+    if n=='titan': k[plain&((S<.30)|(H>200))]=ROCK;k[plain&warm&(S>.55)]=ROCK;k[plain&((H<16)|(H>335))&(S>.55)&(size>.3)]=CLOTH
 def wear(n,k,H,S,V,al,size,plain,glow):
     """шапки, платки, поклажа, инструменты, флаги и куры посёлков"""
     mat=al>=251;warm=(H<46)|(H>345)
@@ -153,10 +153,25 @@ def grain(p,ax):
     """древесина: длинные волокна вдоль куска"""
     a=(p*ax).sum(1);r=p-a[:,None]*ax;r=r+.012*(noise(p,9.)-.5)[:,None];g=fbm(r*62+ax*(a*4)[:,None],1.,3)*1.5;ring=np.sin((r.sum(1)*260+5*noise(p,(7,7,7))*2)+a*3)*.30;return np.clip(g+ring,-1,1)
 K.TONES['gear']=((338,376,.55,1.01,2,.96,.84,None),(255,300,.40,1.01,0,.95,.90,None),(160,185,.60,1.01,4,.90,.84,None),(70,120,.60,1.01,-8,.86,.80,None))          # чистые краски чуть глуше, как у самих героев
+MAGMA=249          # альфа камня с раскалёнными трещинами: рыжие точки рисунка светятся сами, см. EmberLit.shader
+def molten(m):
+    """Титан до росписи: нутро ровно светлое (тёмную корку и жилы даст рисунок), базальт темнее и помечен, что его трещины светятся"""
+    P=(m['P']*m['sc']).astype(float);T=m['T'];cp=K.comps(K.weld(P),T);C=m['C']=m['C'].copy();a=C[:,3].astype(int);H,S,V=hsv(C[:,:3]/255.);body=np.zeros(len(P),bool);b=np.array([np.ptp(P[np.unique(T[cp==i]),1]) for i in range(cp.max()+1)]);body[T[b[cp]>1.5]]=True;body&=a<100
+    C[body,:3]=np.round(255*mix(np.tile([1.,.50,.15],(body.sum(),1)),np.array([1.,.74,.32]),np.clip(noise(P[body],4.)*1.3-.1,0,1)));f=(a==255)&((S<.30)|(H>200))&~((S>.45)&(H>330));C[f,:3]=np.round(C[f,:3]*np.array([.52,.52,.60]));C[f,3]=MAGMA
+    hot=(a<100)&~body&(H>4)&(H<56)&(S>.4);v=C[hot,:3]/255.;top=v.max(1,keepdims=True);own=np.zeros(len(P),int);own[T.ravel()]=np.repeat(cp,3);mid=np.bincount(own,S)/np.maximum(np.bincount(own),1);seam=(mid[own][hot]>.80)[:,None];C[hot,:3]=np.round(255*np.where(seam,mix(v/top,np.tile([1.,.52,.12],(len(v),1)),.6),v/top*(.80+.20*top)));m['seam']=P[hot][seam[:,0]];C[(a==13)&hot&(mid[own]<=.80),3]=12;return m          # знаки, грива и борода горят в полную силу, без тени в складках
+def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel):
+    """в щелях остывающая лава с коркой, по глыбам бегут раскалённые трещины, края у щелей подсвечены снизу"""
+    core=(al<100)&(size>.6);warp=p+.045*np.c_[fbm(p+3,7.,2),fbm(p+7,7.,2),fbm(p+11,7.,2)];t=np.clip(col/np.maximum(2*c0,.02),0,1);near_=cKDTree(p[core][::3]).query(p,workers=2)[0]
+    v1=np.abs(fbm(warp,6.5,3));v2=np.abs(fbm(warp+5,16.,2));vein=np.maximum(sm(.20,.0,v1),.75*sm(.15,.0,v2));h=np.clip(vein*.95+.30*fbm(p,4.,2)+.08,0,1);x=np.array([0,.28,.55,.82,1.]);Y=np.array([[.13,.03,.03],[.46,.10,.03],[.92,.32,.06],[1.,.70,.22],[1.,.95,.62]]);L=np.stack([np.interp(h,x,Y[:,i]) for i in range(3)],1);t=np.where(core[:,None],np.clip(L/np.maximum(2*c0,.02),0,1),t)
+    # грива и борода: у корня тёмно-рыжие, к кончику жёлтые, со струями вдоль языка
+    H,S,V=hsv(c0);tongue=al==12;jet=np.abs(fbm(p*np.array([1.,.35,1.])+rel[:,5:6]*9,26.,2));x=np.array([0,.30,.60,.85,1.]);Y=np.array([[.72,.10,.02],[1.,.27,.03],[1.,.49,.06],[1.,.74,.18],[1.,.92,.55]]);h=np.clip((np.where(H>300,H-360,H)-8)/27.+.20*(sm(.22,.0,jet)-.45),0,1);F_=np.stack([np.interp(h,x,Y[:,i]) for i in range(3)],1);t=np.where(tongue[:,None],np.clip(F_/np.maximum(2*c0,.02),0,1),t)
+    r=al==MAGMA;b=t*(.86+.30*sm(.42,.72,bulge))[:,None];c1=np.abs(fbm(warp+2,4.2,3));c2=np.abs(fbm(warp+9,8.,2));m1=sm(.34,.54,noise(p+1,3.2));m2=sm(.50,.68,noise(p+8,4.4));q=np.maximum(sm(.050,.010,c1)*m1,sm(.036,.006,c2)*m2);g=np.maximum(np.exp(-c1/.070)*m1,np.exp(-c2/.050)*m2);e=np.maximum(np.exp(-near_/.040)*.95*sm(1.,.60,near),np.exp(-near_/.12)*.40*sm(1.,.6,far));e=np.maximum(e,.62*np.exp(-cKDTree(marks).query(p,workers=2)[0]/.022));hot=np.clip(np.maximum(q,np.maximum(e,.50*g)),0,1)[:,None]
+    b=mix(b*(1-.35*g[:,None]),np.stack([np.full(len(p),1.),.10+.75*np.maximum(q,e*.7)**2,np.zeros(len(p))],1),hot);return np.where((core|r|tongue)[:,None],np.where(r[:,None],b,t)*2*c0,col)
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
     if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen')) else m['C']
+    if n=='titan': m=molten(m)
     return m,f,mk
 def chart(Q,T,N,DENS,co,area,gk,cp):
     """развёртка с заданной плотностью, размер листа какой выйдет"""
@@ -177,6 +192,7 @@ def tile(n,DENS):
     import xatlas
     m,f,mk=thing(n);P=(m['P']*m['sc']).astype(float);N=unit(m['N'].astype(float));C=m['C'];T=m['T'];x=P[T];c=x.mean(1);g=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));g=g*np.where((g*N[T].mean(1)).sum(1)<0,-1,1)[:,None];ray=K.Rays(P,T);vis=shade(ray,c,g,24,3.)
     for q in range(3): vis=np.maximum(vis,shade(ray,x[:,q]*.76+x[:,(q+1)%3]*.12+x[:,(q+2)%3]*.12,g,10,3.,seed=4+q))
+    if n=='titan': vis=np.where((C[T,3]<100).all(1),np.maximum(vis,.03),vis)          # лава видна в каждую щель
     cp=K.comps(K.weld(P),T);cnt=cp.max()+1;area=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)/2;first=[None]*cnt;mid=np.zeros((cnt,3));axis=np.zeros((cnt,3));lo=np.zeros(cnt);ln=np.ones(cnt);half=np.ones((cnt,3));size=np.zeros(cnt);flat=np.zeros((cnt,3));wide=np.ones(cnt);u=1.7 if n in BOSS else .9 if n.startswith('pet_') else 1.2 if n in MOB and MOB[n][0]!='folk' else 1.;o_=np.argsort(cp,kind='stable');b_=np.searchsorted(cp[o_],np.arange(cnt+1))
     for i in range(cnt):
         v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
@@ -192,7 +208,9 @@ def tile(n,DENS):
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct]]
     far=shade(ray,p,nn,20,.30*u*u,seed=1);near=shade(ray,p,nn,14,.035*u,seed=2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
-    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u);ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))
+    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
+    if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
+    ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))
     if gray: y,x=gray;img[max(y-2,0):y+3,max(x-2,0):x+3]=.5
     wd=min(W,int(np.ceil(uv[:,0].max()*W))+2);hg=min(W,int(np.ceil(uv[:,1].max()*W))+2)
     os.makedirs(TILES,exist_ok=True);Image.fromarray((img[:hg,:wd]*255+.5).astype(np.uint8)).save(f'{TILES}/{n}.png');np.savez_compressed(f'{TILES}/{n}.npz',uv=(uv*W).astype(F),ix=ix,vm=vm,mark=hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest());return f"{n} {wd}x{hg} "+' '.join(f'{WORDS[j]}:{int(100*(k==j).mean())}' for j in np.unique(k) if (k==j).mean()>.01)+f' точек на метр {round(DENS)}'+(f' спасено {lost}' if lost else '')

@@ -86,7 +86,8 @@ namespace Ember.Game
         static Mesh Lump(int seed)
         {
             var k = new MeshKit();
-            Color dark = MeshKit.Hex(seed % 3 == 0 ? 0x6B5A5E : seed % 3 == 1 ? 0x574950 : 0x463A42), fire = MeshKit.Hex(0xFF7A22);
+            Color dark = MeshKit.Hex(seed % 3 == 0 ? 0x4A4450 : seed % 3 == 1 ? 0x3C3742 : 0x302B36), fire = MeshKit.Hex(0xFF7A22);
+            fire.a = 0.1f; // светится сама
             const int n = 6;
             float big = 0.2f + MeshKit.Hash(seed * 17 + 5) * 0.2f;
             var ring = new Vector3[n];
@@ -137,18 +138,18 @@ namespace Ember.Game
         {
             fx.Ring(at, sun, 9f, 0.7f);
             fx.Ring(at, hot, 6f, 0.5f);
-            fx.Burst(Gfx.W(at, 0.4f), MeshKit.Hex(0x574950), 22, 6f, 0.3f);
+            fx.Burst(Gfx.W(at, 0.4f), MeshKit.Hex(0x3C3742), 22, 6f, 0.3f);
             fx.Upheave(at, 3f);
         }
 
         /// <summary>Жар из пасти вперёд: угли летят прямо на игрока.</summary>
         public void Fume(V2 at, V2 way)
         {
-            Vector3 dir = new Vector3(way.x, 0, way.y), mouth = Gfx.W(at, Height * 0.8f) + dir * 0.75f;
+            Vector3 dir = new Vector3(way.x, 0, way.y), mouth = Body.Mouth;
             for (int i = 0; i < 26; i++)
             {
-                Vector3 off = new Vector3((Random.value - 0.5f) * 2.2f, (Random.value - 0.35f) * 1.6f, (Random.value - 0.5f) * 1.2f);
-                fx.Bits.Emit(i % 3 == 0 ? Particles.Flame : Particles.Glow, Particles.Pose.Camera, mouth, dir * (3.2f + Random.value * 3.4f) + off, 0.5f + Random.value * 0.5f, i % 3 == 0 ? 0.5f : 0.16f, i % 3 == 0 ? 1f : 0.05f, i % 2 == 0 ? sun : hot, new Color(1f, 0.25f, 0.05f, 0f), i % 3 != 0, -0.6f, 1.6f);
+                Vector3 off = new Vector3((Random.value - 0.5f) * 2.2f, -0.3f - Random.value * 1.4f, (Random.value - 0.5f) * 1.2f); // из пасти вперёд и вниз: морда остаётся видна
+                fx.Bits.Emit(i % 3 == 0 ? Particles.Flame : Particles.Glow, Particles.Pose.Camera, mouth, dir * (3.2f + Random.value * 3.4f) + off, 0.35f + Random.value * 0.4f, i % 3 == 0 ? 0.3f : 0.16f, i % 3 == 0 ? 0.75f : 0.05f, i % 2 == 0 ? sun : hot, new Color(1f, 0.25f, 0.05f, 0f), i % 3 != 0, -0.2f, 1.6f);
             }
         }
 
@@ -165,7 +166,7 @@ namespace Ember.Game
             fx.Ring(at, sun, 9f, 0.7f);
             fx.Ring(at, hot, 6f, 0.5f);
             fx.Ring(at, hot, 3.5f, 0.35f);
-            fx.Burst(Gfx.W(at, 0.4f), MeshKit.Hex(0x574950), 26, 6f, 0.34f);
+            fx.Burst(Gfx.W(at, 0.4f), MeshKit.Hex(0x3C3742), 26, 6f, 0.34f);
             fx.Rise(Gfx.W(at, 0.2f), hot, 60, 1.6f);
             fx.Upheave(at, 3f);
         }
@@ -233,7 +234,7 @@ namespace Ember.Game
             chipIn = Mathf.Lerp(0.2f, 0.06f, near);
             float a = Random.value * Mathf.PI * 2;
             V2 off = new V2(Mathf.Cos(a), Mathf.Sin(a));
-            fx.Chips(Gfx.W(at + off * 0.55f, Height * (0.35f + 0.45f * Random.value)), off * 0.5f, MeshKit.Hex(0x6B5A5E), Crumb.Rock, 1);
+            fx.Chips(Gfx.W(at + off * 0.55f, Height * (0.35f + 0.45f * Random.value)), off * 0.5f, MeshKit.Hex(0x3C3742), Crumb.Rock, 1);
         }
 
         /// <summary>left — сколько секунд силы осталось.</summary>
@@ -252,8 +253,8 @@ namespace Ember.Game
                 birth -= dt;
                 for (int i = 0; i < 7; i++)
                 {
-                    float a = Random.value * Mathf.PI * 2, r = 0.5f + Random.value * 0.9f;
-                    fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, Gfx.W(at, Random.value * 0.6f) + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r), new Vector3(-Mathf.Sin(a) * 1.6f, 3.4f + Random.value * 3.6f, Mathf.Cos(a) * 1.6f), 0.4f + Random.value * 0.3f, 0.9f + Random.value * 0.7f, 0.2f, i % 2 == 0 ? new Color(1f, 0.72f, 0.3f, 0.9f) : new Color(1f, 0.5f, 0.1f, 0.95f), new Color(1f, 0.25f, 0.05f, 0f), i % 2 == 0, 0, 0.8f, Random.value - 0.5f, 0); // половина языков плотная: на фоне неба прибавленный свет белый
+                    float a = Random.value * Mathf.PI * 2, r = 0.5f + Random.value * 0.9f, tall = Mathf.Sin(a) < 0.15f ? 0.4f : 1.15f; // перед ним огонь низкий, иначе закроет лицо, а за спиной встаёт стеной
+                    fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, Gfx.W(at, Random.value * 0.6f) + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r), new Vector3(-Mathf.Sin(a) * 1.6f, (3.4f + Random.value * 3.6f) * tall, Mathf.Cos(a) * 1.6f), 0.4f + Random.value * 0.3f, 0.9f + Random.value * 0.7f, 0.2f, i % 2 == 0 ? new Color(1f, 0.72f, 0.3f, 0.9f) : new Color(1f, 0.5f, 0.1f, 0.95f), new Color(1f, 0.25f, 0.05f, 0f), i % 2 == 0, 0, 0.8f, Random.value - 0.5f, 0); // половина языков плотная: на фоне неба прибавленный свет белый
                 }
             }
             if (!on) return;
@@ -263,7 +264,9 @@ namespace Ember.Game
             {
                 emberIn += 0.022f;
                 float high = Random.value;
-                fx.Bits.Emit(high > 0.5f ? Particles.Flame : Particles.Glow, Particles.Pose.Camera, Gfx.W(at, Height * (high > 0.5f ? 0.9f : 0.25f + high)) + new Vector3((Random.value - 0.5f) * (high > 0.5f ? 0.8f : 2f), 0, (Random.value - 0.5f) * 0.8f), new Vector3((Random.value - 0.5f) * 0.6f, 1f + Random.value * 1.5f, 0.2f), 0.4f + Random.value * 0.45f, high > 0.5f ? 0.42f : 0.13f, 0.04f, high > 0.5f ? new Color(1f, 0.62f, 0.14f, 0.95f) : new Color(1f, 0.7f, 0.25f, 0.9f), new Color(1f, 0.25f, 0.05f, 0f), high <= 0.5f, 0, 0.5f, 0, 0, 0.6f);
+                bool mane = high > 0.5f; // языки пламени растут из гривы и клонятся за головой, лицо остаётся открытым
+                Vector3 from = mane ? Body.HeadAt + Body.Go.transform.rotation * new Vector3((Random.value - 0.5f) * 0.9f, 0.45f + Random.value * 0.25f, -0.2f - Random.value * 0.35f) : Gfx.W(at, Height * (0.25f + high)) + new Vector3((Random.value - 0.5f) * 2f, 0, (Random.value - 0.5f) * 0.8f);
+                fx.Bits.Emit(mane ? Particles.Flame : Particles.Glow, Particles.Pose.Camera, from, new Vector3((Random.value - 0.5f) * 0.6f, 1f + Random.value * 1.5f, 0.2f), 0.4f + Random.value * 0.45f, mane ? 0.55f : 0.13f, 0.04f, mane ? new Color(1f, 0.62f, 0.14f, 0.95f) : new Color(1f, 0.7f, 0.25f, 0.9f), new Color(1f, 0.25f, 0.05f, 0f), !mane, 0, 0.5f, 0, 0, 0.6f);
             }
         }
     }

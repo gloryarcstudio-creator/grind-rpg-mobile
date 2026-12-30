@@ -96,7 +96,14 @@ Shader "Ember/Lit"
             half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
             half3 raw = IN.color.rgb;
             half drawn = IN.uv_Skin.x > 0.0005 && IN.uv_Skin.x < 2 ? 1 : 0; // у точки есть рисунок
-            if (drawn > 0) raw *= (IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb) * 2;
+            half3 magma = 0;
+            if (drawn > 0)
+            {
+                half3 ink = IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb;
+                raw *= ink * 2;
+                // 249: камень с лавой внутри. Рыжее на рисунке светится само и медленно дышит
+                if (made == 249) magma = lerp(half3(1, 0.2, 0.02), half3(1, 0.7, 0.22), saturate(ink.g * 1.5 - 0.35)) * (saturate((ink.r - ink.b) * 1.5 - 0.35) * (1.05 + 0.3 * sin(_Time.y * 1.9 + IN.worldPos.y * 2.6 + IN.worldPos.x * 1.7)));
+            }
             #ifndef UNITY_PASS_SHADOWCASTER
             if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin);
             #endif
@@ -117,7 +124,7 @@ Shader "Ember/Lit"
             if (_Hole > 0.5) c = lerp(c, c * 1.3 + half3(0.085, 0.1, 0.09), 1 - veil); // внутри кроны светлее: видны листья, а не тёмная изнанка
             if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = EmberEdge(c, n, view); }
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
-            o.Emission = c * (1.25 * glow) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
+            o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
             o.Alpha = 1;
         }

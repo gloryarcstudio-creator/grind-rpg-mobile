@@ -42,7 +42,7 @@ Shader "Ember/Bloom"
             w /= w.x + w.y + w.z;
             half3 grain = tex2D(_Shade, IN.worldPos.zy * 0.8).rgb * w.x + tex2D(_Shade, IN.worldPos.xz * 0.8).rgb * w.y + tex2D(_Shade, IN.worldPos.xy * 0.8).rgb * w.z;
             half vein = 1 - smoothstep(0, 0.22, grain.r), rough = (grain.b - 0.44) * 1.05 + (grain.g - 0.5) * 0.14 - vein * 0.07;
-            half3 lit = c * _Tint.rgb * (1 + rough * saturate(warm * 6 - 0.2)) + vein * 0.16 * saturate(-warm * 3 - 0.2) * saturate(1.3 - c.g);
+            half3 lit = c * _Tint.rgb * (1 + rough * (saturate(warm * 8 + 1.1) * saturate(1.55 - c.g * 1.1))) + vein * 0.16 * saturate(-warm * 3 - 0.2) * saturate(1.3 - c.g);
             c = lerp(lit, c, ember);
             half hot = 0;
             if (IN.color.a > 0.5)
