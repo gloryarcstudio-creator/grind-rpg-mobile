@@ -63,6 +63,7 @@ FACES=dict(
     veresk=(0xFAC8A0,dict(fem=1,hair=0xB07A2E,iris=0x8A5AD8,smile=1.0,arch=1.5,tilt=-4,brow=.52,browy=.003,eyes=1.24,rad=32.,lid=24.,slant=.6,fat=1.0,jaw=.94,chin=.88,neck=.84,wide=1.03,long=-.45,nose=.70,tip=.003,mouth=.80,lips=1.0,blush=1.25,lip=0xE0686A)),
     yara=(0xA9673E,dict(fem=1,hair=0x1A1014,iris=0xE0A030,smile=.4,tilt=5,arch=.8,brow=.85,eyes=1.14,lid=20.5,slant=3.2,wing=1.5,jaw=.95,chin=.92,wide=1.05,bone=.004,fat=.50,nose=.84,bridge=1.10,mouth=.98,lips=1.2,long=-.25,neck=.86,blush=.5,paint=[([(.034,1.668),(.052,1.664),(.070,1.670)],.0032,0xF6EAD0),([(.036,1.655),(.052,1.651),(.067,1.656)],.0032,0x2FC4B8)])),
     zola=(0xE6AE8C,dict(fem=1,hair=0x4A3A44,iris=0xF07A22,wing=1.6,smirk=.9,smile=.3,tilt=10,arch=1.5,brow=.70,eyes=1.12,lid=20.5,slant=3.8,jaw=.90,chin=.82,wide=1.04,bone=.007,cheek=1.08,fat=.35,nose=.80,bridge=.84,tip=.001,mouth=.92,lips=1.05,lip=0xA82E30,long=.05,neck=.84,blush=.45,lash=6.4,sock=.34)),
+    mourner=(0xD6F4EC,dict(fem=1,hair=0x5FA6B0,iris=0x46E6D6,lid=15.,low=21.,smile=-.9,tilt=-12,arch=1.3,brow=.55,browy=.003,eyes=1.24,slant=-2.4,jaw=.88,chin=.80,cheek=1.05,fat=.20,long=.10,neck=.82,nose=.72,tip=.001,mouth=.78,lips=.95,lip=0x4E8E9C,blush=0.,sock=1.1,lashc=0x1E4A58,wing=.6,paint=[([(.0405,1.6700),(.0450,1.6560),(.0455,1.6410),(.0425,1.6250),(.0370,1.6120)],.0034,0x7CFFF0)])),
     mara=(0xEFD0C8,dict(fem=1,hair=0x6A5A8E,iris=0x3AD0B8,lid=13.,low=20.,smile=-.2,tilt=-5,arch=.7,brow=.50,browy=.002,eyes=1.18,slant=-1.,jaw=.88,chin=.78,fat=.65,long=-.35,neck=.82,nose=.68,tip=.001,mouth=.72,lips=.95,lip=0x8E5A86,blush=.25,sock=.42,wing=.8,paint=[([(.0445,1.6640),(.0460,1.6600),(.0445,1.6560)],.0036,0x3AD0B8),([(.0445,1.6500),(.0452,1.6475),(.0445,1.6450)],.0024,0x3AD0B8)])))
 def mane(r,y0,cols,w,em=None,even=0.,off=0.):
     """прямые волосы по спине: верх держит голова, низ качается на костях хвоста. even — насколько ровно подстрижены концы"""
@@ -154,7 +155,17 @@ def mara(r,c=(0x5E5088,0xBCAEDC,0xDCD2F4),tip=0x8CFFE0):
         for i,(az,x,z,y,w) in enumerate(((94,.120,.010,1.330,.0290),(112,.120,-.030,1.290,.0320))): o.append(lock(r,[on(s*az*.7,76,.012),on(s*az,28,.026),V(s*x,1.660,z),V(s*(x+.006),1.52,z+.006),V(s*x*.98,1.42,z+.020),V(s*x*.92,y,z+.026)],w,[a,m,b,b,d,tip],n=11,t=.50,shape=(.4,.9,1.,1.05,1.05,1.05,1.,.90,.66,.34,.03),seed=20+i+3*(s>0)))
     o+=mane(r,1.13,[a,m,b,b,d,tip],.041,even=.45,off=.048)
     return o,[]
-TRIS=dict(iskra=3800,lisa=3600,veresk=4200,yara=4600,zola=4000,mara=3800)      # сколько треугольников держат волосы
+def mourner(r,c=(0x2C7484,0x86CCD2,0xE4FFFA),tip=0x9CFFF6):
+    """плакальщица: прямой пробор, длинные волосы текут вдоль лица и по плечам, как в воде, концы светятся"""
+    a,b,d=c;m=0x5AA4AE;o=[cap_(r,m,64,1.60)]
+    for s in(-1,1):
+        for i,(e0,az,el,w) in enumerate(((80,30,46,.0215),(74,46,34,.0230),(66,62,22,.0240))): o.append(lock(r,[on(s*3,e0,.008),on(s*az*.55,el+28,.022),on(s*az,el+6,.026),on(s*(az+12),el-16,.022),V(s*(.098+.004*i),1.668-.012*i,.066-.022*i),V(s*(.104+.006*i),1.615-.010*i,.070-.020*i)],w,[a,m,b,d],n=9,t=.55,shape=(.35,.9,1.05,1.05,1.,.85,.60,.05),seed=i+3*(s>0)))
+        for i,(az,x,z,y,w) in enumerate(((56,.098,.086,1.250,.0230),(72,.112,.060,1.150,.0265),(92,.124,.018,1.200,.0290),(112,.124,-.030,1.120,.0300))):
+            q=[on(s*az*.45,76,.010),on(s*az,40,.026),V(s*x,1.700,z)]+[V(s*(x+.012*np.sin(u*6.+i*1.7)+.016*u),1.690-(1.690-y)*u,z+.020*np.cos(u*5.+i)+.050*u) for u in(.22,.45,.70,.88,1.)];o.append(lock(r,q,w,[a,m,b,b,d,tip],n=14,t=.52,shape=(.4,.9,1.,1.05,1.05,1.,1.,.92,.80,.55,.28,.03),bone=[('Head',0),('Head',.34),('Chest',.72),('Chest',1.)],em=.86,seed=20+i+4*(s>0)))
+    for i,(x,y,w) in enumerate(((-.105,.94,.036),(-.066,.86,.042),(-.022,.80,.044),(.022,.84,.044),(.066,.78,.042),(.105,.92,.036))):
+        az=180-x*560;o.append(lock(r,[on(az,78,.012),on(az,32,.022),V(x*1.06,1.665,-.112+abs(x)*.25)]+[V(x*(1.08+.18*u)+.022*np.sin(u*5.5+i*1.3),1.60-(1.60-y)*u,-.155+abs(x)*.25*(1-u)-.135*u**.8+.016*np.cos(u*6+i)) for u in(.10,.30,.55,.78,1.)],w,[a,m,b,b,d,tip],n=13,t=.42,shape=(.4,.9,1.,1.,1.02,1.02,1.,.92,.78,.52,.26,.03),bone=[('Head',0),('Head',.30),('Tail1',.52),('Tail2',.80),('Tail3',1.02)],em=.88,seed=40+i))
+    return o,[]
+TRIS=dict(iskra=3800,lisa=3600,veresk=4200,yara=4600,zola=4000,mara=3800,mourner=5200)      # сколько треугольников держат волосы
 def hair(r,parts,tris):
     """пряди слепить в одну фигуру, остальное (шапка волос, бусины) оставить как есть"""
     L=[x for x in parts if isinstance(x,Tress)];return [x for x in parts if not isinstance(x,Tress)]+([comb(r,L,tris)] if L else [])

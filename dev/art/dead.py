@@ -2,6 +2,7 @@
 и героиня Мара с косой. dead.py [имена] собирает только нужных."""
 import tailor as TL,os,sys,garb,brawn,gaunt,coifs,hats,backs
 import crowns,weapons,capes
+import ruffians as RF,revenants as RV
 from concurrent.futures import ProcessPoolExecutor
 from cult import *
 from fiend import *
@@ -15,75 +16,28 @@ from dress import tatters
 def headc(r,k=1.): return r.pos[r.i('Head')]+V(0,.100*k,.006)
 # ---------- рядовые ----------
 def skeleton(H,Sr):
-    """скелет: ржавый клинок, щербатый круглый щит, наплечник, обрывки туники"""
-    H=jaw(H,headc(H),1.06,-.045,.012,False);o=bones(H)+skull(H,headc(H),1.06)+hats.ruin(H,headc(H),1.06)
-    o+=[tatters(H,0x6A322E,0x43251F,0x2E1A1C,r0=.150,r1=.238,fade=0x6E4636),belt(H,1.02,.158,0x3A2A22,0xB08A4A,dz=.84),pad(H,'.R',-1,RUST1,RUST2,1.02,0xB08A4A,2),strapx(H,0x4A3426,0xB08A4A,-1)]
-    g,z,x,b=hand('.R');q=lambda a,s=0:g+z*a+x*s
-    o+=[FG.along(rod(H,[q(.052,-.125),q(.060,-.110),q(.070,-.05),q(.070,.05),q(.060,.110),q(.052,.125)],[.010,.021,.019,.019,.021,.010],OLD2,b,8,crease=60),q(.06,0)-V(0,.02,0),q(.06,0)+V(0,.02,0),[0x34323A,OLD2,0x7A7884]),blade(H,q(.075),z,x,.66,.056,.015,0x8A7264,0xC9B8A2,b,tip=.28)]+[rod(H,[q(-.118+.027*i),q(-.111+.027*i),q(-.098+.027*i),q(-.091+.027*i)],[.0145,.0190,.0190,.0145],(0x3A2A22,0x5E463A)[i%2],b,7,crease=60) for i in range(6)]+[rod(H,[q(-.150),q(-.142),q(-.126),q(-.116)],[.006,.022,.024,.012],OLD2,b,8,crease=80)]
-    o+=[rock(H,q(.075+.62*u,.052*s),(.022,.017,.0155),0x5E4440,b,90+i,j=.12,sub=1) for i,(u,s) in enumerate(((.30,1),(.62,-1)))]
-    o.append(shield(H,(0x7A5A40,0x6A4A34,0x8A6A48,0x5E4230),OLD2,OLD,.25))
-    return H,M.join(flatl(o)),1.92,{}
+    """скелет: ржавый шлем со стрелой, щербатые меч и щит, наплечник, обрывки туники. Вещи и черепа отливает revenants.py"""
+    H=jaw(H,headc(H),1.06,-.045,.012,False);o=bones(H)+[tatters(H,0x6A322E,0x43251F,0x2E1A1C,r0=.150,r1=.238,fade=0x6E4636)];RV.skeleton(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,{}
 def bonearcher(H,Sr):
-    """костяной лучник: рваный капюшон, плащ, костяной лук"""
-    H=jaw(H,headc(H),1.02,-.045,.012,False);o=bones(H)+skull(H,headc(H),1.02);cl=0x92303E;cl2=0x5C1E30;tr=0xE0B060;h=headc(H)
-    o.append(sculpt(H,[ell(h+V(0,.030,-.030),(.158,.180,.172),cl,'Head',k=.03),cone(h+V(0,.150,-.090),h+V(0,.175,-.255),.090,.020,cl2,'Head',k=.05),ell(h+V(0,-.155,-.020),(.150,.060,.150),cl2,'Head',k=.03),ell(h+V(0,-.005,.120),(.104,.140,.170),0x180C14,'Head',k=.02,sub=True),ell(h+V(0,-.02,-.01),(.128,.140,.140),0x180C14,'Head',k=.01,sub=True)],.020,760,noise=.003,nf=16))
-    o.append(rod(H,[h+V(np.sin(q)*.108,.0+np.cos(q)*.146,.100+.030*np.cos(q*2)*0+.016*abs(np.sin(q))) for q in np.linspace(-2.5,2.5,15)],[.013]*15,tr,'Head',4))
-    import hoods;o.append(hoods.stag(H,h,1.))
-    o+=[cape(H,cl,cl2,0x241018,top=1.46,bot=.66,w0=.16,w1=.26,jag=.26,wrap=.12,z1=-.22,rows=6,seed=33),tatters(H,cl,cl2,0x241018,r0=.150,r1=.238,seed=34,fade=0x74333A),belt(H,1.02,.158,0x3A2A22,0xB08A4A,dz=.84),strapx(H,0x4A3426,0xB08A4A),quiver(H,at=(.03,1.26,-.22),col=0x4A3426,feather=0xF0DCC0),bow(H,BN2,GL2)]
-    return H,M.join(flatl(o)),1.92,springs(True)
+    """костяной лучник: рваный капюшон с оленьим черепом, плащ, костяной лук"""
+    H=jaw(H,headc(H),1.02,-.045,.012,False);cl=0x92303E;cl2=0x5C1E30;o=bones(H)+[tatters(H,cl,cl2,0x241018,r0=.150,r1=.238,seed=34,fade=0x74333A),RF.cord(H,'.L')];RV.bonearcher(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,springs(True)
 def bonemage(H,Sr):
-    """костяной чародей: длинная ряса, ворот из костей, посох с черепом в зелёном огне"""
-    H=jaw(H,headc(H),1.06,-.045,.012,False);o=trunk(H)+skull(H,headc(H),1.06,PALE);cl=0x1F6A58;cl2=0x133F3A;tr=0xD2AE5A
-    for sd,s in SDS: o+=arm(H,sd,s);o.append(rod(H,[V(s*.225,1.452,.004),V(s*.33,1.440,.008),V(s*.44,1.425,.016),V(s*.50,1.415,.022)],[.062,.066,.086,.104],[cl,cl,tr],'LowerArm'+sd if False else 'UpperArm'+sd,9,crease=40))
+    """костяной чародей: длинная ряса, венец и ворот из рёбер, посох с черепом в зелёном огне"""
+    H=jaw(H,headc(H),1.06,-.045,.012,False);cl=0x1F6A58;cl2=0x133F3A;tr=0xD2AE5A;o=trunk(H)
+    for sd,s in SDS: o+=arm(H,sd,s)
     o+=[robe(H,cl,tr,(tr,0x8FE0B0),top=1.14,bot=.08,r0=.138,r1=.305,seed=35,dz=.86,inner=0x0E2422,front=.05,k=8,teeth=20),tatters(H,cl2,tr,0x0E2422,top=1.07,bot=.60,r0=.164,r1=.270,seed=36,jag=.16,dz=.86,edge=.016,fade=0x1E5A4E)]
-    o.append(cape(H,cl2,tr,0x0C1C1C,top=1.48,bot=.40,w0=.17,w1=.32,jag=.24,seed=37,wrap=.13));h=headc(H)
-    for i,a in enumerate(np.linspace(-2.5,2.5,9)): b=V(np.sin(a)*.135,1.470,np.cos(a)*.110-.012);d=V(np.sin(a)*.6,1,np.cos(a)*.4);o.append(rod(H,[b-V(0,.03,0),b+d*.05,b+d*(.16 if abs(a)>1 else .07)],[.022,.018,.002],[BN2,BN],'Chest',4,crease=24))
-    o+=hats.ribs(H,h,1.06)
-    g,z,x,bn=hand('.R');y=V(0,1,0);q=lambda a,s=0,t=0:g+z*a+x*s+y*t
-    o+=[rod(H,[q(-.74),q(-.70),q(-.2,.008),q(.3,-.008),q(.60)],[.010,.022,.019,.021,.024],0x4A3A34,bn,6)]+[rod(H,[q(a-.02),q(a),q(a+.02)],[.022,.029,.022],BN2,bn,6) for a in(-.16,.14,.50)]
-    c=q(.72);o.append(sculpt(H,[ell(c,(.066,.070,.078),BN,bn,k=.02),ell(c-z*.055+x*.0,(.044,.050,.040),BN2,bn,k=.02)]+[ell(c+x*.055*0+y*(-.055)+z*.012+x*s*.028,(.021,.030,.021),PIT,bn,k=.004,sub=True) for s in(-1,1)],.0145,240))
-    o+=[flame(H,c+z*.03+x*a,z+x*a*3,l,.050,bn,(GL2,GL,PALE),y,.12*a*8) for a,l in((-.030,.24),(.0,.34),(.032,.22))]
-    for s in(-1,1): o.append(rod(H,[c-z*.02+x*s*.05,c+x*s*.13+z*.02,c+x*s*.16+z*.13,c+x*s*.10+z*.22],[.020,.018,.012,.002],[BN2,BN],bn,5,crease=24))
-    return H,M.join(flatl(o)),1.98,springs(True)
+    RV.bonemage(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.98,springs(True)
 def graveguard(H,Sr):
     """страж склепа: рослый костяк в позеленевших латах, глухой шлем с гребнем, щит-надгробие, булава"""
-    r=hum(H,1.12,1.,1.02,1.02,1.14,1.08,1,.02);p=lambda n:r.pos[r.i(n)];A=0xA05A38;A2=0x6E3426;TR=0xE2B65C;o=trunk(r,1.14)
+    r=hum(H,1.12,1.,1.02,1.02,1.14,1.08,1,.02);p=lambda n:r.pos[r.i(n)];TR=0xE2B65C;o=trunk(r,1.14)
     for sd,s in SDS: o+=arm(r,sd,s,1.12)+leg(r,sd,s,1.14)
-    h=headc(r,1.12);r=jaw(r,h,1.14,-.045,.012,False);o+=skull(r,h,1.14)
-    n=14;an=np.arange(n)*2*np.pi/n;rg=lambda y,q_,z=0:h+np.c_[np.cos(an)*q_,np.full(n,y),np.sin(an)*q_*1.12+z]
-    o+=[loft(r,[rg(.060,.158),rg(.075,.172),rg(.100,.172),rg(.112,.158),rg(.165,.134),rg(.205,.070),rg(.218,.010)],[A2,TR,A2,A,A,A],'Head',cap=False,crease=26)]+[rod(r,[h+V(s*.146,.07,.06),h+V(s*.150,-.03,.066),h+V(s*.120,-.12,.09)],[.034,.036,.012],A,'Head',4,crease=20) for s in(-1,1)]+[rod(r,[h+V(0,.085,.176),h+V(0,.015,.192),h+V(0,-.045,.182)],[.024,.018,.004],TR,'Head',4,crease=20)]
-    for i in range(6): u=i/5;q=h+V(0,.205-.075*u*u,.10-.24*u);o.append(rod(r,[q-V(0,.03,0),q+V(0,.075,-.02),q+V(0,.130-.03*u,-.06)],[.026,.022,.004],[0x1F7A6C,0x4FC4A4],'Head',4,crease=16))
-    # кираса открыта снизу, видно рёбра; наплечники внахлёст
-    c,t=p('Chest'),p('Torso');o.append(sculpt(r,[ell(c+V(0,.045,.010),(.205,.120,.165),A,'Chest',k=.03),ell(c+V(0,-.150,.010),(.30,.120,.26),A2,'Chest',k=.02,sub=True),ell(c+V(0,.150,.03),(.095,.060,.100),A2,'Chest',k=.02,sub=True)],.020,520))
-    o.append(rod(r,[c+V(0,.050,.170),c+V(0,.052,.196)],[.050,.036],TR,'Chest',8,crease=20));o.append(glow(rock(r,c+V(0,.052,.200),(.020,.024,.012),GL,'Chest',4,j=.04)))
-    for sd,s in SDS:
-        a=p('UpperArm'+sd)
-        for i,(x,y,q_) in enumerate(((.0,.075,.150),(.062,.030,.134),(.118,-.022,.112))): o.append(sculpt(r,[ell(a+V(s*x,y,.0),(q_,q_*.62,q_*1.08),(A,A2,A)[i],'Shoulder'+sd if i<2 else 'UpperArm'+sd,EU(0,0,-s*(16+9*i)),k=.01),ell(a+V(s*x,y-q_*.62,.0),(q_*1.4,q_*.42,q_*1.5),TR,'Shoulder'+sd,EU(0,0,-s*(16+9*i)),k=.014,sub=True)],.020,170))
-        e,w=p('LowerArm'+sd),p('Wrist'+sd);d=w-e;o.append(rod(r,[e+d*.16,e+d*.24,e+d*.78,e+d*.90],[.062,.074,.060,.070],[TR,A,TR],'LowerArm'+sd,8,crease=22));l,f=p('LowerLeg'+sd),p('Foot'+sd);d=f-l;o.append(rod(r,[l-d*.04,l+d*.06,l+d*.62,l+d*.72],[.066,.080,.064,.070],[TR,A,TR],'LowerLeg'+sd,8,crease=22))
-    fs=[tatters(H,0x3E2A48,TR,0x1A141E,top=1.03,bot=.55,r0=.166,r1=.266,seed=38,jag=.12,edge=.018,fade=0x54385A),belt(H,1.03,.176,0x2A201C,TR,dz=.86,h=.042)];o+=fit(H,r,flatl(fs))
-    # щит-надгробие на левой руке: тёсаный камень с выбитым огоньком
-    w=p('LowerArm.L')*.45+p('Wrist.L')*.55;X=V(1,0,0);N=V(0,.94,-.34);Y=np.cross(N,X);cc=w+N*.075;pt=lambda x,y,z_:cc+X*x+Y*y+N*z_
-    out=np.array([(-.20,-.34),(-.07,-.35),(.07,-.35),(.20,-.34),(.215,-.20),(.220,-.05),(.222,.10),(.205,.19),(.160,.265),(.09,.320),(.0,.342),(-.09,.320),(-.160,.265),(-.205,.19),(-.222,.10),(-.220,-.05),(-.215,-.20)])*1.
-    for z0,z1,k,cl in((-.034,.030,1.,0x767A80),(.026,.050,.84,0x9A9E9E)): sl=loft(r,[np.array([pt(x*k*e,y*k*e,z) for x,y in out]) for z,e in((z0,.95),(z0+.010,1.),(z1-.012,1.),(z1-.004,.975),(z1,.93))],0xFFFFFF,'LowerArm.L',crease=40);h_=((sl.v-cc)@Y+.35)/.70;o.append(FG.grade(sl,h_,[FG.tint(cl,.62),FG.tint(cl,.9),cl,FG.tint(cl,1.16)]))
-    for q0,q1 in(((.17,-.33),(.10,-.24)),((.10,-.24),(.145,-.17)),((-.215,.02),(-.13,.06)),((-.13,.06),(-.10,.13))): o.append(rod(r,[pt(*q0,.0505),pt(*q1,.0505)],[.006,.004],0x3A3E46,'LowerArm.L',4))
-    fl=[(-.005,-.17),(.070,-.13),(.092,-.05),(.064,.035),(.030,.085),(.026,.185),(-.030,.115),(-.058,.045),(-.050,-.005),(-.088,-.055),(-.070,-.13)]
-    for k,z_,cl in((1.,.050,0x565C70),(.52,.054,0xB9BCC6)): o.append(loft(r,[np.array([pt(x*k,(y+.17)*k-.17*k-.045*(k<1),z_-.010) for x,y in fl]),np.array([pt(x*k,(y+.17)*k-.17*k-.045*(k<1),z_) for x,y in fl])],[cl,cl],'LowerArm.L',crease=12))
-    # булава
-    g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.12;P,z,x,bn=FG.frame(r,'.R',hand,g);o+=FG.mace(r,P,bn,.43,.64,-.20,metal=OLD,trim=TR)
-    return r,M.join(flatl(o)),2.2,{}
+    h=headc(r,1.12);r=jaw(r,h,1.14,-.045,.012,False);o+=fit(H,r,[tatters(H,0x3E2A48,TR,0x1A141E,top=1.03,bot=.55,r0=.166,r1=.266,seed=38,jag=.12,edge=.018,fade=0x54385A)])
+    g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.12;_,z,x,bn=hand('.R');RV.graveguard(r,h,g,z,x,bn);return r,(M.join(flatl(o)),RV.pour()),2.2,{}
 def ghost(H,Sr):
-    """плакальщица: светлый силуэт в рваном саване, длинные волосы, пустое лицо со слезами"""
-    o=[];W=0xDDF5EE;W2=0xA8D8D2;W3=0x6FB4BC;DK=0x24424E;h=headc(H)
-    o.append(gaunt.ghost(H))
-    # лицо и волосы
-    H=jaw(H,h,1.,-.052,.030);e=lambda x,y,z:h+V(x,y,z);ps=[ell(h,(.100,.128,.112),W,'Head',k=.03),ell(e(0,-.072,.034),(.070,.064,.070),W,'Head',k=.03),cone(e(0,.020,.106),e(0,-.026,.122),.010,.012,W,'Head',k=.012)]+[cone(e(s*.070,.036,.092),e(s*.024,.054,.112),.009,.008,W,'Head',k=.012) for s in(-1,1)]+[ell(e(s*.042,.010,.110),(.030,.027,.028),DK,'Head',EU(0,0,-s*18),k=.006,sub=True) for s in(-1,1)]+[ell(e(s*.060,-.048,.092),(.020,.030,.020),W2,'Head',k=.010,sub=True) for s in(-1,1)]
-    fc=sculpt(H,ps,.0135,680);o+=[gape(H,fc,(h[1]-.058,h[2]+.034),-.10,lip=0x4A8A94,skin=0x1E4450,tongue=None,line=.004,arch=.55,ends=52),eyes_at(H,e(.042,.010,.088),.022,0x9CFFF6,out=12,lid=W2,frown=-16,open_=30,under=30,glow=1.,pupil=(6,6))]
-    # слёзы бегут по щекам: полоски лежат на коже
-    for s in(-1,1):
-        pt=[on(fc,s*x,h[1]+y,.0035) for x,y in((.042,-.018),(.046,-.036),(.047,-.052),(.045,-.070))];q=rod(H,pt,[.0045,.0065,.0075,.001],0x9CFFF6,'Head',4);q.em[:]=1;o.append(shift(H,q,soft(h[1]-.056,h[1]-.062,q.v[:,1])))
-    hs=[ell(h+V(0,.045,-.022),(.124,.118,.128),W3,'Head',k=.03),ell(h+V(0,-.060,-.070),(.108,.140,.072),W3,'Head',k=.04)]+[cone(h+V(s*.098,.060,.040),h+V(s*.124,-.200,.040),.040,.026,W3,'Head',k=.03) for s in(-1,1)]+[ell(h+V(0,-.02,.120),(.070,.095,.060),W3,'Head',k=.02,sub=True)];o.append(sculpt(H,hs,.018,560,noise=.004,nf=22))
-    for i,x in enumerate(np.linspace(-.105,.105,7)): z_=-.02*(i%2);m=rod(H,[V(x,1.68,-.080),V(x*1.15,1.50,-.150+z_),V(x*1.35,1.30,-.195+z_),V(x*1.55,1.10,-.215+z_),V(x*1.75+.02*(i%3-1),.92-.07*(i%2),-.235)],[.034,.040,.036,.026,.002],W3,'Tail1' if i%2 else 'Tail2',6,crease=80);o.append(gaunt.grade(m,(1.68-m.v[:,1])/.76+.10*(i%2),(0x5A9EAA,W3,W2,W)))
-    m=M.join(flatl(o));m.em[:]=np.maximum(m.em,.24+.30*np.clip((1.0-m.v[:,1])/1.0,0,1) if len(m.em)==len(m.v) else m.em);return H,m,1.95,springs(True,True,.17)
+    """плакальщица: светлый силуэт в рваном саване, печальное лицо со слезами, длинные волосы текут, как в воде, венок из терний"""
+    b=gaunt.ghost(H);hd=coifs.head(H,'mourner');k=np.abs(hd.fc-hexc(0x46E6D6)).max(1)<.22;hd.em=np.where(k if hd.em.ndim==1 else k[:,None],.95,hd.em);RV.ghost(H,headc(H));m=M.join(flatl([b,hd]))
+    for q in(m,*(cast:=RV.pour())): q.em=np.maximum(q.em,.24)
+    return H,(m,cast),1.95,springs(True,True,.17)
 def butcher(H,Sr):
     """мясник: необъятный мертвец в кожаной маске, тесак и крюк на цепи"""
     r=hum(H,1.30,.80,1.06,1.10,1.50,1.42,1,.10);p=lambda n:r.pos[r.i(n)];sk=0x9FB08A;sd2=0x7E9270;sk3=0xB9C6A2;pt=0x3E3A44;o=[];c,t,h0=p('Chest'),p('Torso'),p('Body')
@@ -175,7 +129,10 @@ def one(n):
     H,Sr=load('.L' if n=='bonearcher' else None)
     if n=='mara': m,s=mara(H,Sr);return n,save_hero(n,H,m,2.0,s)
     r,m,h,sp=globals()[n](H,Sr)
-    if r is H or getattr(r,'base',None) is H: m=headscale(r,m,1.10);r.rs=1.
+    if r is H or getattr(r,'base',None) is H:
+        q=m if isinstance(m,tuple) else (m,[]);a=headscale(r,q[0],1.10);P=r.pos.copy()
+        for x in q[1]: headscale(r,x,1.10);r.pos[:]=P                # кости головы растут один раз
+        m=(a,q[1]) if q[1] else a;r.rs=1.
     return hsave(n,r,m,h,.6,sp)
 MEN=('skeleton','bonearcher','bonemage','graveguard','butcher','necro','mara')
 if __name__=='__main__':

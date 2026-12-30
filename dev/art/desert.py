@@ -235,11 +235,6 @@ def tent1():
     d=np.array([V(-.36,.0,-1.17),V(.36,.0,-1.17),V(.05,.95,-1.19),V(-.05,.95,-1.19)]);ms.append(M(np.vstack([d,d]),[[0,1,2],[0,2,3],[4,6,5],[4,7,6]],np.tile(hexc(0x2A1A1C),(4,1)),wrow(RG,8,B),None,5))
     for sg in(-1,1): ms.append(M(np.array([V(sg*.05,1.0,-1.20),V(sg*.62,0,-1.12),V(sg*.34,0,-1.32)]),[[0,1,2],[0,2,1]],np.tile(hexc(0xE4D3AE),(2,1)),wrow(RG,3,B),None,5))
     s.mesh(ms,.6,dist=.8);return s.save('tent1')
-def sanddecor():
-    o=[]
-    s=St();c=0xC26A3C      # кувшины
-    n=14;q=np.arange(n)*2*np.pi/n;pot=lambda c0,k,cl:loft(RG,[np.c_[np.cos(q)*r_*k,np.full(n,y*k),np.sin(q)*r_*k]+V(*c0) for y,r_ in((0,.10),(.05,.15),(.20,.215),(.33,.18),(.41,.09),(.47,.085),(.50,.12),(.49,.07),(.40,.06))],[cl,cl,0x2E8C8A,cl,cl,GOLD,cl,0x3A1E14],B,crease=30);s.mesh([pot((0,0,0),1.15,c),pot((.36,0,.16),.8,0xD98A4E),rock(RG,V(-.30,.05,.2),(.10,.05,.08),c,B,3)],.6);o.append(s.save('pots'))
-    return o
 def sandshots():
     o=[];A=V(0,0,1);s=St();ms=[rod(RG,[-A*.30,A*.02,A*.46],[.012,.052,.001],[0x6FA84A,0xFFF1CC],B,5,crease=15)]
     for a in(0,2.09,4.19): d=V(np.cos(a),np.sin(a),0);ms.append(rod(RG,[-A*.18+d*.03,-A*.02+d*.12,A*.02+d*.17],[.024,.016,.001],[0x6FA84A,0xFFF1CC],B,4))
@@ -250,7 +245,7 @@ def sandshots():
 def hero(n): H,Sr=load();H=held(H,('.R','.L')) if n=='vikhr' else H;m,s=globals()[n](H,Sr);return n,save_hero(n,H,m,1.95,s)
 def man(n): H,Sr=load();r,m,h,sp=globals()[n](H,Sr);return hsave(n,r,m,h,.6,sp)
 if __name__=='__main__':
-    os.makedirs(f'{OUT}/env',exist_ok=True);J=[(f,()) for f in(camel,tent1,sanddecor,sandshots)]+[(man,('tomb',)),(hero,('yara',)),(hero,('vikhr',))] # кактусы в cacti.py, пальмы в palms.py, варан в skink.py
+    os.makedirs(f'{OUT}/env',exist_ok=True);J=[(f,()) for f in(camel,tent1,sandshots)]+[(man,('tomb',)),(hero,('yara',)),(hero,('vikhr',))] # кактусы в cacti.py, пальмы в palms.py, варан в skink.py
     if sys.argv[1:]: J=[j for j in J if (j[1][0] if j[0] in(man,hero) else j[0].__name__) in sys.argv[1:]]
     with ProcessPoolExecutor(4) as ex:
         for q in [ex.submit(f,*a) for f,a in J]:

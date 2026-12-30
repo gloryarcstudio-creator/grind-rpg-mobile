@@ -113,13 +113,15 @@ def build(n):
     elif n=='ghost': q=shroud(H).mesh()
     else: q=onto(H,r,gale(H,n=='djinn').mesh(),k,arm)
     hull=lambda prof,c: onto(H,r,tail(H,prof,TAIL,0,.92,.12,0).shell(np.linspace(1.05,.0,9),12,c,0.),k,arm)
-    whole=M.join([m,hull({1.06:.13,.9:.23,.7:.26,.5:.22,.3:.13,.14:.06,.0:.004} if n!='ghost' else {1.05:.130,.84:.20,.56:.25,.28:.27,.12:.20,.0:.05},0x808080)])
+    m,cast=m if isinstance(m,tuple) else (m,[]);whole=M.join([m,hull({1.06:.13,.9:.23,.7:.26,.5:.22,.3:.13,.14:.06,.0:.004} if n!='ghost' else {1.05:.130,.84:.20,.56:.25,.28:.27,.12:.20,.0:.05},0x808080)])
     if n=='ghost':
-        z=F.headscale(r,m,1.10);whole=F.headscale(r,whole,1.10);m=z;r.rs=1.
+        z=F.headscale(r,m,1.10);P=r.pos.copy()
+        for x in(whole,*cast): F.headscale(r,x,1.10);r.pos[:]=P
+        m=z;r.rs=1.
     if n=='ghost':
         for b,p in dict(Cape1=(0,.84,-.04),Cape2=(0,.58,-.08),Cape3=(0,.30,-.14)).items(): i=r.i(b);r.pos[i]=V(*p);r.par[i]=0 if b=='Cape1' else r.i('Cape1' if b=='Cape2' else 'Cape2')
         sp=dict(sp);sp.update({'Cape1':((0,-.24,-.04),(40,6,.5,30)),'Cape2':((0,-.3,-.08),(24,5,.6,40)),'Cape3':((0,-.3,-.06),(16,4,.6,48))})
-    r.keep=KEEP;F.hsave(n,r,m,h,.6,sp);F.hsave(n+'_whole',r,whole,h,.6,sp);a,b=f'{OUT}/{n}.bytes',f'{OUT}/{n}_whole.bytes';x=lean.lean(a);lean.lean(b)
+    r.keep=KEEP;F.hsave(n,r,(m,cast) if cast else m,h,.6,sp);F.hsave(n+'_whole',r,(whole,cast) if cast else whole,h,.6,sp);a,b=f'{OUT}/{n}.bytes',f'{OUT}/{n}_whole.bytes';x=lean.lean(a);lean.lean(b)
     A,B=open(a,'rb').read(),open(b,'rb').read();open(a,'wb').write(A[:third(A)]+B[third(B):]);os.remove(b);q.v[:,1]=np.maximum(q.v[:,1],.0);q.w=np.pad(q.w,((0,0),(0,len(r.names)-q.w.shape[1])));r.keep=names(a);return x,write_model(f'{OUT}/soul_{n}.bytes',r,q,'human',h,sp,0.,rootscale=r.rs,grade=0.)
 def names(path):
     """кости в готовом файле: у души они обязаны идти в том же порядке, что у тела"""

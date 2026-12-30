@@ -189,8 +189,7 @@ def ghost(H):
         for i,t in enumerate(range(0,360,45)): L=.09+.10*((i*5)%3)/2+(.10 if 120<t<250 else 0);c,X,Y,Z=A.frame(.520,t,.004);m=feather(H,c,V(.35*q,-1,-.10),Z,L,.036,[W2,W3,GL],'LowerArm'+sd,seg=3,tip=.05);m.em[:]=.2;o.append(m)
         return o
     f.both(sl)
-    # перекрещенный платок на груди и рваная накидка на плечах
-    f.add(T.shell([1.30,1.36,1.41,1.45,1.482],16,W1,lambda U,t:.018+.020*smooth(1.42,1.30,U),lit(1.28,1.46,.86,1.06),rim=.010,crease=50,fold=pleat(.006,8,.2,1.46,1.30)),*[shardT(T,1.34,x,.17+.09*(i%3)/2,.078,(W1,W1,W2,W3)) for i,x in enumerate(np.arange(11)*360/11)],T.band(1.045,.030,.012,W3,12),T.strap([(1.05,14),(.94,17),(.84,15)],.030,.030,W3,taper=False),T.strap([(1.05,4),(.96,4),(.88,7)],.026,.032,W1),T.stud(1.045,9,.020,.016,GL,6,.018,.8))
+    f.add(T.band(1.045,.030,.012,W3,12))      # накидку с брошью отливает revenants.py
     # саван ниже пояса прозрачный: souls.py
     return f.done()
 def shardT(T,y,t,L,w,cols): return shard(T,y,t,L,w,cols,.040,lambda x:.12+.1*x,lift=.012)
