@@ -57,35 +57,12 @@ def cinder(H,Sr):
     sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,M.join(o),2.15,sp
 SDS=(('.L',1),('.R',-1))
 def stoker(H,Sr):
-    """горновой: великан с топкой в животе, в руке молот, на спине трубы"""
-    r=hum(H,1.34,.76,1.05,1.24,1.55,1.45,1,.13);p=lambda n:r.pos[r.i(n)];sk=0x8A5A4A;sd2=0x6A4238;ir=0x3E3A44;ir2=0x5A5560;br=0xC98A32;o=[];rk=lambda q,h,col,b,sd,rot=None,**kw:o.append(rock(r,q,h,col,b,sd,rot,**kw))
-    c,t,h0=p('Chest'),p('Torso'),p('Body')
-    ps=[];o.append(brawn.grow(H,r,brawn.stoker(H),1.66,1.50,1.52))
-    ps+=[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.15,.13,sk,'Neck',k=.05)];h=p('Head')+V(0,.10,.07);r=jaw(r,h,1.5,-.056,.034);ps+=[ell(h,(.165,.165,.165),sk,'Head',k=.05),ell(h+V(0,-.100,.060),(.140,.082,.125),sk,'Head',k=.05)]
-    for s in(-1,1): ps.append(cone(h+V(s*.15,.0,-.01),h+V(s*.27,.05,-.06),.045,.006,sk,'Head',k=.02,flat=(1,1,.5)))
-    b=sculpt(r,ps,.028,1000,noise=.004,nf=13,crease=34);o.append(b)
-    # лицо отдельным куском помельче: нос картошкой, брови, мешки под глазами, пасть с жаром
-    e=lambda x,y,z:h+V(x,y,z);fp=[ell(e(0,.005,.030),(.158,.150,.150),sk,'Head',k=.04),ell(e(0,-.098,.072),(.138,.080,.120),sk,'Head',k=.05),ell(e(0,-.014,.186),(.040,.034,.036),sd2,'Head',k=.02),cone(e(0,.050,.160),e(0,.0,.186),.024,.026,sk,'Head',k=.02)]
-    for s_ in(-1,1): fp+=[ell(e(s_*.034,-.024,.176),(.020,.017,.020),sd2,'Head',k=.012),cone(e(s_*.128,.078,.100),e(s_*.018,.050,.170),.032,.030,sd2,'Head',k=.022),ell(e(s_*.098,-.030,.118),(.048,.034,.046),0xA06A52,'Head',k=.03),ell(e(s_*.062,.014,.170),(.036,.026,.026),0x4A2A26,'Head',k=.012,sub=True)]
-    fc=sculpt(r,fp,.020,900,crease=36);o+=[gape(r,fc,(h[1]-.084,h[2]+.050),.02,teeth=((.95,.026,.015),(.76,.028,.015),(.54,.024,.013)),low=((.64,.094,.022),(.90,.024,.014),(.42,.022,.012)),lip=0x3A1C1A,skin=0xFF7A22,tongue=0x8A2A1E,line=.007,glow=.8,arch=.38),gaze(r,fc,e(.062,.018,.160),.036,0xFFC62A,out=17,up=2,sink=.30,glow=.9,lid=sd2,frown=24,open_=26,pupil=(10,22))]
-    # топка: чугунная рама, жар и решётка
-    q=t+V(0,-.10,.385);R0=E(-4,0,0);m=sculpt(r,[ell(q+V(0,0,-.05),(.185,.165,.08),SUN,'Torso',R0,k=.01)],.022,260,crease=80);d_=np.linalg.norm((m.v-q)[:,:2]/V(.185,.165),axis=1);o.append(FG.grade(m,d_,[0xFFF0B0,SUN,HOT,LAVA],1.))
-    n=20;an=np.arange(n)*2*np.pi/n;rg=lambda ra,z:np.array([q+R0.apply(V(np.cos(a_)*ra*1.12,np.sin(a_)*ra,z)) for a_ in an]);o.append(loft(r,[rg(.165,-.10),rg(.168,.018),rg(.178,.032),rg(.228,.032),rg(.242,.016),rg(.255,-.11)],[ir,ir2,FG.tint(ir2,1.25),ir2,ir],'Torso',cap=False,crease=36))
-    for k_ in range(4): x=-.105+.07*k_;o.append(rod(r,[q+V(x,-.165,.020),q+V(x,.165,.010)],[.016,.016],ir2,'Torso',5))
-    for k_ in range(10): a_=k_*np.pi/5;o.append(rock(r,q+R0.apply(V(np.cos(a_)*.232,np.sin(a_)*.208,.030)),(.018,.018,.014),br,'Torso',30+k_,j=.0,sub=1))
-    for k_ in range(3): o.append(flame(r,q+V(-.07+.07*k_,.10,.03),(0,1,.35),.20+.05*(k_==1),.045,'Torso',(LAVA,HOT,SUN),(1,0,0),.2*(k_-1)))
-    # ремни, пояс, фартук, наплечники, трубы на спине
-    o+=FG.spaulder(r,p('UpperArm.L')+V(.11,.030,0),(.205,.13,.215),ir,br,'Shoulder.L',E(0,0,-34),0)+FG.spaulder(r,p('UpperArm.L')+V(.03,.105,0),(.235,.16,.235),ir2,br,'Shoulder.L',E(0,0,-16),8)
-    for z in(-.09,.09): o.append(FG.thorn(r,p('UpperArm.L')+V(.05,.20,z),V(.28,1,z*2),.25,.046,[ir2,br,0xFFE0A0],'Shoulder.L',(.10,0,0)))
-    for s,L_ in((1,.62),(-1,.48)):
-        a=c+V(s*.17,.02,-.27);o.append(rod(r,[a,a+V(s*.02,L_*.5,-.06),a+V(s*.04,L_,-.12)],[.095,.090,.085],ir,'Chest',14,crease=40));e=a+V(s*.04,L_,-.12);o.append(rod(r,[e-V(0,.05,0),e+V(0,.03,-.01)],[.110,.112],br,'Chest',14,crease=40));o.append(rod(r,[e+V(0,.02,0),e+V(0,.034,0)],[.078,.070],HOT,'Chest',12,em=1));o+=[flame(r,e+V(k_*.03,.02,0),(k_*.3,1,-.2),.20-.05*abs(k_),.052,'Chest',(LAVA,HOT,SUN),(1,0,0),.2*k_) for k_ in(-1,0,1)]
-    rk(c+V(0,.02,-.25),(.27,.24,.10),ir2,'Chest',44,j=.06)
-    # лицо: глаза-угли, клыки, борода-пламя, кузнечная шапка
-    for k_ in range(7): x=(k_-3)*.040;o.append(flame(r,h+V(x,-.150-.006*abs(k_-3),.165-abs(x)*.55),(x*2.2,-1,.42),.25-.040*abs(k_-3),.036,'Maw',(LAVA,HOT,SUN),(1,0,0),.10*(k_-3)))
-    o.append(rod(r,[h+V(0,.085,-.01),h+V(0,.12,-.01),h+V(0,.185,-.02),h+V(0,.205,-.02)],[.172,.180,.130,.02],[br,ir,ir],'Head',16,crease=40))
-    # молот
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.34;y=V(0,1,0);P_=lambda a_,s_=0,t_=0:g+z*a_+x*s_+y*t_;o+=FG.haft(r,P_,bn,-.36,.80,.037,[0x34211A,0x5A3A2A,0x7A5440],bands=((.60,.022),),metal=br,wrap=(-.15,.18,0x2A2022,0x4A3A38))+FG.maul(r,P_,bn,.82,.325,.152,ir2,0x7E5222,HOT,vents=2)
-    return r,M.join(o),2.75,{}
+    """горновой: великан с топкой в животе, борода из огня, на спине котёл и трубы, в руке молот (вещи в cultists.py)"""
+    import cultists as CT
+    r=hum(H,1.34,.76,1.05,1.24,1.55,1.45,1,.13);p=lambda n:r.pos[r.i(n)];sk=0x8A5A4A;o=[brawn.grow(H,r,brawn.stoker(H),1.66,1.50,1.52)];h=p('Head')+V(0,.10,.07);r=jaw(r,h,1.5,-.056,.034)
+    o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.15,.13,sk,'Neck',k=.05)],.028,160,crease=34));o+=eyes_at(r,h+V(.0640,.0140,.1420),.0350,0xFFC62A,out=14,up=2,glow=.8,lid=0x5A3428,frown=20,open_=22,pupil=(10,22),white=0xF0D8A8)
+    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.34;CT.stoker(r,h,g,z,x,bn,p,p('Torso')+V(0,-.10,.385),CT.rx(4))
+    return r,(M.join(o),CT.pour()),2.75,{}
 # ---------- герои ----------
 def zola(H,Sr):
     """Зола: огненная чародейка. Пепельные волосы с тлеющими концами, венец из огней, посох с жаровней"""

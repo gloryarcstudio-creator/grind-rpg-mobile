@@ -85,38 +85,22 @@ def golem(H,S):
 def furcol(m,lo,hi,c0,k=.5):
     y=m.v[m.f].mean(1)[:,1];t=np.clip((y-lo)/(hi-lo),0,1)[:,None];m.fc=m.fc*(1-k*(1-t))+hexc(c0)*k*(1-t);return m
 def yeti(H,S):
-    r=hum(H,1.34,.78,1.05,1.30,1.45,1.35,1,.17);h=r.pos[r.i('Head')]+V(0,.09,.06);r=hinge(r,True,Maw=('Head',h+V(0,-.095,.05)));w=0x9C88E4;sk_=0x3A3A80;sk2=0x5C5CB4;p=lambda n:r.pos[r.i(n)];c=p('Chest');ps=[ell(c+V(0,-.02,.0),(.40,.34,.31),w,'Chest',k=.12),ell(p('Torso')+V(0,-.04,.03),(.33,.30,.28),w,'Torso',k=.12),ell(p('Body')+V(0,.08,.0),(.31,.24,.27),w,'Body',k=.12),ell(p('Torso')+V(0,-.06,.17),(.20,.25,.17),0xE4EEF6,'Torso',k=.06),ell(c+V(0,.18,-.10),(.34,.22,.24),w,'Chest',k=.12)]
-    ps+=[ell(h,(.19,.20,.18),w,'Head',k=.07),ell(h+V(0,-.02,.12),(.14,.140,.09),sk_,'Head',k=.03),ell(h+V(0,.095,.165),(.145,.038,.065),w,'Head',k=.03),ell(h+V(0,-.095,.140),(.130,.085,.095),sk2,'Head',k=.03),ell(h+V(0,.0,.215),(.040,.032,.030),0x1F2A50,'Head',k=.01)]
+    """йети: гибкое тело в прядях шерсти, морда, рога, лапы и лёд отлиты (snowbeast.py)"""
+    import snowbeast as SB
+    r=hum(H,1.34,.78,1.05,1.30,1.45,1.35,1,.17);h=r.pos[r.i('Head')]+V(0,.09,.06);r=hinge(r,True,Maw=('Head',h+V(0,-.095,.05)));w=0x8E78E0;p=lambda n:r.pos[r.i(n)];c=p('Chest');ps=[ell(c+V(0,-.02,.0),(.40,.34,.31),w,'Chest',k=.12),ell(p('Torso')+V(0,-.04,.03),(.33,.30,.28),w,'Torso',k=.12),ell(p('Body')+V(0,.08,.0),(.31,.24,.27),w,'Body',k=.12),ell(p('Torso')+V(0,-.06,.17),(.20,.25,.17),0xE4EEF6,'Torso',k=.06),ell(c+V(0,.18,-.10),(.34,.22,.24),w,'Chest',k=.12)]
+    ps+=[ell(h+V(0,.03,-.02),(.19,.19,.17),w,'Head',k=.07)]
     for sd,s in(('.L',1),('.R',-1)):
         a,e,wr=p('UpperArm'+sd),p('LowerArm'+sd),p('Wrist'+sd);u,l,f=p('UpperLeg'+sd),p('LowerLeg'+sd),p('Foot'+sd)
-        ps+=[ell(a+V(0,.02,0),(.22,.21,.22),w,'Shoulder'+sd,k=.1),cone(a,e,.17,.14,w,'UpperArm'+sd,k=.08),cone(e,wr,.15,.15,w,'LowerArm'+sd,k=.08),ell(wr+V(s*.13,-.01,0),(.15,.10,.13),sk_,'Wrist'+sd,k=.03),cone(u+V(0,.04,0),l,.20,.15,w,'UpperLeg'+sd,k=.08),cone(l,f+V(0,.08,0),.155,.13,w,'LowerLeg'+sd,k=.06),ell(f+V(0,.03,.08),(.13,.085,.21),sk_,'Foot'+sd,k=.03)]
-        for k in range(4): ps.append(cone(wr+V(s*.2,-.02,-.09+.06*k),wr+V(s*.33,-.07,-.10+.066*k),.04,.03,sk_,'Wrist'+sd,k=.02))
-    b=furcol(sculpt(r,ps,.04,2300,noise=.006,nf=12,crease=32),.1,1.6,0x6250B4,.45);o=[]
+        ps+=[ell(a+V(0,.02,0),(.22,.21,.22),w,'Shoulder'+sd,k=.1),cone(a,e,.17,.14,w,'UpperArm'+sd,k=.08),cone(e,wr,.15,.12,w,'LowerArm'+sd,k=.08),cone(u+V(0,.04,0),l,.20,.15,w,'UpperLeg'+sd,k=.08),cone(l,f+V(0,.10,0),.155,.125,w,'LowerLeg'+sd,k=.06)]
+    b=furcol(sculpt(r,ps,.04,1900,noise=.006,nf=12,crease=32),.1,1.6,0x4E3AA2,.45)
     def fl(b_,q,u):       # грудь и спина вниз, руки к кисти, голова назад и в стороны
         s=1 if q[0]>0 else -1
         if 'Arm' in b_ or 'Wrist' in b_: return V(s*.8,-.75,-.05)
         if 'Shoulder' in b_: return V(s*.7,-.8,-.1)
         if b_=='Head': return V(q[0]*5,.35 if u[2]>.2 else -.4,-1.)
         return V(q[0]*.4,-1,0)
-    def coat(q,b_,u,c_):      # спина и лапы тёмно-синие, загривок и брюхо в снегу
-        if b_=='Torso' and q[2]>.10: return hexc(0xF2F7FB)
-        back=np.clip(.55-u[2]*.55,0,1)*(1-.75*np.clip((q[1]-1.30)/.25,0,1));limb=.75*np.clip((1.05-q[1])/.6,0,1) if 'Leg' in b_ or 'Arm' in b_ else 0.;t=min(.92,max(back,limb));return c_*(1-t)*1.06+hexc(0x4C3696)*t
-    fur=(pelt(r,b,.27,.26,.15,.36,COOL,calm=0.,piece=clump_,skip=('Foot','Wrist'),short={'Head':.62,'LowerArm':1.05,'LowerLeg':.8},long={'Shoulder':1.2,'Chest':1.15},ok=lambda q,b_,u:not(b_=='Head' and q[2]>h[2]+.06 and q[1]<h[1]+.10) and not(b_=='Torso' and q[2]>.22 and abs(q[0])<.14),flow=fl,under=.62,k=(.42,.98,1.42),n=14000,paint=coat))
-    q=b.v[b.f].mean(1);dim=np.where((q[:,2]<.02)&(q[:,1]<1.2),.62,1.)[:,None];b.fc=b.fc*dim;b.cc=None if b.cc is None else b.cc*dim[:,None] # просветы на пояснице прячем в тень
-    o+=[gape(r,b,(h[1]-.095,h[2]+.05),.20,fur=fur,teeth=((.88,.022,.012),(.72,.034,.013),(.45,.024,.011)),low=((.62,.085,.019),(.85,.022,.012),(.36,.026,.011)),line=.008,skin=0x7A3444),gaze(r,b,h+V(.066,.030,.19),.037,0x7FE6FF,out=14,up=4,sink=.45,glow=.7,lid=0x1F2A50,frown=30,open_=22,pupil=(17,21))]+[rod(r,[h+V(s*.018,.046,.222),h+V(s*.070,.070,.226),h+V(s*.140,.118,.165)],[.024,.038,.012],0xF2F7FB,'Head',6,crease=40) for s in(-1,1)]
-    for s in(-1,1):
-        o.append(rod(r,[h+V(s*.14,.12,.0),h+V(s*.27,.15,.02),h+V(s*.33,.27,.04),h+V(s*.29,.40,.03)],[.066,.058,.038,.003],[0x2B3350,0x46537A,0xBFE6FF],'Head',8,crease=20));[o.append(rod(r,[h+V(s*q[0],q[1],q[2])-V(0,.014,0),h+V(s*q[0],q[1],q[2])+V(0,.014,0)],[q[3]]*2,0x9FE4FF,'Head',8,crease=20)) for q in((.205,.137,.012,.066),(.300,.215,.030,.054))]
-        wr=p('Wrist'+('.L' if s>0 else '.R'))
-        for k in range(4): o.append(rod(r,[wr+V(s*.32,-.065,-.10+.066*k),wr+V(s*.41,-.12,-.105+.07*k)],[.030,.001],0xCFF2FF,'Wrist'+('.L' if s>0 else '.R'),5))
-    # лёд: гребень на загривке, друзы на плечах и предплечьях, сосульки в бороде
-    ic=(0x8FE0FF,0xC4F2FF,0x6CC8F4);k=0
-    for x,y,z,L_,q in((0,.30,-.24,.34,.070),(.10,.27,-.25,.25,.055),(-.11,.28,-.24,.27,.055),(.03,.12,-.31,.24,.052),(-.09,.06,-.31,.18,.042),(.12,.04,-.30,.17,.040),(0,-.10,-.30,.16,.040)): o.append(crystal(r,c+V(x,y-.03,z+.04),V(x*1.6,.95,-.75),L_,q,ic[k%3],'Chest',6,em=.45));k+=1
-    for sd,s in(('.L',1),('.R',-1)):
-        a,e,wr=p('UpperArm'+sd),p('LowerArm'+sd),p('Wrist'+sd)
-        for x,y,z,L_,q in((.04,.17,-.03,.24,.055),(.13,.12,.05,.18,.044),(.12,.12,-.12,.17,.042),(-.03,.17,.08,.14,.036)): o.append(crystal(r,a+V(s*x,y-.02,z),V(s*(.35+x*3),1,z*2.5),L_,q,ic[k%3],'Shoulder'+sd,6,em=.45));k+=1
-        for u,z,L_,q in((.35,-.10,.17,.040),(.60,-.11,.21,.046),(.82,-.09,.15,.036)): m_=e*(1-u)+wr*u;o.append(crystal(r,m_+V(s*.05,.08,z*.6),V(s*.45,.55,-.8),L_,q,ic[k%3],'LowerArm'+sd,5,em=.45));k+=1
-    for x,L_ in((0,.17),(.045,.13),(-.045,.14),(.088,.10),(-.088,.09)): o.append(crystal(r,h+V(x,-.150,.185-abs(x)*.4),V(x*.6,-1,.12),L_,.022,ic[k%3],'Maw',5,em=.35));k+=1
-    return r,M.join(o),2.55,{}
+    fur=SB.coat(r,b,h,fl);q=b.v[b.f].mean(1);dim=np.where((q[:,2]<.02)&(q[:,1]<1.2),.62,1.)[:,None];b.fc=b.fc*dim;b.cc=None if b.cc is None else b.cc*dim[:,None] # просветы на пояснице прячем в тень
+    o=[b,fur]+eyes_at(r,h+V(.0690,.0300,.1900)*1.10,.0400,0x7FE6FF,out=12,up=3,glow=.85,lid=0x2C3074,frown=26,open_=22,pupil=(12,21),white=0xD8F4FF);SB.yeti(r,h,p);return r,(M.join(o),SB.ST.pour()),2.55,{}
 def frost(H,S):
     r=hum(H,1.6,1.,1.02,1.08,1.28,1.12,1,.04);m=S['m'];nv=0x22355A;ic=0x9FE8FF;st=0x5B7FA8
     import rogues;b=reshape(H,r,rogues.frostlord(H));p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.13,.02);o=[b]
