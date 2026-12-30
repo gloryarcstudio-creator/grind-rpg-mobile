@@ -16,9 +16,9 @@ MOB={n:(kin,size) for kin,size,row in(('fur',512,'rabbit hedgehog'),('fur',1024,
     ('man',1024,'bandit bowman brute butcher chief goblin hunter raider robber rider courser zealot pyro smith stoker imp imp_archer tomb djinn'),('bone',1024,'skeleton bonearcher bonemage graveguard'),('soul',1024,'spirit cinder ghost'),
     ('fur',1024,'pet_cub pet_pup pet_fawn'),('bird',1024,'pet_owl pet_fire'),('rep',1024,'pet_stone pet_drake'),('bone',1024,'pet_mosol'),('folk',1024,'folk_kuzma folk_marta folk_miron folk_rada folk_savva folk_toivo folk_zarina dw_hewer dw_wife dw_kid')) for n in row.split()}          # рядовые враги, питомцы и жители: род и размер листа
 SHEET={'gear':('gear_',),'wear':('wear_','hen')}          # общие листы: снаряжение; шапки, платки, поклажа, флаги и куры
-CAMP=tuple(f'hearth{i}' for i in range(7))          # костры с подстилками, лепит их hearths.py
+CAMP=tuple(f'hearth{i}' for i in range(7))+('spire','spiredoor')          # костры с подстилками (hearths.py) и Башня с дверью (keep.py)
 ALONE=BOSS+tuple(MOB)+CAMP          # у каждого свой лист
-where=lambda n:('env/' if n.startswith(('gear_','star_','wear_','hen','hearth')) else '')+n
+where=lambda n:('env/' if n.startswith(('gear_','star_','wear_','hen','hearth','spire')) else '')+n
 names=lambda:list(ALONE)+sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+'/env/gear_*.bytes')+glob.glob(RAW+'/env/star_*.bytes')+glob.glob(RAW+'/env/wear_*.bytes')+glob.glob(RAW+'/env/hen?_*.bytes'))
 # ---------- из чего вещь ----------
 FUR=('gear_bearhood','gear_cleaver','star_lisa_3','star_lisa_5');FEATHER=('star_iskra_5','star_voron_1','star_voron_3','star_voron_4','star_voron_5','star_mara_5','star_yara_1','star_yara_4','star_vikhr_4','star_grom_4');SKINNY=('star_klyk_5','star_bulat_5','gear_fang');STONE=('gear_slab','gear_tomb')
@@ -183,16 +183,16 @@ def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel,L_=1.,many=1.,big=True)
 SLIM={'king':.89,'courser':.86,'stoker':.84}
 def camp(n,p,c):
     """костры: из чего кусок, записал camp.py; ковры и шкуры уже нарисованы картинкой, она заменяет цвет вершин"""
-    import camp as Q;p=p*[-1,1,1];z=np.load(f'{RAW}/skin/camp/{n}.npz');_,i=cKDTree(z['P']).query(p,workers=1);K_=z['K'][i].astype(int);H,S,V=hsv(c);to={Q.STONE:ROCK,Q.LOG:WOOD,Q.END:CUTS,Q.IRON:METAL,Q.FOOD:GRILL,Q.ASH:CINDER,Q.PLAIN:SKIN,Q.CLAYW:HIDE,Q.LEAF:SKIN};k=np.array([WEAVE if q%100==Q.RUG else to[q] for q in K_.tolist()]);k[(k==ROCK)&(H>62)&(H<150)&(S>.26)]=MOSS;c=c.copy()
+    import camp as Q;p=p*[-1,1,1];z=np.load(f'{RAW}/skin/camp/{n}.npz');_,i=cKDTree(z['P']).query(p,workers=1);K_=z['K'][i].astype(int);H,S,V=hsv(c);to={Q.STONE:ROCK,Q.LOG:WOOD,Q.END:CUTS,Q.IRON:METAL,Q.FOOD:GRILL,Q.ASH:CINDER,Q.PLAIN:SKIN,Q.CLAYW:HIDE,Q.LEAF:SKIN,Q.BONE:HORN};k=np.array([WEAVE if q%100==Q.RUG else to[q] for q in K_.tolist()]);k[(k==ROCK)&(H>62)&(H<150)&(S>.26)]=MOSS;c=c.copy()
     for j in range(int(z['n'])):
         f=(K_==Q.RUG+100*j)
         if not f.any(): continue
-        a=z[f'm{j}'];t=Q.Pic(nd.uniform_filter(z[f'i{j}']/255.,(3,3,1)),a[0],a[1],(a[2],a[4]),0);t.t=Q.trimesh.transformations and __import__('scipy.spatial.transform',fromlist=['Rotation']).Rotation.from_quat(a[5:9]);c[f]=t.take(p[f])
+        a=z[f'm{j}'];t=Q.Pic(nd.uniform_filter(z[f'i{j}']/255.,(3,3,1)),a[0],a[1],(a[2],a[4]),0);t.c=np.array(a[2:5]);t.t=Q.trimesh.transformations and __import__('scipy.spatial.transform',fromlist=['Rotation']).Rotation.from_quat(a[5:9]);c[f]=t.take(p[f])
     return k,c
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
-    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen','hearth')) else m['C']
+    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen')) else m['C']
     if n in SLIM:          # точек после развёртки больше, чем вмещает модель: убираем лишние грани там, где поверхность почти плоская
         P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
     if n=='titan': m=molten(m)
@@ -232,7 +232,7 @@ def tile(n,DENS):
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct],half[ct]]
     far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
-    if n.startswith('hearth'): k,c1=camp(n,p,c1)
+    if n in CAMP: k,c1=camp(n,p,c1)
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
@@ -264,7 +264,7 @@ def safe(a):
 S0=int(os.environ.get('SIZE') or 2048)
 def group(ex,g,only=None):
     """весь лист: вещи героя g или общее снаряжение (gear). Плотность подбирается так, чтобы лист был полон"""
-    if g in ALONE: z=S0 if g in BOSS else 1024 if g in CAMP else MOB[g][1];print(safe((g,-z)));sheet(g,[g],z);return
+    if g in ALONE: z=S0 if g in BOSS+('spire',) else 512 if g=='spiredoor' else 1024 if g in CAMP else MOB[g][1];print(safe((g,-z)));sheet(g,[g],z);return
     N=[n for n in names() if n.startswith(SHEET.get(g,g+'_'))];S=2048 if g in SHEET else 1024;keep=f'{TILES}/{g}.dens';d=float(open(keep).read()) if os.path.exists(keep) else 190. if g in SHEET else 250.;todo=N if only is None or not os.path.exists(keep) else only
     for step in range(5):
         for r in ex.map(safe,[(n,d) for n in todo]): print(r) if step==0 or 'ОШИБКА' in r else None

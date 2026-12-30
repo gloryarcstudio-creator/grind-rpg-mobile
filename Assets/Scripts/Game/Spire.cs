@@ -51,6 +51,7 @@ namespace Ember.Game
         float bowlIn, risen;
         /// <summary>Огонь на верхушке башни, пока она открыта, и в восьми чашах наверху.</summary>
         Transform beacon;
+        float blaze, burnt = 1;
         readonly Transform[] braziers = new Transform[Bowls];
 
         public Spire(World world, Transform parent, Fx fx, Bars bars)
@@ -60,8 +61,8 @@ namespace Ember.Game
             root = new GameObject("Boss tower").transform;
             root.SetParent(parent, false);
             root.position = Gfx.W(Map.Tower);
-            Gfx.Make("tower", Models.Env("spire").Mesh, Gfx.Solid, root);
-            door = Gfx.Make("tower door", Models.Env("spiredoor").Mesh, Gfx.Solid, root).gameObject;
+            Gfx.Make("tower", Models.Env("spire").Mesh, Gfx.Painted("spire", true), root);
+            door = Gfx.Make("tower door", Models.Env("spiredoor").Mesh, Gfx.Painted("spiredoor", true), root).gameObject;
             gleam = Gfx.Make("tower light", Doorway(), Gfx.Flat, root, false);
             ring = Gfx.Make("tower ring", Landing(), Gfx.Flat, root, false);
             ring.transform.localPosition = Gfx.W(Map.TowerDoor - Map.Tower, 0.05f);
@@ -88,7 +89,7 @@ namespace Ember.Game
             const int n = 14;
             var k = new MeshKit();
             var mid = new Vector3(0, 0.95f, z);
-            Color core = new Color(1f, 0.95f, 0.66f, 1f), rim = new Color(1f, 0.6f, 0.14f, 1f);
+            Color core = new Color(1f, 0.88f, 0.5f, 0.42f), rim = new Color(1f, 0.6f, 0.18f, 0.16f);   // дымка, сквозь неё видна лестница
             Vector3 was = new Vector3(w, 0.02f, z), first = was;
             for (int i = 0; i <= n; i++)
             {
@@ -277,7 +278,14 @@ namespace Ember.Game
                 Gfx.Color(door.GetComponent<Renderer>(), new Color(1, 1, 1, 1 - unlock), Color.clear);
             }
             if (door.activeSelf != unlock < 1) door.SetActive(unlock < 1);
-            if (gleam.gameObject.activeSelf != free) { gleam.gameObject.SetActive(free); ring.gameObject.SetActive(free); beacon.gameObject.SetActive(free); }
+            if (gleam.gameObject.activeSelf != free) { gleam.gameObject.SetActive(free); ring.gameObject.SetActive(free); }
+            // Отряд за Башней виден сквозь неё, поэтому огонь на крыше в это время пригасает
+            V2 way = world.Pos - Map.Tower;
+            bool behind = way.y > 2.2f && way.y < 7.2f && Mathf.Abs(way.x) < 1.7f;
+            blaze = Mathf.MoveTowards(blaze, free && !behind ? 1 : 0, dt * 3.5f);
+            if (beacon.gameObject.activeSelf != blaze > 0) beacon.gameObject.SetActive(blaze > 0);
+            if (blaze > 0 && blaze != burnt) beacon.localScale = new Vector3(0.6f + 0.4f * blaze, blaze, 0.6f + 0.4f * blaze);
+            burnt = blaze;
             if (!free) return;
             float beat = 0.86f + Mathf.Sin(time * 2.3f) * 0.14f;
             Gfx.Color(gleam, new Color(1, 1, 1, unlock * beat), Color.clear);
@@ -287,7 +295,7 @@ namespace Ember.Game
             for (int guard = 0; flameIn <= 0 && guard < 4; guard++)
             {
                 flameIn += 0.14f;
-                Lick(at + new Vector3(0, 7.3f, 0), 0.5f, 0.6f, warm, hot);
+                if (blaze > 0.6f) Lick(at + new Vector3(0, 7.3f, 0), 0.5f, 0.6f, warm, hot);
             }
             moteIn -= dt;
             if (moteIn > 0) return;

@@ -8,7 +8,7 @@ from sculpt import solid,loft,rod,ring,flatl,M,V,hexc
 from village import RG,B
 from sights import slat,turn
 PX=640                       # точек картинки на метр
-STONE,LOG,END,RUG,IRON,FOOD,ASH,PLAIN,CLAYW,LEAF=range(10)      # породы; переводит в свои kit.py
+STONE,LOG,END,RUG,IRON,FOOD,ASH,PLAIN,CLAYW,LEAF,BONE=range(11)      # породы; переводит в свои kit.py
 rgb=lambda c:hexc(c) if isinstance(c,(int,np.integer)) else np.array(c,float)
 def sm(a,b,x): t=np.clip((np.asarray(x,float)-a)/(b-a),0,1);return t*t*(3-2*t)
 def vnorm(v,f): n=np.zeros_like(v);c=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);[np.add.at(n,f[:,k],c) for k in range(3)];return n/np.maximum(np.linalg.norm(n,axis=1),1e-9)[:,None]
