@@ -91,17 +91,18 @@ def ribbed(r,pts,rs,b,g=0x4E9E4B,n=8):
     return o
 MAG=(0x9C1650,0xE8357F,0xFF86BA);SUN=(0xB8440F,0xF0782A,0xFFBE6A);CG=(0x2F7A48,0x9AD46A)
 def bloom():
-    r=mkrig(dict(Body=(None,(0,0,0)),Trunk=('Body',(0,.22,0)),Mid=('Trunk',(0,1.0,0)),ArmL=('Trunk',(.22,.72,0)),ArmR=('Mid',(-.20,1.12,0))));o=[];rng=np.random.default_rng(12);one=lambda b,n:[{b:1.}]*n
-    C.barrel(o,[(0,-.05,0),(0,.10,0),(0,.24,0)],[.262,.272,.262],9,.12,2,0,.075,rng,r,one('Body',3),CG);o.append(rod(r,[V(0,.215,0),V(0,.232,0)],[.235,.22],0xD9F0A6,'Body',10,crease=5)) # срез пенька, виден, когда кактус лежит
-    Y=[(.20,.258),(.46,.276),(.74,.274),(1.0,.266),(1.28,.254),(1.52,.222),(1.70,.160),(1.80,.090),(1.85,.030),(1.86,.003)];C.barrel(o,[(0,y,0) for y,_ in Y],[q for _,q in Y],9,.12,2,0,.085,rng,r,[{'Trunk':1.}]*3+[{'Trunk':.5,'Mid':.5}]+[{'Mid':1.}]*6,CG);o.append(rod(r,[V(0,.212,0),V(0,.203,0)],[.235,.22],0xD9F0A6,'Trunk',10,crease=5))
-    C.barrel(o,[(.18,.72,0),(.36,.71,.015),(.48,.75,.03),(.555,.86,.04),(.57,1.06,.04),(.56,1.25,.04),(.555,1.36,.04),(.552,1.40,.04),(.551,1.402,.04)],[.115,.132,.142,.145,.140,.112,.065,.020,.003],7,.13,2,1,.070,rng,r,one('ArmL',9),CG)
-    C.barrel(o,[(-.16,1.12,0),(-.32,1.11,0),(-.43,1.15,0),(-.50,1.26,0),(-.515,1.42,0),(-.505,1.56,0),(-.50,1.64,0),(-.498,1.67,0),(-.497,1.672,0)],[.100,.114,.122,.124,.118,.092,.054,.018,.003],7,.13,2,1,.065,rng,r,one('ArmR',9),CG)
-    for p,d,k,b,c in(((0,1.83,.0),(0,1,.15),.180,'Mid',MAG),((.55,1.375,.04),(.1,1,.2),.135,'ArmL',MAG),((-.497,1.645,0),(-.1,1,.2),.128,'ArmR',MAG),((.165,1.56,.12),(.7,.5,.8),.115,'Mid',SUN),((-.15,1.42,.17),(-.6,.3,1),.105,'Mid',SUN),((-.05,1.62,-.18),(-.1,.5,-1),.110,'Mid',MAG),((.10,.80,.255),(.3,.3,1),.100,'Trunk',SUN)): o+=C.bloom(p,d,k,c,8 if k>.13 else 7,k*40,r,b)
-    m=M.join(o);save('bloom',r,m,tree_clips(r,dict(Trunk=.8,Mid=1.1,ArmL=1.0,ArmR=1.0),7,idle=4.),1.9)
-    ms=[];C.barrel(ms,[(0,-.05,0),(0,.10,0),(0,.23,0)],[.262,.272,.255],9,.12,2,0,.075,np.random.default_rng(12),RG,None,CG);return left('bloom',ms+[rod(RG,[V(0,.225,0),V(0,.24,0)],[.225,.21],0xD9F0A6,B,12),rod(RG,[V(0,.238,0),V(0,.247,0)],[.10,.09],0xB9DC7F,B,8)]+C.bloom((.36,.03,.26),(.2,1,.3),.10,MAG,7))
+    """формы отлиты в veins.py: ствол один на две кости, вес делится по высоте"""
+    import veins as Z
+    from colossi import pour
+    r=mkrig(dict(Body=(None,(0,0,0)),Trunk=('Body',(0,.22,0)),Mid=('Trunk',(0,1.0,0)),ArmL=('Trunk',(.22,.72,0)),ArmR=('Mid',(-.20,1.12,0))));rng=np.random.default_rng(12);L,S_=Z.bloom_(r,rng);o=pour([i for _,i in L])
+    for (b,_),m in zip(L,o):
+        if b=='T': t=np.clip((m.v[:,1]-.86)/.28,0,1);m.w=wrow(r,len(m.v),'Trunk')*(1-t)[:,None]+wrow(r,len(m.v),'Mid')*t[:,None]
+    save('bloom',r,M.join(o+S_),tree_clips(r,dict(Trunk=.8,Mid=1.1,ArmL=1.0,ArmR=1.0),7,idle=4.),1.9)
+    L,S_=Z.bloomleft(RG,rng);o=pour(L)
+    for m in o: m.em[m.em<.05]=0
+    return left('bloom',o+S_)
 
 ALL=['fir','bloom']
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True)
-    with ProcessPoolExecutor(4) as ex:
-        for q in [ex.submit(globals()[n]) for n in (sys.argv[1:] or ALL)]: print(q.result())
+    for n in sys.argv[1:] or ALL: print(globals()[n]())
