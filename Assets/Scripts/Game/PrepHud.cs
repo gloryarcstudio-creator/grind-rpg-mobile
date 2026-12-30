@@ -20,7 +20,7 @@ namespace Ember.Game
 
         void BuildPrep()
         {
-            var back = Ui.Pic("panel", questBox, new Vector2(0, 0), new Vector2(212, 21), new Vector2(PrepWide, 24), Ui.Ink, 3.4f);
+            var back = Ui.Pic("kit_well", questBox, new Vector2(0, 0), new Vector2(212, 21), new Vector2(PrepWide, 24), Color.white, 3.4f);
             prepBar = back.gameObject;
             prepLook = Ui.Pic("panel", back.transform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(18, 18), Color.white, 3.8f);
             prepFill = prepLook.rectTransform;

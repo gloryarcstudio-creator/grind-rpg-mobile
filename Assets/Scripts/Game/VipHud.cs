@@ -121,7 +121,7 @@ namespace Ember.Game
             const float road = 372;
             var now = Ui.Label("", box, top, new Vector2(-250, -392), new Vector2(120, 40), 28, Ui.Gold);
             var next = Ui.Label("", box, top, new Vector2(250, -392), new Vector2(120, 40), 28, Ui.Cream);
-            var track = Ui.Pic("panel", box, top, new Vector2(0, -392), new Vector2(road, 38), Ui.Ink, 3.1f);
+            var track = Ui.Pic("kit_well", box, top, new Vector2(0, -392), new Vector2(road, 38), Color.white, 3.1f);
             var fill = Ui.Pic("panel", track.transform, side, new Vector2(3, 0), new Vector2(road - 6, 32), Ui.Gold, 3.7f).rectTransform;
             fill.pivot = side;
             var points = Ui.Label("", track.transform, C, Vector2.zero, new Vector2(road, 36), 23, Color.white);
@@ -302,7 +302,7 @@ namespace Ember.Game
         {
             RectTransform tile = Ui.Node("small perk", box, C, at, size);
             Ui.Pic("panel", tile, C, Vector2.zero, size, mine ? Won : p.Fresh ? Ui.Ember : MeshKit.Shade(Ui.Blue, 0.8f), 2f);
-            Ui.Pic("panel", tile, C, Vector2.zero, size - new Vector2(6, 6), Ui.Card, 2.2f);
+            Ui.Pic("kit_card", tile, C, Vector2.zero, size - new Vector2(6, 6), Color.white, 2.2f);
             bool tight = size.x < 170;
             float pic = tight ? 62 : 74, value = tight ? 27 : 36, gap = p.Value != "" ? 8 : 0, wide = p.Value != "" ? Ui.Wide(p.Value, value) : 0, room = size.x - pic - gap - 22;
             if (wide > room) { value *= room / wide; wide = room; }

@@ -65,7 +65,7 @@ namespace Ember.Game
                 for (int i = 0; i < Content.KitPrice.Length; i++)
                 {
                     int size = i;
-                    var card = Ui.Pic("panel", box, new Vector2(0.5f, 1), new Vector2(-210 + i * 210, y), new Vector2(w, h), Ui.Card, 1.9f).transform;
+                    var card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(-210 + i * 210, y), new Vector2(w, h), Color.white, 1.9f).transform;
                     var sum = Ui.Label("", card, new Vector2(0.5f, 1), wide ? new Vector2(47, -46) : new Vector2(0, -20), new Vector2(wide ? 104 : w - 10, 34), 25, Color.white);
                     Transform pic = Goods(PackIcon(s) + (size + 1), card, new Vector2(0.5f, 1), wide ? new Vector2(-46, -48) : new Vector2(0, -38 - (h - 88) / 2), wide ? 92 : Mathf.Min(126, h - 84), GlowOf(s), 0);
                     var buy = Ui.Btn("kit " + s + " " + size, card, new Vector2(0.5f, 0), new Vector2(0, 27), new Vector2(w - 20, 42), Ui.Ember, () =>
@@ -128,7 +128,7 @@ namespace Ember.Game
                 int who = k;
                 bool rich = kind == Chest.Elite;
                 Color light = rich ? MeshKit.Hex(0xB48CFF) : MeshKit.Hex(0xFFC45A);
-                var card = Ui.Pic("panel", box, top, new Vector2(0, -284 - k * 398), new Vector2(628, 386), rich ? MeshKit.Hex(0x463A78) : Ui.Card, 1.4f).transform;
+                var card = Ui.Pic(rich ? "kit_rich" : "kit_card", box, top, new Vector2(0, -284 - k * 398), new Vector2(628, 386), Color.white, 1.4f).transform;
                 Ui.Pic("hall_" + k, card, top, new Vector2(0, -141), new Vector2(612, 267), Color.white);
                 Line(card, kind);
                 Ui.Pic("glow", card, new Vector2(0, 1), new Vector2(120, -160), new Vector2(290, 290), new Color(light.r, light.g, light.b, 0.30f));
@@ -139,7 +139,7 @@ namespace Ember.Game
                 Ui.Label(Lang.T("Шансы"), look, C, new Vector2(16, 0), new Vector2(96, 46), 21, Color.white);
 
                 // Пока сундук закрыт, вместо кнопок видно, кто его откроет
-                var wait = Ui.Pic("panel", card, low, new Vector2(0, 58), new Vector2(604, 92), Ui.Ink, 2f).transform;
+                var wait = Ui.Pic("kit_well", card, low, new Vector2(0, 58), new Vector2(604, 92), Color.white, 2f).transform;
                 string after = Lang.T("Откроется после ") + Content.Enemy(Content.EliteBoss).Of;
                 float half = Mathf.Min(230, Ui.Wide(after, 25) * 0.5f);
                 Ui.Icn("lock", wait, C, new Vector2(-half - 12, 0), 48);
@@ -235,7 +235,7 @@ namespace Ember.Game
             for (int i = 0; i < Content.Packs.Length; i++)
             {
                 PackDef p = Content.Packs[i];
-                var card = Ui.Pic("panel", box, top, new Vector2(-210 + i % 3 * 210, -336 - i / 3 * 338), new Vector2(202, 322), Ui.Card, 1.7f).transform;
+                var card = Ui.Pic("kit_card", box, top, new Vector2(-210 + i % 3 * 210, -336 - i / 3 * 338), new Vector2(202, 322), Color.white, 1.7f).transform;
                 Ui.Label(p.Crystals < 1000 ? p.Crystals.ToString() : p.Crystals / 1000 + (Lang.Slavic ? " " : ",") + (p.Crystals % 1000).ToString("000"), card, top, new Vector2(0, -36), new Vector2(180, 38), 31, Color.white);
                 packPics[i] = Goods(p.Id.Replace("_", ""), card, top, new Vector2(0, -130), 166, MeshKit.Hex(0x49D6DE), 2 + i / 2);
                 int gain = Purchases.Gain(p);
@@ -245,7 +245,7 @@ namespace Ember.Game
                     tag.localRotation = Quaternion.Euler(0, 0, 8);
                     Ui.Label("+" + gain + "%", tag, C, Vector2.zero, new Vector2(80, 32), 22, Color.white);
                 }
-                var chip = Ui.Pic("panel", card, top, new Vector2(0, -222), new Vector2(146, 38), Ui.Ink, 3f).transform;
+                var chip = Ui.Pic("kit_well", card, top, new Vector2(0, -222), new Vector2(146, 38), Color.white, 3f).transform;
                 Ui.Icn("vip", chip, new Vector2(0, 0.5f), new Vector2(24, 1), 34);
                 Ui.Label("+" + p.Vip + " VIP", chip, C, new Vector2(18, 0), new Vector2(120, 32), 20, Ui.Gold);
                 var pay = Ui.Btn("pay " + i, card, new Vector2(0.5f, 0), new Vector2(0, 46), new Vector2(178, 62), MeshKit.Hex(0x45B04F), () => { if (OnPack != null) OnPack(p); Refresh(); });

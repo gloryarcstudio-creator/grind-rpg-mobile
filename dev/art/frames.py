@@ -81,13 +81,6 @@ def cell(name,ramp,gem,inner,N=128,crest=0):
         e=np.minimum(d-.2,(20+crest*2-(u+v))/1.4142);q=np.where((u<40)&(v<40),e,-9.);h=1.9*sm(0,2.2,q)+.8*np.exp(-((q-3.4)/.9)**2);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(q+1.4)*aa(d));c,a=over(c,a,metal(h,'gold' if crest>1 else ramp,1.2,.8),aa(q)*aa(d))
         r=2.6+crest*.3;s=r-np.hypot(u-7.6,v-7.6);c,a=over(c,a,np.broadcast_to(rgb(0x0D0B12),c.shape),aa(s+1.));c,a=over(c,a,np.broadcast_to(rgb(gem),c.shape),aa(s))
     save(name,c,a)
-def trim(name='trim',N=128):
-    """Золотая кайма главной кнопки. Лежит на кнопке ровно по её форме: сама кнопка краской, кайма картинкой. Край 42, как у кнопки"""
-    x,y=grid(N,N);d=box(x,y,N,N,30);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);A,B=2.6,11.2
-    sh=np.exp(-np.maximum(0,d-B)/3.4);c,a=over(c,a,np.zeros_like(c),.46*sh*aa(d-B+1)*np.clip(1.3-y/N,.25,1))                 # тень каймы на кнопку
-    H=rope(d,A,B,3.0)+rope(d,7.2,B-.6,1.1);c,a=over(c,a,metal(H,'gold',1.15,.75),aa(d-A)*aa(B-d));ed=np.broadcast_to(rgb(0x2A1206),c.shape);c,a=over(c,a,ed,aa(d)*aa(A+.4-d));c,a=over(c,a,ed,.85*aa(d-B+.7)*aa(B+.9-d))
-    X=np.minimum(x,N-x);Y=np.minimum(y,N-y);r=5.4-np.hypot(X-14.6,Y-14.6)                                                         # заклёпка в каждом углу
-    c,a=over(c,a,ed,aa(r+1.6));c,a=over(c,a,metal(np.sqrt(np.maximum(0,5.4**2-np.maximum(0,5.4-r)**2))*.9,'gold',1.,.8),aa(r));save(name,c,a)
 def sheen(name='sheen',N=128):
     """Блик, который бежит по кнопке: косая светлая полоса и тонкая вслед за ней. Низ слева, верх справа"""
     x,y=grid(N,N);u=x/N-(1-y/N)*.5;g=lambda c,w:np.exp(-((u-c)/w)**2);a=np.clip(.96*g(.19,.090)+.60*g(.41,.034),0,1)*sm(0,.05,x/N)*sm(1,.95,x/N);save(name,np.ones(x.shape+(3,)),a)
@@ -125,13 +118,41 @@ def bead(name='hud_dot',N=64):
 def hud():
     forged('hud_dusk','bronze',(0x6A6398,0x1D1B32),crest=17);forged('hud_hot','gold',(0xFFBE55,0xC2500C),crest=19);forged('hud_sky','bronze',(0x62B2FA,0x1A468F),crest=17);forged('hud_alarm','gold',(0xB23A34,0x3E1016),crest=17,alpha=.97);forged('hud_plate','bronze',(0x413E60,0x1F1D30),w=6.6,crest=15,alpha=.95,wide=True);pill();bead()
     forged('hud_map','bronze',(0,0),w=12.5,crest=25,R=20,cut=12,hole=True)
+RAMP['iron']=(0x14131F,0x3A3854,0x6A6790,0x9F9BC6,0xEAE6FF)
+def kit():
+    """Внутри окон: kit_card — карточка в железной рамке с гвоздиками, kit_rich — дорогая карточка, kit_key — серая кнопка-строка, kit_well — утопленная полоса под числа. Край 42"""
+    forged('kit_card','iron',(0x545174,0x35334C),w=8.6,crest=15,R=16,cut=8,wide=True)
+    forged('kit_rich','gold',(0x6A55B4,0x2C2250),w=7.4,crest=17,R=16,cut=9,wide=True)
+    well('kit_well')
+def key(name,ramp,tone,w=6.4,crest=0,N=128,R=20,cut=9,gloss=.20):
+    """Кнопка: выпуклая, свет сверху, снизу темнее, вокруг тонкий кант. Цвет уже внутри"""
+    x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,cut);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);v=np.clip((y-w)/(N-2*w),0,1);W=np.ones_like(c);K=np.zeros_like(c)
+    k=sm(0,1,v)[...,None];c,a=over(c,a,rgb(tone[0])*(1-k)+rgb(tone[1])*k,aa(d-w+1))
+    c,a=over(c,a,W,gloss*(1-sm(N*.40,N*.50,y))*(1.15-.55*y/(N*.45)).clip(.4,1.15)*sm(w+1.5,w+7,d))                          # блик на верхней половине
+    c,a=over(c,a,W,.42*aa(d-w-.3)*aa(w+3.-d)*sm(.26,.02,v));c,a=over(c,a,K,.34*np.exp(-np.maximum(0,d-w)/5.)*aa(d-w+1)*sm(.55,1.,v))   # грань сверху светлая, снизу тень
+    H=rope(d,1.2,w,.34*w)+rope(d,w*.60,w-.4,.12*w);e=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,metal(H,ramp,1.15,.7),aa(d)*aa(w-d));c,a=over(c,a,e,aa(d)*aa(1.9-d));c,a=over(c,a,e,.85*aa(d-w+.6)*aa(w+.8-d))
+    if crest:
+        X=x-1.5;Y=y-1.5;Q=N-3;u=np.minimum(X,Q-X);z=np.minimum(Y,Q-Y);q=np.where((u<40)&(z<40),np.minimum(d-.2,(crest-(u+z))/1.4142),-9.);h=1.9*sm(0,2.4,q)+.8*np.exp(-((q-3.6)/1.)**2)
+        c,a=over(c,a,e,aa(q+1.5)*aa(d));c,a=over(c,a,metal(h,ramp,1.25,.7),aa(q)*aa(d));r=3.3-np.hypot(u-8.8,z-8.8);c,a=over(c,a,e,aa(r+1.2));c,a=over(c,a,metal(np.sqrt(np.maximum(0,3.3**2-np.maximum(0,3.3-r)**2))*.9,'gold',1.),aa(r))
+    save(name,c,a)
+KEYS=dict(blue=(0x66B0F6,0x2459AC),green=(0x7BDB6C,0x23803A),ember=(0xFFBE50,0xCF5A0C),grey=(0x8986A6,0x4E4B68),red=(0xF56C5E,0xA3222B),gold=(0xFFE288,0xC47F16),violet=(0xB68AF4,0x6434A8),key=(0x636088,0x3C3954))
+def keys():
+    """kit_цвет — кнопки, kit_ember2 и kit_green2 — главные: золотая рама и гвоздики"""
+    for n,t in KEYS.items(): key('kit_'+n,'gold' if n in('green','ember','gold') else 'iron',t,gloss=.10 if n=='key' else .16)
+    for n in('green','ember'): key(f'kit_{n}2','gold',KEYS[n],w=8.6,crest=19,gloss=.16)
+def well(name,N=128,R=16):
+    """Углубление: сверху тень, снизу светлая губа"""
+    x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,6);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);v=y/N
+    c,a=over(c,a,rgb(0x6D6990)*np.interp(y,[0,20,N-14,N],[.25,.30,.62,1.])[...,None],aa(d)*.95)          # губа: снизу ловит свет
+    e=d-3.2;bg=rgb(0x100E18)*(1-v[...,None])+rgb(0x201E30)*v[...,None];c,a=over(c,a,bg,aa(e))
+    y2=y-1.5;s=np.exp(-np.maximum(0,box(x-1.5,y-1.5-7,N-3,N-3,R,6)-3.2)/6.)*aa(e);c,a=over(c,a,np.zeros_like(c),.62*s)
+    save(name,c,a)
 RAMP['teal']=(0x061A1C,0x0F5258,0x1FA3A6,0x86EDE0,0xF0FFFC);RAMP['off']=(0x0C0B14,0x26253A,0x474560,0x6E6B8C,0xB8B4D0)
 def main():
     for n,r,g,i,k in(('off','off',0,(0x2E2C44,0x1A1926),0),('0','steel',0,(0x4F6E94,0x1C2538),0),('1','jade',0,(0x3E8A5C,0x12301F),0),('2','gold',0xFF8A2B,(0xB06A22,0x3A1C0C),1),('3','violet',0xC58AFF,(0x7A4CC8,0x231142),2),('4','rose',0xFFB0A0,(0xB83A40,0x3C0C16),2),('5','teal',0x9CFFF0,(0x1C8C92,0x06282C),3)): cell('cell_'+n,r,g,i,crest=k)
     plate('panel',30,42,3.2,3.0)
-    plate('button',30,42,3.4,3.2,gloss=.55,foot=.42)
     plate('circle',64,63,3.6,4.4)
     window()
     for i,(r,g) in enumerate((('steel',0x8FB4D8),('jade',0x62E08A),('gold',0xFF8A2B),('violet',0xC58AFF),('rose',0xFFB0A0))): tile(f'tile_{i}',r,g,crest=(0,0,1,2,3)[i])
-    hud();rule();trim();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
+    hud();kit();keys();rule();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
 if __name__=='__main__': main()

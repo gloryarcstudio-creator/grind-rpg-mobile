@@ -17,7 +17,7 @@ namespace Ember.Game
         static Transform SettingRow(Transform box, int i, string name, string icon, string text, UnityAction press)
         {
             Vector2 at = new Vector2(0, -138 - i * 84), size = new Vector2(620, 76);
-            Transform row = press == null ? Ui.Pic("panel", box, new Vector2(0.5f, 1), at, size, Ui.Card, 2f).transform : Ui.Btn(name, box, new Vector2(0.5f, 1), at, size, Ui.Card, press).targetGraphic.transform;
+            Transform row = press == null ? Ui.Pic("kit_card", box, new Vector2(0.5f, 1), at, size, Color.white, 2f).transform : Ui.Btn(name, box, new Vector2(0.5f, 1), at, size, Ui.Card, press).targetGraphic.transform;
             Ui.Icn(icon, row, new Vector2(0, 0.5f), new Vector2(48, 0), 50);
             Ui.Label(text, row, new Vector2(0, 0.5f), new Vector2(90 + 140, 0), new Vector2(280, 50), 26, Color.white, TextAnchor.MiddleLeft);
             return row;

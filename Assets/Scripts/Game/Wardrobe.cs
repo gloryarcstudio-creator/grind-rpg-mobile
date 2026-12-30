@@ -76,7 +76,7 @@ namespace Ember.Game
             Vector2 top = new Vector2(0.5f, 1), corner = new Vector2(0, 1), low = new Vector2(0.5f, 0), side = new Vector2(0, 0.5f);
             Ui.Label(Lang.T("Снаряжение"), area, top, new Vector2(0, -58), new Vector2(420, 70), 46, Color.white);
             Ui.Label(Lang.T("Вещи носит ведущий, а сила достаётся всему отряду"), area, top, new Vector2(0, -108), new Vector2(640, 32), 20, Ui.Cream, TextAnchor.MiddleCenter, false);
-            var plate = Ui.Pic("panel", area, corner, new Vector2(84, -56), new Vector2(140, 52), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.8f), 2.2f).transform;
+            var plate = Ui.Pic("hud_pill", area, corner, new Vector2(84, -56), new Vector2(140, 52), Color.white, 96f / 52).transform;
             Ui.Icn("crystal", plate, side, new Vector2(28, 0), 38);
             var purseText = Ui.Label("", plate, side, new Vector2(92, 0), new Vector2(86, 44), 26, Color.white, TextAnchor.MiddleLeft);
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
@@ -94,7 +94,7 @@ namespace Ember.Game
                 Transform face = shelf[s].targetGraphic.transform;
                 shelfPic[s] = Ui.Icn("gear_sword", face, C, new Vector2(0, 12), 86);
                 shelfLevel[s] = Ui.Label("", face, corner, new Vector2(46, -19), new Vector2(70, 26), 17, Color.white, TextAnchor.MiddleLeft);
-                Transform strip = Ui.Pic("panel", face, low, new Vector2(0, 19), new Vector2(102, 28), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 3.4f).transform;
+                Transform strip = Ui.Pic("kit_well", face, low, new Vector2(0, 19), new Vector2(102, 28), new Color(1, 1, 1, 0.86f), 3.4f).transform;
                 Ui.Icn(SlotIcons[s], strip, side, new Vector2(17, 0), 28);
                 shelfSum[s] = Ui.Label("", strip, side, new Vector2(69, 0), new Vector2(76, 28), 20, Ui.Gold);
             }
@@ -102,7 +102,7 @@ namespace Ember.Game
             // Сундук мастера стоит напротив
             var master = Ui.Btn("master", area, new Vector2(1, 0), new Vector2(-84, GearCard + 92), new Vector2(136, 136), Ui.Ember, () => { gearChest = !gearChest; gearWord = null; Click(); refreshWindow(); });
             Ui.Icn("gear_hoard", master.targetGraphic.transform, C, new Vector2(0, 16), 112);
-            Transform price = Ui.Pic("panel", master.targetGraphic.transform, low, new Vector2(0, 20), new Vector2(112, 34), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 3f).transform;
+            Transform price = Ui.Pic("kit_well", master.targetGraphic.transform, low, new Vector2(0, 20), new Vector2(112, 34), new Color(1, 1, 1, 0.86f), 3f).transform;
             Ui.Icn("crystal", price, side, new Vector2(30, 0), 28);
             Ui.Label(Content.GearPrice.ToString(), price, side, new Vector2(72, 0), new Vector2(60, 32), 23, Color.white);
             var masterDot = Dot(master.targetGraphic.transform, new Vector2(1, 1), new Vector2(-6, -6), 30);
@@ -130,7 +130,7 @@ namespace Ember.Game
             }
 
             // Подробности
-            var card = Ui.Pic("panel", goods, top, new Vector2(0, -262), new Vector2(664, 218), Ui.Card, 1.6f).transform;
+            var card = Ui.Pic("kit_card", goods, top, new Vector2(0, -262), new Vector2(664, 218), Color.white, 1.6f).transform;
             gearMark = (RectTransform)card;
             const float left = 24, wide = 420;
             var name = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -28), new Vector2(wide, 42), 31, Color.white, TextAnchor.MiddleLeft);
@@ -138,7 +138,7 @@ namespace Ember.Game
             var pips = new Image[Content.GearMaxLevel];
             for (int i = 0; i < pips.Length; i++) pips[i] = Ui.Pic("panel", card, corner, new Vector2(left + 18 + i * 40, -88), new Vector2(36, 15), Ui.Ink, 5f);
             var main = Ui.Label("", card, corner, new Vector2(left + 250, -119), new Vector2(500, 38), 27, Ui.Gold, TextAnchor.MiddleLeft);
-            Transform chip = Ui.Pic("panel", card, new Vector2(1, 1), new Vector2(-128, -120), new Vector2(224, 36), Ui.Ink, 3.2f).transform;
+            Transform chip = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-128, -120), new Vector2(224, 36), Color.white, 3.2f).transform;
             var arrowPic = Ui.Icn("up", chip, side, new Vector2(20, 0), 24);
             var next = Ui.Label("", chip, side, new Vector2(126, 0), new Vector2(186, 30), 21, Ui.Green);
             var help = Ui.Label("", card, low, new Vector2(0, 42), new Vector2(624, 60), 21, Color.white, TextAnchor.MiddleLeft, false);
@@ -146,7 +146,7 @@ namespace Ember.Game
             var useText = Ui.Label("", use.targetGraphic.transform, C, Vector2.zero, new Vector2(186, 60), 25, Color.white);
 
             // Комплект
-            var suit = Ui.Pic("panel", goods, top, new Vector2(0, -436), new Vector2(664, 122), Ui.Ink, 1.8f);
+            var suit = Ui.Pic("kit_well", goods, top, new Vector2(0, -436), new Vector2(664, 122), Color.white, 1.8f);
             var suitPic = new Image[slots]; var suitTick = new GameObject[slots]; var suitPlate = new Image[slots];
             for (int s = 0; s < slots; s++)
             {

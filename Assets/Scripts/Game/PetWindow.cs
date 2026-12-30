@@ -97,7 +97,7 @@ namespace Ember.Game
             Vector2 top = new Vector2(0.5f, 1), low = new Vector2(0.5f, 0), corner = new Vector2(0, 1), side = new Vector2(0, 0.5f), right = new Vector2(1, 0.5f);
             Ui.Label(Lang.T("Питомцы"), area, top, new Vector2(0, -58), new Vector2(400, 70), 48, Color.white);
             Ui.Label(Lang.T("С отрядом ходит один, от побед он растёт"), area, top, new Vector2(0, -108), new Vector2(640, 32), 21, Ui.Cream, TextAnchor.MiddleCenter, false);
-            var plate = Ui.Pic("panel", area, corner, new Vector2(84, -56), new Vector2(140, 52), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.8f), 2.2f).transform;
+            var plate = Ui.Pic("hud_pill", area, corner, new Vector2(84, -56), new Vector2(140, 52), Color.white, 96f / 52).transform;
             Ui.Icn("crystal", plate, side, new Vector2(28, 0), 38);
             var purseText = Ui.Label("", plate, side, new Vector2(92, 0), new Vector2(86, 44), 26, Color.white, TextAnchor.MiddleLeft);
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
@@ -123,16 +123,16 @@ namespace Ember.Game
             }
 
             // Выбранный
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -244), new Vector2(664, 262), Ui.Card, 1.6f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -244), new Vector2(664, 262), Color.white, 1.6f).transform;
             var name = Ui.Label("", card, corner, new Vector2(24 + 180, -34), new Vector2(360, 46), 35, Color.white, TextAnchor.MiddleLeft);
             var title = Ui.Label("", card, corner, new Vector2(24 + 180, -68), new Vector2(360, 28), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
-            Transform blow = Ui.Pic("panel", card, new Vector2(1, 1), new Vector2(-138, -46), new Vector2(248, 58), Ui.Ink, 2.2f).transform;
+            Transform blow = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-138, -46), new Vector2(248, 58), Color.white, 2.2f).transform;
             var blowIcon = Ui.Icn(Ui.TypeIcon(DamageType.Melee), blow, side, new Vector2(32, 0), 44);
             var damage = Ui.Label("", blow, side, new Vector2(60 + 90, 0), new Vector2(180, 44), 25, Ui.Gold, TextAnchor.MiddleLeft);
 
             // Опыт, а у чужого на этом месте тот, за кого он даётся
             const float road = 628;
-            Transform bar = petBar = Ui.Pic("panel", card, top, new Vector2(0, -106), new Vector2(636, 38), Ui.Ink, 2.9f).transform;
+            Transform bar = petBar = Ui.Pic("kit_well", card, top, new Vector2(0, -106), new Vector2(636, 38), Color.white, 2.9f).transform;
             var fill = Ui.Pic("panel", bar, side, new Vector2(4, 0), new Vector2(0, 30), MeshKit.Hex(0x45B04F), 3.5f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             var levelText = Ui.Label("", bar, side, new Vector2(18 + 130, 0), new Vector2(260, 34), 22, Color.white, TextAnchor.MiddleLeft);
@@ -142,7 +142,7 @@ namespace Ember.Game
             var fromText = Ui.Label("", from, side, new Vector2(56 + 280, 0), new Vector2(560, 36), 23, Ui.Gold, TextAnchor.MiddleLeft);
 
             // Умение: сейчас и на уровне, где число вырастет
-            Transform sum = Ui.Pic("panel", card, top, new Vector2(0, -164), new Vector2(636, 62), Ui.Ink, 2.2f).transform;
+            Transform sum = Ui.Pic("kit_well", card, top, new Vector2(0, -164), new Vector2(636, 62), Color.white, 2.2f).transform;
             var strip = new GrowthStrip(sum);
             var about = Ui.Label("", card, low, new Vector2(0, 32), new Vector2(636, 50), 21, Color.white, TextAnchor.MiddleCenter, false);
 
@@ -268,7 +268,7 @@ namespace Ember.Game
             Transform card = FeastPlate(area, high, glow);
             Ui.Label(p.Name, card, top, new Vector2(0, -42), new Vector2(600, 64), 50, Color.white);
             Ui.Label(p.Title, card, top, new Vector2(0, -84), new Vector2(600, 34), 24, Color.Lerp(glow, Color.white, 0.35f));
-            Transform gift = Ui.Pic("panel", card, low, new Vector2(0, 76), new Vector2(616, 124), Ui.Ink, 1.7f).transform;
+            Transform gift = Ui.Pic("kit_well", card, low, new Vector2(0, 76), new Vector2(616, 124), Color.white, 1.7f).transform;
             Ui.Icn("paw", gift, side, new Vector2(62, 0), 84);
             Ui.Label(PetHelp(p, world.PetLevel(p.Id)), gift, C, new Vector2(50, 20), new Vector2(490, 60), 24, Ui.Gold);
             Ui.Label(world.Buddy != null && world.Buddy.Def == p ? Lang.T("Уже идёт с отрядом") : Lang.T("Ждёт тебя в окне питомцев"), gift, C, new Vector2(50, -34), new Vector2(490, 40), 21, Ui.Cream, TextAnchor.MiddleCenter, false);

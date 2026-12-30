@@ -12,9 +12,8 @@ namespace Ember.Game
 
         /// <summary>Крышка кнопки: ездит она, подставка стоит.</summary>
         public RectTransform Face;
-        /// <summary>Может ли кнопка быть главной, её золотая кайма и блик: ими ведает Ui.Dress.</summary>
-        public bool Main;
-        public GameObject Trim;
+        /// <summary>Kit — кнопка из набора цветных картинок, Main — может быть главной, с золотой рамой и бликом: ими ведает Ui.Suit.</summary>
+        public bool Kit, Main;
         public Glint Shine;
         Vector2 home;
         bool held, moving;

@@ -22,7 +22,7 @@ namespace Ember.Game
             var x = Ui.Btn("back", box, new Vector2(0, 1), new Vector2(46, -44), new Vector2(64, 64), Ui.Blue, () => { Click(); Close(); back(); });
             Ui.Icn("arrow", x.targetGraphic.transform, C, Vector2.zero, 42).transform.localRotation = Quaternion.Euler(0, 0, 90);
 
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -152), new Vector2(636, 132), Ui.Card, 1.8f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -152), new Vector2(636, 132), Color.white, 1.8f).transform;
             if (Painted(h))
             {
                 Color tone = Ui.RarityColor(h.Rarity);
@@ -66,7 +66,7 @@ namespace Ember.Game
             Ui.Label(Lang.T("Меченый зверь носит цвета героя, победа даёт копию"), box, new Vector2(0.5f, 0), new Vector2(0, 36), new Vector2(640, 40), 18, new Color(0.72f, 0.77f, 0.84f, 1), TextAnchor.MiddleCenter, false);
         }
 
-        static Transform Row(Transform box, int i, bool on) { return Ui.Pic("panel", box, new Vector2(0.5f, 1), new Vector2(0, -270 - i * 92), new Vector2(636, 84), on ? Ui.Card : new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.75f), 2f).transform; }
+        static Transform Row(Transform box, int i, bool on) { return Ui.Pic(on ? "kit_card" : "kit_well", box, new Vector2(0.5f, 1), new Vector2(0, -270 - i * 92), new Vector2(636, 84), new Color(1, 1, 1, on ? 1 : 0.75f), 2f).transform; }
 
         static void Badge(Transform row, string icon, Color tone, float size = 42)
         {

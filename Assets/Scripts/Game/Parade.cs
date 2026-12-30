@@ -49,7 +49,7 @@ namespace Ember.Game
                 p.Busts[i] = Ui.Icn("bust_" + p.Who[i].Id, row, C, Vector2.zero, ParadeBig);
                 if (i >= p.Ready) p.Locks[i] = Ui.Icn("lock", p.Busts[i].transform, C, new Vector2(0, -52), 58);
             }
-            p.Plate = Ui.Pic("panel", card, corner, new Vector2(ParadeX, -252), new Vector2(180, 36), Ui.Ink, 3f);
+            p.Plate = Ui.Pic("cell_off", card, corner, new Vector2(ParadeX, -252), new Vector2(180, 40), Color.white, 2.4f);
             p.Name = Ui.Label("", p.Plate.transform, C, new Vector2(0, 1), new Vector2(300, 34), 23, Color.white);
             p.From = parades.Count * 2 % n;
             parades.Add(p);
@@ -87,9 +87,8 @@ namespace Ember.Game
             if (n == 2) text = p.Ready == 2 ? p.Who[0].Name + " + " + p.Who[1].Name : p.Who[0].Name;
             p.Name.text = text;
             p.Name.color = front < p.Ready || n == 2 ? Color.white : Ui.Cream;
-            p.Plate.rectTransform.sizeDelta = new Vector2(Ui.Wide(text, 23) + 44, 36);
-            Color tone = Ui.RarityColor(h.Rarity);
-            p.Plate.color = front < p.Ready ? new Color(tone.r * 0.62f, tone.g * 0.62f, tone.b * 0.62f, 0.94f) : Ui.Ink;
+            p.Plate.rectTransform.sizeDelta = new Vector2(Ui.Wide(text, 23) + 44, 40);
+            p.Plate.sprite = Ui.Icon(Ui.Cell(front < p.Ready ? (int)h.Rarity : -1));
         }
 
         void TickParades(float dt)

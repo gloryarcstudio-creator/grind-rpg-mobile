@@ -134,7 +134,7 @@ namespace Ember.Game
 
             // Справа следующий этаж: кто, чем отличается, чем бить и что дадут
             const float cardAt = 84;
-            Transform card = Ui.Pic("panel", box, top, new Vector2(cardAt, -391), new Vector2(466, 598), Ui.Card, 1.7f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(cardAt, -391), new Vector2(466, 598), Color.white, 1.7f).transform;
             Transform rim = Ui.Pic("panel", card, new Vector2(0, 1), new Vector2(92, -92), new Vector2(160, 160), Ui.Gold, 1.8f).transform;
             Transform plate = Ui.Pic("panel", rim, C, Vector2.zero, new Vector2(150, 150), BossRed, 1.8f).transform;
             Image big = Ui.Icn("boss_" + f.Boss.Id, plate, C, new Vector2(0, 2), 142);
@@ -153,13 +153,13 @@ namespace Ember.Game
             for (int t = 0; t < 3; t++) { float k = f.Boss.Versus((DamageType)t); if (k > 1.05f) weak.Add((DamageType)t); else if (k < 0.95f) tough.Add((DamageType)t); }
             if (weak.Count + tough.Count == 0)
             {
-                Transform any = Ui.Pic("panel", card, top, new Vector2(0, -262), new Vector2(446, 46), Ui.Ink, 2.4f).transform;
+                Transform any = Ui.Pic("kit_well", card, top, new Vector2(0, -262), new Vector2(446, 46), Color.white, 2.4f).transform;
                 Ui.Label(Lang.T("Любое оружие берёт одинаково"), any, C, Vector2.zero, new Vector2(430, 40), 19, Ui.Cream, TextAnchor.MiddleCenter, false);
             }
             Kinds(card, tough.Count > 0 ? -118 : 0, weak, Lang.T("Слабость"), Ui.Green);
             Kinds(card, weak.Count > 0 ? 118 : 0, tough, Lang.T("Не берёт"), MeshKit.Hex(0xFFB3A6));
 
-            Transform odds = Ui.Pic("panel", card, top, new Vector2(0, -318), new Vector2(442, 48), Ui.Ink, 2.4f).transform;
+            Transform odds = Ui.Pic("kit_well", card, top, new Vector2(0, -318), new Vector2(442, 48), Color.white, 2.4f).transform;
             var oddsBack = odds.GetComponent<Image>();
             var oddsText = Ui.Label("", odds, C, Vector2.zero, new Vector2(430, 40), 23, Color.white);
 
@@ -168,7 +168,7 @@ namespace Ember.Game
             float wide = all == 4 ? 108 : 144;
             for (int i = 0; i < all; i++)
             {
-                Transform chip = Ui.Pic("panel", card, top, new Vector2((i - (all - 1) * 0.5f) * (wide + 5), -438), new Vector2(wide, 98), i == 3 ? MeshKit.Hex(0x8A5A1E) : Ui.Ink, 2f).transform;
+                Transform chip = Ui.Pic(i == 3 ? "cell_2" : "kit_well", card, top, new Vector2((i - (all - 1) * 0.5f) * (wide + 5), -438), new Vector2(wide, 98), Color.white, 2f).transform;
                 string icon = i == 0 ? "crystal" : i == 1 ? "soul" : i == 2 ? Ui.StatIcon(Stat.Hp) : f.Gear ? "gear_hoard" : "chest";
                 string text = i == 0 ? "+" + f.Crystals : i == 1 ? "+" + f.Souls : i == 2 ? "+" + Ui.Num(f.Amount) : f.Gear ? Lang.T("Вещь") : Lang.T("Герой");
                 Ui.Icn(icon, chip, C, new Vector2(0, 15), i == 3 ? 66 : 54);
@@ -179,7 +179,7 @@ namespace Ember.Game
             Ui.Label(Lang.T("Пройдено этажей: ") + world.Floor, card, low, new Vector2(0, 28), new Vector2(440, 30), 20, Color.white);
 
             // Дань: за пройденные этажи башня платит каждый день. Наверху на её месте выход
-            Transform row = Ui.Pic("panel", box, low, new Vector2(0, 195), new Vector2(628, 84), Ui.Card, 1.9f).transform;
+            Transform row = Ui.Pic("kit_card", box, low, new Vector2(0, 195), new Vector2(628, 84), Color.white, 1.9f).transform;
             Ui.Icn(up ? "tower" : "daily", row, left, new Vector2(48, 0), 74);
             var rowHead = Ui.Label(up ? Lang.T("Этаж ") + world.Climbing.N + Lang.T(" пройден") : Lang.T("Дань башни"), row, left, new Vector2(258, 17), new Vector2(320, 34), 24, Ui.Gold, TextAnchor.MiddleLeft);
             rowHead.rectTransform.sizeDelta = new Vector2(330, 34);
@@ -252,7 +252,7 @@ namespace Ember.Game
 
         static void FloorFact(Transform card, float x, float y, string icon, string what, string value, Color tone)
         {
-            Transform chip = Ui.Pic("panel", card, new Vector2(0.5f, 1), new Vector2(x, y), new Vector2(210, 46), Ui.Ink, 2.4f).transform;
+            Transform chip = Ui.Pic("kit_well", card, new Vector2(0.5f, 1), new Vector2(x, y), new Vector2(210, 46), Color.white, 2.4f).transform;
             Ui.Icn(icon, chip, new Vector2(0, 0.5f), new Vector2(26, 0), 36);
             Ui.Tiny(Ui.Label(what, chip, new Vector2(0, 0.5f), new Vector2(98, 0), new Vector2(98, 36), 18, Ui.Cream, TextAnchor.MiddleLeft, false), 18);
             Ui.Label(value, chip, new Vector2(1, 0.5f), new Vector2(-52, 0), new Vector2(90, 40), 24, tone, TextAnchor.MiddleRight);
@@ -261,7 +261,7 @@ namespace Ember.Game
         static void Kinds(Transform card, float x, List<DamageType> types, string what, Color tone)
         {
             if (types.Count == 0) return;
-            Transform chip = Ui.Pic("panel", card, new Vector2(0.5f, 1), new Vector2(x, -262), new Vector2(210, 46), Ui.Ink, 2.4f).transform;
+            Transform chip = Ui.Pic("kit_well", card, new Vector2(0.5f, 1), new Vector2(x, -262), new Vector2(210, 46), Color.white, 2.4f).transform;
             Ui.Label(what, chip, new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(110, 40), 19, tone, TextAnchor.MiddleLeft);
             for (int i = 0; i < types.Count; i++) Ui.Icn(Ui.TypeIcon(types[i]), chip, new Vector2(1, 0.5f), new Vector2(-28 - i * 40, 0), 38);
         }
@@ -272,7 +272,7 @@ namespace Ember.Game
             Vector2 low = new Vector2(0.5f, 0);
             FloorDef f = world.NextFloor;
             bool may = world.CanClimb;
-            Transform row = Ui.Pic("panel", box, low, new Vector2(0, 140), new Vector2(624, 62), Ui.Ink, 2.2f).transform;
+            Transform row = Ui.Pic("kit_well", box, low, new Vector2(0, 140), new Vector2(624, 62), Color.white, 2.2f).transform;
             Color tone;
             string word = OddsWord(f, out tone);
             Ui.Icn("boss_" + f.Boss.Id, row, new Vector2(0, 0.5f), new Vector2(40, 0), 58).color = world.FloorLocked ? new Color(0, 0, 0, 0.75f) : Color.white;

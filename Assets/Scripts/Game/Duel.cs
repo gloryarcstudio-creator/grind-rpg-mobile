@@ -239,7 +239,7 @@ namespace Ember.Game
             {
                 float k = e.Def.Versus((DamageType)t);
                 if (Mathf.Approximately(k, 1f)) continue;
-                Transform chip = Ui.Pic("panel", meetCard, C, new Vector2(x, -72), new Vector2(244, 54), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.2f).transform;
+                Transform chip = Ui.Pic("hud_pill", meetCard, C, new Vector2(x, -72), new Vector2(244, 54), Color.white, 96f / 54).transform;
                 Ui.Icn(Ui.TypeIcon((DamageType)t), chip, new Vector2(0, 0.5f), new Vector2(34, 0), 44);
                 Ui.Label(k > 1 ? Lang.T("Слабость") : Lang.T("Не берёт"), chip, C, new Vector2(26, 0), new Vector2(180, 44), 25, k > 1 ? Ui.Green : Ui.Cream);
                 x += 256;

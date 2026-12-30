@@ -116,7 +116,7 @@ namespace Ember.Game
 
             Vector2 top = new Vector2(0.5f, 1), low = new Vector2(0.5f, 0), corner = new Vector2(0, 1), side = new Vector2(0, 0.5f);
             Ui.Label(Lang.T("Древо душ"), area, top, new Vector2(0, -58), new Vector2(400, 70), 48, Color.white);
-            var plate = Ui.Pic("panel", area, corner, new Vector2(84, -56), new Vector2(140, 52), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.8f), 2.2f).transform;
+            var plate = Ui.Pic("hud_pill", area, corner, new Vector2(84, -56), new Vector2(140, 52), Color.white, 96f / 52).transform;
             Ui.Icn("soul", plate, side, new Vector2(30, 0), 44);
             var souls = Ui.Label("", plate, side, new Vector2(94, 0), new Vector2(86, 44), 28, SoulInk, TextAnchor.MiddleLeft);
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); });
@@ -165,7 +165,7 @@ namespace Ember.Game
 
             // Возраст Древа: сколько уровней осталось до следующего роста и что за это упадёт
             const float road = 610;
-            Transform age = Ui.Pic("panel", box, top, new Vector2(0, -6), new Vector2(road + 10, 50), Ui.Ink, 2.6f).transform;
+            Transform age = Ui.Pic("kit_well", box, top, new Vector2(0, -6), new Vector2(road + 10, 50), Color.white, 2.6f).transform;
             var fill = Ui.Pic("panel", age, side, new Vector2(5, 0), new Vector2(road, 40), SoulDeep, 3f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             Ui.Icn("tree", age, side, new Vector2(28, 5), 66);
@@ -175,7 +175,7 @@ namespace Ember.Game
             var prizeText = Ui.Label("", prize, C, new Vector2(20, 0), new Vector2(60, 36), 23, MeshKit.Hex(0x7DEBEE));
 
             // Выбранный дар
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -164), new Vector2(664, 244), Ui.Card, 1.6f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -164), new Vector2(664, 244), Color.white, 1.6f).transform;
             var cardGift = new Gift(card, corner, new Vector2(72, -65), 116);
             var name = Ui.Label("", card, corner, new Vector2(142 + 200, -36), new Vector2(400, 46), 34, Color.white, TextAnchor.MiddleLeft);
             var rank = Ui.Label("", card, corner, new Vector2(142 + 200, -72), new Vector2(400, 30), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -183,7 +183,7 @@ namespace Ember.Game
             var pips = new Image[most];
             for (int i = 0; i < most; i++) pips[i] = Ui.Pic("panel", card, corner, new Vector2(160 + i * 40, -102), new Vector2(36, 15), Ui.Ink, 5f);
 
-            Transform sum = Ui.Pic("panel", card, top, new Vector2(0, -156), new Vector2(636, 62), Ui.Ink, 2.2f).transform;
+            Transform sum = Ui.Pic("kit_well", card, top, new Vector2(0, -156), new Vector2(636, 62), Color.white, 2.2f).transform;
             var strip = new GrowthStrip(sum);
             var about = Ui.Label("", card, low, new Vector2(0, 27), new Vector2(636, 40), 21, Color.white, TextAnchor.MiddleCenter, false);
 
@@ -211,7 +211,7 @@ namespace Ember.Game
             grownSign = Ui.Node("grown", area, top, new Vector2(0, -236), new Vector2(660, 200));
             grownLook = Ui.Veil(grownSign.gameObject);
             Ui.Label(Lang.T("Древо выросло!"), grownSign, C, new Vector2(0, 52), new Vector2(700, 80), 58, Ui.Gold);
-            Transform band = Ui.Pic("panel", grownSign, C, new Vector2(0, -20), new Vector2(520, 62), Ui.Ink, 2f).transform;
+            Transform band = Ui.Pic("kit_well", grownSign, C, new Vector2(0, -20), new Vector2(520, 62), Color.white, 2f).transform;
             Ui.Pic("panel", band, C, Vector2.zero, new Vector2(512, 54), SoulDeep, 2.3f);
             grownAge = Ui.Label("", band, side, new Vector2(24 + 150, 0), new Vector2(310, 50), 27, Color.white, TextAnchor.MiddleLeft);
             Ui.Icn("crystal", band, new Vector2(1, 0.5f), new Vector2(-116, 0), 48);

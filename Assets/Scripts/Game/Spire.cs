@@ -64,7 +64,7 @@ namespace Ember.Game
             ring.transform.localPosition = Gfx.W(Map.TowerDoor - Map.Tower, 0.05f);
             unlock = world.TowerOpen ? 1 : 0;
 
-            plate = Ui.Pic("panel", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(190, 54), Ui.Ink, 2.2f).rectTransform;
+            plate = Ui.Pic("hud_pill", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(190, 54), Color.white, 96f / 54).rectTransform;
             open = Ui.Node("open", plate, C, Vector2.zero, new Vector2(190, 54));
             Ui.Icn("tower", open, C, new Vector2(-66, 3), 56);
             next = Ui.Label("", open, C, new Vector2(24, 0), new Vector2(130, 44), 25, Ui.Gold);

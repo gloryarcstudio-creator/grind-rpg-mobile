@@ -136,7 +136,7 @@ namespace Ember.Game
                     marks[n] = Ui.Icn("check", face, far, new Vector2(-20, -20), 28);
                 }
 
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -CardTop - CardTall * 0.5f), new Vector2(632, CardTall), Ui.Ink, 1.6f).transform;
+            Transform card = Ui.Pic("kit_well", box, top, new Vector2(0, -CardTop - CardTall * 0.5f), new Vector2(632, CardTall), Color.white, 1.6f).transform;
             var icon = Ui.Icn("heart", card, corner, new Vector2(60, -58), 80);
             var name = Ui.Label("", card, corner, new Vector2(116 + 180, -34), new Vector2(360, 40), 28, Color.white, TextAnchor.MiddleLeft);
             var total = Ui.Label("", card, far, new Vector2(-18 - 90, -36), new Vector2(180, 50), 40, Ui.Gold, TextAnchor.MiddleRight);
@@ -157,7 +157,7 @@ namespace Ember.Game
             }
 
             // Кто её даёт
-            Transform giver = Ui.Pic("panel", card, new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(608, 100), Ui.Card, 2f).transform;
+            Transform giver = Ui.Pic("kit_card", card, new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(608, 100), Color.white, 2f).transform;
             Transform frame = Ui.Pic("panel", giver, left, new Vector2(54, 0), new Vector2(84, 84), Ui.Panel, 2.2f).transform;
             var who = Ui.Icn("skull", frame, C, Vector2.zero, 78);
             var hint = Ui.Label("", giver, left, new Vector2(108 + 160, 28), new Vector2(320, 26), 17, Ui.Cream, TextAnchor.MiddleLeft, false);

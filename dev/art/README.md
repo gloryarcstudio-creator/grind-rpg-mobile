@@ -105,3 +105,7 @@
 ## Рамы экрана боя (версия 294)
 
 `frames.py hud()` рисует `hud_*` через `forged(имя, металл, (свет, тень), w толщина рамы, crest уголки, hole пустая середина)`, `pill()` и `bead()`. Перерисовать только их: `py/bin/python -c "import sys;sys.argv=['x','../UnityProject/Assets/Resources/Icons'];import frames;frames.hud()"`. Значок отряда: `busts.py` в самом конце зовёт `squad()`, герои и места заданы там же.
+
+## Карточки и кнопки (версия 295)
+
+`frames.py`: `kit()` — карточки и углубление, `keys()` — кнопки, цвета в `KEYS` (свет сверху, тень снизу). Перерисовать: `py/bin/python -c "import sys;sys.argv=['x','../UnityProject/Assets/Resources/Icons'];import frames;frames.kit();frames.keys()"`.

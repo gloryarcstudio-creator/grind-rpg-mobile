@@ -172,7 +172,7 @@ namespace Ember.Game
                 Ui.Icn("quest", find.targetGraphic.transform, C, Vector2.zero, 46);
             }
 
-            cardBox = Ui.Pic("panel", box, new Vector2(0.5f, 0), new Vector2(0, CardTall * 0.5f + 12), new Vector2(SheetWide + 12, CardTall), Ui.Card, 1.7f).rectTransform;
+            cardBox = Ui.Pic("kit_card", box, new Vector2(0.5f, 0), new Vector2(0, CardTall * 0.5f + 12), new Vector2(SheetWide + 12, CardTall), Color.white, 1.7f).rectTransform;
             sheetAt = Hold(world.Pos.y);
             sheetSpeed = 0;
             sheetAge = 0;

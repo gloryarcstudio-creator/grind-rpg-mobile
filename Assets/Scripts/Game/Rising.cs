@@ -68,7 +68,7 @@ namespace Ember.Game
 
         void Feat(string icon, string words, float x)
         {
-            Transform chip = Ui.Pic("panel", riseCard, C, new Vector2(x, -36), new Vector2(200, 62), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.92f), 2.2f).transform;
+            Transform chip = Ui.Pic("hud_pill", riseCard, C, new Vector2(x, -36), new Vector2(200, 62), Color.white, 96f / 62).transform;
             float w = Ui.Wide(words, 32);
             Ui.Icn(icon, chip, C, new Vector2(-w * 0.5f - 4, 0), 46);
             Ui.Label(words, chip, C, new Vector2(24, 0), new Vector2(w + 14, 48), 32, Color.white);

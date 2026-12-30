@@ -121,7 +121,7 @@ namespace Ember.Game
             Transform wood = Ui.Pic("planks", box, top, new Vector2(0, -352), new Vector2(640, 540), Color.white).transform;
             for (int i = 0; i < Content.BoardSlots; i++) Sheet(wood, land, i);
 
-            Transform thanks = Ui.Pic("panel", box, low, new Vector2(0, 104), new Vector2(628, 62), Ui.Card, 2f).transform;
+            Transform thanks = Ui.Pic("kit_card", box, low, new Vector2(0, 104), new Vector2(628, 62), Color.white, 2f).transform;
             bool clean = world.OrdersLeft(land) == 0;
             Ui.Icn("tent", thanks, new Vector2(0, 0.5f), new Vector2(38, 1), 50);
             Ui.Label(clean ? Lang.T("Посёлок отблагодарил отряд") : Lang.T("За все три листка: двойных побед +") + Content.BoardRest, thanks, C, new Vector2(-8, 0), new Vector2(436, 44), 21, clean ? Ui.Cream : Ui.Gold, TextAnchor.MiddleLeft);

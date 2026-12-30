@@ -49,7 +49,7 @@ namespace Ember.Game
         float Locals(float y, float at)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform row = Ui.Pic("panel", passSheet, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, LocalsTall - 10), Ui.Card, 1.7f).transform;
+            Transform row = Ui.Pic("kit_card", passSheet, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, LocalsTall - 10), Color.white, 1.7f).transform;
             Appear(row, at, "pick");
             at += 0.25f;
             Enemy boss = PassHost;
@@ -109,7 +109,7 @@ namespace Ember.Game
         Transform ShortNews(Transform box, Vector2 pos, string[] news)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform card = Ui.Pic("panel", box, new Vector2(0.5f, 1), pos, new Vector2(306, NewsTall - 10), Ui.Card, 1.9f).transform;
+            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(306, NewsTall - 10), Color.white, 1.9f).transform;
             Ui.Icn(news[0], card, left, new Vector2(38, 0), 60);
             Ui.Label(news[1], card, left, new Vector2(188, 36), new Vector2(228, 30), 22, Ui.Gold, TextAnchor.MiddleLeft);
             Ui.Label(news[2], card, left, new Vector2(188, -16), new Vector2(228, 76), 21, Ui.Cream, TextAnchor.MiddleLeft, false);

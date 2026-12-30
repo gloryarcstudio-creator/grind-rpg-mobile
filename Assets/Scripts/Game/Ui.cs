@@ -23,7 +23,7 @@ namespace Ember.Game
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Resources.Load<Texture2D>("Icons/" + name);
-            float edge = name == "window" ? 96 : name == "panel" || name == "button" || name == "trim" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
+            float edge = name == "window" ? 96 : name == "panel" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) || name.StartsWith("kit_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
             Vector4 border = new Vector4(edge, edge, edge, edge);
             s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
             sprites[name] = s;
@@ -138,7 +138,7 @@ namespace Ember.Game
             if (sprite != Flat) img.sprite = Icon(sprite);
             img.color = color;
             img.raycastTarget = false;
-            if (sprite == "panel" || sprite == "button" || sprite == "circle")
+            if (sprite == "panel" || sprite == "circle")
             {
                 if (plate == null) plate = Gfx.Load("EmberPlate");
                 img.material = plate; // объём и грани, цвет даёт код
@@ -209,6 +209,8 @@ namespace Ember.Game
 
         public static Button Btn(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color, UnityAction click, string sprite = "button", float thick = 2f)
         {
+            bool kit = sprite == "button";
+            if (kit) sprite = "kit_key";
             var lip = Pic(sprite, parent, anchor, pos + new Vector2(0, -5), size, MeshKit.Shade(color, 0.6f), thick);
             lip.gameObject.name = name;
             lip.raycastTarget = true;
@@ -219,8 +221,9 @@ namespace Ember.Game
             b.onClick.AddListener(click);
             var press = lip.gameObject.AddComponent<Squash>();
             press.Face = face.rectTransform;
-            press.Main = sprite == "button" && size.y >= MainFrom && !name.StartsWith("tab ", System.StringComparison.Ordinal);
-            Dress(press, face, color);
+            press.Kit = kit;
+            press.Main = kit && size.y >= MainFrom && !name.StartsWith("tab ", System.StringComparison.Ordinal);
+            if (kit) Suit(press, lip, face, color);
             int rank = System.Array.IndexOf(Cells, sprite) - 1;
             if (rank >= Dear) press.Shine = Glint.On(face, 7, 4, 0.6f);
             return b;
@@ -233,23 +236,27 @@ namespace Ember.Game
         static bool Calls(Color c) { return Same(c, Ember) || Same(c, Green) || Same(c, Leaf) || Same(c, Go); }
         static bool Same(Color a, Color b) { return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.02f; }
 
-        /// <summary>Кнопка, которую стоит нажать (оранжевая или зелёная), носит золотую кайму, и по ней бежит блик. Серая и синяя её снимают.</summary>
-        static void Dress(Squash b, Image face, Color color)
+        // Кнопки рисует art/frames.py: у каждого цвета своя картинка, краска в коде только выбирает её
+        static readonly Color[] Tones = { Ink, Card, Panel, Blue, Go, Green, Leaf, Ember, Grey, Red, Gold, MeshKit.Hex(0x8F5BD0), MeshKit.Hex(0x263142) };
+        static readonly string[] Suits = { "kit_well", "kit_key", "kit_key", "kit_blue", "kit_green", "kit_green", "kit_green", "kit_ember", "kit_grey", "kit_red", "kit_gold", "kit_violet", "kit_key" };
+        static readonly Color Worn = new Color(0.52f, 0.62f, 0.76f, 1); // последний цвет: дело сделано или ещё закрыто
+
+        /// <summary>Одевает кнопку в картинку её цвета. Ту, что стоит нажать (оранжевую или зелёную), в золотую раму с гвоздиками, и по ней бежит блик.</summary>
+        static void Suit(Squash b, Image lip, Image face, Color color)
         {
+            int k = Tones.Length - 1;
+            while (k >= 0 && !Same(color, Tones[k])) k--;
             bool call = b.Main && Calls(color);
-            if (b.Trim == null)
+            lip.sprite = face.sprite = Icon(k < 0 ? "kit_key" : !call ? Suits[k] : Same(color, Ember) ? "kit_ember2" : "kit_green2");
+            face.color = k < 0 ? color : k == Tones.Length - 1 ? Worn : Color.white;
+            lip.color = MeshKit.Shade(face.color, 0.5f);
+            if (call && b.Shine == null)
             {
-                if (!call) return;
-                Vector2 size = face.rectTransform.sizeDelta;
-                float k = face.pixelsPerUnitMultiplier;
-                b.Shine = Glint.On(face, 9 / k, 21 / k, 0.85f);
+                float thick = face.pixelsPerUnitMultiplier;
+                b.Shine = Glint.On(face, 9 / thick, 13 / thick, 0.85f);
                 b.Shine.transform.SetAsFirstSibling();
-                b.Trim = Pic("trim", face.transform, new Vector2(0.5f, 0.5f), Vector2.zero, size, Color.white, k).gameObject;
-                b.Trim.transform.SetAsFirstSibling();
             }
-            if (b.Trim.activeSelf == call) return;
-            b.Trim.SetActive(call);
-            b.Shine.gameObject.SetActive(call);
+            if (b.Shine != null) b.Shine.gameObject.SetActive(call);
         }
 
         static readonly string[] Cells = { "cell_off", "cell_0", "cell_1", "cell_2", "cell_3", "cell_4", "cell_5" };
@@ -271,9 +278,10 @@ namespace Ember.Game
 
         public static void SetFace(Button b, Color color)
         {
+            var press = b.GetComponent<Squash>();
+            if (press.Kit) { Suit(press, b.GetComponent<Image>(), (Image)b.targetGraphic, color); return; }
             b.GetComponent<Image>().color = MeshKit.Shade(color, 0.6f);
             b.targetGraphic.color = color;
-            Dress(b.GetComponent<Squash>(), (Image)b.targetGraphic, color);
         }
     }
 }

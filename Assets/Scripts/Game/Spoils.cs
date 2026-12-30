@@ -183,7 +183,7 @@ namespace Ember.Game
         void Prize(Transform box, int i, int all, float wide, float y, string icon, float value, System.Func<float, string> write, Color color)
         {
             float at = 0.4f + i * 0.16f;
-            Transform chip = Ui.Pic("panel", box, new Vector2(0.5f, 1), new Vector2((i - (all - 1) * 0.5f) * (wide + 8), y), new Vector2(wide, 64), Ui.Ink, 2f).transform;
+            Transform chip = Ui.Pic("kit_well", box, new Vector2(0.5f, 1), new Vector2((i - (all - 1) * 0.5f) * (wide + 8), y), new Vector2(wide, 64), Color.white, 2f).transform;
             Ui.Icn(icon, chip, new Vector2(0, 0.5f), new Vector2(wide > 250 ? 54 : 36, 0), wide > 250 ? 54 : 48);
             Text text = Ui.Label(write(0), chip, C, new Vector2(wide > 250 ? 28 : 24, 0), new Vector2(wide - 60, 50), wide > 250 ? 34 : 29, color);
             counts.Add(new Count { Text = text, At = at + 0.1f, Value = value, Write = write });
@@ -194,7 +194,7 @@ namespace Ember.Game
         Transform SpoilCard(Transform box, float y, string[] news)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform row = Ui.Pic("panel", box, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, SpoilRow - 10), Ui.Card, 1.9f).transform;
+            Transform row = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, SpoilRow - 10), Color.white, 1.9f).transform;
             bool thing = news[0].StartsWith("gear_"), pet = news[0].StartsWith("pet_");
             if (thing || pet) Ui.Pic(Ui.Cell(thing ? (int)Content.GearItem(news[0].Substring(5)).Rarity : 1), row, left, new Vector2(58, 0), new Vector2(96, 96), Color.white, 1.35f);
             Ui.Icn(news[0], row, left, new Vector2(58, 0), thing || pet ? 80 : 78);
@@ -252,7 +252,7 @@ namespace Ember.Game
         {
             Vector2 left = new Vector2(0, 0.5f);
             Color tone = Ui.RarityColor(h.Rarity);
-            Transform card = Ui.Pic("panel", box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), Ui.Card, 1.7f).transform;
+            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), Color.white, 1.7f).transform;
             Image shade = null, face = null;
             if (bust)
             {

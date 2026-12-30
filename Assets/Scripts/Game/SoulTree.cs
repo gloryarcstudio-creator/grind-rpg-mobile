@@ -60,7 +60,7 @@ namespace Ember.Game
                 // Что оно умеет: три ветви и их дары
                 for (int b = 0; b < Content.Branches.Length; b++)
                 {
-                    Transform limb = Ui.Pic("panel", box, C, new Vector2((b - 1) * 208, -208), new Vector2(200, 296), Ui.Card, 1.7f).transform;
+                    Transform limb = Ui.Pic("kit_card", box, C, new Vector2((b - 1) * 208, -208), new Vector2(200, 296), Color.white, 1.7f).transform;
                     Ui.Pic("panel", limb, top, new Vector2(0, -32), new Vector2(184, 48), BranchColors[b], 2.6f);
                     Ui.Label(Content.Branches[b], limb, top, new Vector2(0, -32), new Vector2(176, 42), 26, Color.white);
                     for (int i = 0; i < Content.BoonsInBranch; i++)
@@ -83,7 +83,7 @@ namespace Ember.Game
             {
                 int k = i;
                 SoulPack p = Content.SoulPacks[i];
-                Transform card = Ui.Pic("panel", box, top, new Vector2(i % 2 == 0 ? -158 : 158, -366 - i / 2 * 374), new Vector2(306, 362), Ui.Card, 1.7f).transform;
+                Transform card = Ui.Pic("kit_card", box, top, new Vector2(i % 2 == 0 ? -158 : 158, -366 - i / 2 * 374), new Vector2(306, 362), Color.white, 1.7f).transform;
                 Ui.Label(p.Souls + " " + Lang.Many(p.Souls, "душа", "души", "душ"), card, top, new Vector2(0, -34), new Vector2(290, 44), 32, Color.white);
                 Transform pic = Goods("souls" + (i + 1), card, top, new Vector2(0, -164), 200, MeshKit.Hex(0x49D6F0), 2 + i);
                 pay[i] = Ui.Btn("souls " + i, card, low, new Vector2(0, 50), new Vector2(262, 70), Ui.Green, () =>

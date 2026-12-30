@@ -60,7 +60,7 @@ namespace Ember.Game
             homeHead = Ui.Node("head", area, top, new Vector2(0, 200), new Vector2(720, 160));
             Ui.Label(Lang.T("С возвращением!"), homeHead, C, new Vector2(0, 26), new Vector2(700, 90), 60, Ui.Gold);
             string slept = Lang.T("Отряд ждал у костра ") + Hours(world.Away);
-            Ui.Pic("panel", homeHead, C, new Vector2(0, -42), new Vector2(Ui.Wide(slept, 25) + 56, 52), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.72f), 2.4f);
+            Ui.Pic("hud_pill", homeHead, C, new Vector2(0, -42), new Vector2(Ui.Wide(slept, 25) + 56, 52), Color.white, 96f / 52);
             Ui.Label(slept, homeHead, C, new Vector2(0, -42), new Vector2(690, 44), 25, Ui.Cream);
 
             // Лист уходит за нижний край экрана, поэтому под вырезом телефона не остаётся щели
@@ -118,7 +118,7 @@ namespace Ember.Game
             t.Root = Ui.Node("news " + i, home, new Vector2(0.5f, 1), at, size);
             Transform face;
             if (open != null) face = Ui.Btn("see today", t.Root, C, Vector2.zero, size, Ui.Blue, open).targetGraphic.transform;
-            else face = Ui.Pic("panel", t.Root, C, Vector2.zero, size, Ui.Card, 1.7f).transform;
+            else face = Ui.Pic("kit_card", t.Root, C, Vector2.zero, size, Color.white, 1.7f).transform;
             var glow = Ui.Pic("glow", face, C, new Vector2(0, 58), new Vector2(200, 200), new Color(1f, 0.86f, 0.5f, 0.3f));
             glow.raycastTarget = false;
             t.Icon = Ui.Icn(icon, face, C, new Vector2(0, 58), 124);

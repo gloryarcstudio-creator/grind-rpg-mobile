@@ -238,12 +238,12 @@ namespace Ember.Game
         LandView BigLand(Transform box, Vector2 top, Vector2 left)
         {
             var v = new LandView();
-            Transform frame = Ui.Pic("panel", box, top, new Vector2(0, -298), new Vector2(628, 346), Ui.Ink, 1.6f).transform;
+            Transform frame = Ui.Pic("kit_well", box, top, new Vector2(0, -298), new Vector2(628, 346), Color.white, 1.6f).transform;
             v.Look = Ui.Pic("land_" + todayLand, frame, C, Vector2.zero, new Vector2(614, 332), Color.white);
             v.Lock = Ui.Icn("lock", frame, C, new Vector2(0, 52), 96);
             Transform strip = Ui.Pic("panel", frame, new Vector2(0.5f, 0), new Vector2(0, 68), new Vector2(618, 126), Shroud, 6f).transform;
             v.Name = Ui.Label("", strip, left, new Vector2(212, 37), new Vector2(392, 44), 33, Color.white, TextAnchor.MiddleLeft);
-            v.Track = Ui.Pic("panel", strip, left, new Vector2(212, -3), new Vector2(392, 35), Ui.Ink, 2.8f).gameObject;
+            v.Track = Ui.Pic("kit_well", strip, left, new Vector2(212, -3), new Vector2(392, 35), Color.white, 2.8f).gameObject;
             v.Fill = Ui.Pic("panel", v.Track.transform, left, new Vector2(3, 0), new Vector2(386, 29), Plenty, 3.4f).rectTransform;
             v.Fill.pivot = left;
             v.Bar = Ui.Label("", v.Track.transform, C, Vector2.zero, new Vector2(384, 34), 21, Color.white);

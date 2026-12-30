@@ -53,7 +53,7 @@ namespace Ember.Game
                 s.Rim = Ui.Pic("panel", safe, new Vector2(0, 0), new Vector2(0, 226 + i * 66), new Vector2(330, 56), Color.white, 2.4f);
                 s.Root = s.Rim.rectTransform;
                 s.Root.pivot = new Vector2(0, 0.5f);
-                Ui.Pic("panel", s.Root, C, Vector2.zero, new Vector2(323, 49), Ui.Ink, 2.6f);
+                Ui.Pic("kit_well", s.Root, C, Vector2.zero, new Vector2(323, 49), Color.white, 2.6f);
                 s.Face = Ui.Icn("evolve", s.Root, new Vector2(0, 0.5f), new Vector2(38, 5), 66);
                 s.Name = Ui.Label("", s.Root, C, new Vector2(32, 0), new Vector2(240, 44), 25, Color.white, TextAnchor.MiddleLeft);
                 s.Root.gameObject.SetActive(false);

@@ -103,13 +103,12 @@ namespace Ember.Game
         System.Action SquadForce(Transform area, Vector2 top)
         {
             Vector2 side = new Vector2(0, 0.5f);
-            Color back = new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.82f);
             float[] at = { -270, -122, 71 }, wide = { 144, 140, 234 };
             string[] icons = { "heart", "regen", "crit" };
             var values = new Text[3];
             for (int i = 0; i < 3; i++)
             {
-                Transform chip = Ui.Pic("panel", area, top, new Vector2(at[i], -126), new Vector2(wide[i], 52), back, 2.3f).transform;
+                Transform chip = Ui.Pic("hud_plate", area, top, new Vector2(at[i], -126), new Vector2(wide[i], 54), Color.white, 2.4f).transform;
                 Ui.Icn(icons[i], chip, side, new Vector2(28, 0), 40);
                 values[i] = Ui.Label("", chip, side, new Vector2(52 + (wide[i] - 60) * 0.5f, i < 2 ? 0 : 11), new Vector2(wide[i] - 60, i < 2 ? 44 : 32), i < 2 ? 25 : 26, i < 2 ? Color.white : Ui.Gold, TextAnchor.MiddleLeft);
                 if (i == 2) Ui.Label(Lang.T("урон/с здесь"), chip, side, new Vector2(52 + (wide[i] - 60) * 0.5f, -13), new Vector2(wide[i] - 58, 26), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -141,7 +140,7 @@ namespace Ember.Game
                 s.Plus = Ui.Label("+", s.Mark, C, new Vector2(0, 2), new Vector2(90, 90), 84, MeshKit.Hex(0x7BF08E));
                 s.Sign = Ui.Node("sign", area, Vector2.zero, new Vector2(-500, 0), new Vector2(136, 38));
                 s.Rim = Ui.Pic("panel", s.Sign, C, Vector2.zero, new Vector2(138, 42), Ui.Gold, 2.8f);
-                s.Plate = Ui.Pic("panel", s.Sign, C, Vector2.zero, new Vector2(132, 36), Ui.Ink, 3f);
+                s.Plate = Ui.Pic("cell_off", s.Sign, C, Vector2.zero, new Vector2(134, 38), Color.white, 2.4f);
                 s.Icon = Ui.Icn("melee", s.Sign, new Vector2(0, 0.5f), new Vector2(20, 0), 34);
                 s.Note = Ui.Label("", s.Sign, C, new Vector2(14, 0), new Vector2(100, 34), 20, Color.white);
             }
@@ -160,7 +159,8 @@ namespace Ember.Game
                     s.Plus.gameObject.SetActive(open && !used);
                     s.Rim.gameObject.SetActive(used && (swap || h.Id == squadPick));
                     s.Icon.gameObject.SetActive(used);
-                    s.Plate.color = used ? Color.Lerp(Ui.Ink, Ui.RarityColor(h.Rarity), 0.45f) : new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.75f);
+                    s.Plate.sprite = Ui.Icon(Ui.Cell(used ? (int)h.Rarity : -1));
+                    s.Plate.color = new Color(1, 1, 1, used ? 1 : 0.85f);
                     s.Note.rectTransform.anchoredPosition = new Vector2(used ? 14 : 0, 0);
                     s.Note.rectTransform.sizeDelta = new Vector2(used ? 96 : 130, 34);
                     s.Note.color = Color.white;
@@ -248,19 +248,19 @@ namespace Ember.Game
         System.Action SquadCard(Transform box, Vector2 top)
         {
             Vector2 corner = new Vector2(0, 1), side = new Vector2(0, 0.5f), right = new Vector2(1, 1);
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -336), new Vector2(664, 160), Ui.Card, 1.7f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -336), new Vector2(664, 160), Color.white, 1.7f).transform;
             var name = Ui.Label("", card, corner, new Vector2(20 + 150, -28), new Vector2(300, 44), 34, Color.white, TextAnchor.MiddleLeft);
             var kind = Ui.Label("", card, corner, new Vector2(20 + 160, -58), new Vector2(320, 26), 18, Ui.Cream, TextAnchor.MiddleLeft, false);
-            Transform blow = Ui.Pic("panel", card, right, new Vector2(-242, -40), new Vector2(200, 52), Ui.Ink, 2.3f).transform;
+            Transform blow = Ui.Pic("kit_well", card, right, new Vector2(-242, -40), new Vector2(200, 52), Color.white, 2.3f).transform;
             var blowIcon = Ui.Icn("melee", blow, side, new Vector2(28, 0), 40);
             var damage = Ui.Label("", blow, side, new Vector2(52 + 73, 0), new Vector2(146, 44), 22, Ui.Gold, TextAnchor.MiddleLeft);
-            Transform pace = Ui.Pic("panel", card, right, new Vector2(-73, -40), new Vector2(126, 52), Ui.Ink, 2.3f).transform;
+            Transform pace = Ui.Pic("kit_well", card, right, new Vector2(-73, -40), new Vector2(126, 52), Color.white, 2.3f).transform;
             Ui.Icn("clock", pace, side, new Vector2(26, 0), 34);
             var speed = Ui.Label("", pace, side, new Vector2(46 + 39, 0), new Vector2(78, 44), 21, Color.white, TextAnchor.MiddleLeft);
 
             // Копии до следующей звезды, а у закрытого здесь босс, который его откроет
             const float road = 628;
-            Transform bar = Ui.Pic("panel", card, top, new Vector2(0, -92), new Vector2(636, 34), Ui.Ink, 3f).transform;
+            Transform bar = Ui.Pic("kit_well", card, top, new Vector2(0, -92), new Vector2(636, 34), Color.white, 3f).transform;
             var fill = Ui.Pic("panel", bar, side, new Vector2(4, 0), new Vector2(0, 26), Ui.Ember, 3.8f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             var copies = Ui.Label("", bar, C, Vector2.zero, new Vector2(620, 32), 20, Color.white);

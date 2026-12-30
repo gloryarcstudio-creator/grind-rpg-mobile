@@ -249,13 +249,13 @@ namespace Ember.Game
             }
 
             // Копии до следующей звезды
-            Ui.Pic("panel", box, mid, new Vector2(0, -186), new Vector2(664, 34), Ui.Ink, 3.1f);
+            Ui.Pic("kit_well", box, mid, new Vector2(0, -186), new Vector2(664, 34), Color.white, 3.1f);
             RectTransform fill = Ui.Pic("panel", box, mid, new Vector2(-329, -186), new Vector2(0, 28), Ui.Ember, 3.8f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             Text copies = Ui.Label("", box, mid, new Vector2(0, -186), new Vector2(640, 34), 21, Color.white);
 
             // Что даёт выбранная медаль
-            Transform note = Ui.Pic("panel", box, mid, new Vector2(0, -267), new Vector2(664, 116), Ui.Card, 1.7f).transform;
+            Transform note = Ui.Pic("kit_card", box, mid, new Vector2(0, -267), new Vector2(664, 116), Color.white, 1.7f).transform;
             Image noteIcon = Ui.Icn("star", note, new Vector2(0, 0.5f), new Vector2(55, 0), 84);
             Text noteHead = Ui.Label("", note, new Vector2(0, 0.5f), new Vector2(326, 32), new Vector2(440, 40), 27, Ui.Gold, TextAnchor.MiddleLeft);
             Text noteText = Ui.Label("", note, new Vector2(0, 0.5f), new Vector2(343, -16), new Vector2(474, 56), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -270,7 +270,7 @@ namespace Ember.Game
             var captions = new Text[4];
             for (int i = 0; i < 4; i++)
             {
-                Transform chip = Ui.Pic("panel", box, mid, new Vector2(i * 168 - 252, -373), new Vector2(160, 80), Ui.Ink, 2.1f).transform;
+                Transform chip = Ui.Pic("kit_well", box, mid, new Vector2(i * 168 - 252, -373), new Vector2(160, 80), Color.white, 2.1f).transform;
                 Ui.Icn(icons[i], chip, new Vector2(0, 0.5f), new Vector2(28, 13), 40);
                 values[i] = Ui.Label("", chip, new Vector2(0, 0.5f), new Vector2(101, 14), new Vector2(110, 40), 27, i == 0 ? Ui.Gold : i == 2 ? Ui.Green : Color.white);
                 captions[i] = Ui.Label(names[i], chip, C, new Vector2(0, -24), new Vector2(156, 26), 17, Ui.Cream, TextAnchor.MiddleCenter, false);
@@ -491,7 +491,7 @@ namespace Ember.Game
                 feastStar = row[star - 1].rectTransform;
                 feastStar.SetAsLastSibling();
             }
-            Transform gift = Ui.Pic("panel", card, low, new Vector2(0, 76), new Vector2(616, 124), Ui.Ink, 1.7f).transform;
+            Transform gift = Ui.Pic("kit_well", card, low, new Vector2(0, 76), new Vector2(616, 124), Color.white, 1.7f).transform;
             string head, text;
             if (rises) { head = h.CrownName; text = h.CrownText; }
             else if (star > 0) { head = StarTitle(h, star); text = StarText(h, star); }

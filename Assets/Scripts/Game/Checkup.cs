@@ -67,7 +67,7 @@ namespace Ember.Game
             // Касания во время проверки ничего не нажимают, кроме одной кнопки
             Image block = Ui.Fill("block", canvas.transform).gameObject.AddComponent<Image>();
             block.color = Color.clear;
-            Transform panel = Ui.Pic("panel", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 190), new Vector2(560, 92), Ui.Ink, 1.6f).transform;
+            Transform panel = Ui.Pic("kit_well", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 190), new Vector2(560, 92), Color.white, 1.6f).transform;
             plate = panel.gameObject;
             label = Ui.Label("", panel, new Vector2(0, 0.5f), new Vector2(190, 10), new Vector2(330, 40), 22, Ui.Cream, TextAnchor.MiddleLeft);
             bar = Ui.Pic("panel", panel, new Vector2(0, 0), new Vector2(28, 20), new Vector2(330, 10), Ui.Ember, 6).rectTransform;

@@ -166,7 +166,7 @@ namespace Ember.Game
         {
             Enemy foe = world.Slayer;
             var side = new Vector2(0, 0.5f);
-            Transform card = Ui.Pic("panel", box, new Vector2(0.5f, 1), at, new Vector2(652, 164), Ui.Card, 1.7f).transform;
+            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), at, new Vector2(652, 164), Color.white, 1.7f).transform;
             bool close = foe != null && world.SlayerLeft <= 0.2f;
             Ui.Pic("panel", card, side, new Vector2(84, 0), new Vector2(144, 144), close ? Ui.Gold : Ui.Red, 1.9f);
             Transform plate = Ui.Pic("panel", card, side, new Vector2(84, 0), new Vector2(134, 134), MeshKit.Hex(0x3A2430), 2f).transform;
@@ -184,7 +184,7 @@ namespace Ember.Game
                 Ui.Label(Lang.T("Держись подальше от трещин и пламени"), card, side, new Vector2(mid, -26), new Vector2(room, 60), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
                 return;
             }
-            Ui.Pic("panel", card, side, new Vector2(mid, -8), new Vector2(room, 32), Ui.Ink, 3.4f);
+            Ui.Pic("kit_well", card, side, new Vector2(mid, -8), new Vector2(room, 32), Color.white, 3.4f);
             float share = Mathf.Max(0.07f, world.SlayerLeft);
             Ui.Pic("panel", card, side, new Vector2(left + 3 + (room - 6) * share * 0.5f, -8), new Vector2((room - 6) * share, 26), Ui.Red, 4f);
             Ui.Label(Lang.T("Осталось здоровья: ") + Mathf.Max(1, Mathf.CeilToInt(world.SlayerLeft * 100)) + "%", card, side, new Vector2(mid, -8), new Vector2(room, 32), 20, Color.white);

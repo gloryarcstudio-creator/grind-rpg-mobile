@@ -99,7 +99,7 @@ namespace Ember.Game
             {
                 string done = Lang.T("Задание выполнено: ") + spoilQuest;
                 int size = Mathf.Min(25, Mathf.FloorToInt(25f * 620 / Mathf.Max(1, Ui.Wide(done, 25))));
-                Ui.Pic("panel", winHead, C, new Vector2(0, -52), new Vector2(Ui.Wide(done, size) + 56, 50), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.8f), 2.4f);
+                Ui.Pic("hud_pill", winHead, C, new Vector2(0, -52), new Vector2(Ui.Wide(done, size) + 56, 50), Color.white, 96f / 50);
                 Ui.Label(done, winHead, C, new Vector2(0, -52), new Vector2(690, 44), size, Ui.Cream);
             }
             Opened = "spoils";

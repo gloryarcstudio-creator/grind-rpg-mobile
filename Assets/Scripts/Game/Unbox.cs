@@ -179,7 +179,7 @@ namespace Ember.Game
             Ui.Pic("card_" + kind, face, C, Vector2.zero, whole, Color.white);
             if (f.Gain != null)
             {
-                var pill = Ui.Pic("panel", face, top, new Vector2(0, -226), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).transform;
+                var pill = Ui.Pic("hud_pill", face, top, new Vector2(0, -226), new Vector2(Ui.Wide(f.Gain, 24) + 74, 40), Color.white, 96f / 40).transform;
                 Ui.Icn("up", pill, new Vector2(0, 0.5f), new Vector2(26, 0), 32);
                 Ui.Label(f.Gain, pill, C, new Vector2(16, 0), new Vector2(230, 36), 24, Ui.Leaf);
             }
@@ -188,7 +188,7 @@ namespace Ember.Game
             Ui.Label(f.Kind, face, top, new Vector2(0, f.From < 0 ? -346 : -319), new Vector2(264, 64), 21, Ui.Cream, TextAnchor.MiddleCenter, false);
             if (f.From >= 0)
             {
-                Ui.Pic("panel", face, top, new Vector2(0, FindBar), new Vector2(BarWide + 8, 40), Ui.Ink, 2.7f);
+                Ui.Pic("kit_well", face, top, new Vector2(0, FindBar), new Vector2(BarWide + 8, 40), Color.white, 2.7f);
                 f.Bar = Ui.Pic("panel", face, top, new Vector2(-BarWide / 2, FindBar), new Vector2(0, 32), f.Full ? Ui.Gold : Ui.Ember, 3.4f).rectTransform;
                 f.Bar.pivot = new Vector2(0, 0.5f);
                 Ui.Label(f.Line, face, top, new Vector2(0, FindBar), new Vector2(BarWide, 36), 21, Color.white);

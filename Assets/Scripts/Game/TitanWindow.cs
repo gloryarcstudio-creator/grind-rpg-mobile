@@ -58,7 +58,7 @@ namespace Ember.Game
         {
             var side = new Vector2(0, 0.5f);
             RectTransform tile = Ui.Pic("panel", box, anchor, at, size, was != null ? Ui.Gold : Ui.Ink, 2.1f).rectTransform;
-            Ui.Pic("panel", tile, C, Vector2.zero, size - new Vector2(5, 5), Ui.Card, 2.2f);
+            Ui.Pic("kit_card", tile, C, Vector2.zero, size - new Vector2(5, 5), Color.white, 2.2f);
             Ui.Icn(m.Icon, tile, side, new Vector2(40, 0), 54);
             float room = size.x - 84;
             Ui.Label(m.Name, tile, side, new Vector2(76 + room * 0.5f, 17), new Vector2(room, 28), 18, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -74,7 +74,7 @@ namespace Ember.Game
             float wide = Ui.Wide(m.Now, 28) + 8;
             Ui.Label(m.Now, tile, side, new Vector2(x + wide * 0.5f, -14), new Vector2(wide + 10, 38), 28, was != null ? Ui.Green : Color.white, TextAnchor.MiddleLeft);
             if (was != null || m.Next == null) return tile;
-            var chip = Ui.Pic("panel", tile, new Vector2(1, 0.5f), new Vector2(-50, -14), new Vector2(86, 30), Ui.Ink, 3.4f).transform;
+            var chip = Ui.Pic("kit_well", tile, new Vector2(1, 0.5f), new Vector2(-50, -14), new Vector2(86, 30), Color.white, 3.4f).transform;
             Ui.Icn("up", chip, side, new Vector2(16, 0), 22);
             Ui.Label(m.Next, chip, side, new Vector2(56, 0), new Vector2(60, 28), 18, Ui.Green);
             return tile;
@@ -127,11 +127,11 @@ namespace Ember.Game
             rim.raycastTarget = true;
 
             // Сколько самоцветов собрано: табличка лежит на краю карточки
-            Transform tally = Ui.Pic("panel", box, top, new Vector2(0, -2), new Vector2(364, 56), Ui.Ink, 2f).transform;
+            Transform tally = Ui.Pic("kit_well", box, top, new Vector2(0, -2), new Vector2(364, 56), Color.white, 2f).transform;
             Text found = Ui.Label("", tally, C, Vector2.zero, new Vector2(350, 44), 25, Ui.Gold);
 
             // Хранитель выбранного самоцвета
-            Transform card = Ui.Pic("panel", box, top, new Vector2(0, -132), new Vector2(664, 176), Ui.Card, 1.7f).transform;
+            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -132), new Vector2(664, 176), Color.white, 1.7f).transform;
             Image edge = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(156, 156), Color.white, 1.9f);
             Transform plate2 = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(146, 146), MeshKit.Hex(0x2B2A3C), 2f).transform;
             Image face = Ui.Icn("star", plate2, C, Vector2.zero, 134);
@@ -147,7 +147,7 @@ namespace Ember.Game
 
             // Заряд: кнопка с полосой, полная зовёт превращаться
             const float road = 658;
-            Ui.Pic("panel", box, top, new Vector2(0, -421), new Vector2(664, 40), Ui.Ink, 2.9f);
+            Ui.Pic("kit_well", box, top, new Vector2(0, -421), new Vector2(664, 40), Color.white, 2.9f);
             RectTransform fill = Ui.Pic("panel", box, top, new Vector2(-road * 0.5f, -421), new Vector2(0, 34), Ui.Ember, 3.4f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
             Text charge = Ui.Label("", box, top, new Vector2(0, -421), new Vector2(640, 36), 21, Color.white);
