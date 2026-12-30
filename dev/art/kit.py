@@ -173,38 +173,40 @@ def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel,L_=1.,many=1.,big=True)
     H,S,V=hsv(c0);tongue=(al==12)&big;jet=np.abs(fbm(p*np.array([1.,.35,1.])+rel[:,5:6]*9,26.,2));x=np.array([0,.30,.60,.85,1.]);Y=np.array([[.72,.10,.02],[1.,.27,.03],[1.,.49,.06],[1.,.74,.18],[1.,.92,.55]]);h=np.clip((np.where(H>300,H-360,H)-8)/27.+.20*(sm(.22,.0,jet)-.45),0,1);F_=np.stack([np.interp(h,x,Y[:,i]) for i in range(3)],1);t=np.where(tongue[:,None],np.clip(F_/np.maximum(2*c0,.02),0,1),t)
     r=al==MAGMA;b=t*(.86+.30*sm(.42,.72,bulge))[:,None];c1=np.abs(fbm(warp+2,4.2,3));c2=np.abs(fbm(warp+9,8.,2));m1=sm(.34,.54,noise(p+1,3.2)-.22*(1-many));m2=sm(.50,.68,noise(p+8,4.4)-.22*(1-many));q=np.maximum(sm(.050,.010,c1)*m1,sm(.036,.006,c2)*m2);g=np.maximum(np.exp(-c1/.070)*m1,np.exp(-c2/.050)*m2);e=np.maximum(np.exp(-near_/.040)*.95*sm(1.,.60,near),np.exp(-near_/.12)*.40*sm(1.,.6,far));e=np.maximum(e,.62*np.exp(-cKDTree(marks).query(p,workers=2)[0]/.022));sc=(k==SCALE)&r;gap=np.maximum(sm(.86,.58,near),.55*sm(.98,.84,far)*sm(.95,.70,near))*sm(.36,.58,noise(p+4,2.4));q=np.where(sc,gap,q);g=np.where(sc,gap*.6,g);e=np.where(sc,0,e);hot=np.clip(np.maximum(q,np.maximum(e,.50*g)),0,1)[:,None]          # у чешуи жар виден в щелях между пластинами
     b=mix(b*(1-.35*g[:,None]),np.stack([np.full(len(p),1.),.10+.75*np.maximum(q,e*.7)**2,np.zeros(len(p))],1),hot);return np.where((core|r|tongue)[:,None],np.where(r[:,None],b,t)*2*c0,col)
+SLIM={'king':.89,'courser':.86,'stoker':.84}
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
     if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen')) else m['C']
+    if n in SLIM:          # точек после развёртки больше, чем вмещает модель: убираем лишние грани там, где поверхность почти плоская
+        P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
     if n=='titan': m=molten(m)
     if n in EMBER: m=smoulder(m,n)
     return m,f,mk
 def chart(Q,T,N,DENS,co,area,gk,cp):
     """развёртка с заданной плотностью, размер листа какой выйдет"""
     import xatlas
-    a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co[1].texels_per_unit=DENS;R=int(np.sqrt((area*gk[cp]**2).sum()/.62)*DENS)+8;co[1].resolution=R;a.generate(*co)
+    a=xatlas.Atlas();a.add_mesh((Q*30.).astype(F),T.astype(np.uint32),N.astype(F));co[1].texels_per_unit=DENS/30.;R=int(np.sqrt((area*gk[cp]**2).sum()/.62)*DENS)+8;co[1].resolution=R;a.generate(*co)
     for _ in range(8):
         if a.atlas_count==1: break
         R=int(R*1.08)+2;co[1].resolution=R;a.generate(*co)
     vm,ix,uv=a[0];W=int(max(a.width,a.height));old=K.SIZE;K.SIZE=W;uv=uv*np.array([a.width,a.height])/W;ix=ix.astype(int).reshape(-1,3);vm=vm.astype(int);uv,lost=K.rescue(Q[vm],ix,uv,DENS);K.SIZE=old;return vm,ix,uv,lost,W
 def crumbs(P,N,T,grow,size):
     """развёртка; если точек выходит больше, чем может быть у модели, самые мелкие детали остаются без рисунка: все их точки встанут на одно серое место листа (uv меньше нуля). Последним отдаёт треугольники, которым рисунок достался"""
-    for least in((0,.012,.018,.025,.035,.05) if len(P)<53000 else (.022,.04,.06,.08)):
-        on=np.where(size>=least)[0];use,b=np.unique(T[on],return_inverse=True);vm,ix,uv,lost=K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on]);vm=use[vm];u,back=np.unique(np.delete(T,on,0),return_inverse=True)
+    for least,inner in((0,0),(0,1),(.012,1),(.018,1),(.025,1),(.035,1),(.05,1),(.08,1)):          # сначала без рисунка остаётся то, чего не видно снаружи (grow<.3)
+        on=np.where((size>=least)&((grow>.3)|(not inner)))[0];use,b=np.unique(T[on],return_inverse=True);vm,ix,uv,lost=K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on]);vm=use[vm];u,back=np.unique(np.delete(T,on,0),return_inverse=True)
         if len(vm)+len(u)<65400: break
-    full=np.zeros_like(T);full[on]=ix;off=np.ones(len(T),bool);off[on]=False;full[off]=back.reshape(-1,3)+len(vm);print(f'без рисунка детали мельче {2*least} м') if least else None;return np.r_[vm,u],full,np.r_[uv,np.full((len(u),2),-1.)],lost,on
+    full=np.zeros_like(T);full[on]=ix;off=np.ones(len(T),bool);off[on]=False;full[off]=back.reshape(-1,3)+len(vm);print(f'без рисунка то, чего не видно, и детали мельче {2*least} м') if inner else None;return np.r_[vm,u],full,np.r_[uv,np.full((len(u),2),-1.)],lost,on
 def tile(n,DENS):
     """красит одну вещь: свой лист нужного размера. DENS меньше нуля — лист заданного размера только для неё"""
     import xatlas
-    m,f,mk=thing(n);P=(m['P']*m['sc']).astype(float);N=unit(m['N'].astype(float));C=m['C'];T=m['T'];x=P[T];c=x.mean(1);g=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));g=g*np.where((g*N[T].mean(1)).sum(1)<0,-1,1)[:,None];ray=K.Rays(P,T);vis=shade(ray,c,g,24,3.)
-    for q in range(3): vis=np.maximum(vis,shade(ray,x[:,q]*.76+x[:,(q+1)%3]*.12+x[:,(q+2)%3]*.12,g,10,3.,seed=4+q))
+    m,f,mk=thing(n);P=(m['P']*m['sc']).astype(float);N=unit(m['N'].astype(float));C=m['C'];T=m['T'];x=P[T];c=x.mean(1);g=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));g=g*np.where((g*N[T].mean(1)).sum(1)<0,-1,1)[:,None];lit=K.Light(P,N,T,K.stand(m,P,N,m['S']));ray=lit.a[0][0];vis=lit.seen(24,10)
     if n=='titan': vis=np.where((C[T,3]<100).all(1),np.maximum(vis,.03),vis)          # лава видна в каждую щель
     cp=K.comps(K.weld(P),T);cnt=cp.max()+1;area=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)/2;first=[None]*cnt;mid=np.zeros((cnt,3));axis=np.zeros((cnt,3));lo=np.zeros(cnt);ln=np.ones(cnt);half=np.ones((cnt,3));size=np.zeros(cnt);flat=np.zeros((cnt,3));wide=np.ones(cnt);u=1.7 if n in BOSS else .9 if n.startswith('pet_') else 1.2 if n in MOB and MOB[n][0]!='folk' else 1.;o_=np.argsort(cp,kind='stable');b_=np.searchsorted(cp[o_],np.arange(cnt+1))
     for i in range(cnt):
         v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
         t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
-    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]+np.c_[sh*7.,sh*0.,sh*0.]
+    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
     old=K.SIZE;DENS_=DENS<0
     if DENS_: K.SIZE=W=int(-DENS);K.COST[:]=(14.,.2) if n=='king' or n in MOB and len(P)>45000 else (6.,.6);vm,ix,uv,lost,on=crumbs(P,N,T,grow,size[cp]);DENS=lost[3];lost=lost[-1];assert len(vm)<65500,f'{n}: точек {len(vm)}, а можно 65535, нужны куски крупнее (COST)'
     else: vm,ix,uv,lost,W=chart(Q,T,N,DENS,co,area,gk,cp)
@@ -214,7 +216,7 @@ def tile(n,DENS):
         if len(on)<len(T): q=np.zeros((W,W),bool);q.ravel()[i]=True;d=nd.distance_transform_edt(~np.pad(q,1,constant_values=True))[1:-1,1:-1];gray=np.unravel_index(d.argmax(),d.shape);assert d.max()>=3,n+': нет места под серое пятно';uv[uv[:,0]<0]=((gray[1]+.5)/W,(gray[0]+.5)/W)
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct]]
-    far=shade(ray,p,nn,20,.30*u*u,seed=1);near=shade(ray,p,nn,14,.035*u,seed=2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
+    far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)

@@ -39,6 +39,33 @@ def shade(ray,p,n,k,far,off=.0012,seed=0,wide=.98):
     o=p+n*off;s=np.zeros(len(p),F)
     for d in fan(n,k,seed,wide): s+=~ray.hit(o,d,far)
     return s/k
+class Light:
+    """свет и тень меряются в двух позах: в привязке (руки в стороны) и в стойке, берётся что светлее.
+    В привязке рука закрывает наплечник сбоку, и раньше он выходил тёмным и мутным, а в игре руки опущены и бок на виду"""
+    def __init__(s,P,N,T,posed=None): s.T=T;s.a=[(Rays(P_,T),P_,unit(N_)) for P_,N_ in [(P,N)]+([posed] if posed else [])]
+    def seen(s,k,m,far=3.):
+        """доля света на каждый треугольник"""
+        o=0.
+        for ray,P,N in s.a:
+            x=P[s.T];n=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));n=n*np.where((n*N[s.T].mean(1)).sum(1)<0,-1,1)[:,None];o=np.maximum(o,shade(ray,x.mean(1),n,k,far))
+            for q in range(3): o=np.maximum(o,shade(ray,x[:,q]*.76+x[:,(q+1)%3]*.12+x[:,(q+2)%3]*.12,n,m,far,seed=4+q))          # длинный треугольник может выглядывать одним углом
+        return o
+    def at(s,src,w,k,far,seed):
+        """доля света в точках листа: src — три вершины, w — их доли"""
+        return np.max([shade(ray,(P[src]*w[...,None]).sum(1),unit((N[src]*w[...,None]).sum(1)),k,far,seed=seed) for ray,P,N in s.a],0)
+def stand(m,P,N,S,bone_=None,clip='Idle'):
+    """точки и нормали в стойке, если у модели человеческий скелет, иначе None. bone_ — кость для точек без весов (шапка на голове)"""
+    if m['head'][:4]==b'EMS1': return None
+    import hem;n,par,L,Q,_=hem.bones(m['head']);K_,CL=hem.clips(f'{RAW}/human.anim.bytes')
+    if 'UpperArm.L' not in n or clip not in CL: return None
+    q=CL[clip];G=np.repeat(Q[None],1,0).copy()
+    for i,b in enumerate(n):
+        if b in K_: G[0,i]=q[len(q)//3,K_.index(b)]
+    r,x=hem.world(par,L,G);r0,x0=hem.world(par,L,Q[None]);A=np.einsum('bij,bkj->bik',r[0],r0[0]);B=x[0]-np.einsum('bij,bj->bi',A,x0[0]);W=np.zeros((len(P),len(n)));a=np.arange(len(P))
+    for j in range(4): np.add.at(W,(a,S[:,j]),S[:,4+j]/255.)
+    no=W.sum(1)<.01
+    if no.any(): W[no]=0;W[no,n.index(bone_ or 'Head')]=1
+    W/=W.sum(1,keepdims=True);M=np.tensordot(W,A,1);return np.einsum('nij,nj->ni',M,P)+W@B,np.einsum('nij,nj->ni',M,N)
 # ---------- модель ----------
 def read(path): b=open(path,'rb').read();h,k,P,sc,N,C,S,T,e=lean.parse(b);return dict(head=h,k=k,P=P,sc=sc,N=N,C=C,S=S,T=T,rest=b[e:])
 def plain(name):
@@ -50,13 +77,14 @@ def weld(P): _,w=np.unique(np.round(P,5),axis=0,return_inverse=True);return w.ra
 def comps(w,T):
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     n=w.max()+1;e=w[T];_,l=connected_components(coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,2]])),shape=(n,n)),False);return l[e[:,0]]
+PAD=2                # зазор между кусками; у героев 1: рисунок выходит на пятую часть подробнее
 COST=[6.,.6]          # чем больше первое и меньше второе, тем крупнее куски развёртки и меньше раздвоенных точек
 def unwrap(P,N,T,grow):
     """развёртка: grow — во сколько раз крупнее рисовать каждый треугольник (по кускам)"""
     import xatlas
-    c=comps(weld(P),T);k=np.array([np.average(grow[c==i]) for i in range(c.max()+1)]);v=np.zeros(len(P),int);v[T.ravel()]=np.repeat(c,3);Q=P*k[v][:,None]+np.c_[v*7.,v*0.,v*0.]
-    a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co=xatlas.ChartOptions();co.max_cost=COST[0];co.normal_seam_weight=COST[1];po=xatlas.PackOptions();po.resolution=SIZE;po.padding=2;po.bilinear=True
-    lo,hi=20.,4000.           # ищем самую крупную раскладку, которая ещё входит в лист
+    c=comps(weld(P),T);k=np.array([np.average(grow[c==i]) for i in range(c.max()+1)]);v=np.zeros(len(P),int);v[T.ravel()]=np.repeat(c,3);Z=30.;Q=P*k[v][:,None]*Z          # крупно и у самого начала координат: раньше куски стояли через 7 метров, точности не хватало, и мелочь сжималась в точку
+    a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co=xatlas.ChartOptions();co.max_cost=COST[0];co.normal_seam_weight=COST[1];po=xatlas.PackOptions();po.resolution=SIZE;po.padding=PAD;po.bilinear=True
+    lo,hi=20./Z,4000./Z           # ищем самую крупную раскладку, которая ещё входит в лист
     a.generate(co,po);import math
     t=float(a.texels_per_unit);best=None
     for _ in range(9):
@@ -64,7 +92,7 @@ def unwrap(P,N,T,grow):
         if a.width<=SIZE and a.height<=SIZE and a.atlas_count==1: best=t;lo=t
         else: hi=t
         t=(lo+hi)/2 if best else t*.93
-    po.texels_per_unit=lo if best else t;a.generate(co,po);vm,ix,uv=a[0];uv=uv*np.array([a.width,a.height])/SIZE;ix=ix.astype(int).reshape(-1,3);vm=vm.astype(int);uv,lost=rescue(Q[vm],ix,uv,po.texels_per_unit);return vm,ix,uv,(a.width,a.height,round(a.utilization,2),round(po.texels_per_unit),'спасено',lost)
+    po.texels_per_unit=lo if best else t;a.generate(co,po);vm,ix,uv=a[0];uv=uv*np.array([a.width,a.height])/SIZE;ix=ix.astype(int).reshape(-1,3);vm=vm.astype(int);uv,lost=rescue(Q[vm],ix,uv,po.texels_per_unit);return vm,ix,uv,(a.width,a.height,round(a.utilization,2),round(po.texels_per_unit*Z),'спасено',lost)
 def rescue(P,T,uv,tpu):
     """куски, которые xatlas сжал в точку: кладём их плашмя на свободное место листа"""
     from PIL import ImageDraw
@@ -167,21 +195,20 @@ def bone(head,name):
     return -1
 def b2w(S,v,b): return ((S[v][...,:4]==b)*S[v][...,4:]).sum(-1).mean(-1)/255.          # доля кости в точке
 def paint(h):
+    global PAD;PAD=1
     a,fa,ma=plain('hero_'+h);b=None
     if os.path.exists(f'{RAW}/env/hat_{h}.bytes'): b,fb,mb=plain('env/hat_'+h)
     a['C']=retone(h,a['C']);P=a['P']*a['sc'];N=a['N'];C=a['C'];T=a['T'];na=len(P);ta=len(T);S=a['S']
     if b: b['C']=retone(h,b['C'],True)
     if b: P=np.vstack([P,b['P']*b['sc']]);N=np.vstack([N,b['N']]);C=np.vstack([C,b['C']]);T=np.vstack([T,b['T']+na]);S=np.vstack([S,np.tile([0]*S.shape[1],(len(b['P']),1))]) if len(S[0]) else S
-    P=P.astype(float);x=P[T];m=x.mean(1);n=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));N=unit(N);n=n*np.where((n*N[T].mean(1)).sum(1)<0,-1,1)[:,None];ray=Rays(P,T);vis=shade(ray,m,n,32,3.)
-    for q_ in range(3): vis=np.maximum(vis,shade(ray,x[:,q_]*.76+x[:,(q_+1)%3]*.12+x[:,(q_+2)%3]*.12,n,12,3.,seed=4+q_))          # длинный треугольник может выглядывать одним углом
-   
+    P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
     ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(q[:,1]>1.60,1.7,1.)))
     vm,ix,uv,inf=unwrap(P,N,T,grow);i,t,w=raster(uv,ix);tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
     v=vis[t];see=(v>.02)|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
     o=np.ones((len(p),3))*c
     idx=np.where(see)[0];p=p[idx];nn=nn[idx];c0=c[idx];al=al[idx];tt=t[idx]
-    far=shade(ray,p,nn,20,.34,seed=1);near=shade(ray,p,nn,14,.035,seed=2);bulge=1-shade(ray,p-nn*.0015,-nn,12,.012,off=.0,seed=3)          # bulge: доля лучей внутрь тела, что вылетели наружу: у кромок велика
+    far=lit.at(src[idx],w[idx],20,.34,1);near=lit.at(src[idx],w[idx],14,.035,2);bulge=1-shade(ray,p-nn*.0015,-nn,12,.012,off=.0,seed=3)          # bulge: доля лучей внутрь тела, что вылетели наружу: у кромок велика
     k=kinds(c0,al,p[:,1],h);y=p[:,1];q=head(p)
     D=flow(P,N,T);E=edges(P,T,C,N);de,_=cKDTree(E).query(p,workers=2)
     hair=np.zeros(len(p),bool) if h not in HAIR else HAIR[h](*hsv(c0),p,al,src[idx][:,0]>=na)
@@ -192,8 +219,8 @@ def paint(h):
     # --- кожаные вещи: крупное зерно, трещинки, светлые потёртости
     f=k==4;crack=np.abs(fbm(p,60.,3));col[f]=(col*(1+.22*big+.30*mid+.16*fine)[:,None]*(1-.26*sm(.07,.0,crack))[:,None])[f]
     # --- пламя: у корня светлое, к концам рыжее и алое
-    f=(al>4)&(al<60)&(q[:,1]>1.86)
-    if h=='zola' and f.any(): t=sm(1.86,2.10,q[:,1]+.030*fbm(p,(26,7,26),3)+.035*(bulge-.3));fire=mix(mix(np.tile([1.,.86,.48],(len(p),1)),np.tile([1.,.56,.12],(len(p),1)),sm(.05,.45,t)),np.tile([.86,.22,.05],(len(p),1)),sm(.45,1.,t));col[f]=fire[f]
+    f=(al>4)&(al<60)&(q[:,1]>1.74)
+    if h=='zola' and f.any(): t=sm(1.79,2.03,q[:,1]+.030*fbm(p,(26,7,26),3)+.035*(bulge-.3));fire=mix(mix(np.tile([1.,.66,.16],(len(p),1)),np.tile([1.,.38,.05],(len(p),1)),sm(.10,.50,t)),np.tile([.74,.10,.02],(len(p),1)),sm(.50,1.,t));col[f]=fire[f]
     if h=='voron':          # стёкла очков: сверху темнее, снизу отсвет, блик; маска в трещинах
         H_,S_,V_=hsv(c0);f=(q[:,1]>1.60)&(H_>18)&(H_<44)&(S_>.60)&(q[:,2]>.05)&(al!=250)&(np.abs(p[:,0])<.12)&(np.abs(p[:,0])>.02)
         for sd in(-1,1):
@@ -207,7 +234,7 @@ def paint(h):
     sky=.60+.62*sm(-.05,.80,ny)-.20*sm(-.05,-.75,ny)+.14*sm(-.55,-.95,ny);m_=(sky+.16*big+.14*mid)*(1-.42*pat)+.26*scr;warm=np.array([1.04,.95,.86]);col[f]=(col*m_[:,None]*mix(np.ones((len(p),3)),np.tile(warm,(len(p),1)),pat))[f]
     # --- волосы
     if hair.any():
-        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(.34-.16*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.24,.32));top=sm(.30,.95,s_)*.42;hl=np.clip(col[W]*1.35+np.array([.16,.12,.07]),0,1);col[W]=mix(b_,hl,top)
+        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(.34-.16*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.24,.32));top=sm(.30,.95,s_)*.42;sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*(1-.75*sm(.35,.75,sat_))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
     # --- кожа
     f=k==1;col[f]=(col*(1+.06*mid+.05*fine)[:,None])[f]
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
@@ -215,6 +242,7 @@ def paint(h):
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
     ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;col=tint(col,ao*ac*np.clip(light,0,1.12))
     # --- лицо
+    if h=='veresk' and h not in LANDS: f=k==1;col[f]=np.clip(col[f]*[1.20,1.08,1.0]+[.02,.0,.0],0,1)         # портрета ещё нет, а кожа должна быть живой
     if h in LANDS:
         fc=(k==1)&(q[:,1]>1.54);j=np.where(fc)[0];pc,pw,tone=face(h,p[j],nn[j],c0[j]);base=np.median(c0[(k==1)&(near>.7)],0);gain=LANDS[h].get('gain',1.12)
         f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
@@ -238,10 +266,10 @@ def retone(h,C,hat=False):
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,58,.50,1.01,-3,.86,.84,'metal'),)          # золото на портретах старое, а не лимонное
 TONES=dict(
-    iskra=((205,240,.35,1.01,-4,.90,.80,None),(28,55,.50,1.01,0,.90,.86,'soft'),(0,22,.45,1.01,0,.92,.84,None)),
+    iskra=((205,240,.35,1.01,-5,.92,.74,None),(290,335,.08,.45,60,1.55,.86,'cloth'),(28,55,.50,1.01,0,.90,.86,'soft'),(0,24,.60,1.01,0,1.06,1.02,'cloth')),
     lisa=((23,38,.60,1.01,-3,.92,.84,'soft'),(95,165,.20,1.01,-34,1.05,.74,None),(4,22,.60,1.01,-3,.98,.80,'cloth')),
-    grom=((180,250,-1,.40,0,1.,.66,'metal'),(190,240,.40,1.01,3,.95,.82,'soft'),(8,27,.60,1.01,0,.97,1.04,'cloth')),
-    klyk=((335,370,.40,1.01,6,1.08,.92,'cloth'),),
+    grom=((180,250,-1,.40,0,1.,.52,'metal'),(28,58,.50,1.01,-5,.95,.82,'metal'),(190,240,.40,1.01,3,.95,.82,'soft'),(8,27,.60,1.01,0,.97,1.04,'cloth')),
+    klyk=((335,370,.40,1.01,6,1.08,.92,'cloth'),(285,341,.02,.34,0,.40,.80,'cloth'),(343,372,.16,.38,14,1.45,.84,'cloth')),
     yara=((150,190,.40,1.01,2,.95,.80,'soft'),(20,55,-1,.40,0,.95,.92,'cloth')),
     vikhr=((20,60,.05,.50,-2,1.05,.86,'cloth'),(210,250,.40,1.01,1,1.02,.80,None)),
     zola=((28,58,.50,1.01,-10,.45,.42,'hat'),(352,382,.60,1.01,-9,1.04,.52,'cloth'),(352,374,.50,1.01,-4,1.02,.80,None),(300,350,.20,1.01,24,1.22,.80,'cloth')),

@@ -2,7 +2,7 @@
 Под прядями гладкая шапка волос, чтобы не просвечивала кожа. Всё в осях головы до headscale: x влево, y вверх, z вперёд."""
 from sculpt import *
 from fur import hue,WARM,COOL,EVEN
-from tress import C0,RAD,curve,weights,lock,comb,Tress
+from tress import C0,RAD,curve,weights,lock,comb,Tress,fine
 def on(az,el,h=.010):
     """точка на голове: az — градусы от лица к левому уху, el — вверх, h — высота над кожей"""
     a,e=np.radians(az),np.radians(el);d=V(np.sin(a)*np.cos(e),np.sin(e),np.cos(a)*np.cos(e));return C0+d*(RAD+h)
@@ -72,9 +72,9 @@ def mane(r,y0,cols,w,em=None,even=0.,off=0.):
         az=180-x*560;y=y0+(.035*(i%2)+abs(x)*.55)*(1-even*.75);o.append(lock(r,[on(az,78,.012),on(az,32,.020),V(x*1.04,1.665,-.108+abs(x)*.25),V(x*1.06,1.56,-.150+abs(x)*.25-off),V(x*1.02,(1.56+y)/2+off,-.215-off),V(x*.96,y,-.262-off*.6)],w,cols,n=12,t=.42,shape=(.4,.9,1.,1.,1.02,1.02,1.,.95,.84,.60,.03) if not even else (.4,.9,1.,1.,1.,1.,1.,1.,.98,.80,.10),bone=B,out=(0,1.45,.05),em=em,seed=40+i))
     return o
 # ---------- шесть причёсок. Каждая возвращает (что видно всегда, что видно только без шлема) ----------
-def iskra(r,c=(0x9E3216,0xF0642B,0xFFB03C),tie=0xFFB627):
+def iskra(r,c=(0x7E2412,0xDC4E20,0xF68A3E),tie=0xFFB627):
     """высокий хвост языком пламени: пышно зачёсано назад, от пробора набок ложится густая чёлка, у щёк выбились пряди"""
-    a,b,d=c;knot=V(-.012,1.836,-.108);o=[cap_(r,0xA83C1A,38,1.650,back=-.006)];m=0xD9522A
+    a,b,d=c;knot=V(-.012,1.836,-.108);o=[cap_(r,0xA83C1A,38,1.650,back=-.006)];m=0xB83A18
     def sweep(az,el,h=.016,n=5):      # по голове кратчайшим путём к узлу, приподнявшись над кожей
         p=unit_((on(az,el,0.)-C0)/RAD);k=unit_((knot-C0)/RAD);t=np.arccos(np.clip(p@k,-1,1));return [C0+(p*np.sin((1-u)*t)+k*np.sin(u*t))/np.sin(t)*(RAD+(.001+h*np.sin(min(1.,u*1.5)*np.pi*.62))) for u in np.linspace(0,.94,n)]+[knot]
     for i,az in enumerate(np.linspace(-104,104,11)): s=np.sign(az);e0=38 if abs(az)<40 else 38-(abs(az)-40)*.58;o.append(lock(r,sweep(az,e0,.026+.006*(i%2)),.0345,[a,m,b],n=9,t=.62,shape=(.55,1.,1.1,1.08,1.,.82,.60,.40),seed=i))
@@ -166,10 +166,10 @@ def mourner(r,c=(0x2C7484,0x86CCD2,0xE4FFFA),tip=0x9CFFF6):
     for i,(x,y,w) in enumerate(((-.105,.94,.036),(-.066,.86,.042),(-.022,.80,.044),(.022,.84,.044),(.066,.78,.042),(.105,.92,.036))):
         az=180-x*560;o.append(lock(r,[on(az,78,.012),on(az,32,.022),V(x*1.06,1.665,-.112+abs(x)*.25)]+[V(x*(1.08+.18*u)+.022*np.sin(u*5.5+i*1.3),1.60-(1.60-y)*u,-.155+abs(x)*.25*(1-u)-.135*u**.8+.016*np.cos(u*6+i)) for u in(.10,.30,.55,.78,1.)],w,[a,m,b,b,d,tip],n=13,t=.42,shape=(.4,.9,1.,1.,1.02,1.02,1.,.92,.78,.52,.26,.03),bone=[('Head',0),('Head',.30),('Tail1',.52),('Tail2',.80),('Tail3',1.02)],em=.88,seed=40+i))
     return o,[]
-TRIS=dict(iskra=3800,lisa=3600,veresk=4200,yara=4600,zola=4000,mara=3800,mourner=5200)      # сколько треугольников держат волосы
+TRIS=dict(iskra=6400,lisa=5200,veresk=6200,yara=5600,zola=6000,mara=5800,mourner=5200)      # сколько треугольников держат волосы
 def hair(r,parts,tris):
     """пряди слепить в одну фигуру, остальное (шапка волос, бусины) оставить как есть"""
-    L=[x for x in parts if isinstance(x,Tress)];return [x for x in parts if not isinstance(x,Tress)]+([comb(r,L,tris)] if L else [])
+    L=[x for x in parts if isinstance(x,Tress)];return [x for x in parts if not isinstance(x,Tress)]+([comb(r,fine(L),tris)] if L else [])
 def head(r,n):
     """голова героини целиком: лицо и причёска"""
     from mien import visage

@@ -25,7 +25,7 @@ def weights(r,B,u):
 class Tress:
     """одна прядь: линия, развёрнутая спинкой наружу, ширина, толщина и цвета вдоль неё"""
     def __init__(s,pts,w,cols,t=.42,n=7,shape=(.55,.95,1.,.92,.74,.44,.04),bone='Head',out=None,twist=0.,tone=WARM,seed=0,k=1.,em=None):
-        s.args=(pts,w,cols,dict(t=t,n=n,shape=shape,bone=bone,out=out,twist=twist,tone=tone,seed=seed,k=k,em=em));s.hang=False;s.cut=.13 if w>.012 else 0.;s.bone=bone;s.em=em
+        s.args=(pts,w,cols,dict(t=t,n=n,shape=shape,bone=bone,out=out,twist=twist,tone=tone,seed=seed,k=k,em=em));s.hang=s.keep=False;s.free=shape[-1]<.12;s.cut=.13 if w>.012 else 0.;s.bone=bone;s.em=em
         m=max(9,min(34,int(n*2.6)));c=curve(pts,m);T=np.gradient(c,axis=0);T/=np.maximum(np.linalg.norm(T,axis=1),1e-9)[:,None];o=C0 if out is None else V(*out);u=np.linspace(0,1,m)
         N=c-o;N[:,1]*=np.where(c[:,1]<1.70,.35,1.);N-=T*(N*T).sum(1)[:,None];N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None];N=nd.gaussian_filter1d(N,1.2,axis=0,mode='nearest');N-=T*(N*T).sum(1)[:,None];N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None]
         X=np.cross(T,N);a=np.radians(twist)*u[:,None];X,N=X*np.cos(a)+N*np.sin(a),N*np.cos(a)-X*np.sin(a)
@@ -49,6 +49,19 @@ class Tress:
         p,w,c,k=s.args;m=ribbon(r,p,w,c,**k)
         if s.hang: from mien import hang;hang(r,m)
         return m
+def fine(L,least=.0185,tip=1.):
+    """крупная прядь распадается на две или три узкие: идут рядом, чуть расходятся, концы разной длины и тона. Так волосы читаются волосами, а не жгутами"""
+    o=[]
+    for i,s in enumerate(L):
+        pts,w,c,k=s.args
+        if w<least or s.keep: o.append(s);continue
+        q=3 if w>.0255 else 2;m=len(s.c);g=np.random.default_rng(i*31+7);u=np.linspace(0,1,max(6,min(9,len(pts)+2)));at=lambda A:np.stack([np.interp(u*(m-1),np.arange(m),A[:,z]) for z in range(3)],1) if A.ndim==2 else np.interp(u*(m-1),np.arange(m),A)
+        C_,X_,N_,W_,H_=at(s.c),at(s.X),at(s.N),at(s.W),at(s.H);bone=k.get('bone','Head')
+        for j in range(q):
+            x=(j-(q-1)/2)*(1.16 if q==2 else .74);r_=g.uniform(-1,1,3);side=x*(1+.10*r_[0]*u)+.10*r_[1]*np.sin(u*np.pi*1.5);lift=(.30-.42*abs(x)**1.5)+.16*r_[2]*np.sin(u*np.pi);p=C_+X_*(W_*side)[:,None]+N_*(H_*lift)[:,None]
+            if s.free: e=p[-1]-p[-2];p[-1]=p[-1]+e*(.35*g.uniform(-1,1)*tip)
+            wd=w*(.64 if q==2 else .50);h=np.maximum(W_/w,.03);t=Tress(p,wd,c,**{**k,'shape':tuple(h),'t':min(1.,k.get('t',.42)*1.45),'seed':k.get('seed',0)*5+j+1});t.g=s.g*(1+.13*r_[2]-.05*(abs(x)>.3));t.hang=s.hang;t.bone=s.bone;t.free=s.free;o.append(t)
+    return o
 def lock(r,pts,w,cols,**k): return Tress(pts,w,cols,**k)
 PH=np.radians([-150,-96,-66,-42,-21,0,21,42,66,96,150]);PL=np.radians([-150,-90,-45,0,45,90,150])      # точки сечения: у широкой пряди две борозды
 def comb(r,L,tris=3000,ring=.20,err=.02):

@@ -196,7 +196,7 @@ def back(a):
     for u,x in((unpart.uv,'uv'),(unpart.thin,'thin.uv')):
         if u is not None: k,a=half(n);os.makedirs(to+'skin',exist_ok=True);np.clip(np.round((u-[a*65535,0])/[k,1]),1,65535).astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.{x}')
 if __name__=='__main__':
-    a=sys.argv[1:];every=lambda d: sorted(f[len(d):-6] for f in glob.glob(d+'**/*.bytes',recursive=True))
+    a=sys.argv[1:];every=lambda d: sorted(f[len(d):-6] for f in glob.glob(d+'**/*.bytes',recursive=True) if '/skin/' not in f)          # в skin лежат исходники до покраски, в игру им нельзя
     with ProcessPoolExecutor(4) as ex:
         if a[:1]==['open']: L=every(GAME);to=(a[1].rstrip('/')+'/') if len(a)>1 else RAW;list(ex.map(back,[(n,to) for n in L],chunksize=4));print('развёрнуто',len(L),'в',to)
         else: r=list(ex.map(one,a or every(RAW),chunksize=4));print('файлов',len(r),'было',sum(x for x,_ in r)>>10,'КБ, стало',sum(y for _,y in r)>>10,'КБ')
