@@ -67,7 +67,12 @@ def part(P,sc,N,C,S,I,full):
         pred,near=parents(pid[T],U,m);o.append(wide(zz16(U-pred)))
         if S.shape[1]: s=S[first];d=s-s[near];d[0]=s[0];o.append(low(zz8(d[:,[0,1,2,3,5,6,7]])))
     else:
-        e=np.array([full.get(k,-1) for k in at]);h=e[e>=0];q=np.zeros(m,int);q[e>=0]=zz16(np.diff(h,prepend=0))+1;x=np.nonzero(e<0)[0];s=S[first][x] # 0 — такой точки в полной сетке нет, она записана целиком
+        e=np.array([full.get(k,-1) for k in at]);last=0
+        for i,k in enumerate(e.tolist()):      # шаг до места пишется двумя байтами: слишком далёкая точка в большой модели записывается целиком
+            if k>=0:
+                if abs(k-last)>32767: e[i]=-1
+                else: last=k
+        h=e[e>=0];q=np.zeros(m,int);q[e>=0]=zz16(np.diff(h,prepend=0))+1;x=np.nonzero(e<0)[0];s=S[first][x] # 0 — такой точки в полной сетке нет, она записана целиком
         o+=[wide(q),struct.pack('<I',len(x)),wide(U[x]&65535),low(s)]
     if N is not None:
         o.append(low(zz8(np.floor(N[od]/BEND+.5).astype(int)-facing(T,P))));c=C[od];q=np.round(c[:,:3]/TONE).astype(int);c=np.c_[q[:,1],q[:,0]-q[:,1],q[:,2]-q[:,1],c[:,3]];r=before(T,n);d=c-c[r];d[0]=c[0];o.append(low(zz8(d)))

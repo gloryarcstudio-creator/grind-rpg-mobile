@@ -1,0 +1,179 @@
+"""Шатун вблизи: голова с оскалом, баки, уши, лапы с когтями, ошейник и кандалы с обрывками цепей, пень с грибами на холке.
+Всё описано формулами и отлито (colossi.shoot и pour); шкура в lords.py обрастает прядями shag отсюда же."""
+from colossi import *
+from colossi import _one
+from tyrants import mirror,ringon,g_
+from fur import hue,unit
+from kiln import _spline
+V3=lambda *a:np.array(a,float)
+DEEP,COAT,WARM_,RUST,TAN,CREAM,GREY=[rgb(h) for h in(0x1A0F0C,0x3E2419,0x6A3B22,0x8E5630,0xC0935E,0xF0D8A6,0xB4A99C)]
+def ramp(L):
+    """цвет по ступеням: L = [(доля, цвет)…]"""
+    t0=[a for a,_ in L];C=np.array([c for _,c in L]);return lambda t:np.stack([np.interp(t,t0,C[:,i]) for i in range(3)],-1).astype(F)
+PELT=ramp([(0,DEEP),(.35,COAT),(.70,WARM_),(1,RUST)])
+def shag(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
+    """клок шерсти: из одного корня три выпуклые пряди, середина длиннее; спинка пряди светлая, края в тени, кончик загнут к шкуре"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);j=np.sin(p@np.array([91.,57.,73.]));j2=np.sin(p@np.array([37.,83.,41.]));v=[];f=[];C=[];N=[]
+    for s,l,w,U,Wd in((0,1.,.60,(0,.36,.68,.90),(.80,1.,.86,.42)),(1,.78+.12*j,.50,(0,.45,.82),(.8,1.,.55)),(-1,.78-.12*j,.50,(0,.45,.82),(.8,1.,.55))):
+        a=p-n*L*sink-d*L*.12+x*W*.46*s;h=unit(d+x*(.26*s+.10*j2));b0=len(v);rows=len(U)
+        def at(u): return a+h*L*l*u+n*L*(lift*(2.1*u-1.75*u*u)*(1-.22*abs(s)))+x*W*.30*j*np.sin(u*3.6+.4)
+        for u,ww in zip(U,Wd):
+            q=at(u);e=unit(at(u+.05)-at(u-.05));y=unit(np.cross(n,e));m=unit(np.cross(e,y));wd=W*w*ww;z=(k[0]*(1-u/.40)+k[1]*u/.40) if u<=.40 else k[1]+(k[2]-k[1])*(u-.40)/.60
+            v+=[q+y*wd-m*wd*.42,q+m*wd*.26,q-y*wd-m*wd*.42];N+=[unit(m*.7+y*round_+n*.6),unit(m+n*.8),unit(m*.7-y*round_+n*.6)];C+=[hue(c,z*.66,t),hue(c,z*1.08,t),hue(c,z*.66,t)]
+        v.append(at(1.));e=unit(at(1.)-at(.9));N.append(unit(n+e*.35));C.append(hue(c,k[2]*1.05,t))
+        for i in range(rows-1):
+            r=b0+3*i;f+=[[r,r+3,r+4],[r,r+4,r+1],[r+1,r+4,r+5],[r+1,r+5,r+2]]
+        r=b0+3*(rows-1);T=len(v)-1;f+=[[r,T,r+1],[r+1,T,r+2]]
+    q=f[0]
+    if np.cross(v[q[1]]-v[q[0]],v[q[2]]-v[q[0]])@N[q[2]]<0: f=[a[::-1] for a in f]
+    return v,f,[c]*len(f),[[N[a] for a in q] for q in f],[[C[a] for a in q] for q in f]
+def claw_mat(z0,z1,ax=2): c=ramp([(0,rgb(0x241814)),(.30,rgb(0x5C4636)),(.62,rgb(0xCDB48A)),(1,rgb(0xFFF4DA))]);return c
+BONE_=Mat(lambda p:mix(rgb(0xE8D3A2),rgb(0xFFF8E6),sm(.35,.7,fbm(p[0]*30,p[1]*12,p[2]*30,2))[:,None]),shine=.6,edge=.5)
+IRON=Mat(cloudy(0x8C909E,0x5C5E6C,14),shine=.6,rise=hammered(1.4),edge=.7);RIVET=Mat(0xA8AAB6,metal=True);RUSTY=Mat(cloudy(0x7A6A62,0x4A3C3A,12),shine=.4,rise=hammered(1.6))
+# ---------------------------------------------------------------- голова
+def face(H):
+    o=[];X=lambda p:(np.abs(p[0]),p[1],p[2]);g=np.random.default_rng(5)
+    def base(q):
+        x,y,z=q;d=egg(q,(0,1.690,1.450),(.300,.262,.290));sn=rod((x/1.10,1.60+(y-1.60)/.92,z),(0,1.605,1.60),(0,1.572,1.985),.158,.108)*.92;d=blend(d,sn,.075);d=blend(d,egg(q,(.196,1.612,1.600),(.118,.108,.125)),.05)
+        d=blend(d,rod(q,(0,1.735,1.68),(0,1.668,2.020),.060,.046),.035);d=blend(d,egg(q,(.080,1.548,1.985),(.078,.072,.098)),.028);return d
+    def wr(q):      # складки оскала по бокам переносицы и у щёк
+        x,y,z=q;k=np.sin((z*1.0+x*.9-y*.35)*62);return .0085*np.maximum(k,-.4)*g_(z-1.865,.080)*sm(.022,.050,x)*(1-sm(.095,.125,x))*sm(1.60,1.64,y)
+    lipL=[(0,1.494,2.082),(.042,1.488,2.070),(.086,1.480,2.010),(.108,1.478,1.920),(.122,1.486,1.800),(.142,1.500,1.690),(.168,1.530,1.600)]
+    TT=[(1.965,.150,.0265,.092),(2.020,.052,.0145,.060),(2.045,.046,.0125,.022),(1.880,.058,.0165,.108),(1.822,.064,.0175,.114),(1.765,.052,.0165,.120)]
+    def f(p):
+        q=X(p);x,y,z=q;d=base(q)-wr(q)-.0045*np.sin(fbm(x*22,y*22,z*6,2)*14)*(1-sm(1.93,2.0,z));d=np.maximum(d,np.where(z>1.62,1.500-.10*np.maximum(1.70-z,0)-y,-1.))
+        d=np.maximum(d,-egg(q,(.160,1.737,1.800),(.074,.060,.080)));ph=egg(q,(0,1.503,1.985),(.0095,.050,.12));d=np.maximum(d,-ph)
+        no=blend(egg(q,(0,1.640,2.080),(.074,.050,.046)),egg(q,(.050,1.622,2.072),(.036,.036,.040)),.02);no=blend(no,rod(q,(0,1.61,2.092),(0,1.555,2.080),.020,.012),.018);no=np.maximum(no,-horn(q,[(.024,1.632,2.130),(.040,1.622,2.112),(.066,1.634,2.085),(.080,1.650,2.062)],[.0125,.0170,.0120,.006],8));no=np.maximum(no,-(egg(q,(0,1.632,2.128),(.0045,.050,.010))))
+        lp=horn(q,lipL,[.013,.014,.0165,.0165,.0165,.0165,.006],16)-.0030*np.sin(z*95);gum=horn(q,[(0,1.492,2.035),(.052,1.492,2.022),(.090,1.492,1.94),(.110,1.494,1.80),(.120,1.500,1.70)],[.022,.024,.026,.024,.016],12);te=low(*[horn(q,[(xx,1.500,z0),(xx+.006,1.500-l*.5,z0+.014),(xx-.004,1.500-l,z0+.000)],[r,r*.80,.002],7) for z0,l,r,xx in TT])
+        br=low(horn(q,[(.016,1.768,1.855),(.075,1.795,1.835),(.150,1.832,1.792),(.225,1.882,1.700),(.275,1.940,1.585)],[.016,.036,.043,.036,.004],14),horn(q,[(.060,1.810,1.815),(.130,1.860,1.765),(.205,1.930,1.655),(.225,1.985,1.560)],[.010,.030,.024,.003],10),horn(q,[(.040,1.795,1.830),(.070,1.850,1.770),(.090,1.920,1.680)],[.010,.024,.003],8))
+        sc=low(horn(p,[(.215,1.950,1.690),(.200,1.905,1.775),(.182,1.850,1.842)],[.004,.0085,.004],8),horn(p,[(.170,1.690,1.830),(.150,1.655,1.850),(.126,1.612,1.900),(.112,1.580,1.950)],[.004,.0085,.0085,.004],8),horn(p,[(.200,1.690,1.780),(.190,1.650,1.790),(.170,1.605,1.800)],[.004,.0080,.004],7))
+        return [(d,'sk'),(no,'no'),(lp,'lp'),(gum,'gu'),(te,'bo'),(br,'br'),(np.maximum(sc,-9),'sc')]
+    def skc(p):
+        x,y,z=np.abs(p[0]),p[1],p[2];n=fbm(p[0]*11,p[1]*11,p[2]*11,2);st=fbm(p[0]*46,p[1]*46,p[2]*9,2);mz=sm(1.735,1.875,z+.30*(1.60-y)*(y<1.60));c=PELT(np.clip(.42+.42*sm(1.62,1.80,z)+.34*(st-.5)+.18*(n-.5)-.32*sm(1.80,1.92,y),0,1));t=ramp([(0,RUST),(.45,TAN),(1,CREAM)])(np.clip(.34+.55*sm(1.68,1.55,y)+.34*(st-.5)+.22*sm(1.95,2.06,z)-.30*g_(x,.030)*sm(1.62,1.68,y),0,1));c=mix(c,t,mz[:,None])
+        c=mix(c,rgb(0x24120E),(.86*np.clip(1-ball((x,y,z),(.160,1.737,1.780),0)/.115,0,1)**.6)[:,None]);k=np.sin((z+x*.9-y*.35)*62);w=g_(z-1.865,.085)*sm(.022,.050,x)*(1-sm(.095,.125,x))*sm(1.60,1.64,y);return c*(1-.40*w*sm(.1,-.9,k))[:,None]
+    def brc(p): x=np.abs(p[0]);t=np.clip((p[1]-1.77)/.20,0,1);return PELT(np.clip(.10+.42*t+.55*(fbm(p[0]*20,p[1]*44,p[2]*44,2)-.5),0,1))
+    no=Mat(lambda p:mix(rgb(0x100C10),rgb(0x4A424E),sm(1.640,1.690,p[1])[:,None]),shine=.8,rise=lambda p:.004*fbm(p[0]*70,p[1]*70,p[2]*70,2));m=dict(sk=Mat(skc,shine=.1,edge=.30),no=no,lp=Mat(cloudy(0x2A1414,0x140A0C,20),shine=.55),gu=Mat(cloudy(0x9A3440,0x6A1E2A,20),shine=.55),bo=BONE_,br=Mat(brc,shine=.1,edge=.55,rise=lambda p:.012*fbm(np.abs(p[0])*16+p[1]*10,p[1]*46-np.abs(p[0])*26,p[2]*40,2)),sc=Mat(0xE0A090,shine=.4))
+    o.append(shoot(H,'Head',f,m,(-.36,1.32,1.40),(.36,2.02,2.20),5600,.0125,colour=.06,only=('sk','no','lp','br','sc'),ao=.85,bury=.03,relief=('br',)));o.append(shoot(H,'Head',f,m,(-.20,1.30,1.60),(.20,1.60,2.16),1500,.0105,colour=.04,only=('gu','bo'),ao=.7))
+    # баки и загривок: пряди в три ряда расходятся от морды
+    L=[]
+    for row,(R0,z0,l,w,out) in enumerate(((.245,1.660,.200,.040,.55),(.275,1.575,.250,.046,.62),(.300,1.480,.300,.050,.66))):
+        for i,a in enumerate(np.linspace(-2.45,.92,(10,11,11)[row])+.13*(row%2)):
+            a_=a;sx,cy=np.cos(a_),np.sin(a_);b=V3(sx*R0,1.665+cy*R0*.92,z0);u=V3(sx,cy,0);k=g.uniform(.86,1.16)*(1.18 if -1.4<a_<-.2 else .86 if a_>.35 else 1.);w_=g.uniform(-.25,.25);t=V3(-u[1],u[0],0)*w_;dr=unit(u*out+t+V3(0,-.38,-.52))
+            if b[0]<.02: continue
+            L.append(([tuple(b-u*.05+V3(0,0,.02)),tuple(b+u*.030+dr*l*k*.22),tuple(b+u*.040+dr*l*k*.62+V3(0,-.010,0)),tuple(b+u*.012+dr*l*k*1.02+V3(0,-.035,.012))],[w*.70,w,w*.72,.003]))
+    for i,x_ in enumerate((.0,.055,.115,.165)): b=V3(x_,1.895-.10*x_,1.640-.2*x_);L.append(([tuple(b),tuple(b+[x_*.15,.050,-.06]),tuple(b+[x_*.35,.060,-.17]),tuple(b+[x_*.5,.030,-.27])],[.024,.038,.034,.003]))
+    def f2(p): q=X(p);return [(low(*[horn(q,P,R_,6) for P,R_ in L]),'fu')]
+    def fuc(p): x,y,z=np.abs(p[0]),p[1],p[2];r=np.hypot(x,(y-1.665)/.92);t=np.clip((r-.24)/.24+(1.60-z)*.55,0,1);st=fbm(p[0]*40,p[1]*40,p[2]*16,2);c=PELT(np.clip(.10+.80*t+.55*(st-.5)-.28*sm(1.78,1.95,y),0,1));return mix(c,ramp([(0,RUST),(1,CREAM)])(np.clip(t*1.1,0,1)),(.75*sm(1.52,1.36,y+.10*(st-.5))*sm(.35,.9,t))[:,None])
+    FU=Mat(fuc,shine=.1,edge=.75,rise=lambda p:.010*fbm(p[0]*44,p[1]*44,p[2]*14,2));o.append(shoot(H,'Head',f2,dict(fu=FU),(-.64,1.02,1.10),(.64,2.06,1.78),6300,.0150,colour=.07,relief=('fu',),ao=.9))
+    # челюсть
+    lj=[(0,1.432,2.032),(.040,1.434,2.018),(.074,1.440,1.955),(.094,1.450,1.830),(.112,1.462,1.700),(.125,1.480,1.600)];TJ=[(1.955,.118,.0215,.066),(2.010,.040,.0130,.024),(2.000,.044,.0130,.046),(1.870,.046,.0145,.082),(1.812,.052,.0155,.088),(1.755,.044,.0145,.094)]
+    B=[(V3(x_,1.352+.03*x_/.1,z_),l_) for x_,z_,l_ in((.0,1.965,.150),(.042,1.930,.165),(.075,1.860,.150),(.0,1.880,.180),(.050,1.800,.180),(.100,1.760,.160),(.0,1.780,.190))]
+    def j(p):
+        q=X(p);x,y,z=q;d=rod((x/1.10,1.40+(y-1.40)/.66,z),(0,1.395,1.58),(0,1.378,1.955),.120,.074)*.66;d=blend(d,egg(q,(0,1.378,1.985),(.066,.046,.052)),.03);d=np.maximum(d,y-1.440-.10*np.maximum(1.75-z,0));d=np.maximum(d,-egg(q,(0,1.462,1.80),(.068,.036,.200)));d=d-.004*np.sin(fbm(x*22,y*22,z*6,2)*14)
+        lp=horn(q,lj,[.012,.013,.014,.014,.014,.006],14)-.0025*np.sin(z*95);te=low(*[horn(q,[(xx,1.432,z0),(xx+.006,1.432+l*.5,z0+.010),(xx-.002,1.432+l,z0-.002)],[r,r*.80,.002],7) for z0,l,r,xx in TJ]);to=low(horn(q,[(.012,1.425,1.62),(.012,1.448,1.76),(.014,1.452,1.88),(.012,1.440,1.965)],[.046,.050,.042,.014],10))+.006*g_(x,.010)
+        go=low(*[horn(q,[tuple(b+[0,.02,.01]),tuple(b+[.004,-l*.45,.012]),tuple(b+[.002,-l,-.012])],[.026,.028,.003],6) for b,l in B]);return [(d,'jw'),(lp,'lp'),(te,'bo'),(to,'to'),(go,'be')]
+    def jc(p): st=fbm(p[0]*46,p[1]*46,p[2]*9,2);return ramp([(0,WARM_),(.4,TAN),(1,CREAM)])(np.clip(.52+.5*(st-.5)-.7*sm(1.80,1.62,p[2]),0,1))
+    def bc(p): return ramp([(0,COAT),(.45,RUST),(1,CREAM)])(np.clip((1.365-p[1])/.17+.4*(fbm(p[0]*40,p[1]*12,p[2]*40,2)-.5),0,1))
+    o.append(shoot(H,'Maw',j,dict(jw=Mat(jc,shine=.1,edge=.3),lp=m['lp'],bo=BONE_,to=Mat(cloudy(0xC2505A,0x8E2E3A,14),shine=.6),be=Mat(bc,shine=.1,edge=.7,rise=lambda p:.008*fbm(p[0]*44,p[1]*14,p[2]*44,2))),(-.17,1.12,1.52),(.17,1.60,2.08),3200,.0110,colour=.05,ao=.8,relief=('be',)))
+    return o
+def ears(H):
+    c=V3(.270,1.955,1.385)
+    def f(p):
+        q=(p[0]-c[0],p[1]-c[1],p[2]-c[2]);d=egg(q,(0,0,0),(.128,.146,.070));d=np.maximum(d,-egg(q,(-.008,-.012,.072),(.088,.104,.066)));inn=np.maximum(egg(q,(-.006,-.010,.0),(.100,.116,.040)),-(q[2]+.05))
+        tf=low(*[horn(q,[(a,-.105,.035),(a*.9-.004,-.040,.066),(a*.7-.010,.040+l,.052)],[.020,.018,.002],6) for a,l in((-.050,-.010),(-.012,.030),(.030,.010))],*[horn(q,[(np.cos(a)*.100,np.sin(a)*.118,.012),(np.cos(a+w)*.128,np.sin(a+w)*.146+.006,-.024),(np.cos(a+w*2)*.142+.004,np.sin(a+w*2)*.160+l,-.075)],[.040,.032,.002],6) for a,w,l in((-.30,.10,.02),(.15,.12,.03),(.62,.10,.045),(1.10,.06,.055),(1.55,-.04,.050),(2.02,-.10,.035),(2.55,-.12,.025),(3.05,-.12,.01))]);return [(d,'fu'),(inn,'in'),(tf,'tu')]
+    st=lambda p:fbm(p[0]*40,p[1]*18,p[2]*40,2)
+    m=dict(fu=Mat(lambda p:PELT(np.clip(.22+.45*(st(p)-.5)+.25*sm(1.95,2.10,p[1]),0,1)),shine=.1,edge=.6),tu=Mat(lambda p:PELT(np.clip(.40+.7*(st(p)-.5)+.30*sm(1.98,2.12,p[1])+.45*sm(1.43,1.46,p[2]),0,1)),shine=.1,edge=.8));m['in']=Mat(lambda p:mix(rgb(0x8A5240),rgb(0x3A1C18),sm(1.97,1.86,p[1])[:,None]),shine=.1)
+    return [('Ear1',shoot(H,'Ear1.L',f,m,c-[.24,.24,.16],c+[.24,.26,.15],900,.0135,colour=.06))]
+# ---------------------------------------------------------------- лапы
+def paws(H,p):
+    o=[]
+    for bn,k,sp in(('FF',1.,1.),('FFB',.92,.94)):
+        e=V3(*p(bn+'.L'));T=[(-.150,.165,-.30),(-.052,.215,-.08),(.052,.212,.10),(.150,.158,.32)]
+        def f(q_,e=e,k=k):
+            q=tuple((q_[i]-F(e[i]))/k for i in range(3));x,y,z=q;d=blend(egg(q,(0,.030,.02),(.205,.150,.215)),egg(q,(0,-.020,.125),(.198,.098,.150)),.06);cl=[]
+            for a,z0,yw in T:
+                t=blend(egg(q,(a,-.030,z0+.020),(.064,.072,.110)),egg(q,(a+yw*.04,-.052,z0+.085),(.050,.052,.055)),.03);d=blend(d,t,.020);b=V3(a+yw*.05,-.035,z0+.105);w=V3(yw*.35,0,1);w/=np.linalg.norm(w)
+                cl.append(horn(q,[tuple(b-w*.03),tuple(b+w*.075+[0,.030,0]),tuple(b+w*.150+[0,.004,0]),tuple(b+w*.196+[0,-.066,0])],[.034,.034,.024,.0025],10))
+            tf=[]
+            for i,(a,z0,yw) in enumerate(T):
+                for s in(-1,1): b=V3(a+s*.026,.018,z0+.060);tf.append(horn(q,[tuple(b-[0,.01,.05]),tuple(b+[0,.022,.030]),tuple(b+[s*.008,-.012,.098])],[.022,.024,.002],6))
+            d=np.maximum(d,-(y+.104));return [(d,'fu'),(low(*tf),'tu'),(low(*cl),'cl')]
+        st=lambda q_:fbm(q_[0]*34,q_[1]*34,q_[2]*12,2);CL=claw_mat(0,1)
+        m=dict(fu=Mat(lambda q_,e=e:PELT(np.clip(.26+.55*(st(q_)-.5)+.30*sm(.05,.28,q_[2]-e[2]),0,1)),shine=.1,edge=.5,rise=lambda q_:.010*fbm(q_[0]*34,q_[1]*34,q_[2]*12,2)),tu=Mat(lambda q_,e=e:PELT(np.clip(.50+.8*(st(q_)-.5)+.8*(q_[2]-e[2]-.2),0,1)),shine=.1,edge=.8),
+            cl=Mat(lambda q_,e=e,k=k:CL(np.clip((np.hypot(q_[2]-e[2],(q_[0]-e[0])*.6)/k-.225+.75*np.maximum(-.02-(q_[1]-e[1])/k,0))/.20+.18*(fbm(q_[0]*50,q_[1]*50,q_[2]*9,2)-.5),0,1)),shine=.6,edge=.4))
+        o.append((bn,shoot(H,bn+'.L',f,m,e-[.27*k,.13*k,.24*k],e+[.27*k,.21*k,.47*k],1500,.0135,colour=.05,relief=('fu',),ao=.9)))
+    return o
+# ---------------------------------------------------------------- железо
+def link(p,c,ax,up,L,W,r):
+    """звено: овал в плоскости ax, up"""
+    c=np.array(c,float);a=N_(ax);u=np.array(up,float);u=N_(u-a*(u@a));n=np.cross(a,u);q=[p[i]-F(c[i]) for i in range(3)];s=lambda v:sum(q[i]*F(v[i]) for i in range(3));y=np.maximum(np.abs(s(a))-(L-W),0);return np.hypot(np.hypot(y,s(u))-W,s(n))-r
+def chain(p,P,L,W,r):
+    P=[np.array(a,float) for a in P];o=[]
+    for i,(a,b) in enumerate(zip(P[:-1],P[1:])): d=N_(b-a);x=np.cross(d,[.2,.1,1.]);x=N_(x) if i%2 else N_(np.cross(d,x));o.append(link(p,(a+b)/2,d,x,L,W,r))
+    return low(*o)
+def irons(H,p):
+    o=[];C=V3(0,1.500,.900);n=N_([0,.34,1.]);u=np.cross(n,[1.,0,0]);u=N_(-u if u[1]<0 else u);Rx,Ry=.555,.555
+    def fr(q): v=[q[i]-F(C[i]) for i in range(3)];s=lambda a:sum(v[i]*F(a[i]) for i in range(3));return v[0],s(u),s(n)
+    def f(q):
+        x,y,z=fr(q);r=np.hypot(x/Rx,y/Ry);d=(r-1)*.565;a=np.arctan2(y,x);b=plate(np.abs(z)-.105,d,.030,.012);k=low(plate(np.abs(np.abs(z)-.105)-.021,d,.044,.010));i=np.round((a-np.pi/2)/(2*np.pi/14));aa=i*2*np.pi/14+np.pi/2;cx,cy=np.cos(aa),np.sin(aa);P=(x*cx/1.+y*cy-(Rx*Ry/np.sqrt((Ry*cx)**2+(Rx*cy)**2)),-x*cy+y*cx,z)
+        spk=rod(P,(.015,0,0),(.150,0,0),.046,.004);bs=egg(P,(.030,0,0),(.022,.064,.064));st=low(egg((P[0],P[1],np.abs(P[2])),(.048,0,.105),(.018,.018,.018)))
+        fl=low(ring((x,y+Ry+.075,z),(0,0,0),.060,.018,2),box((x,y+Ry+.020,z),(0,0,0),(.040,.030,.030),.01));return [(b,'le'),(low(k,bs),'ir'),(low(spk,st,bs),'ri'),(fl,'ir')]
+    m=dict(le=Mat(cloudy(0x9A5228,0x5E2E18,12),shine=.35,rise=lambda q:.010*fbm(q[0]*26,q[1]*26,q[2]*26,2)),ir=IRON,ri=RIVET);o.append(shoot(H,'Neck1',f,m,(-.76,.80,.62),(.76,2.30,1.22),4200,.0150,colour=.04,ao=.9))
+    b=C-u*(Ry+.13);ch=[b+[0,.02,.02],b+[.004,-.090,.012],b+[.010,-.200,.020],b+[.004,-.305,.004],b+[.024,-.405,.020]];o.append(shoot(H,'Neck1',lambda q:[(chain(q,ch,.072,.042,.0165),'ir')],m,b-[.12,.52,.12],b+[.12,.10,.14],900,.0110,colour=.04))
+    # кандалы на левой передней лапе
+    a=V3(*p('FrontLowerLeg.L'));e=V3(*p('FF.L'));k0=a+(e-a)*.60
+    def g(q):
+        x,y,z=[q[i]-F(k0[i]) for i in range(3)];r=np.hypot(x,z);b_=plate(np.abs(y)-.085,r-.262,.020,.010);rm=plate(np.abs(np.abs(y)-.085)-.018,r-.262,.032,.008);t=np.arctan2(z,x);i=np.round(t/(2*np.pi/9));aa=i*2*np.pi/9;st=egg((x*np.cos(aa)+z*np.sin(aa),y,-x*np.sin(aa)+z*np.cos(aa)),(.286,0,0),(.022,.026,.026));hg=low(rod((x,y,z),(.300,-.110,.0),(.300,.110,.0),.030),egg((x,y,z),(.300,.125,0),(.040,.022,.040)),box((x,y,z),(.300,0,0),(.052,.046,.040),.01));return [(b_,'ru'),(low(rm,hg),'ir'),(st,'ri')]
+    m2=dict(m,ru=RUSTY);o.append(shoot(H,'FrontLowerLeg.L',g,m2,k0-[.32,.16,.32],k0+[.38,.18,.32],1300,.0130,colour=.04))
+    ch2=[k0+[.33,-.02,.0],k0+[.405,-.105,.020],k0+[.440,-.215,.030],k0+[.480,-.315,.010],k0+[.570,-.345,-.050],k0+[.680,-.352,-.115],k0+[.790,-.352,-.150]];o.append(shoot(H,'FrontLowerLeg.L',lambda q:[(chain(q,ch2,.076,.044,.0165),'ir')],m2,k0+[.24,-.43,-.26],k0+[.90,.08,.12],1200,.0115,colour=.04));return o
+# ---------------------------------------------------------------- лес на холке
+def toadstool(q,c,up,k,col,seed=0):
+    """гриб: ножка с юбкой, шляпка с крапинами, пластинки снизу"""
+    c=np.array(c,float);u=N_(up);x=N_(np.cross(u,[.3,.1,1.]));z=np.cross(x,u);v=[(q[i]-F(c[i]))/k for i in range(3)];s=lambda a:sum(v[i]*F(a[i]) for i in range(3));X,Y,Z_=s(x),s(u),s(z);r=np.hypot(X,Z_);a=np.arctan2(Z_,X)
+    st=np.maximum(r-np.interp(Y,[-.10,.0,.06,.20],[.040,.040,.028,.024]),np.maximum(-.10-Y,Y-.20));sk=np.maximum(np.abs(Y-.118+.45*(r-.03))-.008,r-.058-.004*np.sin(a*9));cap=np.maximum(egg((X,Y,Z_),(0,.150,0),(.120,.110,.120)),-egg((X,Y,Z_),(0,.120,0),(.105,.062,.105)));cap=np.maximum(cap,-(Y-.135));gi=np.maximum(egg((X,Y,Z_),(0,.150,0),(.108,.070,.108))-.004*np.sin(a*26),-(Y-.146));g=np.random.default_rng(seed);sp=[]
+    for i in range(11): t=i*2.4+g.uniform(-.2,.2);h=.16+.80*((i+.5)/11);w=np.sqrt(1-h*h);d=(w*np.cos(t)*.120,.150+h*.110,w*np.sin(t)*.120);sp.append(egg((X,Y,Z_),d,(.0165-.004*(i%3),)*3))
+    return [(low(st,sk)*k,'stem'),(cap*k,col),(gi*k,'gill'),(low(*sp)*k,'dot')]
+def forest(H):
+    o=[]
+    sod=[((-.02,2.150,.36),(.40,.150,.44)),((.15,2.075,.02),(.32,.150,.28)),((-.24,2.030,.66),(.24,.140,.22)),((.22,2.050,.62),(.24,.130,.22)),((-.22,2.075,.02),(.27,.14,.24))]
+    S0=V3(.05,2.18,.40)     # пень
+    def ground(q):
+        d=egg(q,*sod[0])
+        for c,r in sod[1:]: d=blend(d,egg(q,c,r),.07)
+        return d
+    def f(q):
+        x,y,z=q;g=ground(q);X_,Z_=x-S0[0]-.10*(y-S0[1]),z-S0[2]+.16*(y-S0[1]);r=np.hypot(X_,Z_);a=np.arctan2(Z_,X_);t=np.interp(y,[2.10,2.24,2.36,2.62],[.235,.170,.142,.130]);bk=r-t-.014*np.sin(a*7+y*9)-.010*np.sin(a*13-y*16);top=y-2.515-.050*np.sin(a*3+.6)-.045*np.maximum(np.sin(a*8),-.2)*(r>.05);st=np.maximum(bk,top);rg=np.maximum(np.maximum(r-t*.86,y-2.505-.012*np.sin(r*150)),2.40-y)
+        rt=low(*[horn(q,[tuple(S0+[np.cos(b)*.12,.10,np.sin(b)*.12]),tuple(S0+[np.cos(b)*.26,.02,np.sin(b)*.27]),tuple(S0+[np.cos(b+w)*.42,-.055+dy,np.sin(b+w)*.44]),tuple(S0+[np.cos(b+w*1.7)*.56,-.17+dy,np.sin(b+w*1.7)*.60])],[.070,.055,.038,.006],9) for b,w,dy in((.5,.25,-.02),(1.75,-.22,-.02),(2.9,.2,-.03),(3.9,-.25,.0),(5.2,.25,.0))])-.008*np.sin(x*60+z*47)
+        br=low(horn(q,[tuple(S0+[.09,.20,.04]),tuple(S0+[.20,.31,.06]),tuple(S0+[.255,.42,.03]),tuple(S0+[.33,.50,.05])],[.034,.026,.018,.004],8),horn(q,[tuple(S0+[.235,.38,.04]),tuple(S0+[.235,.46,.10]),tuple(S0+[.265,.53,.13])],[.016,.011,.003],5));st=low(st,rt,br)
+        sh=[]
+        for b,yy,w in((2.2,2.30,.095),(2.55,2.385,.075),(1.75,2.41,.062)): c=(S0[0]+np.cos(b)*.150,yy,S0[2]+np.sin(b)*.150-.16*(yy-S0[1]));sh.append(np.maximum(egg(q,c,(w,.034,w)),-(y-yy+.012)))
+        ms=np.maximum(blend(g,bk+.012,.05)-.060*fbm(x*12,y*12,z*12,2)-.018*noise(x*32,y*24,z*32)+.028,np.maximum(y-2.43,-egg(q,(S0[0],2.66,S0[2]),(.30,.30,.30))));return [(st,'bark'),(rg,'wood'),(low(*sh),'shelf'),(ms,'moss')]
+    MO=mossmat()
+    BK=Mat(lambda p:mix(rgb(0x3A2A22),rgb(0x8A6A4E),sm(.34,.70,fbm(p[0]*34,p[1]*7,p[2]*34,3))[:,None]),shine=.1,edge=.7,rise=lambda p:.014*fbm(p[0]*34,p[1]*7,p[2]*34,2));WO=Mat(lambda p:mix(rgb(0xD8B27A),rgb(0x9A6A3C),(.5+.5*np.sin(np.hypot(p[0]-S0[0]-.035,p[2]-S0[2]+.055)*150))[:,None]),shine=.2,edge=.4);SH=Mat(lambda p:mix(rgb(0xE89A3A),rgb(0xFFE6B0),sm(.12,.23,np.hypot(p[0]-S0[0],p[2]-S0[2]+.04))[:,None]),shine=.3)
+    o.append(shoot(H,'Torso2',f,dict(bark=BK,wood=WO,shelf=SH,moss=MO),(-.58,1.80,-.30),(.60,2.80,1.00),6600,.0160,colour=.06,relief=('bark',),ao=.95))
+    A=[((-.25,2.245,.50),(-.40,1,.30),1.45,'red'),((-.36,2.150,.36),(-.8,1,.0),.86,'red'),((-.12,2.25,.63),(-.1,1,.55),.80,'or'),((.27,2.200,.20),(.42,1,-.25),1.25,'or'),((.36,2.10,.42),(.8,1,.15),.80,'red'),((.13,2.225,.02),(.0,1,-.45),.90,'red'),((-.20,2.17,.02),(-.4,1,-.4),1.0,'or')]
+    def f2(q):
+        o_={}
+        for i,(c,u,k,col) in enumerate(A):
+            for d,n in toadstool(q,c,u,k,col,i): o_[n]=d if n not in o_ else np.minimum(o_[n],d)
+        return [(o_[n],n) for n in('stem','red','or','gill','dot')]
+    cap=lambda a,b:Mat(cloudy(a,b,9),shine=.55,edge=.5);m=dict(stem=Mat(cloudy(0xF6ECD2,0xD6C29A,16),shine=.2),red=cap(0xE23A26,0xB01E1C),gill=Mat(cloudy(0xF0DFB8,0xC8A878,30),shine=.1),dot=Mat(0xFFF8E6,shine=.2));m['or']=cap(0xF29A2C,0xD46A1A)
+    o.append(shoot(H,'Torso2',f2,m,(-.62,2.02,-.18),(.62,2.62,.92),4300,.0110,colour=.05,ao=.9));return o
+def shafts(H):
+    """сломанное копьё и стрелы в боку"""
+    o=[];a=V3(-.46,1.72,-.42);d=N_([-.62,.90,-.42]);x=N_(np.cross(d,[0,1,0]));y=np.cross(d,x);RD=Mat(cloudy(0xC8402C,0x8E241C,12),shine=.1,edge=.6)
+    def loc(q,a,d,x,y): v=[q[i]-F(a[i]) for i in range(3)];s=lambda b:sum(v[i]*F(b[i]) for i in range(3));return s(x),s(d),s(y)
+    def f(q):
+        X_,Y,Z_=loc(q,a,d,x,y);r=np.hypot(X_,Z_);t=np.arctan2(Z_,X_);sh=np.maximum(np.maximum(r-.036-.002*np.sin(t*5),Y-.66-.085*np.maximum(np.sin(t*2+.5),0)-.05*np.maximum(np.sin(t*5),0)),-.16-Y);wr_=np.maximum(r-.048-.006*np.sin(Y*190+t),np.abs(Y-.42)-.070);kn=egg((X_,Y,Z_),(.045,.42,.0),(.028,.034,.030))
+        cl=[]
+        for s,l,w in((1,.34,.052),(-1,.26,.046)): v=(q[1]-F((a+d*.42)[1]));P=a+d*.42+x*.05;R_=P+x*(.10*s)+[0,-l,0]+y*.03;mid=(P+R_)/2+y*.035*s;cl.append(horn(q,[tuple(P),tuple(mid),tuple(R_)],[.020,w*.62,w*.50],8))
+        return [(sh,'wo'),(low(wr_,kn,*cl),'rd')]
+    WO=Mat(lambda q:mix(rgb(0x6A4426),rgb(0xC08A52),sm(.3,.7,fbm(*[loc(q,a,d,x,y)[i]*(40,6,40)[i] for i in range(3)],2))[:,None]),shine=.2,edge=.6);o.append(shoot(H,'Torso',f,dict(wo=WO,rd=RD),a+[-.72,-.20,-.50],a+[.24,.82,.20],1100,.0125,colour=.05))
+    for i,(x_,y_,z_,bn) in enumerate(((.40,1.93,.40,'Torso2'),(.50,1.70,-.34,'Torso'),(-.52,1.62,.42,'Torso2'))):
+        a1=V3(x_,y_,z_);d1=N_([x_*2.0,1,-.5]);x1=N_(np.cross(d1,[1,0,.3]));y1=np.cross(d1,x1)
+        def g(q,a1=a1,d1=d1,x1=x1,y1=y1):
+            X_,Y,Z_=loc(q,a1,d1,x1,y1);r=np.hypot(X_,Z_);s=np.maximum(np.maximum(r-.0165,Y-.50),-.12-Y);t=np.arctan2(Z_,X_);k=np.round(t/(2*np.pi/3))*(2*np.pi/3);u=X_*np.cos(k)+Z_*np.sin(k);w=-X_*np.sin(k)+Z_*np.cos(k);W=np.interp(Y,[.26,.31,.44,.49],[.0,.066,.074,.040])-.010*np.abs(np.sin((Y-u*.7)*70));fe=np.maximum(np.maximum(u-W,np.abs(w)-.0085),np.maximum(Y-.485,.26-Y));wr_=np.maximum(r-.022,np.minimum(np.abs(Y-.255),np.abs(Y-.495))-.014);return [(s,'wo'),(fe,'fe'),(wr_,'rd')]
+        c=(0xE8502E,0xF0B030,0xE8502E)[i];FE=Mat(lambda q,a1=a1,d1=d1,x1=x1,y1=y1,c=c:mix(rgb(c),rgb(c)*.45,sm(.055,.015,np.hypot(*[loc(q,a1,d1,x1,y1)[j] for j in(0,2)]))[:,None]),shine=.1,edge=.5);o.append(shoot(H,bn,g,dict(wo=WO,fe=FE,rd=Mat(0xE8D8B0,shine=.1)),np.minimum(a1-d1*.14,a1+d1*.52)-.09,np.maximum(a1-d1*.14,a1+d1*.52)+.09,520,.0085,colour=.04))
+    return o
+def bear(H,p):
+    pair=ears(H)+paws(H,p);solo=face(H)+irons(H,p)+forest(H)+shafts(H);R=pour([i for _,i in pair]+solo);n=len(pair);return R+[mirror(H,m,b+'.R') for (b,_),m in zip(pair,R[:n])]
