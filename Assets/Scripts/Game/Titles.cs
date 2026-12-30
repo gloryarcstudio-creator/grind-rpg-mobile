@@ -114,7 +114,7 @@ namespace Ember.Game
 
         void Chip(float x, float width, string icon, List<DamageType> types, string text, Color color, float y)
         {
-            Transform chip = Ui.Pic("panel", title, C, new Vector2(x, y), new Vector2(width, 54), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 2.2f).transform;
+            Transform chip = Ui.Pic("hud_pill", title, C, new Vector2(x, y), new Vector2(width + 8, 54), Color.white, 96f / 54).transform;
             int n = types == null ? 1 : types.Count;
             for (int i = 0; i < n; i++) Ui.Icn(types == null ? icon : Ui.TypeIcon(types[i]), chip, new Vector2(0, 0.5f), new Vector2(32 + i * 42, 0), 44);
             float from = 14 + n * 42;

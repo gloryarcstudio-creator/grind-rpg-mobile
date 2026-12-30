@@ -24,6 +24,8 @@ namespace Ember.Game
 
         readonly World world;
         readonly Canvas canvas;
+        /// <summary>Капсула hud_pill высотой 46: край картинки 47 точек сжат ровно до половины высоты.</summary>
+        const float PillThick = 96f / 46;
         readonly RectTransform safe, arrow, questBox, toast;
         readonly Text questTitle, questText, crystals, power, toastText, toastSub;
         readonly Image toastIcon, vignette, brim, fade, questIcon;
@@ -79,29 +81,29 @@ namespace Ember.Game
                 var badge = Ui.Pic("panel", safe, new Vector2(0, 1), new Vector2(98, -172), new Vector2(104, 30), Ui.Ink, 3f);
                 Ui.Label(Lang.T("Круг ") + (world.Circle + 1), badge.transform, C, Vector2.zero, new Vector2(100, 28), 19, Ui.Gold);
             }
-            Ui.Btn("settings", safe, new Vector2(0, 1), new Vector2(48, -216), new Vector2(60, 60), Ui.Panel, OpenSettings).gameObject.AddComponent<CanvasGroup>().alpha = 0.92f;
-            Ui.Icn("gear", safe.GetChild(safe.childCount - 1).GetChild(0), C, Vector2.zero, 40);
+            Ui.Btn("settings", safe, new Vector2(0, 1), new Vector2(48, -216), new Vector2(62, 62), Color.white, OpenSettings, "hud_dusk", 2f).gameObject.AddComponent<CanvasGroup>().alpha = 0.92f;
+            Ui.Icn("gear", safe.GetChild(safe.childCount - 1).GetChild(0), C, Vector2.zero, 44);
 
-            var vip = Ui.Btn("vip", safe, new Vector2(0, 1), new Vector2(136, -216), new Vector2(104, 60), Ui.Panel, () => OpenVip(0));
+            var vip = Ui.Btn("vip", safe, new Vector2(0, 1), new Vector2(136, -216), new Vector2(108, 62), Color.white, () => OpenVip(0), "hud_dusk", 2f);
             vip.gameObject.AddComponent<CanvasGroup>().alpha = 0.92f;
-            Ui.Icn("vip", vip.targetGraphic.transform, new Vector2(0, 0.5f), new Vector2(25, 1), 42);
+            Ui.Icn("vip", vip.targetGraphic.transform, new Vector2(0, 0.5f), new Vector2(25, 3), 46);
             vipLevel = Ui.Label("", vip.targetGraphic.transform, C, new Vector2(20, 0), new Vector2(70, 40), 19, Ui.Gold);
 
-            questBox = Ui.Pic("panel", safe, new Vector2(1, 1), new Vector2(-196, -64), new Vector2(364, 100), new Color(Ui.Panel.r, Ui.Panel.g, Ui.Panel.b, 0.93f), 2f).rectTransform;
+            questBox = Ui.Pic("hud_plate", safe, new Vector2(1, 1), new Vector2(-196, -64), new Vector2(364, 100), Color.white, 1.7f).rectTransform;
             questBox.gameObject.name = "quest";
             var ask = questBox.gameObject.AddComponent<Button>();
             ask.targetGraphic = questBox.GetComponent<Image>();
             ask.targetGraphic.raycastTarget = true;
             ask.onClick.AddListener(ShowGoal);
-            questIcon = Ui.Icn("quest", questBox, new Vector2(0, 0.5f), new Vector2(40, 0), 54);
+            questIcon = Ui.Icn("quest", questBox, new Vector2(0, 0.5f), new Vector2(42, 0), 60);
             questTitle = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(212, -24), new Vector2(280, 34), 25, Ui.Gold, TextAnchor.MiddleLeft);
-            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(215, -66), new Vector2(286, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
+            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(209, -66), new Vector2(274, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
 
-            var purse = Ui.Pic("panel", safe, new Vector2(1, 1), new Vector2(-86, -146), new Vector2(144, 46), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 2.6f);
-            Ui.Icn("crystal", purse.transform, new Vector2(0, 0.5f), new Vector2(26, 0), 36);
+            var purse = Ui.Pic("hud_pill", safe, new Vector2(1, 1), new Vector2(-84, -146), new Vector2(136, 46), Color.white, PillThick);
+            Ui.Icn("crystal", purse.transform, new Vector2(0, 0.5f), new Vector2(19, 1), 52);
             crystals = Ui.Label("0", purse.transform, C, new Vector2(18, 0), new Vector2(96, 40), 25, Color.white);
-            var might = Ui.Pic("panel", safe, new Vector2(1, 1), new Vector2(-244, -146), new Vector2(152, 46), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 2.6f);
-            Ui.Icn("crit", might.transform, new Vector2(0, 0.5f), new Vector2(26, 0), 36);
+            var might = Ui.Pic("hud_pill", safe, new Vector2(1, 1), new Vector2(-240, -146), new Vector2(146, 46), Color.white, PillThick);
+            Ui.Icn("crit", might.transform, new Vector2(0, 0.5f), new Vector2(19, 1), 52);
             power = Ui.Label("0", might.transform, C, new Vector2(18, 0), new Vector2(110, 40), 25, Color.white);
 
             // Стрелка к цели задания
@@ -115,7 +117,7 @@ namespace Ember.Game
             for (int i = 0; i < slots.Length; i++)
             {
                 int k = i;
-                slots[i] = Ui.Btn("slot " + i, safe, new Vector2(0, 0), new Vector2(46 + i * 83, 66), new Vector2(80, 80), Color.white, () => PressSlot(k), "cell_off", 1.5f);
+                slots[i] = Ui.Btn("slot " + i, safe, new Vector2(0, 0), new Vector2(46 + i * 83, 66), new Vector2(80, 80), Color.white, () => PressSlot(k), "cell_off", 1.2f);
                 Transform face = slots[i].targetGraphic.transform;
                 slotFace[i] = Ui.Icn("lock", face, C, Vector2.zero, 72);
                 slotType[i] = Ui.Badge("melee", face, new Vector2(0, 1), new Vector2(9, -7), 36);
@@ -128,25 +130,25 @@ namespace Ember.Game
             slotVip = Ui.Label("", slots[vipSlot].targetGraphic.transform, new Vector2(0.5f, 0), new Vector2(0, 17), new Vector2(90, 26), 18, Ui.Gold);
             // За чертой место питомца
             Ui.Pic("panel", safe, new Vector2(0, 0), new Vector2(424, 66), new Vector2(4, 66), new Color(1, 1, 1, 0.55f), 20f);
-            petSlot = Ui.Btn("pet", safe, new Vector2(0, 0), new Vector2(471, 66), new Vector2(81, 81), Color.white, OpenPets, "cell_off", 1.5f);
+            petSlot = Ui.Btn("pet", safe, new Vector2(0, 0), new Vector2(471, 66), new Vector2(81, 81), Color.white, OpenPets, "cell_off", 1.2f);
             petFace = Ui.Icn("paw", petSlot.targetGraphic.transform, C, Vector2.zero, 72);
             petLock = Ui.Icn("lock", petSlot.targetGraphic.transform, new Vector2(1, 0), new Vector2(-15, 16), 28);
             petLevel = Ui.Label("", petSlot.targetGraphic.transform, new Vector2(1, 0), new Vector2(-19, 14), new Vector2(70, 28), 20, Color.white);
             BuildGearButton();
             BuildTitan();
             BuildTreeButton();
-            squadButton = Ui.Btn("squad", safe, new Vector2(1, 0), new Vector2(-57, 66), new Vector2(92, 92), Ui.Blue, OpenSquad);
-            Ui.Icn("squad", squadButton.targetGraphic.transform, C, new Vector2(0, 2), 68);
+            squadButton = Ui.Btn("squad", safe, new Vector2(1, 0), new Vector2(-57, 66), new Vector2(94, 94), Color.white, OpenSquad, "hud_sky", 1.6f);
+            Ui.Icn("squad", squadButton.targetGraphic.transform, C, new Vector2(0, 5), 92);
             squadBetter = Dot(squadButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-6, -6), 30);
             squadBetter.SetActive(false);
 
             // Справа лавка, под ней ежедневный сундук для VIP
-            shopButton = Ui.Btn("shop", safe, new Vector2(1, 0.5f), new Vector2(-64, ShopAt), new Vector2(104, 112), Ui.Ember, OpenShop);
-            shopIcon = Ui.Icn("shop", shopButton.targetGraphic.transform, C, new Vector2(0, 13), 74);
+            shopButton = Ui.Btn("shop", safe, new Vector2(1, 0.5f), new Vector2(-64, ShopAt), new Vector2(104, 112), Color.white, OpenShop, "hud_hot", 1.45f);
+            shopIcon = Ui.Icn("shop", shopButton.targetGraphic.transform, C, new Vector2(0, 17), 88);
             shopWord = Ui.Label(Lang.T("Лавка"), shopButton.targetGraphic.transform, C, new Vector2(0, -37), new Vector2(110, 28), 19, Color.white);
             shopGift = Dot(shopButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-10, -10), 30);
-            dailyButton = Ui.Btn("daily", safe, new Vector2(1, 0.5f), new Vector2(-64, -70), new Vector2(104, 112), Ui.Panel, TakeDaily);
-            dailyIcon = Ui.Icn("daily", dailyButton.targetGraphic.transform, C, new Vector2(0, 13), 74);
+            dailyButton = Ui.Btn("daily", safe, new Vector2(1, 0.5f), new Vector2(-64, -70), new Vector2(104, 112), Color.white, TakeDaily, "hud_dusk", 1.45f);
+            dailyIcon = Ui.Icn("daily", dailyButton.targetGraphic.transform, C, new Vector2(0, 16), 86);
             dailyText = Ui.Label("", dailyButton.targetGraphic.transform, C, new Vector2(0, -37), new Vector2(110, 28), 19, Ui.Cream);
 
             BuildToday();
@@ -156,8 +158,8 @@ namespace Ember.Game
             BuildArrivals(purse.gameObject, might.gameObject);
 
             // Баннер события
-            toast = Ui.Pic("panel", canvas.transform, new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(620, 128), Ui.Ember, 1.6f).rectTransform;
-            var inner = Ui.Pic("panel", toast, C, Vector2.zero, new Vector2(610, 118), Ui.Panel, 1.7f).transform;
+            toast = Ui.Pic("hud_plate", canvas.transform, new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(620, 128), Color.white, 1.5f).rectTransform;
+            Transform inner = Ui.Node("inner", toast, C, Vector2.zero, new Vector2(610, 118));
             toastIcon = Ui.Icn("heart", inner, new Vector2(0, 0.5f), new Vector2(62, 0), 92);
             toastText = Ui.Label("", inner, C, new Vector2(52, 23), new Vector2(480, 44), 32, Ui.Gold);
             toastSub = Ui.Label("", inner, C, new Vector2(52, -23), new Vector2(480, 50), 21, Ui.Cream, TextAnchor.MiddleCenter, false);

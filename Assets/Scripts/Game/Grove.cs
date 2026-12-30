@@ -64,7 +64,7 @@ namespace Ember.Game
             Mesh aura = ring.Build("haunt ring");
             for (int i = 0; i < auras.Length; i++) { auras[i] = Gfx.Make("haunt ring", aura, Gfx.Flat, parent, false); auras[i].gameObject.SetActive(false); }
 
-            plate = Ui.Pic("panel", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(150, 50), Ui.Ink, 2.2f).rectTransform;
+            plate = Ui.Pic("hud_pill", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(150, 50), Color.white, 96f / 50).rectTransform;
             awake = Ui.Node("awake", plate, C, Vector2.zero, new Vector2(150, 50));
             Ui.Icn("soul", awake, C, new Vector2(-38, 1), 40);
             purse = Ui.Label("", awake, C, new Vector2(22, 0), new Vector2(90, 40), 28, MeshKit.Hex(0x9CF6FF));

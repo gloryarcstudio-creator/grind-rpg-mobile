@@ -7,7 +7,7 @@ namespace Ember.Game
     /// <summary>Подготовка к сильному врагу в табличке задания: что сделать сейчас и насколько отряд готов к бою.</summary>
     public sealed partial class Hud
     {
-        const float PrepWide = 272, PrepRoom = 286, QuestTall = 100, PrepTall = 114;
+        const float PrepWide = 272, PrepRoom = 274, QuestTall = 100, PrepTall = 114;
 
         RectTransform prepFill;
         GameObject prepBar;
@@ -82,7 +82,7 @@ namespace Ember.Game
         void Lines(bool two)
         {
             questTitle.gameObject.SetActive(!two);
-            questText.rectTransform.anchoredPosition = new Vector2(215, two ? -40 : prepOn ? -54 : -66);
+            questText.rectTransform.anchoredPosition = new Vector2(209, two ? -40 : prepOn ? -54 : -66);
         }
 
         void TickPrep(float dt)

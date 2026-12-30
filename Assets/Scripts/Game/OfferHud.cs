@@ -16,10 +16,10 @@ namespace Ember.Game
 
         void BuildOffer()
         {
-            var o = Ui.Btn("offer", safe, new Vector2(0, 0.5f), new Vector2(66, -70), new Vector2(108, 118), Ui.Panel, TakeOffer);
+            var o = Ui.Btn("offer", safe, new Vector2(0, 0.5f), new Vector2(66, -70), new Vector2(108, 118), Color.white, TakeOffer, "hud_dusk", 1.45f);
             offer = (RectTransform)o.transform;
             Transform of = o.targetGraphic.transform;
-            offerIcon = Ui.Icn("heart", of, C, new Vector2(0, 16), 60);
+            offerIcon = Ui.Icn("heart", of, C, new Vector2(0, 18), 66);
             Ui.Icn("play", of, new Vector2(1, 1), new Vector2(-12, -10), 40);
             offerText = Ui.Label("", of, C, new Vector2(0, -27), new Vector2(110, 30), 23, Ui.Cream);
             Ui.Pic("panel", of, new Vector2(0.5f, 0), new Vector2(0, 11), new Vector2(OfferBar, 10), Ui.Ink, 8f);
@@ -27,7 +27,7 @@ namespace Ember.Game
             offerFill.pivot = new Vector2(0, 0.5f);
             offer.gameObject.SetActive(false);
 
-            wrathChip = Ui.Pic("panel", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 48), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 2.6f).rectTransform;
+            wrathChip = Ui.Pic("hud_plate", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 50), Color.white, 2.5f).rectTransform;
             Ui.Icn("wrath", wrathChip, new Vector2(0, 0.5f), new Vector2(24, 4), 36);
             wrathText = Ui.Label("", wrathChip, C, new Vector2(17, 4), new Vector2(64, 32), 21, Color.white);
             wrathFill = Ui.Pic("panel", wrathChip, new Vector2(0, 0), new Vector2(10, 7), new Vector2(ChipBar, 5), Ui.Ember, 12f).rectTransform;

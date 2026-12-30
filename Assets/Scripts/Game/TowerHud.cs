@@ -57,7 +57,7 @@ namespace Ember.Game
         /// <summary>Встаёт на место миникарты: наверху карта не нужна.</summary>
         void BuildFloorBox()
         {
-            floorBox = Ui.Pic("panel", safe, new Vector2(0, 1), new Vector2(98, -98), new Vector2(172, 172), Ui.Ink, 2f).rectTransform;
+            floorBox = Ui.Pic("hud_plate", safe, new Vector2(0, 1), new Vector2(98, -98), new Vector2(172, 172), Color.white, 1.6f).rectTransform;
             Transform inner = Ui.Pic("panel", floorBox, C, Vector2.zero, new Vector2(160, 160), Ui.Panel, 2f).transform;
             Vector2 top = new Vector2(0.5f, 1);
             Ui.Icn("tower", inner, top, new Vector2(-46, -36), 66);

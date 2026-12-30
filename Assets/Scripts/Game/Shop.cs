@@ -42,9 +42,7 @@ namespace Ember.Game
         /// <summary>Красная точка: здесь есть что забрать бесплатно.</summary>
         static GameObject Dot(Transform parent, Vector2 anchor, Vector2 pos, float size)
         {
-            var rim = Ui.Pic("circle", parent, anchor, pos, new Vector2(size, size), Ui.Ink);
-            Ui.Pic("circle", rim.transform, C, Vector2.zero, new Vector2(size - 7, size - 7), Ui.Red);
-            return rim.gameObject;
+            return Ui.Icn("hud_dot", parent, anchor, pos, size + 4).gameObject;
         }
 
         /// <summary>Наборы силы: по три размера на каждую характеристику. Малый раз в день бесплатный.</summary>

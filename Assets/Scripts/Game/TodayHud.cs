@@ -28,12 +28,12 @@ namespace Ember.Game
 
         void BuildToday()
         {
-            todayButton = Ui.Btn("today", safe, new Vector2(0, 0.5f), new Vector2(64, ShopAt), new Vector2(104, 112), Ui.Panel, OpenToday);
-            todayIcon = Ui.Icn("today", todayButton.targetGraphic.transform, C, new Vector2(0, 13), 70);
+            todayButton = Ui.Btn("today", safe, new Vector2(0, 0.5f), new Vector2(64, ShopAt), new Vector2(104, 112), Color.white, OpenToday, "hud_dusk", 1.45f);
+            todayIcon = Ui.Icn("today", todayButton.targetGraphic.transform, C, new Vector2(0, 16), 82);
             todayWord = Ui.Label(Lang.T("Сегодня"), todayButton.targetGraphic.transform, C, new Vector2(0, -37), new Vector2(110, 28), 18, Ui.Cream);
             todayGift = Dot(todayButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-10, -10), 30);
 
-            restChip = Ui.Pic("panel", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 48), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 2.6f).rectTransform;
+            restChip = Ui.Pic("hud_plate", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 50), Color.white, 2.5f).rectTransform;
             Ui.Icn("tent", restChip, new Vector2(0, 0.5f), new Vector2(25, 0), 38);
             restText = Ui.Label("", restChip, C, new Vector2(19, 0), new Vector2(64, 32), 22, Ui.Gold);
             restChip.gameObject.SetActive(false);

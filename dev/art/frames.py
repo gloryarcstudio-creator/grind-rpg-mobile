@@ -100,6 +100,31 @@ def medal(name,ramp,face,N=96,tick=False):
         def seg(ax,ay,bx,by,w): px,py=x-ax,y-ay;ux,uy=bx-ax,by-ay;t=np.clip((px*ux+py*uy)/(ux*ux+uy*uy),0,1);return w-np.hypot(px-ux*t,py-uy*t)
         q=np.maximum(seg(31,49,43,61,5.6),seg(43,61,66,34,5.6));c,a=over(c,a,np.broadcast_to(rgb(0x0E3A1A),c.shape),aa(q+2.6));c,a=over(c,a,np.clip(rgb(0xFFFFFF)-.16*np.clip((y-34)/30,0,1)[...,None]*np.array([1.2,.6,1.4]),0,1),aa(q))
     save(name,c,a)
+# ---------- главный экран ----------
+def forged(name,ramp,inner,w=8.5,crest=0,alpha=1.,N=128,R=17,cut=10,glow=.8,wide=False,hole=False):
+    """Кованая табличка экрана боя, цвет уже внутри. hud_dusk, hud_hot, hud_sky — кнопки (свет изнутри), hud_plate — широкие таблички (ровный цвет). Тянется девятью кусками, край 42"""
+    x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,cut);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);v=y/N
+    if wide: bg=rgb(inner[0])*(1-v[...,None])+rgb(inner[1])*v[...,None]
+    else: r=np.hypot((x-N/2)/(N*.60),(y-N*.42)/(N*.60));k=(np.clip(1-r,0,1)**1.15*glow+(1-v)*(1-glow))[...,None];bg=rgb(inner[1])*(1-k)+rgb(inner[0])*k
+    if hole: bg=np.zeros_like(c);alpha=.62*np.exp(-np.maximum(0,d-w)/5.)*np.clip(1.25-.6*v,.3,1)      # рамка карты: внутри только тень от рамы
+    c,a=over(c,a,bg,aa(d-w+1)*alpha);sh=np.exp(-np.maximum(0,d-w)/4.5)*aa(d-w+1);c,a=over(c,a,np.zeros_like(c),.55*sh*np.clip(1.3-v,.2,1));c,a=over(c,a,np.ones_like(c),.16*aa(d-w-.2)*aa(w+2.-d)*sm(.62,1.,v))   # тень рамы сверху, отблеск снизу
+    H=rope(d,1.2,w,.30*w)+rope(d,w*.60,w-.5,.12*w);c,a=over(c,a,metal(H,ramp,1.15,.7),aa(d)*aa(w-d));e=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,e,aa(d)*aa(1.9-d));c,a=over(c,a,e,.95*aa(d-w+.6)*aa(w+.9-d))
+    X=x-1.5;Y=y-1.5;W=N-3;u=np.minimum(X,W-X);z=np.minimum(Y,W-Y)
+    if crest:
+        q=np.where((u<40)&(z<40),np.minimum(d-.2,(crest-(u+z))/1.4142),-9.);h=1.9*sm(0,2.4,q)+.8*np.exp(-((q-3.6)/1.)**2);c,a=over(c,a,e,aa(q+1.5)*aa(d));c,a=over(c,a,metal(h,'gold' if ramp=='bronze' else ramp,1.25,.7),aa(q)*aa(d))
+        r=3.1-np.hypot(u-8.6,z-8.6);c,a=over(c,a,e,aa(r+1.2));c,a=over(c,a,metal(np.sqrt(np.maximum(0,3.1**2-np.maximum(0,3.1-r)**2))*.9,'gold',1.),aa(r))
+    save(name,c,a)
+def pill(name='hud_pill',N=96):
+    """Кошелёк и счётчики: капсула с тонким бронзовым краем. Край 47, рисуется с множителем 96 / высота"""
+    x,y=grid(N,N);d=box(x-1,y-1,N-2,N-2,N/2-1.2);w=7.2;v=(y/N)[...,None];c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);c,a=over(c,a,rgb(0x100E1A)*(1-v)+rgb(0x2C2A40)*v,.93*aa(d-w+1));c,a=over(c,a,np.zeros_like(c),.5*np.exp(-np.maximum(0,d-w)/6.)*aa(d-w+1)*np.clip(1.4-y/N*1.4,0,1))
+    H=rope(d,1.6,w,2.6);c,a=over(c,a,metal(H,'bronze',1.15,.7),aa(d)*aa(w-d));e=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,e,aa(d)*aa(2.4-d));c,a=over(c,a,e,.9*aa(d-w+.8)*aa(w+1.-d));save(name,c,a)
+def bead(name='hud_dot',N=64):
+    """Красная бусина: здесь есть что забрать"""
+    x,y=grid(N,N);d=N/2-2-np.hypot(x-N/2,y-N/2);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);e=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,e,aa(d));c,a=over(c,a,metal(rope(d,3.,10.5,2.6),'gold',1.15,.7),aa(d-3.)*aa(10.5-d));c,a=over(c,a,e,.9*aa(d-10)*aa(12-d))
+    k=np.clip(1-np.hypot((x-N*.42)/(N*.42),(y-N*.36)/(N*.42)),0,1)[...,None];c,a=over(c,a,rgb(0xB0121E)*(1-k)+rgb(0xFF6A58)*k,aa(d-11.4));g=np.clip(1-np.hypot((x-N*.43)/(N*.13),(y-N*.33)/(N*.085)),0,1);c,a=over(c,a,np.ones_like(c),.85*sm(0,.8,g));save(name,c,a)
+def hud():
+    forged('hud_dusk','bronze',(0x6A6398,0x1D1B32),crest=17);forged('hud_hot','gold',(0xFFBE55,0xC2500C),crest=19);forged('hud_sky','bronze',(0x62B2FA,0x1A468F),crest=17);forged('hud_alarm','gold',(0xB23A34,0x3E1016),crest=17,alpha=.97);forged('hud_plate','bronze',(0x413E60,0x1F1D30),w=6.6,crest=15,alpha=.95,wide=True);pill();bead()
+    forged('hud_map','bronze',(0,0),w=12.5,crest=25,R=20,cut=12,hole=True)
 RAMP['teal']=(0x061A1C,0x0F5258,0x1FA3A6,0x86EDE0,0xF0FFFC);RAMP['off']=(0x0C0B14,0x26253A,0x474560,0x6E6B8C,0xB8B4D0)
 def main():
     for n,r,g,i,k in(('off','off',0,(0x2E2C44,0x1A1926),0),('0','steel',0,(0x4F6E94,0x1C2538),0),('1','jade',0,(0x3E8A5C,0x12301F),0),('2','gold',0xFF8A2B,(0xB06A22,0x3A1C0C),1),('3','violet',0xC58AFF,(0x7A4CC8,0x231142),2),('4','rose',0xFFB0A0,(0xB83A40,0x3C0C16),2),('5','teal',0x9CFFF0,(0x1C8C92,0x06282C),3)): cell('cell_'+n,r,g,i,crest=k)
@@ -108,5 +133,5 @@ def main():
     plate('circle',64,63,3.6,4.4)
     window()
     for i,(r,g) in enumerate((('steel',0x8FB4D8),('jade',0x62E08A),('gold',0xFF8A2B),('violet',0xC58AFF),('rose',0xFFB0A0))): tile(f'tile_{i}',r,g,crest=(0,0,1,2,3)[i])
-    rule();trim();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
+    hud();rule();trim();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
 if __name__=='__main__': main()

@@ -64,7 +64,7 @@ namespace Ember.Game
             if (world.Quest > 1 || world.Circle > 0) seen |= Bit(Tip.Move) | Bit(Tip.Hunt) | Bit(Tip.Grow) | Bit(Tip.Quest);
             was = world.Pos;
 
-            bubble = Ui.Pic("panel", safe, Low, new Vector2(0, 176), new Vector2(640, 78), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2f).rectTransform;
+            bubble = Ui.Pic("hud_plate", safe, Low, new Vector2(0, 176), new Vector2(640, 80), Color.white, 1.8f).rectTransform;
             icon = Ui.Icn("play", bubble, new Vector2(0, 0.5f), new Vector2(44, 0), 54);
             text = Ui.Label("", bubble, new Vector2(0.5f, 0.5f), new Vector2(32, 0), new Vector2(540, 70), 24, Ui.Cream, TextAnchor.MiddleLeft, false);
             ring = Ui.Pic("joy", safe, Low, new Vector2(0, 350), new Vector2(190, 190), new Color(1, 1, 1, 0.6f)).rectTransform;

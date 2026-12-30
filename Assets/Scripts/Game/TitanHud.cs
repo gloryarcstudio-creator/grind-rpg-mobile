@@ -44,7 +44,7 @@ namespace Ember.Game
             titanLock = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-20, 26), 36);
             titanText = Ui.Label("", face, new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(150, 38), 28, Ui.Cream);
 
-            altarSign = Ui.Pic("panel", canvas.transform, Vector2.zero, Vector2.zero, new Vector2(344, 118), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.86f), 2.2f).rectTransform;
+            altarSign = Ui.Pic("hud_plate", canvas.transform, Vector2.zero, Vector2.zero, new Vector2(344, 118), Color.white, 1.7f).rectTransform;
             altarSign.SetSiblingIndex(1);
             altarTitle = Ui.Label("", altarSign, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(336, 30), 20, Ui.Cream);
             altarText = Ui.Label("", altarSign, new Vector2(0.5f, 1), new Vector2(0, -53), new Vector2(336, 30), 20, Ui.Gold);

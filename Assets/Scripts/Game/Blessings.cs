@@ -17,7 +17,7 @@ namespace Ember.Game
             for (int i = 0; i < blessings.Length; i++)
             {
                 ShrineDef d = Content.Shrines[i];
-                var box = Ui.Pic("panel", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 48), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.85f), 2.6f);
+                var box = Ui.Pic("hud_plate", safe, new Vector2(1, 1), Vector2.zero, new Vector2(ChipWide, 50), Color.white, 2.5f);
                 Ui.Icn(d.Icon, box.transform, new Vector2(0, 0.5f), new Vector2(24, 4), 34);
                 var c = blessings[i] = new Blessing { Root = box.rectTransform };
                 c.Left = Ui.Label("", box.transform, C, new Vector2(17, 4), new Vector2(64, 32), 21, Color.white);

@@ -21,9 +21,9 @@ namespace Ember.Game
 
         void BuildTreeButton()
         {
-            treeButton = Ui.Btn("tree", safe, new Vector2(1, 0.5f), new Vector2(-64, -194), new Vector2(104, 112), Ui.Panel, OpenTree);
+            treeButton = Ui.Btn("tree", safe, new Vector2(1, 0.5f), new Vector2(-64, -194), new Vector2(104, 112), Color.white, OpenTree, "hud_dusk", 1.45f);
             Transform face = treeButton.targetGraphic.transform;
-            treeFace = Ui.Icn("tree", face, C, new Vector2(0, 13), 76);
+            treeFace = Ui.Icn("tree", face, C, new Vector2(0, 17), 90);
             treeSoul = Ui.Icn("soul", face, C, new Vector2(-26, -36), 30);
             treeCount = Ui.Label("", face, C, new Vector2(14, -37), new Vector2(66, 28), 21, SoulInk);
             treeDot = Dot(face, new Vector2(1, 1), new Vector2(-10, -10), 30);

@@ -59,7 +59,7 @@ namespace Ember.Game
             readonly Image icon;
             public Sign(Transform parent, Vector2 anchor, Vector2 pos)
             {
-                Root = Ui.Pic("panel", parent, anchor, pos, new Vector2(196, 34), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.8f).rectTransform;
+                Root = Ui.Pic("hud_pill", parent, anchor, pos, new Vector2(196, 36), Color.white, 96f / 36).rectTransform;
                 Look = Root.gameObject.AddComponent<CanvasGroup>();
                 icon = Ui.Icn("lock", Root, new Vector2(0, 0.5f), new Vector2(17, 5), 42);
                 text = Ui.Label("", Root, C, new Vector2(18, 0), new Vector2(240, 30), 18, Ui.Cream);
@@ -139,13 +139,13 @@ namespace Ember.Game
             lowLook = low.gameObject.AddComponent<CanvasGroup>();
             own = Ui.Node("own bar", near, Vector2.zero, Vector2.zero, new Vector2(136, 24));
             own.localScale = Vector3.one * OwnSize;
-            Ui.Pic("panel", own, C, Vector2.zero, new Vector2(136, 25), Ui.Ink, 3.6f);
+            Ui.Pic("hud_pill", own, C, Vector2.zero, new Vector2(138, 27), Color.white, 96f / 27);
             ownTrail = Strip(own, Color.white, 130, 19);
             ownFill = Strip(own, Ui.Green, 130, 19);
             ownFillLook = ownFill.GetComponent<Image>();
             ownText = Ui.Label("", own, C, new Vector2(0, 0), new Vector2(150, 26), 18, Color.white);
             // Над отрядом у костра: почему огонь сейчас не лечит
-            fight = Ui.Pic("panel", near, Vector2.zero, Vector2.zero, new Vector2(262, 40), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 2.6f).rectTransform;
+            fight = Ui.Pic("hud_pill", near, Vector2.zero, Vector2.zero, new Vector2(268, 44), Color.white, 96f / 44).rectTransform;
             Ui.Icn("nofire", fight, new Vector2(0, 0.5f), new Vector2(24, 2), 40);
             Ui.Label(Lang.T("Бой: огонь не лечит"), fight, C, new Vector2(18, 0), new Vector2(230, 34), 20, Ui.Cream);
             fight.gameObject.SetActive(false);
@@ -223,7 +223,7 @@ namespace Ember.Game
 
         static RectTransform Strip(Transform parent, Color color, float w, float h)
         {
-            var img = Ui.Pic("panel", parent, new Vector2(0, 0.5f), new Vector2(3, 0), new Vector2(w, h), color, 5f);
+            var img = Ui.Pic("panel", parent, new Vector2(0, 0.5f), new Vector2(3, 0), new Vector2(w, h), color, 60 / h); // скругление под капсулу, в которой полоска лежит
             img.rectTransform.pivot = new Vector2(0, 0.5f);
             return img.rectTransform;
         }
@@ -241,7 +241,7 @@ namespace Ember.Game
             b.Look = b.Root.gameObject.AddComponent<CanvasGroup>();
             RectTransform more = Ui.Node("more", b.Root, C, Vector2.zero, new Vector2(Width, 20));
             b.More = more.gameObject.AddComponent<CanvasGroup>();
-            b.Back = Ui.Pic("panel", b.Root, C, Vector2.zero, new Vector2(Width, 21), Ui.Ink, 4f);
+            b.Back = Ui.Pic("hud_pill", b.Root, C, Vector2.zero, new Vector2(Width + 2, 23), Color.white, 96f / 23);
             b.Trail = Strip(b.Root, Color.white, Inner, 15);
             b.Fill = Strip(b.Root, Blood, Inner, 15);
             b.Hp = Ui.Label("", b.Root, C, Vector2.zero, new Vector2(120, 22), 16, Color.white);
@@ -783,7 +783,7 @@ namespace Ember.Game
         static void Plump(Bar b)
         {
             b.More.alpha = b.Full;
-            b.Back.rectTransform.sizeDelta = new Vector2(Width, Mathf.Lerp(15, 21, b.Full));
+            b.Back.rectTransform.sizeDelta = new Vector2(Width + 2, Mathf.Lerp(17, 23, b.Full));
             Color c = b.Hp.color; c.a = Mathf.Clamp01(b.Full * 2 - 1); b.Hp.color = c;
         }
 

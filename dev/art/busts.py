@@ -31,6 +31,16 @@ def bust(h):
     # Мягкая тень вокруг: отделяет волосы и рога от светлого фона
     d=np.clip(nd.gaussian_filter(a,5)*1.15,0,1)*.55*fade;A=a+d*(1-a);C=(c*a[...,None]+np.array([.05,.04,.10])*(d*(1-a))[...,None])/np.maximum(A,1e-3)[...,None]
     Image.fromarray((np.dstack([np.clip(C,0,1),A])*255+.5).astype(np.uint8),'RGBA').save(f'{OUT}/bust_{h}.png',optimize=True)
+def squad(trio=('grom','lisa','iskra'),N=256):
+    """Знак отряда для кнопки: трое по пояс вплотную, у каждого тёмный контур, как у остальных значков"""
+    S=N*4;o=Image.new('RGBA',(S,S));P=((.235,.40,.80),(.775,.40,.80),(.50,.60,.86))
+    for h,(x,y,k) in zip(trio,P):
+        a=np.asarray(Image.open(f'{OUT}/bust_{h}.png').convert('RGBA').resize((int(S*k),)*2,Image.LANCZOS),F)/255;al=np.clip((a[...,3]-.62)/.30,0,1);n=a.shape[0];v=np.mgrid[0:n,0:n][0]/n;al=al*sm(.93,.90,v)
+        d=nd.distance_transform_edt(al<.5);rim=np.clip(15.5-d,0,1);c=np.clip((a[...,:3]-.02)*1.16,0,1);A=np.maximum(al,rim);C=c*al[...,None]+np.array([.055,.045,.08])*(1-al)[...,None]
+        im=Image.fromarray((np.dstack([C,A])*255+.5).astype('uint8'));t=Image.new('RGBA',(S,S));t.paste(im,(int(S*x-n/2),int(S*y-n/2)));o=Image.alpha_composite(o,t)
+    o.resize((N,N),Image.LANCZOS).save(f'{OUT}/squad.png',optimize=True)
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    for h in FC.WHO: bust(h)
+    for h in FC.WHO:                                  # без живописи вырезка выглядела бы чужой рядом с остальными
+        if os.path.exists(f'{KA.CUT}{h}.png'): bust(h)
+    squad()

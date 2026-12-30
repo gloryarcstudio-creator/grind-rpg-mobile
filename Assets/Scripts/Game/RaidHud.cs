@@ -21,7 +21,7 @@ namespace Ember.Game
 
         void BuildRaid()
         {
-            raidBox = Ui.Pic("panel", safe, new Vector2(1, 1), new Vector2(-196, -64), new Vector2(364, 100), new Color(0.36f, 0.12f, 0.13f, 0.95f), 2f).rectTransform;
+            raidBox = Ui.Pic("hud_alarm", safe, new Vector2(1, 1), new Vector2(-196, -64), new Vector2(364, 100), Color.white, 1.7f).rectTransform;
             raidBox.gameObject.name = "raid";
             var press = raidBox.gameObject.AddComponent<Button>();
             press.targetGraphic = raidBox.GetComponent<Image>();

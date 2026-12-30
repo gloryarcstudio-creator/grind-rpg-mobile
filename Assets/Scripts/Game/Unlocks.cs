@@ -54,7 +54,7 @@ namespace Ember.Game
 
             arriveRing = Ui.Icn("ring", safe, C, Vector2.zero, 10).rectTransform;
             arriveRingLook = arriveRing.GetComponent<Image>();
-            arrivePlate = Ui.Pic("panel", safe, C, Vector2.zero, new Vector2(ArriveWide, 108), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.9f), 1.9f).transform;
+            arrivePlate = Ui.Pic("hud_plate", safe, C, Vector2.zero, new Vector2(ArriveWide, 108), Color.white, 1.6f).transform;
             arrivePlateLook = arrivePlate.gameObject.AddComponent<CanvasGroup>();
             Ui.Label(Lang.T("Новая кнопка"), arrivePlate, C, new Vector2(46, 25), new Vector2(310, 30), 21, Ui.Cream, TextAnchor.MiddleCenter, false);
             arriveTitle = Ui.Label("", arrivePlate, C, new Vector2(46, -14), new Vector2(316, 48), 34, Ui.Gold);
