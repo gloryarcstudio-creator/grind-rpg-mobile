@@ -76,7 +76,7 @@ namespace Ember.Game
             for (int i = 0; i < n; i++) { int p = place[i] * 3; h.Points[i] = new Vector3(at[p] * scale, at[p + 1] * scale, at[p + 2] * scale); }
             if (part < 2) { Normals(h, n); Colors(h, n); }
             if (skinned) Skin(h, n);
-            if (part == 0 && o + n * 4 <= (packed ? b.Length : from[0] + raw[0])) Paint(h, n);
+            if (part < 2 && n > 0 && o + n * 4 <= (packed ? b.Length : from[part] + raw[part])) Paint(h, n);
             return h;
         }
 

@@ -147,7 +147,9 @@ namespace Ember.Game
             {
                 if (Light == null || Quality.Level != Quality.Fast) return Mesh;
                 if (thin != null) return thin;
-                thin = new Mesh { name = Mesh.name + " light", vertices = Light.Points, normals = Light.Normals, colors32 = Light.Colors, triangles = Light.Triangles };
+                thin = new Mesh { name = Mesh.name + " light", vertices = Light.Points, normals = Light.Normals, colors32 = Light.Colors };
+                if (Light.Paint != null) thin.uv = Light.Paint;
+                thin.triangles = Light.Triangles;
                 thin.RecalculateBounds();
                 return thin;
             }
@@ -407,7 +409,10 @@ namespace Ember.Game
             Vector3 size = high - low;
             wide = Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.5f;
             for (int i = 0; i < h.Points.Length; i++) h.Points[i] -= at;
-            return new Mesh { name = m.Name + " piece", vertices = h.Points, normals = h.Normals, colors32 = h.Colors, triangles = h.Triangles };
+            var mesh = new Mesh { name = m.Name + " piece", vertices = h.Points, normals = h.Normals, colors32 = h.Colors };
+            if (h.Paint != null) mesh.uv = h.Paint;
+            mesh.triangles = h.Triangles;
+            return mesh;
         }
 
         public static Mesh Sew(Model m, Hide h)

@@ -287,6 +287,7 @@ namespace Ember.Game
             c.Leafy = k.Topples;
             c.Leaf = k.Leaf;
             c.Look.GetComponent<MeshFilter>().sharedMesh = p.Mesh;
+            c.Look.sharedMaterial = body.Look.Model.Inked ? Gfx.Painted(body.Look.Model.Name, false) : Gfx.Lit;
             c.Look.gameObject.SetActive(true);
             Pose(c);
             Scatter(c.At, k.Leaf, k.Holds > 0 ? 2 : crit ? 8 : 5, 0.35f, 0.4f);

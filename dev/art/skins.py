@@ -277,6 +277,6 @@ def game(h):
         if os.path.exists(f): im.paste(Image.open(f),(i*SIZE,0))
     os.makedirs(GAME,exist_ok=True);im.save(f'{GAME}/hero_{h}.jpg',quality=78,subsampling=0)
 def main(h):
-    r=paint(h);store(r);im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{RAW}/skin/hero_{h}.jpg',quality=95,subsampling=0);game(h)
+    r=paint(h);store(r);import thin;print(thin.safe('hero_'+h),thin.safe('hat_'+h) if r['b'] is not None else '');im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{RAW}/skin/hero_{h}.jpg',quality=95,subsampling=0);game(h)
 if __name__=='__main__':
     for h in sys.argv[1:]: main(h)

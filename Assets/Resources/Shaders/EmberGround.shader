@@ -125,12 +125,16 @@ Shader "Ember/Ground"
             {
                 // На берегу лавы земля обожжена, трещины светятся
                 float t = _Wind.x;
-                half crack = pow(saturate(1 - tex2D(_Lava, p * 0.085).r * 2.1), 1.6), heat = tex2D(_Lava, p * 0.043 + float2(-t * 0.01, t * 0.005)).b;
+                half2 rag = (fine.rb - 0.5) * 0.022;
+                half cleft = tex2D(_Lava, p * 0.085 + rag).r, burnt = 1 - smoothstep(0.02, 0.3, cleft), core = 1 - smoothstep(0.012, 0.055, cleft); // щель и обожжённая земля вдоль неё
+                half twig = 1 - smoothstep(0.01, 0.045, tex2D(_Lava, p * 0.17 + 0.3 + rag * 1.6).r), heat = tex2D(_Lava, p * 0.043 + float2(-t * 0.01, t * 0.005)).b;
                 half hot = smoothstep(0.47, 0.54, melt), spill = melt * 2 * (1 - hot);
                 // Пятнами по всей горе жар поднимается к самой земле: там трещины между плитами тлеют и дышат
-                half rock = ash * (1 - smoothstep(-3, 2, land.w)), seam = smoothstep(0.56, 0.74, tex2D(_Lava, p * 0.017 + 0.37).b) * rock;
-                c *= (1 - rock * crack * 0.24) * (1 - 0.5 * smoothstep(0.3, 0.47, melt));
-                glow = half3(1, 0.36, 0.08) * (spill * spill * spill * (0.15 + 0.04 * sin(t * 1.7 + p.x)) + crack * smoothstep(0.3, 0.95, spill) * (0.3 + 0.45 * heat) + crack * crack * seam * (0.34 + 0.18 * sin(t * 1.1 + heat * 9))) * (1 - hot);
+                half rock = ash * (1 - smoothstep(-3, 2, land.w)), seam = smoothstep(0.58, 0.8, tex2D(_Lava, p * 0.017 + 0.37).b) * rock;
+                half live = saturate(smoothstep(0.3, 0.95, spill) * (0.45 + 0.8 * heat) + seam * (0.66 + 0.2 * sin(t * 1.1 + heat * 9))), fire = max(core, twig * smoothstep(0.3, 0.8, live) * 0.75) * live;
+                // Земля вдоль щели спеклась дочерна, сама щель жёлтая посередине и красная к краям, вокруг лежит только слабый отсвет
+                c *= (1 - rock * (burnt * 0.3 + core * 0.3 + twig * 0.22)) * (1 - 0.5 * smoothstep(0.3, 0.47, melt));
+                glow = (lerp(half3(0.8, 0.12, 0.02), half3(1, 0.52, 0.12), smoothstep(0.35, 0.95, fire)) * fire + half3(1, 0.3, 0.06) * (burnt * burnt * live * 0.15 + spill * spill * spill * (0.13 + 0.04 * sin(t * 1.7 + p.x)))) * (1 - hot);
                 float2 gx = ddx(p), gy = ddy(p);
                 UNITY_BRANCH
                 if (hot > 0) // остальная земля этого не считает

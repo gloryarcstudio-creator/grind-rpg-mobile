@@ -82,12 +82,12 @@ def head(b):
     o=4;o+=1+b[o]+8;n=b[o];o+=1
     for _ in range(n): o+=1+b[o];o+=30+(28 if b[o+1]&2 else 0)
     return o
-def press(b,uv=None):
+def press(b,uv=None,thin=None):
     if b[:4]==b'EMA2': return clips(b)
     kind=b[:4]==b'EMM2';o=head(b) if kind else 8;h=b[4:o];parts=[];full=None
     for i in range(3):
         if o>=len(b): break
-        *s,o=surface(b,o,kind,i<2);p,at=part(*s,full if i==1 else None,uv if i==0 else None);full=full or at;parts.append(p)
+        *s,o=surface(b,o,kind,i<2);p,at=part(*s,full if i==1 else None,(uv,thin,None)[i]);full=full or at;parts.append(p)
     assert o==len(b);return seal(1 if kind else 0,h,parts)
 def clips(b):
     o=4;n=b[o];o+=1
@@ -134,7 +134,10 @@ def unpart(b,kind,painted,full):
         for i in range(1,n): C[i]=(C[rf[i]]+d[i])&255
         G=C[:,0];c=np.c_[(G+C[:,1]&255)*TONE,G*TONE,(G+C[:,2]&255)*TONE,C[:,3]];o+=N.astype('i1').tobytes()+c.astype('u1').tobytes()
     if kind: s=S[pid];o+=s[:,:4].astype('u1').tobytes()+(s[:,4:]*PART).astype('u1').tobytes()
-    if full is None and painted and r.o<len(b): d=un8(r.wide(n,2));rf=before(T,n);u=np.zeros((n,2),int);u[0]=d[0];[u.__setitem__(i,(u[rf[i]]+d[i])&65535) for i in range(1,n)];unpart.uv=np.round(u/FINE*65535)
+    if painted and r.o<len(b):
+        d=un8(r.wide(n,2));rf=before(T,n);u=np.zeros((n,2),int);u[0]=d[0];[u.__setitem__(i,(u[rf[i]]+d[i])&65535) for i in range(1,n)];u=np.round(u/FINE*65535)
+        if full is None: unpart.uv=u
+        else: unpart.thin=u
     return o+struct.pack('<I',t*3)+F.astype('<u2').tobytes(),(U,S)
 def grow(T,D,m):
     P=[None]*m;near=np.zeros(m,int);seq=[];last=-1;L=T.tolist();D=D.tolist()
@@ -175,18 +178,23 @@ def one(n):
     if uv is not None:
         o=head(b) if b[:4]==b'EMM2' else 8
         if struct.unpack_from('<I',b,o)[0]!=len(uv): print('развёртка от другой модели, запусти skins.py:',n);uv=None
-    if uv is not None: k,a=half(n);uv=uv*[k,1]+[a,0]
+    thin=None;q=q[:-3]+'.thin.uv'          # развёртка лёгкой копии, её пишет thin.py
+    if uv is not None and os.path.exists(q):
+        thin=np.fromfile(q,'<u2').reshape(-1,2)/65535;*_,o=surface(b,o,b[:4]==b'EMM2',True)
+        if struct.unpack_from('<I',b,o)[0]!=len(thin): print('развёртка лёгкой копии от другой модели, запусти thin.py:',n);thin=None
+    if uv is not None: k,a=half(n);uv=uv*[k,1]+[a,0];thin=None if thin is None else thin*[k,1]+[a,0]
     m=f"{RAW}skin/{os.path.basename(n)}.mat"          # порода и направление волокон, их пишет matter.py
     if uv is None and '/env/' in '/'+n and os.path.exists(m):
         uv=np.fromfile(m,'<u2').reshape(-1,2)/FINE
         if struct.unpack_from('<I',b,8)[0]!=len(uv): print('порода от другой модели, запусти matter.py:',n);uv=None
-    z=press(b,uv);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
+    z=press(b,uv,thin);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
     if z!=old: os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
     return len(b),len(z)
 def back(a):
-    n,to=a;unpart.uv=None;z=unpress(open(GAME+n+'.bytes','rb').read());f=to+n+'.bytes';os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
+    n,to=a;unpart.uv=unpart.thin=None;z=unpress(open(GAME+n+'.bytes','rb').read());f=to+n+'.bytes';os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
     if unpart.uv is not None and unpart.uv[:,0].max()>=2*65535: (np.round(unpart.uv/65535*FINE)).astype('<u2').tofile((os.makedirs(to+'skin',exist_ok=True) or to)+f'skin/{os.path.basename(n)}.mat');return n
-    if unpart.uv is not None: k,a=half(n);os.makedirs(to+'skin',exist_ok=True);np.clip(np.round((unpart.uv-[a*65535,0])/[k,1]),1,65535).astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.uv')
+    for u,x in((unpart.uv,'uv'),(unpart.thin,'thin.uv')):
+        if u is not None: k,a=half(n);os.makedirs(to+'skin',exist_ok=True);np.clip(np.round((u-[a*65535,0])/[k,1]),1,65535).astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.{x}')
 if __name__=='__main__':
     a=sys.argv[1:];every=lambda d: sorted(f[len(d):-6] for f in glob.glob(d+'**/*.bytes',recursive=True))
     with ProcessPoolExecutor(4) as ex:
