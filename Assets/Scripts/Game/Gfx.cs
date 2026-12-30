@@ -74,7 +74,7 @@ namespace Ember.Game
 
         static readonly System.Collections.Generic.Dictionary<string, Material> painted = new System.Collections.Generic.Dictionary<string, Material>();
 
-        static Texture2D kit;
+        static Texture2D kit, wear;
 
         /// <summary>Материал героя или босса с его рисованной текстурой (Resources/Skins, делают art/skins.py и kit.py), у героя там же лист снаряжения, один на всех. kit — вещь сама по себе. У кого рисунка нет, тому общий. solid — стоит на месте и заслоняет других.</summary>
         public static Material Painted(string model, bool solid)
@@ -90,11 +90,20 @@ namespace Ember.Game
                 m.renderQueue = solid ? Cover : Open;
                 if (solid) m.SetFloat("_Cover", 1f);
                 m.SetTexture("_Skin", picture);
-                bool worn = model == "kit" || model.StartsWith("hero_", System.StringComparison.Ordinal); // боссам снаряжение ни к чему
+                // второй лист, для надетого: у героев снаряжение, у остальных шапки, платки, поклажа и флаги (на нём же куры посёлков)
+                bool worn = model == "kit" || model.StartsWith("hero_", System.StringComparison.Ordinal);
                 if (worn && kit == null) kit = Resources.Load<Texture2D>("Skins/kit");
-                if (worn && kit != null) m.SetTexture("_Kit", kit);
+                if (!worn && wear == null) wear = Resources.Load<Texture2D>("Skins/wear");
+                Texture2D second = worn ? kit : wear;
+                if (second != null) m.SetTexture("_Kit", second);
             }
             return painted[key] = m;
+        }
+
+        /// <summary>Материал для вещи самой по себе: с рисунком общего листа (kit или wear), а на слабом телефоне и без развёртки обычный.</summary>
+        public static Material Dress(StaticModel thing, string sheet)
+        {
+            return thing.Paint != null && Quality.Level != Quality.Fast ? Painted(sheet, false) : Lit;
         }
 
         public static Material Load(string shader) { return new Material(Resources.Load<Shader>("Shaders/" + shader)); }

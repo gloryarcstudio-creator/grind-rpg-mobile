@@ -281,7 +281,7 @@ namespace Ember.Game
             {
                 string breed = "hen" + Breeds[(h.Land * 3 + i % 3) % Breeds.Length];
                 StaticModel torso = Models.Env(breed + "_body"), crest = Models.Env(breed + "_head");
-                MeshRenderer body = Gfx.Make("hen", torso.Fit, Gfx.Lit, h.Stage.transform), head = Gfx.Make("head", crest.Fit, Gfx.Lit, body.transform);
+                MeshRenderer body = Gfx.Make("hen", torso.Fit, Gfx.Dress(torso, "wear"), h.Stage.transform), head = Gfx.Make("head", crest.Fit, Gfx.Dress(crest, "wear"), body.transform);
                 body.transform.localScale = Vector3.one * (i % 3 == 0 ? 1.35f : 1.18f);
                 head.transform.localPosition = new Vector3(0, 0.27f, 0.11f);
                 h.Birds[i] = new Bird { Body = body.transform, Head = head.transform, Phase = i * 1.7f };

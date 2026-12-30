@@ -169,7 +169,7 @@ def unclips(h,d):
     return out
 def half(n):
     """где лист вещи в игре: герой и шапка слева, его наряды справа на том же листе, снаряжение на своём листе, со сдвигом на единицу. У боссов весь лист свой"""
-    b=os.path.basename(n);return (.5,.5) if b.startswith('star_') else (1.,1.) if b.startswith('gear_') else (.5,0.) if b.startswith(('hero_','hat_')) else (1.,0.)
+    b=os.path.basename(n);return (.5,.5) if b.startswith('star_') else (1.,1.) if b.startswith(('gear_','wear_','hen')) else (.5,0.) if b.startswith(('hero_','hat_')) else (1.,0.)
 def one(n):
     b=open(RAW+n+'.bytes','rb').read();q=f"{RAW}skin/{os.path.basename(n)}.uv";uv=np.fromfile(q,'<u2').reshape(-1,2)/65535 if os.path.exists(q) else None
     if uv is not None:
