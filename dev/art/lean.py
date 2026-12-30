@@ -101,7 +101,7 @@ def near(P,N,T,q,n,least=.35):
 def folds(S):
     """три числа, по которым видно, какие кости держат точку: где они разные, там ткань сгибается, и точки там нужны"""
     code=np.random.RandomState(5).normal(size=(256,3));code/=np.linalg.norm(code,axis=1,keepdims=True);return (code[S[:,:4]]*(S[:,4:,None]/255)).sum(1)
-def light(P,sc,N,C,S,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=False):
+def light(P,sc,N,C,S,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=False,least=24):
     """копия для толпы и слабых телефонов: треугольников втрое меньше, границы цветов на месте. cloth — у модели есть полы и юбки, которым надо сгибаться на бёдрах"""
     T0=T;w=weld(P,S,C);f=first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];V=P[f]*sc;look=np.c_[K[:,:3]/255,folds(S[f])] if cloth else K[:,:3]/255;T=flatless(w[T]);t=[];same=weld(P,S)[f]
     # куски ищем по местам, а упрощаем с цветными швами
@@ -114,7 +114,7 @@ def light(P,sc,N,C,S,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=Fa
             if len(back) and np.abs(K[np.unique(q)].mean(0)-K[np.unique(back)].mean(0)).max()>14: t.append(p);continue       # подкладка другого цвета
             q=whole(q);q=fewer(V,q,max(12,int(len(q)*.8)),.006,look,keen=keen) if len(q)>16 else q;t.append(np.vstack([q,q[:,::-1]]));continue
         if horns and 100<len(p)<300 and size>.15*height: t.append(fewer(V,p,int(len(p)*.75),.004,look,keen=keen));continue       # рог из редкой сетки выглядит надломленным
-        t.append(fewer(V,p,max(24,int(len(p)*(.5 if flat else share))),.006 if flat else slack,look,keen=keen) if len(p)>24 else p)
+        t.append(fewer(V,p,max(least,int(len(p)*(.5 if flat and least>9 else share))),.006 if flat and least>9 else slack,look,keen=keen) if len(p)>least else p)
     u,t=np.unique(np.vstack(t),return_inverse=True);t=t.reshape(-1,3);V=V[u]
     n=corner_normals(V,t,np.full(len(t),46.));i=t.reshape(-1);q=P[f][u][i];N2=near(P,N,T0,q,n.reshape(-1,3))
     return merge(q,sc,N2,np.round(K[u][i]).astype(int),S[f][u][i],np.arange(len(i)).reshape(-1,3))
@@ -161,12 +161,12 @@ def lean(path,again=False,to=None,**opts):
     b=open(path,'rb').read();h,k,P,sc,N,C,S,T,end=parse(b)
     if (end<len(b))!=again: return None
     fluff=sum(len(x)==9 for x in hair(P,S,T));few=len(T)-4*fluff-(1500 if fluff else 0)       # пушистый клок в лёгкой копии считается за пять граней
-    name=os.path.basename(path)[:-6];rich=dict(share=.46 if name in FULL else .42,keen=1.1,cloth=b'UpperLeg.L' in h,horns=name in('goat','ram','ashgoat'));rich.update(opts);thick=dict(every=1,k=1.) if (few<6200 and '/env/' not in path) or name=='rider' else dict(every=2,k=1.2)     # у мелкого зверя вся чешуя и шерсть, у больших каждая вторая прядь, зато крупнее
+    name=os.path.basename(path)[:-6];rich=dict(share=.46 if name in FULL else .42,keen=1.1,cloth=b'UpperLeg.L' in h,horns=name in('goat','ram','ashgoat'));rich.update(dict(least=5,share=.34,slack=.05) if name.startswith('hen') and name[3:4].isdigit() else {});rich.update(opts);thick=dict(every=1,k=1.) if (few<6200 and '/env/' not in path) or name=='rider' else dict(every=2,k=1.2)     # у мелкого зверя вся чешуя и шерсть, у больших каждая вторая прядь, зато крупнее
     tall=np.ptp(P[:,1])*sc;a=(P,sc,N,C,S,T) if again else merge(P,sc,N,C,S,T);locks=hair(P,S,T);B=np.delete(T,np.concatenate(locks),0) if locks else T;l=light(P,sc,N,C,S,B,tall,**rich);Q,W,t=silhouette(P,sc,S,B,tall)
     if locks: x=merge(*tufts(P,sc,N,C,S,T,locks,**thick));l=tuple(np.vstack([l[i],x[i]+(len(l[0]) if i==5 else 0)]) if i!=1 else sc for i in range(6))
     open(to or path,'wb').write(h+pack(*a)+pack(*l)+pack(Q,sc,None,None,W,t));return os.path.basename(path)[:-6],len(P),len(a[0]),len(T),len(l[0]),len(l[5]),len(Q),len(t)
 # предметы, которые Scenery склеивает в большие куски: им нужна только копия для теней, у деревьев её делает shades.py
-STILL='summit pier wyrm block rock grey snowrock tent column basalt lavarock charred obsidian ribs dskull tower booty yurt scrapwall icewood ragwall kiln cart palisade grate wall root statue mammoth shrine grave deadtree gravewall crypt chapel ruin bonefence portal wagon hay signpost well lamp minecart blocks crane sledge cairn snowman awning obelisk anvil chains hearse coffins house shed board barrels jars garden den claw hive menhir dolmen icethrone frozen icefan colossus stela clutch trove nest pike bonethrone pyre court sandwall post'.split()
+STILL='summit pier wyrm block rock grey snowrock tent column basalt lavarock charred obsidian ribs dskull tower booty yurt scrapwall icewood ragwall kiln cart palisade grate wall root statue mammoth shrine grave deadtree gravewall crypt chapel ruin bonefence portal wagon hay signpost well lamp minecart blocks crane sledge cairn snowman awning obelisk anvil chains hearse coffins house shed board barrels jars garden den claw hive menhir dolmen icethrone frozen icefan colossus stela clutch trove nest pike bonethrone pyre court sandwall post pot'.split()
 def bald(P,sc,T,least=.25):
     """треугольники без мелких листочков мха: в тени камня их не видно"""
     _,w=np.unique(P,axis=0,return_inverse=True);w=w.ravel();n=np.bincount(w[T].ravel(),minlength=w.max()+1);solo=(n[w[T]]<=2).all(1);size=np.linalg.norm(np.ptp(P[T]*sc,axis=1),axis=1);return T[~(solo&(size<least))]
@@ -179,7 +179,7 @@ def still(path):
 def every(out):
     """бойцы и звери со скелетом, вещи, которые надевают на героев, и неподвижные предметы"""
     L=[p for p in glob.glob(out+'/*.bytes') if open(p,'rb').read(4)==b'EMM2' and not os.path.basename(p).startswith('soul_')];E=[p for p in glob.glob(out+'/env/*.bytes') if os.path.basename(p)[:-7] in STILL]
-    return sorted(L)+sorted(glob.glob(out+'/env/gear_*.bytes')+glob.glob(out+'/env/star_*.bytes')+glob.glob(out+'/env/wear_*.bytes')+glob.glob(out+'/env/hat_*.bytes')+glob.glob(out+'/env/under_*.bytes'))+sorted(E)
+    return sorted(L)+sorted(glob.glob(out+'/env/gear_*.bytes')+glob.glob(out+'/env/star_*.bytes')+glob.glob(out+'/env/wear_*.bytes')+glob.glob(out+'/env/hen?_*.bytes')+glob.glob(out+'/env/hat_*.bytes')+glob.glob(out+'/env/under_*.bytes'))+sorted(E)
 def one(p): return (still if os.path.basename(p)[:-7] in STILL and '/env/' in p else lean)(p)
 if __name__=='__main__':
     # lean.py [ИМЕНА] дописывает копии туда, где их нет; lean.py again [ИМЕНА] делает их заново у бойцов, зверей и надетых вещей

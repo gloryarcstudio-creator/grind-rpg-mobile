@@ -135,6 +135,19 @@ namespace Ember.Game
         public float Height;
         /// <summary>У вещей героев есть те же две копии, что у самих бойцов, у скал и построек только силуэт.</summary>
         public Hide Light, Shade;
+        Mesh thin;
+        /// <summary>Сетка для отдельной вещи: на слабом телефоне лёгкая копия, если она есть.</summary>
+        public Mesh Fit
+        {
+            get
+            {
+                if (Light == null || Quality.Level != Quality.Fast) return Mesh;
+                if (thin != null) return thin;
+                thin = new Mesh { name = Mesh.name + " light", vertices = Light.Points, normals = Light.Normals, colors32 = Light.Colors, triangles = Light.Triangles };
+                thin.RecalculateBounds();
+                return thin;
+            }
+        }
         public Hide Get(Part part) { return part == Part.Light && Light != null ? Light : part == Part.Shade && Shade != null ? Shade : this; }
         float radius;
         /// <summary>Насколько модель широка: расстояние от оси до самой дальней точки.</summary>

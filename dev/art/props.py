@@ -272,18 +272,6 @@ def tent():
     for sg in(-1,1):
         for z in(-.9,.9): ms.append(rod(RG,[V(sg*1.18,.15,z),V(sg*1.6,.02,z*1.1)],[.012,.012],0xE9DCC0,B,4));ms.append(rod(RG,[V(sg*1.58,-.05,z*1.1),V(sg*1.63,.14,z*1.1)],[.03,.02],0x5B3B2E,B,5))
     s.mesh(ms,.7,dist=.9);return s.save('tent0')
-def cart():
-    s=S();w=0x7A4E2D;d=0x5B3A21;ms=[loftbox3(RG,V(0,.52,0),V(.72,.04,.42),w,B)]
-    for sg in(-1,1):
-        for k in range(3): ms.append(loftbox3(RG,V(0,.63+.115*k,sg*(.42+.02*k)),V(.74+.02*k,.048,.022),w if k%2 else 0x8A5B36,B))
-        for x in(-.62,0,.62): ms.append(loftbox3(RG,V(x,.72,sg*.47),V(.035,.21,.022),d,B))
-        for k in range(3): ms.append(loftbox3(RG,V(sg*(.74+.02*k),.63+.115*k,0),V(.022,.048,.42),0x8A5B36 if k%2 else w,B))
-        a=np.arange(14)*2*np.pi/14
-        o=np.array([[np.c_[np.cos(a)*r,np.sin(a)*r+.37,np.full(14,sg*.56+z)]] for r,z in((.37,-.04),(.37,.04),(.29,.04),(.29,-.04),(.37,-.04))])[:,0];ms.append(loft(RG,list(o),[d,0x59616F,d,d],B,cap=False,crease=30));ms.append(rod(RG,[V(0,.37,sg*.49),V(0,.37,sg*.64)],[.08,.06],d,B,8))
-        for k in range(4): q=k*np.pi/4;e=V(np.cos(q)*.32,np.sin(q)*.32,0);ms.append(rod(RG,[V(0,.37,sg*.56)-e,V(0,.37,sg*.56)+e],[.022,.022],w,B,4))
-        ms.append(rod(RG,[V(.74,.54,sg*.30),V(1.35,.30,sg*.24)],[.035,.028],d,B,5))
-    for k,(x,z,r,c) in enumerate(((-.40,.05,.27,0xC9A15A),(.05,-.08,.29,0xB58945),(.42,.10,.25,0xD0AE6E),(-.12,.18,.22,0xA97E3E))): ms.append(sculpt(RG,[ell((x,.80,z),(r,r*.80,r*.9),c,B,k=.03),ell((x,.80+r*.78,z),(.07,.06,.07),c,B,k=.03)],.05,160,noise=.012,nf=9));ms.append(rod(RG,[V(x-.05,.80+r*.72,z),V(x+.05,.80+r*.74,z)],[.05,.05],0x7A3A2A,B,5))
-    s.mesh(ms,.75,dist=.6);return s.save('cart0')
 def block(rng,c,h,col,bev=.035,chip=.35,rot=None,buried=False):
     """тёсаный камень: рёбра стёрты и круглятся на свету, у части углов сколы. Тон грани неровный: низ сырой и темнее, верх
     посветлее, посередине грани вмятина от резца"""
@@ -393,7 +381,7 @@ def detail():
     a=np.stack(ch,-1);a=np.clip(a-a.mean((0,1))+128,0,255).astype('u1');Image.fromarray(a).save(f'{OUT}/env/detail.png');return 'detail',[int(a[...,i].std()) for i in range(3)]
 # частицы рисует motes.py
 if __name__=='__main__':
-    import os;os.makedirs(f'{OUT}/env',exist_ok=True);J=[(tree,(i,)) for i in range(5)]+[(pine,(i,)) for i in range(2)]+[(snowpine,(i,)) for i in range(2)]+[(bush,(i,)) for i in range(3)]+[(f,()) for f in(stump,tent,cart,grass,decor,shots,detail)]+[(post,(i,)) for i in range(3)]
+    import os;os.makedirs(f'{OUT}/env',exist_ok=True);J=[(tree,(i,)) for i in range(5)]+[(pine,(i,)) for i in range(2)]+[(snowpine,(i,)) for i in range(2)]+[(bush,(i,)) for i in range(3)]+[(f,()) for f in(stump,tent,grass,decor,shots,detail)]+[(post,(i,)) for i in range(3)]
     if sys.argv[1:]: J=[j for j in J if j[0].__name__ in sys.argv[1:]]
     with ProcessPoolExecutor(4) as ex:
         for q in [ex.submit(f,*a) for f,a in J]:

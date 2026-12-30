@@ -271,23 +271,18 @@ namespace Ember.Game
 
         // ---------- Куры ----------
 
-        /// <summary>Куры трёх мастей на каждую землю.</summary>
-        static readonly int[] Coats =
-        {
-            0xFFFDF6, 0xC97F48, 0xE9B85C, 0xE9E2D6, 0x9AA0AC, 0xB98A5E, 0xFFFFFF, 0xDDE8F4, 0xC9B49C,
-            0xE8B45A, 0xFFF3DC, 0xB8683E, 0x5A4A50, 0xC4553A, 0x8A6A5A, 0x4A4452, 0x6E6A78, 0xB9B2C4,
-        };
+        /// <summary>Кто гуляет в каждой земле: петух и две курицы. Породы лежат в env/hen0…hen6: 0 и 6 петухи, 1 белая, 2 рыжая, 3 пёстрая, 4 чёрная, 5 палевая.</summary>
+        static readonly int[] Breeds = { 0, 2, 5, 0, 3, 2, 6, 1, 3, 0, 5, 1, 0, 4, 2, 6, 4, 3 };
 
         void Flock(Home h)
         {
             h.Birds = new Bird[h.Life.Hens.Count];
             for (int i = 0; i < h.Birds.Length; i++)
             {
-                Color coat = MeshKit.Hex(Coats[(h.Land * 3 + i) % Coats.Length]);
-                MeshRenderer body = Gfx.Make("hen", Models.Env("hen_body").Mesh, Gfx.Lit, h.Stage.transform), head = Gfx.Make("head", Models.Env("hen_head").Mesh, Gfx.Lit, body.transform);
-                Gfx.Color(body, coat, Color.clear);
-                Gfx.Color(head, coat, Color.clear);
-                body.transform.localScale = Vector3.one * (i == 0 ? 1.3f : 1.15f);
+                string breed = "hen" + Breeds[(h.Land * 3 + i % 3) % Breeds.Length];
+                StaticModel torso = Models.Env(breed + "_body"), crest = Models.Env(breed + "_head");
+                MeshRenderer body = Gfx.Make("hen", torso.Fit, Gfx.Lit, h.Stage.transform), head = Gfx.Make("head", crest.Fit, Gfx.Lit, body.transform);
+                body.transform.localScale = Vector3.one * (i % 3 == 0 ? 1.35f : 1.18f);
                 head.transform.localPosition = new Vector3(0, 0.27f, 0.11f);
                 h.Birds[i] = new Bird { Body = body.transform, Head = head.transform, Phase = i * 1.7f };
             }

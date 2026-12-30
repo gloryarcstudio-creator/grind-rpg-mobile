@@ -244,33 +244,7 @@ def crate(rng,x,y,z,h,yaw,col=0xA87B4C):
     for sg in(-1,1):
         o+=[box((sg*h*.86,h,sz*h*.95),(h*.13,h,h*.06),col) for sz in(-1,1)]+[box((0,h+sg*h*.86,sz*h*.95),(h,h*.13,h*.06),tuple_mix(col,1.06)) for sz in(-1,1)]+[box((sg*h*.95,h+q*h*.86,0),(h*.06,h*.13,h),tuple_mix(col,.94)) for q in(-1,1)]
     o+=[box(((-.66+.44*k)*h,2*h,0),(h*.20,h*.05,h),tuple_mix(col,rng.uniform(.94,1.1))) for k in range(4)];return move(o,turn(yaw),(x,y,z))
-def barrels(kind):
-    s=S();rng=np.random.default_rng(4300+kind);c=(WD,0x59525F)[kind];ms=barrel(-.30,0,.10,1.05,c,(IRN,0xC8A24A)[kind])+barrel(.28,0,.26,.95,tuple_mix(c,.9),(IRN,0xC8A24A)[kind],None if kind else 0xD9482A)
-    ms+=crate(rng,.22,0,-.32,.20,14,(0xA87B4C,0x6A5A5A)[kind])
-    if kind==0: ms+=[rock(RG,V(.28+np.cos(a)*r,.60,.26+np.sin(a)*r),(.06,.055,.06),(0xD9482A,0xE8A23A)[i%2],B,4310+i,j=.05) for i,(a,r) in enumerate(((0,.09),(1.3,.09),(2.5,.09),(3.8,.09),(5.1,.09),(0,0)))]+[sculpt(RG,[ell((-.42,.17,-.38),(.19,.20,.17),0xC9B084,B,k=.05),ell((-.42,.38,-.38),(.07,.08,.07),0xB89E70,B,k=.04)],.045,200,noise=.012,crease=24)]
-    else: ms+=[lit(rock(RG,V(.22+x,.44,-.32+z),(.08,.06,.07),0xFF9A3A,B,4320+i,j=.16)) for i,(x,z) in enumerate(((-.07,-.05),(.07,.02),(-.01,.09)))]+[rod(RG,[V(-.50,.06,-.40),V(-.16,.06,-.52)],[.06,.06],0x8A8490,B,6),rod(RG,[V(-.52,.06,-.26),V(-.18,.06,-.36)],[.06,.06],0x7A7480,B,6)]
-    s.mesh(ms,.6,dist=.5);return s.save(f'barrels{kind}')
-def jars():
-    s=S();rng=np.random.default_rng(4330);ms=[];q=np.arange(12)*np.pi/6
-    for x,z,k,col in((-.28,.16,1.25,0xC67A4A),(.26,.22,1.0,0xD89A62),(.02,-.24,.85,0xB8683E)): rg=lambda y,r:np.c_[x+np.cos(q)*r*k,np.full(12,y*k),z+np.sin(q)*r*k];ms.append(loft(RG,[rg(.02,.11),rg(.20,.22),rg(.42,.20),rg(.56,.09),rg(.64,.12),rg(.645,.08)],[col,tuple_mix(col,1.1),0x2E8A8C,col,col],B,crease=30))
-    rg=lambda y,r:np.c_[.44+np.cos(q)*r,np.full(12,y),-.28+np.sin(q)*r];ms.append(loft(RG,[rg(.03,.15),rg(.24,.21),rg(.245,.17),rg(.19,.16)],[0xC9A15A,0xB58945,0x6B4A2E],B,crease=30));ms+=[rock(RG,V(.44+np.cos(a)*r,.25,-.28+np.sin(a)*r),(.065,.06,.065),0xE8782A,B,4340+i,j=.05) for i,(a,r) in enumerate(((0,.09),(1.3,.09),(2.5,.09),(3.8,.09),(5.1,.09),(0,0)))]
-    ms.append(rod(RG,[V(-.62,.09,-.10),V(-.34,.09,-.42)],[.09,.09],0xC8402E,B,8));s.mesh(ms,.6,dist=.5);return s.save('jars0')
-def garden():
-    """грядка с капустой и тыквами за низкой плетёной оградой"""
-    s=S();rng=np.random.default_rng(4350);ms=[]
-    for z in(-.36,0,.36): ms.append(sculpt(RG,[ell((0,.02,z),(1.02,.11,.15),0x6A4A34,B,k=.04)],.07,160,noise=.02,nf=8,seed=int(z*10)+9,crease=20))
-    for k in range(4):
-        x=-.72+.48*k;ms.append(rock(RG,V(x,.17,-.36),(.11,.10,.11),0x9CC25A,B,4351+k,j=.06))
-        for a in np.arange(5)*1.257: ms.append(rock(RG,V(x+np.cos(a)*.11,.12,-.36+np.sin(a)*.11),(.085,.075,.03),(0x6E9A42,0x7CAA4A)[int(a*3)%2],B,4360+k,turn(90-np.degrees(a)),j=.10))
-    for k,(x,z,q) in enumerate(((-.62,.34,1.2),(-.08,.02,.9),(.42,.36,1.05),(.74,.0,.8),(-.70,.0,.7))):
-        ms+=[rock(RG,V(x+np.cos(a)*.07*q,.13*q+.03,z+np.sin(a)*.07*q),(.085*q,.11*q,.085*q),(0xE8782A,0xD96A22)[i%2],B,4370+k,j=.03,bev=1.) for i,a in enumerate(np.arange(5)*1.257)]+[rod(RG,[V(x,.24*q+.03,z),V(x+.03,.32*q+.03,z)],[.018,.014],0x5E7A34,B,4)]
-    for x in np.linspace(-1.12,1.12,7):
-        for sg in(-1,1): ms.append(rod(RG,[V(x,-.03,sg*.62),V(x,.34+.03*np.sin(x*9),sg*.62)],[.026,.022],WD2,B,4))
-    for sg in(-1,1):
-        for y in(.13,.25): ms.append(rod(RG,[V(x,y+.012*np.sin(x*8),sg*.62+.022*(-1)**i) for i,x in enumerate(np.linspace(-1.12,1.12,7))],[.020]*7,WD3,B,4))
-        ms+=[rod(RG,[V(sg*1.12,y,-.62),V(sg*1.12,y,.62)],[.020,.020],WD3,B,4) for y in(.13,.25)]
-    s.mesh(ms,.55,dist=.4);return s.save('garden0')
-BUILD={**{f'house{k}':(globals()[f'house{k}'],) for k in range(6)},**{f'shed{k}':(shed,k) for k in range(6)},**{f'board{k}':(board,k) for k in range(6)},'barrels0':(barrels,0),'barrels1':(barrels,1),'jars0':(jars,),'garden0':(garden,)}
+BUILD={**{f'house{k}':(globals()[f'house{k}'],) for k in range(6)},**{f'shed{k}':(shed,k) for k in range(6)},**{f'board{k}':(board,k) for k in range(6)},}
 def make(n): f,*a=BUILD[n];return f(*a)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]

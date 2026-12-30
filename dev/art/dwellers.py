@@ -73,37 +73,15 @@ def piece(H,n):
     m=ST.wear(H,q);c=np.array((0,1.55,.01));m.v=c+(m.v-c)*(BODY['kid'][1] if n[:3]=='lid' else BODY['wife'][1]);return m
 def wear(n): H,_=load();s=Still();s.mesh(piece(H,n),.35);return s.save('wear_'+n)
 def outfit(n,land): return dict(hewer=(f'cap{land}',f'pack{land}','hammer' if land in(1,4) else 'axe'),wife=(f'veil{land}','broom'),kid=(f'lid{land}','sword'))[n]
-# ---------- Колода, плита и куры ----------
-def block0():
-    """колода с чурбаком, рядом наколотые поленья"""
-    s=Still();rng=np.random.default_rng(5);ms=[rod(RG,[V(0,-.04,0),V(0,.10,0),V(0,.42,0)],[.30,.25,.235],0x74503A,B,10,crease=30),rod(RG,[V(0,.418,0),V(0,.430,0)],[.215,.200],0xD9B07A,B,10),rod(RG,[V(.02,.42,0),V(.02,.70,.01)],[.115,.108],0x8A5E3A,B,9,crease=30),rod(RG,[V(.02,.698,.01),V(.02,.708,.01)],[.096,.088],0xE2C08A,B,9)]
-    for k,(x,z,a) in enumerate(((-.46,.20,20),(-.60,-.06,-35),(-.40,-.28,64),(.50,.26,-12),(.62,.0,40),(.44,-.30,-70),(-.52,.10,5))):
-        q=R.from_euler('y',a,degrees=True);y=.07+.12*(k==6);t=[np.array([V(0,-.06,0),V(.10,.02,0),V(.02,.11,0),V(-.09,.03,0)])@q.as_matrix().T+q.apply(V(0,0,e))+V(x,y,z) for e in(-.21,.21)];ms.append(loft(RG,t,[(0xC89A62,0xD9B07A,0x8A5E3A)[k%3]],B,crease=15))
-    for k in range(14): a=rng.random()*6.28;r_=.34+.45*rng.random();ms.append(rock(RG,V(np.cos(a)*r_,.012,np.sin(a)*r_),(.045,.010,.022),(0xE2C08A,0xD9B07A)[k%2],B,60+k,turn(rng.random()*180)))
-    s.mesh(ms,.5,dist=.4);return s.save('block0')
-def block1():
-    """каменная плита на козлах и осколки"""
-    s=Still();rng=np.random.default_rng(6);ms=[rock(RG,V(0,.20,0),(.30,.22,.25),0x8C8490,B,71,j=.07),rock(RG,V(0,.455,0),(.24,.055,.19),0xCBBFA8,B,72,j=.04)]
-    for k in range(16): a=rng.random()*6.28;r_=.36+.45*rng.random();ms.append(rock(RG,V(np.cos(a)*r_,.03,np.sin(a)*r_),(.05*rng.uniform(.6,1.5),.035,.045),(0xBDB09A,0xA89C88,0xCBBFA8)[k%3],B,80+k,turn(rng.random()*180),j=.12))
-    s.mesh(ms,.5,dist=.4);return s.save('block1')
-def hen_body():
-    """курица без головы; цвет даёт игра, гребень и лапы свои"""
-    s=Still();m=sculpt(RG,[ell((0,.20,.0),(.105,.095,.150),0xFFFFFF,B,k=.05),ell((0,.235,.095),(.070,.080,.070),0xFFFFFF,B,k=.05),ell((0,.215,.03),(.122,.066,.105),0xE6E2DA,B,k=.02)]+[cone((sx*.02,.24,-.10),(sx*.055,.375-.02*abs(sx),-.215+.02*abs(sx)),.050,.018,0xD8D2C8,B,k=.03) for sx in(-1,0,1)],.022,520,noise=.004,nf=16)
-    lg=[rod(RG,[V(sx*.045,.13,.01),V(sx*.045,.012,.015)],[.012,.010],0xE8A23A,B,5) for sx in(-1,1)]+[rod(RG,[V(sx*.045,.010,.015),V(sx*.045+d,.006,.075-abs(d)*.4)],[.010,.004],0xE8A23A,B,4) for sx in(-1,1) for d in(-.028,0,.028)]
-    s.mesh([m]+lg,.4,dist=.2);return s.save('hen_body')
-def hen_head():
-    """голова с шеей, начало осей у основания шеи"""
-    s=Still();m=sculpt(RG,[cone((0,-.02,-.01),(0,.115,.030),.058,.042,0xFFFFFF,B,k=.03),ell((0,.135,.040),(.043,.045,.050),0xFFFFFF,B,k=.03)],.017,220,noise=.002,nf=16)
-    o=[rod(RG,[V(0,.130,.080),V(0,.122,.128)],[.020,.003],0xE8A23A,B,5)]+[rock(RG,V(0,.186+dy,.040+dz),(.010,.022,.018),0xD8332A,B,3+i,j=.05) for i,(dy,dz) in enumerate(((0,.022),(.008,.0),(0,-.022)))]+[rock(RG,V(0,.092,.085),(.010,.022,.012),0xD8332A,B,9,j=.05)]+[rock(RG,V(sx*.038,.142,.060),(.007,.010,.010),0x1E1A20,B,11,j=.02) for sx in(-1,1)]
-    s.mesh([m]+o,.3,dist=.2);return s.save('hen_head')
-BODY=dict(hewer=(hewer,1.16),wife=(wife,1.16),kid=(kid,1.42));STONES=dict(block0=block0,block1=block1,hen_body=hen_body,hen_head=hen_head)
+# Колоды и куры собирает homestead.py
+BODY=dict(hewer=(hewer,1.16),wife=(wife,1.16),kid=(kid,1.42))
 def whole(H,S,n,rel=True):
     """тело и одежда с рельефом, отлитые вещи со своим светом"""
     f,k=BODY[n];m=headscale(H,keyed(f(H,S)),k);L=[relief(m) if rel else m];L[0].calm=1.
     for x in ST.pour(): L.append(headscale(H,keyed(x),k))
     cv=np.concatenate([np.full(len(x.v),x.calm) for x in L]);q=M.join(L);q.cv=cv;return q
 def body(n): H,S=load();return n,write_model(f'{OUT}/dw_{n}.bytes',H,whole(H,S,n),'human',2.0 if n!='kid' else 2.08,{})
-def make(n): return body(n) if n in BODY else wear(n) if n in WEAR else STONES[n]()
+def make(n): return body(n) if n in BODY else wear(n) if n in WEAR else None
 # Для просмотра: те же пары цветов, что Models.Dweller даёт в игре
 DYES=dict(hewer=((0x4E8C6A,0xE2B04A),(0x5A7A9C,0xE8DCC0),(0x8E3E38,0xF0EDE6),(0x2E9C94,0xE4582A),(0x6E5C74,0xE87A2E),(0x5A6E64,0xB8A4D8)),wife=((0xC8553A,0xF2C23A),(0x7C5AA4,0xE8C25A),(0x3E6EA8,0xF4F0E8),(0xD8466E,0xF2C65A),(0xA83A32,0xE8A83C),(0x5E4A86,0x9CD8C0)),kid=((0x3E86B8,0xE4582A),(0xB8683E,0x5AB0C8),(0xC23B2E,0xF0EDE6),(0xE8A23A,0x2E8A8C),(0x5A6E8A,0xE87A2E),(0x4A7A8A,0xC8B04A)))
 def dyed(m,c):
@@ -123,7 +101,7 @@ if __name__=='__main__':
     if sys.argv[1:2]==['look']:
         with ProcessPoolExecutor(4) as ex: print(list(ex.map(look,[(sys.argv[2],n,k) for n in BODY for k in range(6)])))
         sys.exit()
-    os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:] or [*BODY,*WEAR,*STONES]
+    os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:] or [*BODY,*WEAR]
     with ProcessPoolExecutor(2 if set(L)&{*BODY} else 4) as ex:
         for n,q in [(n,ex.submit(make,n)) for n in L]:
             try: print(q.result())

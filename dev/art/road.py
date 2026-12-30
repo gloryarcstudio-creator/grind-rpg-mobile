@@ -115,18 +115,6 @@ def crane():
     b=slat((0,.98,1.36),(.34,.28,.30),0xBDB09A,turn(18));ms.append(b)
     for y_ in(0,90): r=turn(18+y_);ms.append(rod(RG,[r.apply(V(x,y,0))+V(0,.98,1.36) for x,y in((0,.36),(.352 if y_==0 else .312,.29),(.352 if y_==0 else .312,-.29),(-.352 if y_==0 else -.312,-.29),(-.352 if y_==0 else -.312,.29),(0,.36))],[.017]*6,ROPE,B,4))
     s.mesh(ms,.55,dist=.6);return s.save('crane0')
-def sledge():
-    """сани северян: гнутые полозья, ящик, тюк под шкурой. Длиной вдоль Z"""
-    s=S();ms=[]
-    for sg in(-1,1):
-        ms.append(rod(RG,[V(sg*.44,.05,-1.05),V(sg*.44,.04,.60),V(sg*.44,.16,.98),V(sg*.42,.46,1.18),V(sg*.38,.62,1.06)],[.045,.045,.045,.040,.035],WD2,B,6))
-        for z in(-.80,-.10,.55): ms.append(rod(RG,[V(sg*.44,.05,z),V(sg*.40,.34,z)],[.032,.030],WD2,B,5))
-    for k in range(5): ms.append(slat((-.36+.18*k,.36,-.14),(.080,.022,.94),(WD,WD3)[k%2],turn()))
-    ms+=[rod(RG,[V(-.44,.62,-1.02),V(.44,.62,-1.02)],[.032,.032],WD2,B,5)]+[rod(RG,[V(sg*.42,.32,-.98),V(sg*.44,.66,-1.04)],[.032,.030],WD2,B,5) for sg in(-1,1)]
-    ms+=[slat((-.06,.62,-.56),(.31,.24,.28),0x8A6242,turn(6))]+[slat((-.06+x,.62,-.56),(.03,.25,.29),WD2,turn(6)) for x in(-.22,.22)]
-    ms.append(sculpt(RG,[ell((.02,.58,.24),(.36,.24,.40),0xB9C4D2,B,k=.05),ell((.05,.72,.18),(.26,.16,.28),0xDCE6EF,B,k=.05)],.055,260,noise=.018,nf=9,crease=16))
-    for z in(.08,.40): ms.append(rod(RG,[V(np.cos(q)*.385,.58+np.sin(q)*.285,z) for q in np.linspace(.0,np.pi,8)],[.018]*8,0xB23A33,B,4))
-    ms+=[rod(RG,[V(-.38,.60,1.08),V(-.30,.20,1.60),V(.05,.04,1.95),V(.32,.03,1.70)],[.016]*4,ROPE,B,4)];s.mesh(ms,.6,moss=(SNOW,.86,3.),dist=.6);return s.save('sledge0')
 def ribbons(top,L,seed=0):
     """ленты на ветру: (поворот, длина, ширина, два цвета, на сколько ниже макушки). Широкие, с волной и раздвоенным концом, сверху видны плашмя"""
     ms=[]
@@ -165,14 +153,6 @@ def gatpost():
     for y in(.60,.655,.71): ms.append(rod(RG,[V(np.cos(q)*.082,y+.01*np.sin(q),np.sin(q)*.082) for q in np.linspace(0,2*np.pi,9)],[.026]*9,ROPE,B,4))
     s.mesh(ms,.5,dist=.4);s.mesh([sculpt(RG,[ell((0,1.07,.01),(.115,.060,.110),SNOW,B,k=.02)],.035,70,noise=.006,nf=8,jit=.01,crease=40),sculpt(RG,[ell((.02,0,.02),(.24,.11,.22),SNOW,B,k=.05)],.06,90,noise=.010,nf=6,jit=.02,crease=40)],.4,dist=.35)
     s.mesh(ribbons((.0,.66,0),[(.7,.42,.095,RED,0),(-.1,.34,.080,RED,.03)],3),.3,sway=lambda p:.4*float(np.clip(np.hypot(p[0],p[2])/.5,0,1)));return s.save('gatpost0')
-def snowman():
-    """снеговик в ведре и красном шарфе"""
-    s=S();c=0xE6EEF6;ms=[sculpt(RG,[ell((0,.40,0),(.50,.44,.48),c,B,k=.04)],.07,300,noise=.012,nf=6,jit=.02,crease=40),sculpt(RG,[ell((0,1.02,0),(.36,.33,.34),c,B,k=.04)],.06,240,noise=.010,nf=6,jit=.02,crease=40),sculpt(RG,[ell((0,1.50,.01),(.25,.24,.24),c,B,k=.03)],.05,200,noise=.006,nf=6,jit=.02,crease=40)]
-    ms.append(rod(RG,[V(0,1.50,.22),V(0,1.48,.52)],[.045,.004],0xE8782A,B,6));ms+=[rock(RG,V(x,y,z),(.030,.030,.024),0x23222A,B,3220+i) for i,(x,y,z) in enumerate(((-.09,1.57,.225),(.09,1.57,.225),(0,1.14,.345),(0,1.00,.350),(0,.70,.44)))]
-    q=np.arange(11)*2*np.pi/11;rg=lambda y,r:np.c_[np.cos(q)*r+.02,np.full(11,y),np.sin(q)*r];m=loft(RG,[rg(1.66,.23),rg(1.96,.17),rg(1.965,.10)],[0x59616F,0x6B7484],B,crease=30);m.v=turn(0,0,-7).apply(m.v);ms.append(m)
-    ms.append(rod(RG,[V(np.cos(a)*.26,1.29+.02*np.sin(a*2),np.sin(a)*.25) for a in np.linspace(0,2*np.pi,13)],[.055]*13,0xC8362E,B,6));ms+=[rod(RG,[V(.14,1.27,.24),V(.18,1.05,.37),V(.17,.86,.42)],[.05,.055,.045],0xC8362E,B,5)]
-    for sg in(-1,1): e=V(sg*.86,1.42,.10);ms+=[rod(RG,[V(sg*.30,1.08,0),V(sg*.60,1.22,.04),e],[.026,.022,.012],WD2,B,5),rod(RG,[V(sg*.66,1.27,.05),V(sg*.80,1.20,.16)],[.014,.006],WD2,B,4),rod(RG,[V(sg*.70,1.30,.06),V(sg*.72,1.50,.02)],[.014,.006],WD2,B,4)]
-    s.mesh(ms,.45,dist=.4);return s.save('snowman0')
 def awning():
     """навес торговца: полосатое полотно на жердях, ковёр, корзины и кувшины"""
     s=S();rng=np.random.default_rng(3230);ms=[];hx,hz=1.25,.95;n=9;pt=lambda i,j:V(-hx+2*hx*i/n,1.86-.34*(j/4)-.10*np.sin(np.pi*i/n)-.05*np.sin(np.pi*j/4),-hz+2*hz*j/4)
@@ -186,13 +166,6 @@ def awning():
     for x,z,col in((.30,-.52,0xE8782A),(.62,-.30,0x8AA83A),(-.10,-.60,0xC8402E)):      # корзины с плодами
         rg=lambda y,r:np.c_[x+np.cos(q)*r,np.full(10,y),z+np.sin(q)*r];ms.append(loft(RG,[rg(.03,.15),rg(.24,.21),rg(.245,.17),rg(.19,.16)],[0xC9A15A,0xB58945,0x6B4A2E],B,crease=30));ms+=[rock(RG,V(x+np.cos(a)*r,.25,z+np.sin(a)*r),(.065,.06,.065),col,B,3240+i,j=.05) for i,(a,r) in enumerate(((0,.09),(1.3,.09),(2.5,.09),(3.8,.09),(5.1,.09),(0,0)))]
     ms.append(rod(RG,[V(-.95,.10,.55),V(-.15,.10,.62)],[.10,.10],0x2E8A8C,B,8));ms.append(rod(RG,[V(-.90,.10,.76),V(-.20,.10,.80)],[.09,.09],0xC8402E,B,8));s.mesh(ms,.6,dist=.7);return s.save('awning0')
-def anvil():
-    """каменная наковальня кузнецов горы на ступенях, рядом стоит молот"""
-    s=S();b=lambda c,h,col,y=0:slat(c,h,col,turn(y));ms=[b((0,.09,0),(.86,.10,.62),0x5A5262),b((0,.27,0),(.66,.09,.46),0x4A4452),b((0,.50,0),(.30,.16,.22),0x6A6070),b((0,.80,0),(.46,.15,.24),0x7A7082)]
-    ms+=[rod(RG,[V(.44,.86,0),V(.72,.90,0),V(.98,.95,0)],[.15,.10,.012],0x7A7082,B,8),b((-.55,.88,0),(.12,.06,.20),0x7A7082),b((0,.956,0),(.44,.010,.20),0xC8A24A)]
-    e=slat((0,.50,.225),(.13,.030,.012),0xFF8A2E,turn());e.em[:]=.9;ms.append(e)
-    ms+=[rod(RG,[V(-.98,.10,.52),V(-.72,1.34,.30)],[.040,.036],WD2,B,6),slat((-.70,1.44,.285),(.24,.13,.13),IRN,turn(12,0,12)),slat((-.70,1.44,.285),(.06,.14,.14),GOLD,turn(12,0,12))]
-    s.mesh(ms,.65,dist=.6);return s.save('anvil0')
 def chains():
     """столбы с провисшей цепью, на среднем огонёк"""
     s=S();ms=[];X=(-1.35,0,1.35)
@@ -226,7 +199,7 @@ def digger():
     for q in EF.clods(rng,1.0,.50,1.15,0x6A5848,7,.33): q.v+=V(.74,0,0);ms.append(q)
     ms+=[rod(RG,[V(.82,.22,.55),V(1.02,1.42,.42)],[.024,.022],WD3,B,6,crease=70),rod(RG,[V(.90,1.44,.40),V(1.14,1.42,.44)],[.022,.022],WD3,B,6,crease=70),slat((.79,.16,.565),(.11,.15,.014),IRN,turn(-12,8,-9))]
     s.mesh(ms,.6,dist=.5);put(s,skull0((.13,.33,-.52),1.15,24,False,170,nod=38));return s.save('coffins0')
-BUILD={**{f'cob{l}_{k}':(cob,l,k) for l in(0,1,2,5) for k in range(3)},'wagon0':(wagon,),'hay0':(hay,),'signpost0':(signpost,),'well0':(well,),'lamp0':(lamp,0),'lamp1':(lamp,1),'lamp2':(lamp,2),'minecart0':(minecart,0),'minecart1':(minecart,1),'crane0':(crane,),'sledge0':(sledge,),**{f'waypole{k}':(waypole,k) for k in range(3)},'gatlog0':(gatlog,0),'gatlog1':(gatlog,1),'gatpost0':(gatpost,),'snowman0':(snowman,),'awning0':(awning,),'anvil0':(anvil,),'chains0':(chains,),'hearse0':(hearse,),'coffins0':(digger,)}
+BUILD={**{f'cob{l}_{k}':(cob,l,k) for l in(0,1,2,5) for k in range(3)},'wagon0':(wagon,),'hay0':(hay,),'signpost0':(signpost,),'well0':(well,),'lamp0':(lamp,0),'lamp1':(lamp,1),'lamp2':(lamp,2),'minecart0':(minecart,0),'minecart1':(minecart,1),'crane0':(crane,),**{f'waypole{k}':(waypole,k) for k in range(3)},'gatlog0':(gatlog,0),'gatlog1':(gatlog,1),'gatpost0':(gatpost,),'awning0':(awning,),'chains0':(chains,),'hearse0':(hearse,),'coffins0':(digger,)}
 def make(n): f,*a=BUILD[n];return f(*a)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]
