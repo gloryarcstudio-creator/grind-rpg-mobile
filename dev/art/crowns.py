@@ -8,12 +8,13 @@ P_=lambda c:(c[0]/K,(c[1]-Y0)/K,c[2]/K)
 low=lambda *a:np.minimum.reduce(a)
 class In:
     """точки чертежа и формы в метрах; q — то же, отражённое: одна формула на обе стороны"""
-    def __init__(s,p): s.p=p;s.q=(abs(p[0]),p[1],p[2]);s.x,s.y,s.z=p[0]*K,p[1]*K+Y0,p[2]*K
-    def egg(s,c,r,two=False): return egg(s.q if two else s.p,P_(c),tuple(v/K for v in r))
-    def rod(s,a,b,ra,rb=None,two=False): return rod(s.q if two else s.p,P_(a),P_(b),ra/K,None if rb is None else rb/K)
-    def horn(s,P,R,n=9,two=False): return horn(s.q if two else s.p,[P_(c) for c in P],[r/K for r in R],n)
-    def thorn(s,a,b,r,two=False): return rod(s.q if two else s.p,P_(a),P_(b),r/K,.006)
-    def crystal(s,a,b,r,n=6,tip=.35,turn=0.,taper=.15,sx=1.,two=False): return crystal(s.q if two else s.p,P_(a),P_(b),r/K,n,tip,turn,taper,sx)
+    P=staticmethod(P_);Y0=Y0
+    def __init__(s,p): s.p=p;s.q=(abs(p[0]),p[1],p[2]);s.x,s.y,s.z=p[0]*K,p[1]*K+s.Y0,p[2]*K
+    def egg(s,c,r,two=False): return egg(s.q if two else s.p,s.P(c),tuple(v/K for v in r))
+    def rod(s,a,b,ra,rb=None,two=False): return rod(s.q if two else s.p,s.P(a),s.P(b),ra/K,None if rb is None else rb/K)
+    def horn(s,P,R,n=9,two=False): return horn(s.q if two else s.p,[s.P(c) for c in P],[r/K for r in R],n)
+    def thorn(s,a,b,r,two=False): return rod(s.q if two else s.p,s.P(a),s.P(b),r/K,.006)
+    def crystal(s,a,b,r,n=6,tip=.35,turn=0.,taper=.15,sx=1.,two=False): return crystal(s.q if two else s.p,s.P(a),s.P(b),r/K,n,tip,turn,taper,sx)
     def band(s,y,h,r,th,zk=1.09,zc=-.004,tilt=0.,rnd=.004):
         """обруч вокруг головы: середина на высоте y, полувысота h, радиус r, толщина th; tilt поднимает лоб"""
         R=np.hypot(s.x,(s.z-zc)/zk)-r;Y=s.y-y-tilt*(s.z-zc);a=abs(R)-th+rnd;b=abs(Y)-h+rnd;return (np.sqrt(np.maximum(a,0)**2+np.maximum(b,0)**2)+np.minimum(np.maximum(a,b),0)-rnd)/K*.95

@@ -1,7 +1,7 @@
 """Жители старого погоста: скелет, костяной лучник, страж склепа, костяной чародей, плакальщица, мясник, некромант Морок
 и героиня Мара с косой. dead.py [имена] собирает только нужных."""
 import tailor as TL,os,sys,garb,brawn,gaunt,coifs,hats,backs
-import crowns
+import crowns,weapons
 from concurrent.futures import ProcessPoolExecutor
 from cult import *
 from fiend import *
@@ -212,7 +212,7 @@ def mara(H,Sr):
     o=[]
     for sd,s in SDS:
         o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.096,.056,.100),sv,0x8E84A8,tilt=20,low=[0xB6ACCC,0x9A90B4],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*(.168+.045*k),1.522-.012*k,-.006),V(s*(.38+.14*k),1,-.38),.150-.018*k,.021,[0x8E84A8,sv,so,0xD8FFF6],'Shoulder'+sd,(s*.06,0,-.20)) for k in range(2)]
-    return M.join(flatl([b,hd,hat(cr),hood,sk1,sk2,cp,o,scythe(H)])),springs(True,True,.15)
+    return M.join(flatl([b,hd,hat(cr),hood,sk1,sk2,cp,o,onhead(weapons.make(H,'reaper'))])),springs(True,True,.15)
 def one(n):
     H,Sr=load('.L' if n=='bonearcher' else None)
     if n=='mara': m,s=mara(H,Sr);return n,save_hero(n,H,m,2.0,s)

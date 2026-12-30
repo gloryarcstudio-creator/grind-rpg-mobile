@@ -9,7 +9,7 @@ from monsters import hum,rock,hsave,reshape,cracks,prune,inflate,belt,cape,skirt
 from make_heroes import load,hat,under,onhead,scalp,save_hero
 from hero_defs import held
 from dress import tress,beardy,ruff,brush,relief,LOW,robe
-import props as PR,garb,coifs,crowns,body,tailor as TL
+import props as PR,garb,coifs,crowns,weapons,body,tailor as TL
 from props import S as St,RG,hx,mush,trimesh
 from pets import feather
 from roofs import cloth,fringe,patch,wedge
@@ -175,12 +175,9 @@ def tomb(H,Sr):
     o.append(feather(r,p('Wrist.L')+V(.02,-.04,0),V(.1,-1,-.1),V(0,0,1),.42,.034,[w,w2,w3],'Wrist.L',seg=4,tip=.3,bend=.2));return r,M.join(o),2.2,{}
 # ---------- герои ----------
 def spear(rig):
-    g,z,x,b=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;o=[rod(rig,[p(-.86),p(-.80),p(.95)],[.012,.019,.018],0x7A3F24,b,9,crease=70),rod(rig,[p(-.95),p(-.89),p(-.84)],[.002,.030,.022],GOLD,b,6)]
-    for a in(-.45,-.05,.12,.60): o.append(rod(rig,[p(a-.025),p(a),p(a+.025)],[.021,.026,.021],GOLD if a>.5 or a<-.4 else 0x1C5E5A,b,7))
-    o.append(rod(rig,[p(.90),p(.95),p(1.0)],[.024,.046,.026],GOLD,b,7));o.append(blade(rig,p(.98),z,x,.42,.062,.018,0x2FC4B8,0xEFFFFB,b,em=.35,tip=.55))
-    for s in(-1,1): o.append(blade(rig,p(.98,s*.02),z*.55+x*s*.85,z,.17,.028,.012,GOLD,0xFFE9A8,b,tip=.6))
-    for k in range(4): a=k*1.57+.4;o.append(feather(rig,p(.90)+x*np.cos(a)*.02+y*np.sin(a)*.02,-z*.9+x*np.cos(a)*.35+y*np.sin(a)*.35,x*np.sin(a)-y*np.cos(a),.24,.028,[0xE8622E,0xD9482A,0x8A2A20],b,seg=3))
-    return o
+    """копьё отлито в weapons.py, перья у втулки отдельно"""
+    g,z,x,b=hand('.R');y=V(0,1,0);p=lambda a:g+z*a
+    return onhead(weapons.make(rig,'leafspear'))+[feather(rig,p(.86)+x*np.cos(a)*.026+y*np.sin(a)*.026,-z*.9+x*np.cos(a)*.35+y*np.sin(a)*.35,x*np.sin(a)-y*np.cos(a),.26,.030,[0xE8622E,0xD9482A,0x8A2A20],b,seg=4) for k in range(4) for a in[k*1.57+.4]]
 def yara(H,Sr):
     h=Sr['h'];t=0x159086;sk=0xB87A4E;hair=0x2A1C22;cr=0xF6EAD0
     b=garb.yara(H)
@@ -207,7 +204,7 @@ def vikhr(H,Sr):
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
     sc=TL.scarf(H,(0,1.480,.004),(.100,.090),.040,(cr,0xB49A66),seed=7,loops=1)+TL.scarf(H,(0,1.512,.006),(.086,.080),.032,(0x4A62C4,0x26347A),seed=9,loops=1)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.235,-28)],.036,(cr,0xB49A66),hem=ind,off=.034)
     sk_=robe(H,cr,ind,(0xDDA23A,0x3A62C8),top=1.03,bot=.50,r0=.155,r1=.27,seed=6,dz=.86,inner=0x9A8456,front=.16,k=8,wave=.8);cp=cape(H,0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,sign='wind',sc=(ind,0x3E9BE8),sy=.52,sk=.145)
-    g,z,x,bn=hand('.R');gl2,z2,x2,bl=hand('.L');ch=chakram(H,g+z*.17,V(0,1,0),z,.23,'Hold.R')+chakram(H,gl2+z2*.17,V(0,1,0),z2,.23,'Hold.L')
+    ch=onhead(*[weapons.make(H,'chakram',sd,'Hold'+sd,up=.17) for sd in('.R','.L')])
     return M.join([b,hd,hat(tb),o,tail,sc,sk_,cp,ch]),springs(True,True)
 # ---------- окружение ----------
 def tent1():

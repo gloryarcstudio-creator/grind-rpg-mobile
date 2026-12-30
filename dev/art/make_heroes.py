@@ -1,5 +1,5 @@
 from hero_defs import *
-import sys,garb,coifs,kin,crowns,body,tailor as TL,plush
+import sys,garb,coifs,kin,crowns,weapons,body,tailor as TL,plush
 from concurrent.futures import ProcessPoolExecutor
 SK='Skin'
 STRUNG=dict(lisa='.L',klyk='.R')      # у кого гнётся тетива
@@ -26,7 +26,7 @@ def grom(H,S):
         sh+=TL.pauldron(H,s,sd,(.203,1.474,.012),(.112,.074,.116),steel,0xC9973A,low=[0x98A2B2,steel,0x98A2B2],ridge=.16,ak=1.10,u=(.165,.302))
         sh.append(TL.thorn(H,V(s*.215,1.530,.012),V(s*.34,1,0),.125,.030,[0x9C6E24,0xD8A63E,0xFFE09A],'Shoulder'+sd,(s*-.25,0,0)))
     cp=cape(H,0x2F5673,0xC9973A,0x1E3549,bot=.5,w0=.21,w1=.33,seed=5,z0=-.16,sign='hammer',sc=(0xE8C468,0xC9973A),sy=.46,sk=.145)
-    return M.join([b,hd,hat(hl),sh,cp,hammer(H)]),springs(True)
+    return M.join([b,hd,hat(hl),sh,cp,onhead(weapons.make(H,'stormmaul'))]),springs(True)
 def lisa(H,S):
     h=S['h'];g=0x4F8A4C;fox=0xE77E2E
     b=garb.lisa(H)
@@ -43,7 +43,7 @@ def veresk(H,S):
     cone_=[crowns.make(H,'witch')]
     sk=robe(H,p,gr,(0xE6B044,0xF0C860),top=1.04,bot=.2,r0=.15,r1=.31,seed=4,inner=dk,dz=.86)
     cp=cape(H,0x5B3A78,gr,0x3A2350,bot=.34,w0=.17,w1=.3,z1=-.355,seed=6,sign='herb',sc=(gr,0xF5D061),sy=.42,sk=.150)
-    return M.join([b,hd,hat(cone_),sk,cp,staff(H)]),springs(True,True,.16)
+    return M.join([b,hd,hat(cone_),sk,cp,onhead(weapons.make(H,'branch'))]),springs(True,True,.16)
 def klyk(H,S):
     a=S['a'];w=0x8C2F39;lt=0x3B2C2E
     b=garb.klyk(H)
@@ -63,7 +63,7 @@ def sever(H,S):
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):
         for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x9FE3F7,'Shoulder'+sd,5,em=0))
-    return M.join([b,hd,hat(cr),sk,cp,col,sp,staff(H,gem=0xA8F0FF,kind='ice')]),springs(True)
+    return M.join([b,hd,hat(cr),sk,cp,col,sp,onhead(weapons.make(H,'frostaff'))]),springs(True)
 def one(n):
     H,S=load(STRUNG.get(n));m,s=globals()[n](H,S);return n,save_hero(n,H,m,1.92 if n in('iskra','lisa','klyk') else 2.05,s)
 if __name__=='__main__':

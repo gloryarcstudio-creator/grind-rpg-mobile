@@ -2,7 +2,7 @@
 герои Зола и Булат, базальт, обсидиан, горелые деревья, кости дракона, стены, врата и кузница. Дракон лежит в dragon.py.
 fire.py [имена] собирает только нужное."""
 from desert import *
-import garb,brawn,gaunt,coifs,crowns,smithy as FG
+import garb,brawn,gaunt,coifs,crowns,weapons,smithy as FG
 from roofs import plane,deck,tiles
 from titan import flame
 from fiend import *
@@ -100,12 +100,7 @@ def zola(H,Sr):
     cr=[crowns.make(H,'flames')]
     sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=cape(H,0x5A2230,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,sign='ember',sc=(HOT,0xFFF0B0),sy=.62,sk=.125)
     fur_=TL.furs(H,(0,1.474,-.014),(.120,.098),.038,(0x6A6270,0x544C58,0x7C7482,0x5E5664),seed=6)
-    g,z,x,bn=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;I=0x3A343C      # посох: чугунная чаша, в ней огонь
-    st=[rod(H,[p(-.86),p(-.82),p(-.3,.008),p(.2,-.008),p(.60)],[.010,.022,.020,.021,.022],0x4A2E2A,bn,7)]+[rod(H,[p(a-.02),p(a),p(a+.02)],[.024,.030,.024],0xC98A32,bn,7) for a in(-.14,.14,.52)]
-    rg=lambda a,r_:np.array([p(a)+(x*np.cos(t)+y*np.sin(t))*r_ for t in np.arange(8)*np.pi/4]);st.append(loft(H,[rg(.58,.030),rg(.64,.085),rg(.72,.105),rg(.735,.112),rg(.72,.090),rg(.66,.060)],[I,0x5A5058,0xC98A32,I,HOT],bn,crease=20))
-    for k in range(4): t=k*np.pi/2+.4;d=x*np.cos(t)+y*np.sin(t);st.append(rod(H,[p(.70)+d*.100,p(.82)+d*.125,p(.95)+d*.070],[.014,.012,.002],[I,0xC98A32],bn,4,crease=20))
-    m=sculpt(H,[ell(p(.73),(.074,.074,.040),0xF08A24,bn,k=.02)],.020,110,crease=80,smooth=.01,jit=0.);m.em[:]=1;st.append(m)
-    for k in range(7): t=k*np.pi/3;d=(x*np.cos(t)+y*np.sin(t))*(k<6);st.append(flame(H,p(.725)+d*.050,z+d*.42,(.20,.27,.17,.25,.21,.28,.40)[k],.030 if k<6 else .046,bn,(0xD8380F,0xFF8A1E,0xFFD25A),np.cross(z,d) if k<6 else y,(.20,-.16,.18,-.22,.15,-.18,.14)[k]))
+    st=onhead(weapons.make(H,'brazier'))      # посох: чугунная чаша, в ней огонь
     return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]),springs(True,True,.17)
 def bulat(H,Sr):
     """Булат: драконий рыцарь. Багровые латы чешуёй, шлем-пасть с рогами, плащ-перепонка, чёрный меч с раскалённой кромкой"""
@@ -121,11 +116,7 @@ def bulat(H,Sr):
     cp=cape(H,0xB5441E,0xFFB03A,0x5A1A16,top=1.47,bot=.26,w0=.20,w1=.40,jag=.20,seed=21,rows=11,sign='shield',sc=(0xFFB03A,0x7E241C),sy=.40,sk=.165);o.append(cp)
     tr=[rod(H,[V(s*.05,1.44,-.165),V(s*.13,.90,-.275),V(s*.26,.30,-.335)],[.020,.014,.006],dk,'Cape1' if s else 'Cape1',5) for s in(-1,1)]
     ap=[feather(H,V(x,1.02,z),V(x*.8,-1,z*.4),V(0,0,1 if z>0 else -1),L_,.075,[rd,0x7E241C,GOLD],'Body',seg=4,tip=.7,prof=[1,1.05,1.1,1,.7]) for x,z,L_ in((0,.160,.46),)]
-    # двуручный меч: чёрная сталь, по кромке жар, гарда крыльями
-    g,z,x,bn=hand('.R');y=V(0,1,0);p=lambda a,s=0,t=0:g+z*a+x*s+y*t;sw=[rod(H,[p(-.30),p(-.27),p(.10)],[.020,.022,.020],0x2A1E1E,bn,7),rock(H,p(-.33),(.036,.036,.036),SUN,bn,4,j=.05,em=1)]+[rod(H,[p(a-.012),p(a),p(a+.012)],[.022,.027,.022],GOLD,bn,7) for a in(-.18,-.06)]
-    sw.append(blade(H,p(.12),z,x,1.20,.088,.020,0x2E2830,HOT,bn,em=.0,tip=.24));k_=sw[-1];lit=np.abs(k_.fc-np.clip(hexc(HOT),0,1)).sum(1)<.02;k_.em[lit]=.85
-    sw.append(rod(H,[p(.16,0,.017),p(.55,0,.017),p(.95,0,.012)],[.010,.014,.002],SUN,bn,4,em=1));sw.append(rod(H,[p(.16,0,-.017),p(.55,0,-.017),p(.95,0,-.012)],[.010,.014,.002],SUN,bn,4,em=1))
-    for s in(-1,1): sw.append(rod(H,[p(.10,s*.01),p(.115,s*.10),p(.17,s*.19),p(.26,s*.235)],[.030,.030,.022,.002],[GOLD,0xC98A32,bn_],bn,6,crease=20));sw.append(rod(H,[p(.13,s*.06),p(.21,s*.105),p(.28,s*.115)],[.022,.016,.001],[GOLD,bn_],bn,4,crease=20))
+    sw=onhead(weapons.make(H,'embersword'))      # двуручный меч: чёрная сталь, по кромке жар
     return M.join([o,ap,sw]),springs(True)
 def hero(n): H,Sr=load();m,s=globals()[n](H,Sr);return n,save_hero(n,H,m,2.0,s)
 def giant(n): H,Sr=load();r,m,h,sp=globals()[n](H,Sr);return hsave(n,r,m,h,.6,sp)
