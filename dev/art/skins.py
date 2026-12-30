@@ -50,11 +50,12 @@ def weld(P): _,w=np.unique(np.round(P,5),axis=0,return_inverse=True);return w.ra
 def comps(w,T):
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     n=w.max()+1;e=w[T];_,l=connected_components(coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,2]])),shape=(n,n)),False);return l[e[:,0]]
+COST=[6.,.6]          # чем больше первое и меньше второе, тем крупнее куски развёртки и меньше раздвоенных точек
 def unwrap(P,N,T,grow):
     """развёртка: grow — во сколько раз крупнее рисовать каждый треугольник (по кускам)"""
     import xatlas
     c=comps(weld(P),T);k=np.array([np.average(grow[c==i]) for i in range(c.max()+1)]);v=np.zeros(len(P),int);v[T.ravel()]=np.repeat(c,3);Q=P*k[v][:,None]+np.c_[v*7.,v*0.,v*0.]
-    a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co=xatlas.ChartOptions();co.max_cost=6.;co.normal_seam_weight=.6;po=xatlas.PackOptions();po.resolution=SIZE;po.padding=2;po.bilinear=True
+    a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co=xatlas.ChartOptions();co.max_cost=COST[0];co.normal_seam_weight=COST[1];po=xatlas.PackOptions();po.resolution=SIZE;po.padding=2;po.bilinear=True
     lo,hi=20.,4000.           # ищем самую крупную раскладку, которая ещё входит в лист
     a.generate(co,po);import math
     t=float(a.texels_per_unit);best=None
@@ -69,14 +70,14 @@ def rescue(P,T,uv,tpu):
     from PIL import ImageDraw
     x=P[T];A=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)/2;u=uv[T]*SIZE;B=np.abs((u[:,1,0]-u[:,0,0])*(u[:,2,1]-u[:,0,1])-(u[:,2,0]-u[:,0,0])*(u[:,1,1]-u[:,0,1]))/2;ch=comps(np.arange(len(P)),T);SA=np.bincount(ch,A*tpu*tpu);bad=((np.bincount(ch,B)<.05*SA)&(SA>1.5))[ch]          # кусок целиком сжат в точку
     if not bad.any(): return uv,0
-    im=Image.new('L',(SIZE,SIZE),0);d=ImageDraw.Draw(im);[d.polygon([tuple(q) for q in t],fill=1,outline=1) for t in u[~bad]];full=nd.binary_dilation(np.asarray(im)>0,iterations=2);T_=T[bad];_,w=np.unique(T_,return_inverse=True);ids=np.unique(T_);c=comps(np.arange(len(ids)),w.reshape(-1,3));uv=uv.copy();n=0
+    im=Image.new('L',(SIZE,SIZE),0);d=ImageDraw.Draw(im);[d.polygon([tuple(q) for q in t],fill=1,outline=1) for t in u[~bad]];full=nd.binary_dilation(np.asarray(im)>0,iterations=2);B_=4 if SIZE>1024 else 1;full=full.reshape(SIZE//B_,B_,SIZE//B_,B_).any((1,3)) if B_>1 else full;T_=T[bad];_,w=np.unique(T_,return_inverse=True);ids=np.unique(T_);c=comps(np.arange(len(ids)),w.reshape(-1,3));uv=uv.copy();n=0
     for k in np.argsort(-np.bincount(c)):
         t=w.reshape(-1,3)[c==k]
         if not len(t): continue
         v=np.unique(t);p=P[ids[v]];q=p-p.mean(0);_,_,V=np.linalg.svd(q,full_matrices=False);s=(q@V[:2].T)*tpu;s-=s.min(0)
         for g in(1.,.7,.45,.28):
-            W,H=(np.ceil(s.max(0)*g).astype(int)+4);I=np.pad(np.cumsum(np.cumsum(full,0),1),((1,0),(1,0)));R=I[H:,W:]-I[:-H,W:]-I[H:,:-W]+I[:-H,:-W];f=np.argwhere(R==0)
-            if len(f): y,x0=f[0];uv[ids[v]]=(s*g+[x0+2,y+2])/SIZE;full[y:y+H,x0:x0+W]=True;n+=len(t);break
+            W,H=(np.ceil((s.max(0)*g+4)/B_).astype(int));I=np.pad(np.cumsum(np.cumsum(full,0),1),((1,0),(1,0)));R=I[H:,W:]-I[:-H,W:]-I[H:,:-W]+I[:-H,:-W];f=np.argwhere(R==0)
+            if len(f): y,x0=f[0];uv[ids[v]]=(s*g+[x0*B_+2,y*B_+2])/SIZE;full[y:y+H,x0:x0+W]=True;n+=len(t);break
     return uv,n
 def spread(img,ok):
     """за край куска рисунок продолжается: иначе на швах проступит фон"""

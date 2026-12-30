@@ -11,10 +11,12 @@ from scipy.spatial import cKDTree
 import lean,skins as K
 from skins import sm,mix,unit,hexc,fbm,noise,tint,hsv,shade,RAW,GAME,F
 TILES=RAW+'/skin/kit'
-names=lambda:sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+'/env/gear_*.bytes')+glob.glob(RAW+'/env/star_*.bytes'))
+BOSS=('bear','golem','frost','king','dragon','necro','titan')
+where=lambda n:('env/' if n.startswith(('gear_','star_')) else '')+n
+names=lambda:list(BOSS)+sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+'/env/gear_*.bytes')+glob.glob(RAW+'/env/star_*.bytes'))
 # ---------- из чего вещь ----------
 FUR=('gear_bearhood','gear_cleaver','star_lisa_3','star_lisa_5');FEATHER=('star_iskra_5','star_voron_1','star_voron_3','star_voron_4','star_voron_5','star_mara_5','star_yara_1','star_yara_4','star_vikhr_4','star_grom_4');SKINNY=('star_klyk_5','star_bulat_5','gear_fang');STONE=('gear_slab','gear_tomb')
-CLOTH,GEM,METAL,HORN,WOOD,HAIR,ROCK,ICE,FIRE,MOSS,HIDE,GLASS=range(12)
+CLOTH,GEM,METAL,HORN,WOOD,HAIR,ROCK,ICE,FIRE,MOSS,HIDE,GLASS,TUFT,SCALE,SHELL=range(15);WORDS='ткань камень металл кость дерево мех скала лёд огонь мох шкура стекло клочья чешуя панцирь'.split()
 def stuff(n,c,al,size):
     """материал точки по цвету вершины, её метке и величине куска"""
     H,S,V=hsv(c);n=n[:-2] if n.startswith('gear_') and n.endswith('_l') else n;glow=(al<236);plain=~glow&(al!=250);k=np.full(len(c),CLOTH);warm=(H<46)|(H>350)
@@ -29,10 +31,21 @@ def stuff(n,c,al,size):
     k[glow&(H>150)&(H<250)&(k==CLOTH)]=ICE;k[glow&((H<62)|(H>340))&(k==CLOTH)]=FIRE;k[(glow|(al==251))&(size<.034)&np.isin(k,(CLOTH,ICE,FIRE,WOOD))]=GEM;k[glow&(k==CLOTH)]=GEM
     if n=='gear_mirror': k[glow&(H>150)&(H<250)&(size>.034)]=GLASS
     if n in('gear_shell','gear_icicle','gear_icecrown') or n.startswith('star_sever'): k[(al!=250)&(H>165)&(H<250)&(S>.28)&(k!=GEM)]=ICE
+    if n in BOSS: boss(n,k,H,S,V,al,size,plain,glow)
     k[al==250]=METAL;return k
-def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de):
+def boss(n,k,H,S,V,al,size,plain,glow):
+    """у боссов материал виден по краске ещё точнее"""
+    warm=(H<46)|(H>345)
+    if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)]=HIDE
+    if n=='golem': k[plain&(H>8)&(H<60)&(S<.60)&(V<.60)&(size>.05)]=ROCK;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow&(H>12)&(H<62)&(S<.75)&(V>.45)]=ICE
+    if n=='frost': k[plain&(S<.30)&(V>.34)]=TUFT;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH
+    if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
+    if n=='dragon': k[(al!=250)&((H<26)|(H>335))&(S>.45)]=SCALE;k[(al!=250)&((H<30)|(H>330))&(S>.4)&(size>.9)]=HIDE;k[plain&(H>12)&(H<62)&(S<.55)&(V>.25)]=HORN
+    if n=='necro': k[plain&(H>12)&(H<70)&(S<.52)&(V>.18)]=HORN;k[(al!=250)&(H>100)&(H<180)&(size>.10)]=CLOTH
+    if n=='titan': k[plain&((S<.30)|(H>200))]=ROCK;k[plain&warm&(S>.55)]=ROCK
+def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.):
     """цвет точек: рисунок по материалам, потом свет, тень в углах и протёртые кромки"""
-    col=c0.copy();big=fbm(p,6.,3);mid=fbm(p,27.,3);fine=fbm(p,120.,2);one=np.ones((len(p),3));up=nn[:,1]*.5+.5;H,S,V=hsv(c0)
+    p0=p;p=p/u;col=c0.copy();big=fbm(p,6.,3);mid=fbm(p,27.,3);fine=fbm(p,120.,2);one=np.ones((len(p),3));up=nn[:,1]*.5+.5;H,S,V=hsv(c0)
     f=k==CLOTH;fold=fbm(p,(19,3.,19),3);weave=fbm(p,(420,90,420),1);col[f]=(col*(1+.30*fold+.14*big+.10*weave+.08*mid)[:,None])[f]
     f=k==METAL          # сталь и золото: небо сверху, земля снизу, пятна, царапины, патина в углах
     scr=sm(.60,.84,noise(p,(900,60,900)))*sm(-.1,.5,mid)+sm(.64,.86,noise(p+5,(70,800,70)))*sm(-.1,.5,-mid);pat=sm(.25,-.45,fbm(p,15.,4));dab=fbm(p,(48,18,48),2);ny=nn[:,1]+.46*dab+.20*mid+.30*big;sky=.62+.58*sm(-.05,.80,ny)-.18*sm(-.05,-.75,ny)+.16*sm(-.50,-.95,ny);gold=(S>.45)&(H<62);m_=(sky+.14*big+.14*mid)*(1-np.where(gold,.46,.40)*pat)+.26*scr;warm=np.where(gold[:,None],[1.04,.88,.70],[1.03,.95,.88]);col[f]=(col*m_[:,None]*mix(one,warm,pat))[f]
@@ -40,7 +53,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de):
     ring=fbm(np.c_[rel[:,0]*.9,rel[:,0]*0+3,rel[:,0]*0],(26,1,1),2);cr=np.abs(fbm(p,21.,3));h_=(1+.16*ring+.12*mid+.10*big+.07*fine)*(1-.34*sm(.035,.0,cr)*sm(.42,.62,noise(p+9,15.)));col[f]=(col*h_[:,None]*mix(one,np.tile([.98,.86,.70],(len(p),1)),sm(.1,-.5,big+.5*mid)*.8))[f]
     if (k==WOOD).any():
         f=k==WOOD;g=grain(p,ax);col[f]=(col*(1+.58*g+.22*big+.10*fine)[:,None]*(1-.50*sm(.45,.9,-g))[:,None])[f]
-    f=k==ROCK;cr=np.abs(fbm(p,13.,4));pit=sm(.70,.92,noise(p,150.));col[f]=(col*(1+.22*big+.15*mid+.13*fine)[:,None]*(1-.40*sm(.022,.0,cr))[:,None]*(1-.22*pit)[:,None]*mix(one,np.tile([.94,1.04,.86],(len(p),1)),sm(.1,.7,big+.4*mid)))[f]
+    big_=n in('golem','titan');f=k==ROCK;cr=np.abs(fbm(p,13.,4));pit=sm(.70,.92,noise(p,150.))*(.4 if big_ else 1);strata=.26*fbm(p+.05*mid[:,None],(3,34,3),3) if big_ else 0;col[f]=(col*(1+strata+.22*big+.15*mid+.13*fine)[:,None]*(1-.40*sm(.022,.0,cr))[:,None]*(1-.22*pit)[:,None]*mix(one,np.tile([.94,1.04,.86],(len(p),1)),sm(.1,.7,big+.4*mid)))[f]
     f=k==MOSS;tuft=noise(p,190.)-.5;col[f]=(col*(1+.34*mid+.62*tuft+.20*big)[:,None])[f]
     f=k==ICE            # лёд: у корня густой и синий, к кончику белее, внутри облака и светлые трещины
     t=np.clip(rel[:,1],0,1);cr=np.abs(fbm(p,17.,3));v=.76+.34*t+.30*big+.16*mid;col[f]=np.clip(mix(col*v[:,None]*mix(np.tile([.80,.93,1.06],(len(p),1)),one,sm(.0,.7,t)),np.clip(col*1.4+.16,0,1),(.75*sm(.05,.0,cr)*sm(.35,.6,noise(p+4,11.)))),0,1)[f]
@@ -50,41 +63,59 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de):
     e=rel[:,2:5];g_=.62+.62*sm(.55,-.75,e[:,1]+.18*big);spec=np.exp(-((e[:,0]-.34)**2+(e[:,1]-.42)**2)*22);col[f]=np.clip(col*g_[:,None]+.55*spec[:,None],0,1)[f]
     f=k==HIDE;ve=np.abs(fbm(p,24.,3));plate=(.74+.46*np.clip(rel[:,1],0,1) if n in('gear_wyrmhelm','gear_scales') else 1.)*np.ones(len(p));col[f]=(col*plate[:,None]*(1+.26*big+.24*mid+.12*fine)[:,None]*(1-.34*sm(.045,.0,ve))[:,None]*mix(one,np.tile([1.10,.86,.66],(len(p),1)),sm(.15,.75,big+.5*mid)*.8))[f]
     if (k==HAIR).any():
-        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (190,90));s_=.60*g1+.58*g2;pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(.40-.18*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
-    wear=sm(.30,.62,bulge);amt=np.choose(k,[.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2]);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
-    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS)),.0,.40);col=col*(1-seam[:,None]);glow=al<236
+        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (190,90));s_=.60*g1+.58*g2;pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(.40-.18*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
+    t=np.clip(rel[:,1],0,1);own=rel[:,5]*2-1;side=np.clip(np.abs(rel[:,6]),0,1)
+    f=k==TUFT           # клок шерсти: у корня тёмный, к кончику светлее, волоски вдоль, каждый чуть своего цвета
+    if f.any(): g=np.zeros(len(p));g[f]=lock(p[f],ax[f]);b_=col*(1+.42*g+.13*own+.10*big)[:,None]*(.70+.50*t)[:,None];lit=np.clip(.72+.5*t+.3*g,0,1);b_=np.where((S<.32)[:,None],tint(b_,lit,(.36,.44,.62)),tint(b_,lit,(.60,.28,.32)));col[f]=mix(b_,np.clip(col*1.45+np.array([.12,.08,.04]),0,1),sm(.45,1.,g*.6+t*.6)*.38)[f]
+    f=k==SCALE          # чешуйка: в глубине тёмная, кромка светлая, посередине ребро, цвет у каждой свой
+    v=.62+.46*t+.16*sm(.45,.0,side)+.13*own+.12*mid+.08*fine;col[f]=(col*v[:,None]*mix(one,np.tile([1.12,1.22,.92],(len(p),1)),sm(.3,1.,own)*.6*t))[f]
+    f=k==SHELL          # панцирь: кольца роста, крапинки, светлые потёки
+    ring=np.sin(rel[:,0]/u*95+6*fbm(p,5.,2));dot=sm(.72,.86,noise(p,44.));col[f]=(col*(1+.12*ring+.24*big+.14*mid)[:,None]*mix(one,np.tile([1.5,1.35,1.18],(len(p),1)),dot*.55))[f]
+    wear=sm(.30,.62,bulge);amt=np.choose(k,[.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60]);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
+    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT)),.0,.40);col=col*(1-seam[:,None]);glow=al<236
     ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where(glow,.45*d_+.55,d_);col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         if g.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[g].mean()/max(col[g].mean(),1e-3)),0,1)
     return col
+def lock(p,ax):
+    """волоски вдоль клока"""
+    a=(p*ax).sum(1);r=p-a[:,None]*ax;return np.clip(fbm(r*120+ax*(a*9)[:,None],1.,3)*1.7,-1,1)
 def grain(p,ax):
     """древесина: длинные волокна вдоль куска"""
     a=(p*ax).sum(1);r=p-a[:,None]*ax;r=r+.012*(noise(p,9.)-.5)[:,None];g=fbm(r*62+ax*(a*4)[:,None],1.,3)*1.5;ring=np.sin((r.sum(1)*260+5*noise(p,(7,7,7))*2)+a*3)*.30;return np.clip(g+ring,-1,1)
 K.TONES['gear']=((338,376,.55,1.01,2,.96,.84,None),(255,300,.40,1.01,0,.95,.90,None),(160,185,.60,1.01,4,.90,.84,None),(70,120,.60,1.01,-8,.86,.80,None))          # чистые краски чуть глуше, как у самих героев
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
-    m,f,mk=K.plain('env/'+n);m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C'])
+    m,f,mk=K.plain(where(n))
+    if n not in BOSS: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C'])
     return m,f,mk
-def tile(n,DENS):
-    """красит одну вещь: свой лист нужного размера"""
+def chart(Q,T,N,DENS,co,area,gk,cp):
+    """развёртка с заданной плотностью, размер листа какой выйдет"""
     import xatlas
-    m,f,mk=thing(n);P=(m['P']*m['sc']).astype(float);N=unit(m['N'].astype(float));C=m['C'];T=m['T'];x=P[T];c=x.mean(1);g=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));g=g*np.where((g*N[T].mean(1)).sum(1)<0,-1,1)[:,None];ray=K.Rays(P,T);vis=shade(ray,c,g,24,3.)
-    for q in range(3): vis=np.maximum(vis,shade(ray,x[:,q]*.76+x[:,(q+1)%3]*.12+x[:,(q+2)%3]*.12,g,10,3.,seed=4+q))
-    cp=K.comps(K.weld(P),T);cnt=cp.max()+1;area=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)/2;first=[None]*cnt;mid=np.zeros((cnt,3));axis=np.zeros((cnt,3));lo=np.zeros(cnt);ln=np.ones(cnt);half=np.ones((cnt,3));size=np.zeros(cnt);o_=np.argsort(cp,kind='stable');b_=np.searchsorted(cp[o_],np.arange(cnt+1))
-    for i in range(cnt):
-        v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
-        t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2          # ось смотрит туда, где кусок тоньше: это кончик
-    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]+np.c_[sh*7.,sh*0.,sh*0.]
     a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co[1].texels_per_unit=DENS;R=int(np.sqrt((area*gk[cp]**2).sum()/.62)*DENS)+8;co[1].resolution=R;a.generate(*co)
     for _ in range(8):
         if a.atlas_count==1: break
         R=int(R*1.08)+2;co[1].resolution=R;a.generate(*co)
-    vm,ix,uv=a[0];W=int(max(a.width,a.height));old=K.SIZE;K.SIZE=W;uv=uv*np.array([a.width,a.height])/W;ix=ix.astype(int).reshape(-1,3);vm=vm.astype(int);uv,lost=K.rescue(Q[vm],ix,uv,DENS);i,t,w=K.raster(uv,ix);K.SIZE=old
+    vm,ix,uv=a[0];W=int(max(a.width,a.height));old=K.SIZE;K.SIZE=W;uv=uv*np.array([a.width,a.height])/W;ix=ix.astype(int).reshape(-1,3);vm=vm.astype(int);uv,lost=K.rescue(Q[vm],ix,uv,DENS);K.SIZE=old;return vm,ix,uv,lost,W
+def tile(n,DENS):
+    """красит одну вещь: свой лист нужного размера. DENS меньше нуля — лист заданного размера только для неё"""
+    import xatlas
+    m,f,mk=thing(n);P=(m['P']*m['sc']).astype(float);N=unit(m['N'].astype(float));C=m['C'];T=m['T'];x=P[T];c=x.mean(1);g=unit(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]));g=g*np.where((g*N[T].mean(1)).sum(1)<0,-1,1)[:,None];ray=K.Rays(P,T);vis=shade(ray,c,g,24,3.)
+    for q in range(3): vis=np.maximum(vis,shade(ray,x[:,q]*.76+x[:,(q+1)%3]*.12+x[:,(q+2)%3]*.12,g,10,3.,seed=4+q))
+    cp=K.comps(K.weld(P),T);cnt=cp.max()+1;area=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)/2;first=[None]*cnt;mid=np.zeros((cnt,3));axis=np.zeros((cnt,3));lo=np.zeros(cnt);ln=np.ones(cnt);half=np.ones((cnt,3));size=np.zeros(cnt);flat=np.zeros((cnt,3));wide=np.ones(cnt);u=1.7 if n in BOSS else 1.;o_=np.argsort(cp,kind='stable');b_=np.searchsorted(cp[o_],np.arange(cnt+1))
+    for i in range(cnt):
+        v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
+        t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
+    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]+np.c_[sh*7.,sh*0.,sh*0.]
+    old=K.SIZE
+    if DENS<0: K.SIZE=W=int(-DENS);K.COST[:]=(14.,.2) if n=='king' else (6.,.6);vm,ix,uv,lost=K.unwrap(P,N,T,grow);DENS=lost[3];lost=lost[-1];assert len(vm)<65500,f'{n}: точек {len(vm)}, а можно 65535, нужны куски крупнее (COST)'
+    else: vm,ix,uv,lost,W=chart(Q,T,N,DENS,co,area,gk,cp)
+    K.SIZE=W;i,t,w=K.raster(uv,ix);K.SIZE=old
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
-    p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct]]
-    far=shade(ray,p,nn,20,.30,seed=1);near=shade(ray,p,nn,14,.035,seed=2);bulge=1-shade(ray,p-nn*.0015,-nn,12,.012,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct]);D=K.flow(P,N,T) if (k==HAIR).any() else None
-    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de);ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W));wd=min(W,int(np.ceil(uv[:,0].max()*W))+2);hg=min(W,int(np.ceil(uv[:,1].max()*W))+2)
-    os.makedirs(TILES,exist_ok=True);Image.fromarray((img[:hg,:wd]*255+.5).astype(np.uint8)).save(f'{TILES}/{n}.png');np.savez_compressed(f'{TILES}/{n}.npz',uv=(uv*W).astype(F),ix=ix,vm=vm,mark=hashlib.md5(open(f"{RAW}/skin/plain/env_{n}.bytes",'rb').read()).hexdigest());return f"{n} {wd}x{hg} "+' '.join(f'{"ткань камень металл кость дерево мех скала лёд огонь мох шкура стекло".split()[j]}:{int(100*(k==j).mean())}' for j in np.unique(k) if (k==j).mean()>.01)+(f' спасено {lost}' if lost else '')
+    p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct]]
+    far=shade(ray,p,nn,20,.30*u*u,seed=1);near=shade(ray,p,nn,14,.035*u,seed=2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct]);D=K.flow(P,N,T) if (k==HAIR).any() else None
+    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u);ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W));wd=min(W,int(np.ceil(uv[:,0].max()*W))+2);hg=min(W,int(np.ceil(uv[:,1].max()*W))+2)
+    os.makedirs(TILES,exist_ok=True);Image.fromarray((img[:hg,:wd]*255+.5).astype(np.uint8)).save(f'{TILES}/{n}.png');np.savez_compressed(f'{TILES}/{n}.npz',uv=(uv*W).astype(F),ix=ix,vm=vm,mark=hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest());return f"{n} {wd}x{hg} "+' '.join(f'{WORDS[j]}:{int(100*(k==j).mean())}' for j in np.unique(k) if (k==j).mean()>.01)+f' точек на метр {round(DENS)}'+(f' спасено {lost}' if lost else '')
 def lay(sizes,S):
     """раскладка кусочков на листе S на S: каждый встаёт как можно выше (линия горизонта)"""
     at={};sky=np.zeros(S,int)
@@ -99,14 +130,16 @@ def sheet(g,N,S):
     if at is None: return False
     im=Image.new('RGB',(S,S),(128,128,128))
     for n in N:
-        im.paste(Image.open(f'{TILES}/{n}.png'),at[n]);z=np.load(f'{TILES}/{n}.npz');m,f,mk=thing(n);assert str(z['mark'])==hashlib.md5(open(f"{RAW}/skin/plain/env_{n}.bytes",'rb').read()).hexdigest(),n+': модель новее рисунка, перекрась';s,od=K.split(m,z['vm'],z['ix'],0,0)
-        open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],np.zeros((len(s['P']),0),int),s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest());uv=(z['uv'][od]+at[n])/S;np.clip(np.round(uv*65535),1,65535).astype('<u2').tofile(f'{RAW}/skin/{n}.uv')
-    im.save(f'{RAW}/skin/{g}.jpg',quality=95,subsampling=0);im.save(f'{GAME}/kit.jpg',quality=78,subsampling=0) if g=='gear' else K.game(g[5:]);print(g,'лист',S,'занято',round(sum(a*b for a,b in size.values())/S**2,2));return True
+        im.paste(Image.open(f'{TILES}/{n}.png'),at[n]);z=np.load(f'{TILES}/{n}.npz');m,f,mk=thing(n);assert str(z['mark'])==hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest(),n+': модель новее рисунка, перекрась';s,od=K.split(m,z['vm'],z['ix'],0,0)
+        open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],s['S'] if m['k'] else np.zeros((len(s['P']),0),int),s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest());uv=(z['uv'][od]+at[n])/S;np.clip(np.round(uv*65535),1,65535).astype('<u2').tofile(f'{RAW}/skin/{n}.uv')
+    im.save(f'{RAW}/skin/{g}.jpg',quality=95,subsampling=0);im.save(f'{GAME}/kit.jpg',quality=78,subsampling=0) if g=='gear' else im.save(f'{GAME}/{g}.jpg',quality=80,subsampling=0) if g in BOSS else K.game(g[5:]);print(g,'лист',S,'занято',round(sum(a*b for a,b in size.values())/S**2,2));return True
 def safe(a):
     try: return tile(*a)
     except Exception as e: import traceback;return a[0]+' ОШИБКА '+traceback.format_exc()[-600:]
+S0=int(os.environ.get('SIZE') or 2048)
 def group(ex,g,only=None):
     """весь лист: вещи героя g или общее снаряжение (gear). Плотность подбирается так, чтобы лист был полон"""
+    if g in BOSS: print(safe((g,-S0)));sheet(g,[g],S0);return
     N=[n for n in names() if n.startswith('gear_' if g=='gear' else g+'_')];S=2048 if g=='gear' else 1024;keep=f'{TILES}/{g}.dens';d=float(open(keep).read()) if os.path.exists(keep) else 190. if g=='gear' else 250.;todo=N if only is None or not os.path.exists(keep) else only
     for step in range(5):
         for r in ex.map(safe,[(n,d) for n in todo]): print(r) if step==0 or 'ОШИБКА' in r else None
@@ -117,7 +150,7 @@ def group(ex,g,only=None):
         d=min(d*(best or .5)*(1-.01*step),340.);todo=N;only=None
     raise SystemExit(g+': не удалось разложить')
 if __name__=='__main__':
-    a=sys.argv[1:];G=sorted({'gear' if n.startswith('gear') else n.rsplit('_',1)[0] for n in names()});os.makedirs(TILES,exist_ok=True);os.makedirs(GAME,exist_ok=True)
+    a=sys.argv[1:];G=sorted({'gear' if n.startswith('gear') else n.rsplit('_',1)[0] if n.startswith('star') else n for n in names()});os.makedirs(TILES,exist_ok=True);os.makedirs(GAME,exist_ok=True)
     with ProcessPoolExecutor(int(os.environ.get('JOBS') or 4)) as ex:
         for g in G:
             mine=[n for n in a if n==g or n.startswith(g+'_')]

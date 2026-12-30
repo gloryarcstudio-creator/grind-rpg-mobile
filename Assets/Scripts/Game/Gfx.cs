@@ -76,11 +76,10 @@ namespace Ember.Game
 
         static Texture2D kit;
 
-        /// <summary>Материал героя с его рисованной текстурой (Resources/Skins, делают art/skins.py и kit.py), там же лист снаряжения, один на всех. kit — вещь сама по себе. У кого рисунка нет, тому общий. solid — стоит на месте и заслоняет других.</summary>
+        /// <summary>Материал героя или босса с его рисованной текстурой (Resources/Skins, делают art/skins.py и kit.py), у героя там же лист снаряжения, один на всех. kit — вещь сама по себе. У кого рисунка нет, тому общий. solid — стоит на месте и заслоняет других.</summary>
         public static Material Painted(string model, bool solid)
         {
             Material plain = solid ? Solid : Lit, m;
-            if (!model.StartsWith("hero_", System.StringComparison.Ordinal) && model != "kit") return plain;
             string key = solid ? model + " solid" : model;
             if (painted.TryGetValue(key, out m)) return m;
             var picture = Resources.Load<Texture2D>("Skins/" + model);
@@ -91,8 +90,9 @@ namespace Ember.Game
                 m.renderQueue = solid ? Cover : Open;
                 if (solid) m.SetFloat("_Cover", 1f);
                 m.SetTexture("_Skin", picture);
-                if (kit == null) kit = Resources.Load<Texture2D>("Skins/kit");
-                if (kit != null) m.SetTexture("_Kit", kit);
+                bool worn = model == "kit" || model.StartsWith("hero_", System.StringComparison.Ordinal); // боссам снаряжение ни к чему
+                if (worn && kit == null) kit = Resources.Load<Texture2D>("Skins/kit");
+                if (worn && kit != null) m.SetTexture("_Kit", kit);
             }
             return painted[key] = m;
         }

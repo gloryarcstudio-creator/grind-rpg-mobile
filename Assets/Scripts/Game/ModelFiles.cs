@@ -96,6 +96,8 @@ namespace Ember.Game
         public Quaternion[] Turn;
         /// <summary>Без вещей и попоны: общий для всех, кто так выглядит.</summary>
         public Suit Bare;
+        /// <summary>Есть ли у модели рисованная текстура в Resources/Skins.</summary>
+        public bool Inked;
         public Shard[] Shards;
         /// <summary>Подушки под плащом: спина, пояс, ноги. Пусто — плаща нет.</summary>
         public Pad[] Pads;
@@ -261,6 +263,7 @@ namespace Ember.Game
             m.Pads = Pads(m, h);
             m.Holds = new[] { m.Find("Hold.R"), m.Find("Hold.L") };
             m.Bare = new Suit(m, null, null, h);
+            m.Inked = h.Paint != null;
 
             if (!clipSets.TryGetValue(rig, out m.Clips)) clipSets[rig] = m.Clips = ReadClips(rig);
             m.Map = new int[m.Bones.Length];

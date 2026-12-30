@@ -168,7 +168,7 @@ namespace Ember.Game
             fitted = Quality.Level;
             Part part = near ? Part.Full : Look.Fit;
             look.sharedMesh = suit.Get(part, absent);
-            look.sharedMaterial = part == Part.Full ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
+            look.sharedMaterial = part == Part.Full && model.Inked ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
             Cast(true);
         }
 

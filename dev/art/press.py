@@ -168,8 +168,8 @@ def unclips(h,d):
         s=o;o+=1+b[o]+15;f,=struct.unpack_from('<H',b,o-11);w=3+n*4;x=np.cumsum(d[a:a+w*f].reshape(w,f),axis=1).T;a+=w*f;out+=b[s:o]+x[:,:3].astype('<i2').tobytes()+(x[:,3:]*TURN).astype('<i2').tobytes()
     return out
 def half(n):
-    """где лист вещи в игре: герой и шапка слева, его наряды справа на том же листе, снаряжение на своём листе, со сдвигом на единицу"""
-    b=os.path.basename(n);return (.5,.5) if b.startswith('star_') else (1.,1.) if b.startswith('gear_') else (.5,0.)
+    """где лист вещи в игре: герой и шапка слева, его наряды справа на том же листе, снаряжение на своём листе, со сдвигом на единицу. У боссов весь лист свой"""
+    b=os.path.basename(n);return (.5,.5) if b.startswith('star_') else (1.,1.) if b.startswith('gear_') else (.5,0.) if b.startswith(('hero_','hat_')) else (1.,0.)
 def one(n):
     b=open(RAW+n+'.bytes','rb').read();q=f"{RAW}skin/{os.path.basename(n)}.uv";uv=np.fromfile(q,'<u2').reshape(-1,2)/65535 if os.path.exists(q) else None
     if uv is not None:
