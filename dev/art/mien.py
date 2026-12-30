@@ -84,7 +84,7 @@ def eye_(r,s,sk,f,col,lash,low=False):
 def skinned(sk,f,k=1.): return np.clip(hexc(sk)*mix(np.array([.80,.66,.62]),np.ones(3),k),0,1)
 def brow_(r,S,s,f,col,low=False):
     """бровь: у переносицы гуще, к виску сходит на нет"""
-    n=4 if low else 6;U=np.linspace(0,1,n);th=f['brow'];t=f['tilt'];ar=f['arch'];P=[];c=hexc(col);C=[]
+    n=4 if low else 9;U=np.linspace(0,1,n);th=f['brow'];t=f['tilt'];ar=f['arch'];P=[];c=hexc(col);C=[]
     for q,h,l in((-.5,.0006,.72),(.05,.0052*min(1.3,th+.2),1.0),(.5,.0008,.86)):
         row=[];cr=[]
         for u in U: x=.0145+.0530*u;y=1.7245+f['browy']+ar*.0075*np.sin(np.pi*min(1,u*1.05))**1.2-.0045*u**3+np.tan(np.radians(t))*(u-.35)*.050+q*.0125*th*(1-.72*u**1.6)*(.72+.5*u if u<.25 else 1.);p,nn=S.at(s*x,y);row.append(p+nn*(h+.0014));cr.append(np.clip(c*l*(1.12-.2*u),0,1))

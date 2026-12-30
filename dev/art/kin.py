@@ -1,6 +1,10 @@
 """Лица, волосы и бороды жителей у костров и трёх героев: Грома, Клыка, Севера. Пряди, косы и бусины берёт из coifs.py; борода ходит за челюстью (hang в mien.py)."""
 from coifs import *
 from mien import visage,hang
+hang_=hang
+def hang(r,m):
+    if isinstance(m,Tress): m.hang=True;return m
+    return hang_(r,m)
 soft_=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def jaw(a,k=0.,h=0.):
     """точка на челюсти: a от −1 (правое ухо) через подбородок до 1, k — ряд от нижнего края к щеке, h — над кожей"""
@@ -164,8 +168,9 @@ def sever(r):
         for i,(x0,el,w) in enumerate(((5,62,.0240),(22,58,.0235),(42,48,.0225))): h.append(lock(r,[on(s*x0,el,.004),on(s*(x0+18),el+4,.022),on(s*(70+9*i),30-6*i,.020),V(s*(.110+.002*i),1.660,.050-.024*i),V(s*(.116+.004*i),1.570,.060-.026*i),V(s*(.112+.004*i),1.470+.02*i,.104-.05*i),V(s*(.104+.004*i),1.360+.05*i,.140-.06*i)],w,c,n=12,t=.48,shape=(.4,.9,1.,1.,1.,1.,.98,.94,.86,.70,.42,.04),bone=[('Head',0),('Head',.45),('Chest',.90),('Chest',1.)],out=(0,1.45,-.05),seed=i+4*(s>0)))
     for i,(az,to) in enumerate(((-58,-118),(-36,-142),(-14,-162),(14,162),(36,142),(58,118),(0,180))): h.append(lock(r,[on(az,58,.004),on(az*1.4,80,.022),on(to,70,.026),on(to,42,.026),on(to,8,.030),V(np.sin(np.radians(to))*.10,1.62,-.142)],.0340,c,n=10,t=.45,shape=(.4,.95,1.05,1.05,1.05,1.,.9,.7,.4,.05),seed=30+i))
     return [face(r,'sever')]+[hang(r,x) for x in o]+h+mane(r,1.215,c,.0350,off=.050)
+SCULPT=dict(grom=3600,klyk=3800,sever=4400)      # у кого волосы лепные и сколько треугольников на них; у остальных пряди лентами, их видно только издали
 def head(r,n):
-    return M.join(flatl(globals()[n](r)))
+    L=flatl(globals()[n](r));return M.join(hair(r,L,SCULPT[n]) if n in SCULPT else [x.flat(r) if isinstance(x,Tress) else x for x in L])
 if __name__=='__main__':
     import sys,os;os.environ['OUT']=sys.argv[1];os.makedirs(sys.argv[1],exist_ok=True)
     import hero_defs as D
