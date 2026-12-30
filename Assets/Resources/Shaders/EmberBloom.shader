@@ -35,7 +35,15 @@ Shader "Ember/Bloom"
 
         void surf (Input IN, inout SurfaceOutput o)
         {
-            half3 c = IN.color.rgb * _Tint.rgb;
+            half3 c = IN.color.rgb, n = normalize(IN.worldNormal);
+            // Камень узнаём по тёплому тону, лёд по холодному, жар в трещинах по огненному: жар не перекрашивает земля, и он светится сам
+            half warm = c.r - c.b, ember = saturate(warm * 2.2 - 1) * step(IN.color.a, 0.5);
+            half3 w = pow(abs(n), 4);
+            w /= w.x + w.y + w.z;
+            half3 grain = tex2D(_Shade, IN.worldPos.zy * 0.8).rgb * w.x + tex2D(_Shade, IN.worldPos.xz * 0.8).rgb * w.y + tex2D(_Shade, IN.worldPos.xy * 0.8).rgb * w.z;
+            half vein = 1 - smoothstep(0, 0.22, grain.r), rough = (grain.b - 0.44) * 1.05 + (grain.g - 0.5) * 0.14 - vein * 0.07;
+            half3 lit = c * _Tint.rgb * (1 + rough * saturate(warm * 6 - 0.2)) + vein * 0.16 * saturate(-warm * 3 - 0.2) * saturate(1.3 - c.g);
+            c = lerp(lit, c, ember);
             half hot = 0;
             if (IN.color.a > 0.5)
             {
@@ -47,10 +55,9 @@ Shader "Ember/Bloom"
                 clip(crumb + 0.01 - _Flash.a * 1.02);
                 c = lerp(c, dot(c, half3(0.35, 0.5, 0.15)) * half3(0.95, 0.72, 0.45), saturate(_Flash.a * 1.6));
             }
-            half3 n = normalize(IN.worldNormal);
             half turned = 1 - saturate(dot(n, normalize(IN.viewDir)));
             o.Albedo = c * (1 + _Own.rgb);
-            o.Emission = c * 0.12 + _Flash.rgb * (hot * 0.85 + turned * turned * 0.42) + c * EmberFire(IN.worldPos, n);
+            o.Emission = c * 0.12 + _Flash.rgb * (hot * 0.85 + turned * turned * 0.42) + c * EmberFire(IN.worldPos, n) + IN.color.rgb * (ember * 0.8);
             o.Gloss = EmberCloud(IN.worldPos) * 0.6;
             o.Alpha = 1;
         }
