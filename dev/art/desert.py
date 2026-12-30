@@ -188,7 +188,7 @@ def chakram(rig,c,ax,x,R0,b,k=1.,gl=0x59B8FF):
 def vikhr(H,Sr):
     a=Sr['a'];cr=0xF1E3C2;ind=0x3A4FA8;sk=0xA8683F
     b=garb.vikhr(H)
-    hd=a.get({'Head'},{SK:sk,'Eyebrows':0x1E1418,'Hair':0x241A1E,'Face':dict(iris=0x4AA8E8,tilt=8,brow=1.2,stub=.5,ears=0,nose=.95)},HD,skip=('Hair',))
+    hd=a.get({'Head'},{SK:sk,'Eyebrows':0x1E1418,'Hair':0x241A1E,'Face':dict(iris=0x4AA8E8,tilt=8,brow=1.2,rad=26.,lid=13.,low=14.,eyes=1.05,stub=.5,ears=0,nose=.95)},HD,skip=('Hair',))
     tb=[crowns.make(H,'turban')];o=onhead(crowns.make(H,'veil'));under(scalp(H,0x241A1E))
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
     sc=TL.scarf(H,(0,1.480,.004),(.100,.090),.040,(cr,0xB49A66),seed=7,loops=1)+TL.scarf(H,(0,1.512,.006),(.086,.080),.032,(0x4A62C4,0x26347A),seed=9,loops=1)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.235,-28)],.036,(cr,0xB49A66),hem=ind,off=.034)

@@ -9,7 +9,7 @@ python press.py open [КУДА]     развернуть модели игры �
 import sys,os,glob,struct,zlib,ctypes,numpy as np
 from concurrent.futures import ProcessPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=HERE+'/models/';GAME=HERE+'/../UnityProject/Assets/Resources/Models/'
-STEP,BEND,TONE,PART,TURN,BACK=8,4,3,3,4,16 # шаг точек, нормалей, цвета, веса костей, поворотов; на сколько треугольников оглядываться
+STEP,BEND,TONE,PART,TURN,BACK,FINE=8,4,3,3,4,16,8191 # шаг точек, нормалей, цвета, веса костей, поворотов; на сколько треугольников оглядываться
 def zz8(a): a=((a+128)&255)-128;return ((a<<1)^(a>>7))&255
 def zz16(a): a=((a+32768)&65535)-32768;return ((a<<1)^(a>>15))&65535
 def un8(z): z=z.astype(int);return (z>>1)^-(z&1)
@@ -55,7 +55,7 @@ def surface(b,o,bones,painted):
     if painted: N=np.frombuffer(b,'i1',n*3,o).reshape(-1,3).astype(int);o+=n*3;C=np.frombuffer(b,'u1',n*4,o).reshape(-1,4).astype(int);o+=n*4
     if bones: S=skins(np.frombuffer(b,'u1',n*4,o).reshape(-1,4).astype(int),np.frombuffer(b,'u1',n*4,o+n*4).reshape(-1,4).astype(int));o+=n*8
     t,=struct.unpack_from('<I',b,o);o+=4;return P,sc,N,C,S,np.frombuffer(b,'<u2',t,o),o+t*2
-def part(P,sc,N,C,S,I,full):
+def part(P,sc,N,C,S,I,full,uv=None):
     if not len(I): return struct.pack('<IIIf',0,0,0,sc),None
     od,T=order(I,len(P));n=len(od);P=np.floor(P[od]/STEP+.5).astype(int);S=S[od] if S is not None else np.zeros((n,0),int);at={};pid=np.zeros(n,int);link=np.zeros(n,int);first=[]
     for i,key in enumerate(map(bytes,np.c_[P,S].astype('<i2'))):
@@ -76,17 +76,18 @@ def part(P,sc,N,C,S,I,full):
         o+=[wide(q),struct.pack('<I',len(x)),wide(U[x]&65535),low(s)]
     if N is not None:
         o.append(low(zz8(np.floor(N[od]/BEND+.5).astype(int)-facing(T,P))));c=C[od];q=np.round(c[:,:3]/TONE).astype(int);c=np.c_[q[:,1],q[:,0]-q[:,1],q[:,2]-q[:,1],c[:,3]];r=before(T,n);d=c-c[r];d[0]=c[0];o.append(low(zz8(d)))
+        if uv is not None: u=np.round(uv[od]*FINE).astype(int);d=u-u[r];d[0]=u[0];o.append(wide(zz16(d)))         # развёртка героев, её пишет skins.py
     return struct.pack('<IIIf',n,m,len(T),sc*STEP)+b''.join(o),at
 def head(b):
     o=4;o+=1+b[o]+8;n=b[o];o+=1
     for _ in range(n): o+=1+b[o];o+=30+(28 if b[o+1]&2 else 0)
     return o
-def press(b):
+def press(b,uv=None):
     if b[:4]==b'EMA2': return clips(b)
     kind=b[:4]==b'EMM2';o=head(b) if kind else 8;h=b[4:o];parts=[];full=None
     for i in range(3):
         if o>=len(b): break
-        *s,o=surface(b,o,kind,i<2);p,at=part(*s,full if i==1 else None);full=full or at;parts.append(p)
+        *s,o=surface(b,o,kind,i<2);p,at=part(*s,full if i==1 else None,uv if i==0 else None);full=full or at;parts.append(p)
     assert o==len(b);return seal(1 if kind else 0,h,parts)
 def clips(b):
     o=4;n=b[o];o+=1
@@ -133,6 +134,7 @@ def unpart(b,kind,painted,full):
         for i in range(1,n): C[i]=(C[rf[i]]+d[i])&255
         G=C[:,0];c=np.c_[(G+C[:,1]&255)*TONE,G*TONE,(G+C[:,2]&255)*TONE,C[:,3]];o+=N.astype('i1').tobytes()+c.astype('u1').tobytes()
     if kind: s=S[pid];o+=s[:,:4].astype('u1').tobytes()+(s[:,4:]*PART).astype('u1').tobytes()
+    if full is None and painted and r.o<len(b): d=un8(r.wide(n,2));rf=before(T,n);u=np.zeros((n,2),int);u[0]=d[0];[u.__setitem__(i,u[rf[i]]+d[i]) for i in range(1,n)];unpart.uv=np.round(u/FINE*65535)
     return o+struct.pack('<I',t*3)+F.astype('<u2').tobytes(),(U,S)
 def grow(T,D,m):
     P=[None]*m;near=np.zeros(m,int);seq=[];last=-1;L=T.tolist();D=D.tolist()
@@ -166,11 +168,16 @@ def unclips(h,d):
         s=o;o+=1+b[o]+15;f,=struct.unpack_from('<H',b,o-11);w=3+n*4;x=np.cumsum(d[a:a+w*f].reshape(w,f),axis=1).T;a+=w*f;out+=b[s:o]+x[:,:3].astype('<i2').tobytes()+(x[:,3:]*TURN).astype('<i2').tobytes()
     return out
 def one(n):
-    b=open(RAW+n+'.bytes','rb').read();z=press(b);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
+    b=open(RAW+n+'.bytes','rb').read();q=f"{RAW}skin/{os.path.basename(n)}.uv";uv=np.fromfile(q,'<u2').reshape(-1,2)/65535 if os.path.exists(q) else None
+    if uv is not None:
+        o=head(b) if b[:4]==b'EMM2' else 8
+        if struct.unpack_from('<I',b,o)[0]!=len(uv): print('развёртка от другой модели, запусти skins.py:',n);uv=None
+    z=press(b,uv);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
     if z!=old: os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
     return len(b),len(z)
 def back(a):
-    n,to=a;z=unpress(open(GAME+n+'.bytes','rb').read());f=to+n+'.bytes';os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
+    n,to=a;unpart.uv=None;z=unpress(open(GAME+n+'.bytes','rb').read());f=to+n+'.bytes';os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
+    if unpart.uv is not None: os.makedirs(to+'skin',exist_ok=True);unpart.uv.astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.uv')
 if __name__=='__main__':
     a=sys.argv[1:];every=lambda d: sorted(f[len(d):-6] for f in glob.glob(d+'**/*.bytes',recursive=True))
     with ProcessPoolExecutor(4) as ex:

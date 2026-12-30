@@ -10,6 +10,7 @@ Shader "Ember/Lit"
         _Hole ("See-through", Float) = 0
         _Sway ("Wind", Float) = 0
         _Cover ("Part of the scenery", Float) = 0
+        _Skin ("Painted map of a hero, grey changes nothing", 2D) = "gray" {}
     }
     SubShader
     {
@@ -25,6 +26,7 @@ Shader "Ember/Lit"
         float _Hole;
         float _Sway;
         float _Cover;
+        sampler2D _Skin; // рисунок героя: во сколько раз точка светлее или темнее цвета вершины, 0.5 — как есть
 
         struct Input
         {
@@ -33,6 +35,7 @@ Shader "Ember/Lit"
             float3 worldNormal;
             float3 viewDir;
             float4 screenPos;
+            float2 uv_Skin;
         };
 
         void vert (inout appdata_full v)
@@ -80,10 +83,13 @@ Shader "Ember/Lit"
             half3 n = normalize(IN.worldNormal), view = normalize(IN.viewDir), edge = 0;
             half turned = 1 - saturate(dot(n, view)), flash = _Flash.a < 0 ? -_Flash.a * (0.45 + 0.55 * turned) : _Flash.a;
             half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
-            half3 paint = IN.color.rgb * _Tint.rgb;
-            if (made == 250) paint = EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark);
+            half3 raw = IN.color.rgb;
+            half drawn = IN.uv_Skin.x > 0.0005 ? 1 : 0; // у точки есть рисунок
+            if (drawn > 0) raw *= tex2D(_Skin, IN.uv_Skin).rgb * 2;
+            half3 paint = raw * _Tint.rgb;
+            if (made == 250) paint = lerp(paint, EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark), 1 - 0.62 * drawn); // нарисованная сталь отражает небо слабее: блеск уже на картине
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);
-            half3 own = _Tint.b > 1.5 ? EmberGold(IN.color.rgb, n, view, IN.worldPos, glint) : paint;
+            half3 own = _Tint.b > 1.5 ? EmberGold(raw, n, view, IN.worldPos, glint) : paint;
             half3 c = lerp(own, _Flash.rgb, flash);
             c = lerp(c, heat, hot * 0.8);
             half frost = saturate(_Tint.a - 1), rime = 0;

@@ -54,6 +54,7 @@ namespace Ember.Game
         int fitted = -1;
         Material veil;
         readonly bool near;
+        bool sheltered;
 
         // Пружинные кости
         readonly int[] chain, springs;
@@ -165,7 +166,9 @@ namespace Ember.Game
         void Fit()
         {
             fitted = Quality.Level;
-            look.sharedMesh = suit.Get(near ? Part.Full : Look.Fit, absent);
+            Part part = near ? Part.Full : Look.Fit;
+            look.sharedMesh = suit.Get(part, absent);
+            look.sharedMaterial = part == Part.Full ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
             Cast(true);
         }
 
@@ -191,7 +194,7 @@ namespace Ember.Game
         }
 
         /// <summary>Неподвижное: за ним самим прячутся другие.</summary>
-        public void Shelter() { look.sharedMaterial = Gfx.Solid; }
+        public void Shelter() { sheltered = true; Fit(); }
 
         void Wear(Suit next)
         {

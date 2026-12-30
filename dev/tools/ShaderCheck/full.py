@@ -15,7 +15,7 @@ HEAD = TOOL + '''#include "HLSLSupport.cginc"
 #define WorldNormalVector(data,normal) normal
 '''
 # Поля Input: что Unity кладёт в каждое
-FILL = {'color': 'surfIN.color = IN.color;', 'worldPos': 'surfIN.worldPos = worldPos;', 'worldNormal': 'surfIN.worldNormal = IN.worldNormal;',
+FILL = {'uv_Skin': 'surfIN.uv_Skin = IN.pack0.xy;', 'color': 'surfIN.color = IN.color;', 'worldPos': 'surfIN.worldPos = worldPos;', 'worldNormal': 'surfIN.worldNormal = IN.worldNormal;',
         'viewDir': 'surfIN.viewDir = normalize(UnityWorldSpaceViewDir(worldPos));', 'screenPos': 'surfIN.screenPos = IN.screenPos;'}
 # Проходы и ключевые слова: солнце с тенью и без, дополнительный свет, карта теней
 PASSES = [('FORWARDBASE', ['DIRECTIONAL']), ('FORWARDBASE', ['DIRECTIONAL', 'SHADOWS_SCREEN', 'LIGHTPROBE_SH']), ('FORWARDBASE', ['DIRECTIONAL', 'SHADOWS_SCREEN', 'INSTANCING_ON']),
@@ -26,14 +26,15 @@ def expand(body, model, opts, shadow):
     vs = 'vert(v);' if 'vertex:vert' in opts else ''
     fill = ' '.join(FILL[n] for n in names if not (shadow and n == 'screenPos'))
     extra = '' if shadow else ' float4 screenPos : TEXCOORD2; half3 sh : TEXCOORD3; UNITY_LIGHTING_COORDS(4,5)'
-    s = body + '''
-struct v2f_surf { ''' + ('V2F_SHADOW_CASTER;' if shadow else 'UNITY_POSITION(pos);') + ''' float3 worldNormal : TEXCOORD6; float3 worldPos : TEXCOORD7; float4 color : COLOR0;''' + extra + ''' UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
+    skin = 'uv_Skin' in names      # Unity сама заводит _Skin_ST и передаёт развёртку
+    s = body + ('\nfloat4 _Skin_ST;' if skin else '') + '''
+struct v2f_surf { ''' + ('float4 pack0 : TEXCOORD0; ' if skin else '') + ('V2F_SHADOW_CASTER;' if shadow else 'UNITY_POSITION(pos);') + ''' float3 worldNormal : TEXCOORD6; float3 worldPos : TEXCOORD7; float4 color : COLOR0;''' + extra + ''' UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
 v2f_surf vert_surf (appdata_full v) {
   UNITY_SETUP_INSTANCE_ID(v); v2f_surf o; UNITY_INITIALIZE_OUTPUT(v2f_surf,o); UNITY_TRANSFER_INSTANCE_ID(v,o); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
   ''' + vs + '''
   float3 worldPos = mul(unity_ObjectToWorld, v.vertex).xyz; float3 worldNormal = UnityObjectToWorldNormal(v.normal);
   o.worldPos.xyz = worldPos; o.worldNormal = worldNormal; o.color = v.color;
-  ''' + ('TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)' if shadow else 'o.pos = UnityObjectToClipPos(v.vertex); o.screenPos = ComputeScreenPos(o.pos); UNITY_TRANSFER_LIGHTING(o,v.texcoord1.xy);') + '''
+  ''' + ('o.pack0.xy = v.texcoord.xy * _Skin_ST.xy + _Skin_ST.zw; ' if skin else '') + ('TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)' if shadow else 'o.pos = UnityObjectToClipPos(v.vertex); o.screenPos = ComputeScreenPos(o.pos); UNITY_TRANSFER_LIGHTING(o,v.texcoord1.xy);') + '''
   return o; }
 fixed4 frag_surf (v2f_surf IN) : SV_Target {
   UNITY_SETUP_INSTANCE_ID(IN); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);

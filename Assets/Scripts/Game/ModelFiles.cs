@@ -29,6 +29,8 @@ namespace Ember.Game
     {
         public Vector3[] Points, Normals;
         public Color32[] Colors;
+        /// <summary>Где вершина на рисованной текстуре героя. Нули — рисунка у неё нет, так у всего надетого.</summary>
+        public Vector2[] Paint;
         public BoneWeight[] Skin;
         public int[] Triangles;
     }
@@ -374,11 +376,13 @@ namespace Ember.Game
             }
             var o = new Hide { Points = new Vector3[from.Count], Skin = new BoneWeight[from.Count], Triangles = tris.ToArray() };
             if (h.Normals != null) { o.Normals = new Vector3[from.Count]; o.Colors = new Color32[from.Count]; }
+            if (h.Paint != null) o.Paint = new Vector2[from.Count];
             for (int i = 0; i < from.Count; i++)
             {
                 o.Points[i] = h.Points[from[i]];
                 o.Skin[i] = h.Skin[from[i]];
                 if (h.Normals != null) { o.Normals[i] = h.Normals[from[i]]; o.Colors[i] = h.Colors[from[i]]; }
+                if (h.Paint != null && from[i] < h.Paint.Length) o.Paint[i] = h.Paint[from[i]];
             }
             return o;
         }
@@ -409,6 +413,11 @@ namespace Ember.Game
             for (int i = 0; i < binds.Length; i++) binds[i] = Matrix4x4.TRS(m.At[i], m.Turn[i], Vector3.one).inverse;
             var mesh = new Mesh { name = m.Name, vertices = h.Points, boneWeights = h.Skin, bindposes = binds };
             if (h.Normals != null) { mesh.normals = h.Normals; mesh.colors32 = h.Colors; }
+            if (h.Paint != null)
+            {
+                Array.Resize(ref h.Paint, h.Points.Length); // надетое пришито следом, рисунка у него нет
+                mesh.uv = h.Paint;
+            }
             mesh.triangles = h.Triangles;
             mesh.RecalculateBounds();
             return mesh;
@@ -572,6 +581,7 @@ namespace Ember.Game
             Array.Resize(ref on.Skin, all);
             Array.Resize(ref on.Triangles, t + thing.Triangles.Length);
             if (on.Normals != null) { Array.Resize(ref on.Normals, all); Array.Resize(ref on.Colors, all); Array.Copy(thing.Colors, 0, on.Colors, n, thing.Colors.Length); }
+            if (on.Paint != null && thing.Paint != null) { Array.Resize(ref on.Paint, all); Array.Copy(thing.Paint, 0, on.Paint, n, thing.Paint.Length); }
             for (int i = 0; i < thing.Triangles.Length; i++) on.Triangles[t + i] = thing.Triangles[i] + n;
             return n;
         }

@@ -72,6 +72,27 @@ namespace Ember.Game
             block = new MaterialPropertyBlock();
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, Material> painted = new System.Collections.Generic.Dictionary<string, Material>();
+
+        /// <summary>Материал героя с его рисованной текстурой (Resources/Skins, делает art/skins.py). У кого её нет, тому общий. solid — стоит на месте и заслоняет других.</summary>
+        public static Material Painted(string model, bool solid)
+        {
+            Material plain = solid ? Solid : Lit, m;
+            if (!model.StartsWith("hero_", System.StringComparison.Ordinal)) return plain;
+            string key = solid ? model + " solid" : model;
+            if (painted.TryGetValue(key, out m)) return m;
+            var picture = Resources.Load<Texture2D>("Skins/" + model);
+            m = plain;
+            if (picture != null)
+            {
+                m = Load("EmberLit");
+                m.renderQueue = solid ? Cover : Open;
+                if (solid) m.SetFloat("_Cover", 1f);
+                m.SetTexture("_Skin", picture);
+            }
+            return painted[key] = m;
+        }
+
         public static Material Load(string shader) { return new Material(Resources.Load<Shader>("Shaders/" + shader)); }
 
         public static MeshRenderer Make(string name, Mesh mesh, Material mat, Transform parent, bool shadows = true)

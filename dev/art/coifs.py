@@ -58,13 +58,13 @@ def bead(r,c,d,w,col,bone,h=.9,em=0):
     return b
 # Лица: кожа и черты, см. BASE и FEM в mien.py. hair — цвет бровей
 FACES=dict(
-    iskra=(0xF8C094,dict(fem=1,hair=0xB0481C,iris=0xD08A22,frec=14,smirk=.6,smile=.9,tilt=4,brow=.80,arch=1.0,jaw=.92,chin=.84,long=-.45,fat=.75,nose=.74,tip=.004,mouth=.94,eyes=1.20,rad=31.,lid=22.5,low=20.,blush=.85,neck=.84)),
-    lisa=(0xF6BC8E,dict(fem=1,hair=0x6A2E16,iris=0x5AB03A,frec=8,smirk=1.1,smile=.7,tilt=8,slant=4.6,jaw=.88,chin=.76,wide=1.03,bone=.005,fat=.55,nose=.70,bridge=.86,tip=.003,eyes=1.18,lid=24.5,low=20.,mouth=.88,long=-.30,lash=6.,neck=.84)),
-    veresk=(0xFAC8A0,dict(fem=1,hair=0xB07A2E,iris=0x8A5AD8,smile=1.0,arch=1.5,tilt=-4,brow=.52,browy=.003,eyes=1.24,rad=32.,lid=24.,slant=.6,fat=1.0,jaw=.94,chin=.88,neck=.84,wide=1.03,long=-.45,nose=.70,tip=.003,mouth=.80,lips=1.0,blush=1.25,lip=0xE0686A)),
-    yara=(0xA9673E,dict(fem=1,hair=0x1A1014,iris=0xE0A030,smile=.4,tilt=5,arch=.8,brow=.85,eyes=1.14,lid=20.5,slant=3.2,wing=1.5,jaw=.95,chin=.92,wide=1.05,bone=.004,fat=.50,nose=.84,bridge=1.10,mouth=.98,lips=1.2,long=-.25,neck=.86,blush=.5,paint=[([(.034,1.668),(.052,1.664),(.070,1.670)],.0032,0xF6EAD0),([(.036,1.655),(.052,1.651),(.067,1.656)],.0032,0x2FC4B8)])),
-    zola=(0xE6AE8C,dict(fem=1,hair=0x4A3A44,iris=0xF07A22,wing=1.6,smirk=.9,smile=.3,tilt=10,arch=1.5,brow=.70,eyes=1.12,lid=20.5,slant=3.8,jaw=.90,chin=.82,wide=1.04,bone=.007,cheek=1.08,fat=.35,nose=.80,bridge=.84,tip=.001,mouth=.92,lips=1.05,lip=0xA82E30,long=.05,neck=.84,blush=.45,lash=6.4,sock=.34)),
+    iskra=(0xF8C094,dict(fem=1,hair=0x7A3016,iris=0xC07E1E,frec=0,smirk=.4,smile=.4,tilt=8,browy=-.003,brow=1.05,arch=1.0,jaw=.92,chin=.84,long=-.45,fat=.60,nose=.78,tip=.003,mouth=1.0,eyes=1.16,rad=27.,lid=14.5,low=15.5,blush=.6,neck=.84)),
+    lisa=(0xF6BC8E,dict(fem=1,hair=0x6A2E16,iris=0x5AB03A,rad=26.,smirk=0.,smile=1.5,tilt=8,slant=4.6,jaw=.88,chin=.76,wide=1.03,bone=.005,fat=.55,nose=.70,bridge=.86,tip=.003,eyes=1.16,lid=15.5,low=14.,mouth=.92,lips=.72,long=-.30,lash=6.,neck=.84)),
+    veresk=(0xFAC8A0,dict(fem=1,hair=0xB07A2E,iris=0x8A5AD8,smile=1.0,arch=1.5,tilt=-4,brow=.52,browy=.003,eyes=1.20,rad=27.5,lid=17.,low=16.,slant=.6,fat=1.0,jaw=.94,chin=.88,neck=.84,wide=1.03,long=-.45,nose=.70,tip=.003,mouth=.80,lips=1.0,blush=1.25,lip=0xE0686A)),
+    yara=(0xA9673E,dict(fem=1,hair=0x1A1014,iris=0xE0A030,smile=.4,tilt=5,arch=.8,brow=.85,eyes=1.14,rad=27.,lid=14.5,low=16.,slant=3.2,wing=1.5,jaw=.95,chin=.92,wide=1.05,bone=.004,fat=.50,nose=.84,bridge=1.10,mouth=.98,lips=1.2,long=-.25,neck=.86,blush=.5)),
+    zola=(0xE6AE8C,dict(fem=1,hair=0x4A3A44,iris=0xF07A22,wing=1.6,smirk=0.,smile=.5,tilt=13,arch=1.0,brow=.50,eyes=1.12,rad=26.,lid=13.5,low=14.5,slant=3.8,jaw=.90,chin=.82,wide=1.04,bone=.007,cheek=1.08,fat=.35,nose=.80,bridge=.84,tip=.001,mouth=.92,lips=1.05,lip=0xA82E30,long=.05,neck=.84,blush=.45,lash=6.4,sock=.34)),
     mourner=(0xD6F4EC,dict(fem=1,hair=0x5FA6B0,iris=0x46E6D6,lid=15.,low=21.,smile=-.9,tilt=-12,arch=1.3,brow=.55,browy=.003,eyes=1.24,slant=-2.4,jaw=.88,chin=.80,cheek=1.05,fat=.20,long=.10,neck=.82,nose=.72,tip=.001,mouth=.78,lips=.95,lip=0x4E8E9C,blush=0.,sock=1.1,lashc=0x1E4A58,wing=.6,paint=[([(.0405,1.6700),(.0450,1.6560),(.0455,1.6410),(.0425,1.6250),(.0370,1.6120)],.0034,0x7CFFF0)])),
-    mara=(0xEFD0C8,dict(fem=1,hair=0x6A5A8E,iris=0x3AD0B8,lid=13.,low=20.,smile=-.2,tilt=-5,arch=.7,brow=.50,browy=.002,eyes=1.18,slant=-1.,jaw=.88,chin=.78,fat=.65,long=-.35,neck=.82,nose=.68,tip=.001,mouth=.72,lips=.95,lip=0x8E5A86,blush=.25,sock=.42,wing=.8,paint=[([(.0445,1.6640),(.0460,1.6600),(.0445,1.6560)],.0036,0x3AD0B8),([(.0445,1.6500),(.0452,1.6475),(.0445,1.6450)],.0024,0x3AD0B8)])))
+    mara=(0xEFD0C8,dict(fem=1,hair=0x6A5A8E,iris=0x3AD0B8,rad=27.,lid=12.,low=15.,smile=-.2,tilt=-5,arch=.7,brow=.50,browy=.002,eyes=1.18,slant=-1.,jaw=.88,chin=.78,fat=.65,long=-.35,neck=.82,nose=.68,tip=.001,mouth=.72,lips=.95,lip=0x8E5A86,blush=.25,sock=.42,wing=.8)))
 def mane(r,y0,cols,w,em=None,even=0.,off=0.):
     """прямые волосы по спине: верх держит голова, низ качается на костях хвоста. even — насколько ровно подстрижены концы"""
     B=[('Head',0),('Head',.34),('Tail1',.56),('Tail2',.86),('Tail3',1.05)];o=[]
@@ -74,23 +74,24 @@ def mane(r,y0,cols,w,em=None,even=0.,off=0.):
 # ---------- шесть причёсок. Каждая возвращает (что видно всегда, что видно только без шлема) ----------
 def iskra(r,c=(0x9E3216,0xF0642B,0xFFB03C),tie=0xFFB627):
     """высокий хвост языком пламени: пышно зачёсано назад, от пробора набок ложится густая чёлка, у щёк выбились пряди"""
-    a,b,d=c;knot=V(0,1.812,-.122);o=[cap_(r,0xB8441C,40,1.650,back=-.006)];m=0xD9522A
+    a,b,d=c;knot=V(-.012,1.836,-.108);o=[cap_(r,0xA83C1A,38,1.650,back=-.006)];m=0xD9522A
     def sweep(az,el,h=.016,n=5):      # по голове кратчайшим путём к узлу, приподнявшись над кожей
         p=unit_((on(az,el,0.)-C0)/RAD);k=unit_((knot-C0)/RAD);t=np.arccos(np.clip(p@k,-1,1));return [C0+(p*np.sin((1-u)*t)+k*np.sin(u*t))/np.sin(t)*(RAD+(.001+h*np.sin(min(1.,u*1.5)*np.pi*.62))) for u in np.linspace(0,.94,n)]+[knot]
-    for i,az in enumerate(np.linspace(-104,104,11)): s=np.sign(az);e0=36 if abs(az)<40 else 36-(abs(az)-40)*.56;o.append(lock(r,sweep(az,e0,.026+.006*(i%2)),.0300,[a,m,b],n=9,t=.62,shape=(.55,1.,1.1,1.08,1.,.82,.60,.40),seed=i))
+    for i,az in enumerate(np.linspace(-104,104,11)): s=np.sign(az);e0=38 if abs(az)<40 else 38-(abs(az)-40)*.58;o.append(lock(r,sweep(az,e0,.026+.006*(i%2)),.0345,[a,m,b],n=9,t=.62,shape=(.55,1.,1.1,1.08,1.,.82,.60,.40),seed=i))
     for i,(az,el) in enumerate(((-170,-42),(-142,-34),(-120,-18),(120,-18),(142,-34),(170,-42))): o.append(lock(r,sweep(az,el,.018+.004*(i%2),4),.0290,[a,m,b],n=8,t=.55,shape=(.5,1.,1.05,1.,.85,.6,.4),seed=20+i))
     f=[]      # чёлка: от пробора справа через лоб к левому виску, меньшая часть вправо
-    for i,(p,w,t) in enumerate((([on(-26,72,.012),on(6,64,.034),on(38,44,.038),on(64,16,.030),V(.105,1.672,.062),V(.093,1.630,.080)],.0290,.62),
-        ([on(-28,64,.010),on(-4,54,.030),on(26,36,.032),on(52,14,.026),V(.090,1.690,.086),V(.088,1.655,.092)],.0260,.62),
-        ([on(-30,56,.008),on(-10,42,.024),on(14,28,.024),on(36,15,.018),on(54,4,.014)],.0230,.60),
-        ([on(-32,48,.004),on(-20,34,.018),on(-4,22,.018),on(12,13,.014),on(24,8,.010)],.0165,.60),
-        ([on(-28,68,.012),on(-50,54,.030),on(-68,28,.030),V(-.106,1.685,.056),V(-.104,1.632,.070),V(-.086,1.592,.090)],.0260,.62),
-        ([on(-32,56,.006),on(-46,36,.022),on(-58,14,.022),V(-.092,1.685,.082),V(-.088,1.645,.094)],.0180,.60))):
+    for i,(p,w,t) in enumerate((([on(-5,40,.002),on(12,47,.022),on(38,42,.027),on(66,26,.024),on(94,13,.018),on(120,10,.012)],.0250,.55),
+        ([on(-6,52,.006),on(14,62,.029),on(52,57,.033),on(90,41,.026),on(128,30,.016)],.0300,.55),
+        ([on(-9,40,.002),on(-26,47,.022),on(-52,41,.027),on(-76,25,.024),on(-100,12,.018),on(-122,8,.012)],.0250,.55),
+        ([on(-8,52,.006),on(-30,62,.029),on(-66,56,.033),on(-100,40,.026),on(-130,30,.016)],.0300,.55),
+        ([on(4,57,.012),on(26,50,.032),on(50,30,.032),V(.108,1.700,.060),V(.112,1.652,.070),V(.096,1.606,.090)],.0105,.62),
+        ([on(-18,57,.012),on(-38,49,.030),on(-58,28,.030),V(-.110,1.695,.056),V(-.114,1.645,.066),V(-.098,1.590,.086)],.0115,.62),
+        ([on(-2,60,.014),on(12,52,.034),on(28,40,.036),on(44,27,.030),on(56,16,.026)],.0080,.62))):
         f.append(lock(r,p,w,[m,b,b,d],n=10,t=t,shape=(.45,.90,1.08,1.05,.95,.80,.58,.32,.03),seed=30+i))
     for s in(-1,1): o.append(lock(r,[on(s*70,24,.004),on(s*76,4,.016),V(s*.106,1.670,.060),V(s*.104,1.610,.072),V(s*.088,1.565,.090)],.0130,[m,b,d],n=8,t=.6,seed=40+s))
     B=[('Head',0),('Tail1',.16),('Tail2',.55),('Tail3',.95)];o.append(bead(r,knot+V(0,.004,-.016),V(0,.45,-1),.036,tie,'Head',.55))
-    for i,(x,up,L,w,q) in enumerate(((0,.070,.54,.050,0),(-.044,.050,.48,.040,-.9),(.044,.050,.47,.040,.9),(-.026,.010,.40,.036,-.4),(.026,.012,.42,.036,.4),(-.060,.022,.34,.027,-1.8),(.060,.024,.36,.027,1.8))):
-        k=knot+V(x*.35,0,-.026);o.append(lock(r,[k,k+V(x*1.1,up*.9,-.066),k+V(x*1.6,up*.2-.10,-.140+.02*(i>4)),k+V(x*1.5+.010*q,-.52*L,-.150+.03*(i>4)),k+V(x*1.1-.004*q,-.78*L,-.122+.03*(i>4)),k+V(x*.9+.020*q,-L,-.140+.03*(i>4))],w,[m,b,b,b,d],n=12,t=.62,shape=(.30,.72,1.,1.10,1.04,.96,.86,.70,.44,.02),bone=B,out=(0,1.55,-.12),seed=50+i))
+    for i,(x,up,L,w,q) in enumerate(((0,.120,.56,.052,0),(-.044,.100,.50,.042,-.9),(.044,.085,.49,.040,.9),(-.026,.010,.40,.036,-.4),(.026,.012,.42,.036,.4),(-.060,.022,.34,.027,-1.8),(.060,.024,.36,.027,1.8))):
+        k=knot+V(x*.35,0,-.026);o.append(lock(r,[k,k+V(x*1.1-.030,up*.9,-.060),k+V(x*1.8-.058,up*.35-.08,-.128+.02*(i>4)),k+V(x*1.7-.040+.010*q,-.52*L,-.150+.03*(i>4)),k+V(x*1.1-.004*q,-.78*L,-.122+.03*(i>4)),k+V(x*.9+.020*q,-L,-.140+.03*(i>4))],w,[m,b,b,b,d],n=12,t=.62,shape=(.30,.72,1.,1.10,1.04,.96,.86,.70,.44,.02),bone=B,out=(0,1.55,-.12),seed=50+i))
     return o,f
 def fall(s,part,az,x,z,y,amp=.008,ph=0.,fwd=.0,lift=.032,n=5,top=70):
     """путь волнистой пряди: от пробора через висок и вниз до высоты y. s — сторона, amp — размах волны, fwd — насколько конец уходит вперёд"""
@@ -145,13 +146,13 @@ def zola(r,c=(0x6E6474,0xBDB6C0,0xDAD4DA),fire=(0xE0602A,0xFFC04A)):
         o.append(lock(r,[on(s*2,62,.008),on(s*20,46,.022),on(s*38,24,.022),V(s*.078,1.704,.102),V(s*.082,1.664,.100)],.0170,[m,b,d,d],n=9,t=.58,shape=(.4,.9,1.05,1.,.85,.6,.32,.03),seed=24+s))
     o+=mane(r,1.10,[a,m,b,b,d,fire[0],fire[1]],.040,em=.84)
     return o,[]
-def mara(r,c=(0x5E5088,0xBCAEDC,0xDCD2F4),tip=0x8CFFE0):
+def mara(r,c=(0x74669C,0xC4B8E2,0xE4DCF6),tip=0x8CFFE0):
     """прямые лиловые волосы: рваная чёлка до бровей, длинные пряди у скул, сзади плащом до пояса"""
-    a,b,d=c;m=0x9486BA;o=[cap_(r,m,44,1.60)]
-    for i,(az,to,el,w) in enumerate(((8,47,-2,.0190),(2,31,1,.0200),(-4,15,-1,.0200),(-8,-1,3,.0190),(-12,-17,0,.0195),(-16,-33,2,.0200),(-20,-49,-3,.0190))):      # чёлка: пряди от макушки, острые концы разной длины
-        o.append(lock(r,[on(az,78,.012),on(az*.4+to*.6,58,.026),on(to*.96,34,.027),on(to,18,.022),on(to*1.03,el,.017)],w,[a,m,b,d],n=8,t=.55,shape=(.45,.9,1.05,1.05,1.,.78,.44,.04),seed=i))
+    a,b,d=c;m=0xA296C4;o=[cap_(r,m,44,1.60)]
+    for i,(az,to,el,w) in enumerate(((8,46,8,.0225),(2,31,11,.0235),(-4,15,13,.0235),(-8,-1,12,.0225),(-12,-17,15,.0230),(-16,-32,12,.0235),(-20,-47,8,.0225))):      # чёлка: пряди от макушки, острые концы разной длины
+        o.append(lock(r,[on(az,78,.012),on(az*.4+to*.6,58,.026),on(to*.96,34,.027),on(to,22,.022),on(to*1.02,el,.017)],w,[a,m,b,d],n=8,t=.42,shape=(.45,.9,1.05,1.06,1.05,1.,.86,.40),seed=i))
     for s in(-1,1):
-        for i,(az,x,z,y,w) in enumerate(((62,.100,.078,1.560,.0200),(78,.112,.046,1.520,.0230))): o.append(lock(r,[on(s*az*.5,74,.012),on(s*az,40,.028),V(s*x,1.705,z),V(s*(x+.004),1.63,z+.004),V(s*(x-.012),y,z+.018)],w,[a,m,b,d,d],n=9,t=.55,shape=(.4,.95,1.05,1.05,1.,.90,.68,.36,.03),seed=10+i+3*(s>0)))
+        for i,(az,x,z,y,w) in enumerate(((60,.098,.080,1.600,.0240),(78,.112,.046,1.560,.0260))): o.append(lock(r,[on(s*az*.5,74,.012),on(s*az,40,.028),V(s*x,1.705,z),V(s*(x+.004),1.63,z+.004),V(s*(x-.004),y,z+.010)],w,[a,m,b,d,d],n=9,t=.42,shape=(.4,.95,1.05,1.05,1.05,1.05,1.,.86,.34),seed=10+i+3*(s>0)))
         for i,(az,x,z,y,w) in enumerate(((94,.120,.010,1.330,.0290),(112,.120,-.030,1.290,.0320))): o.append(lock(r,[on(s*az*.7,76,.012),on(s*az,28,.026),V(s*x,1.660,z),V(s*(x+.006),1.52,z+.006),V(s*x*.98,1.42,z+.020),V(s*x*.92,y,z+.026)],w,[a,m,b,b,d,tip],n=11,t=.50,shape=(.4,.9,1.,1.05,1.05,1.05,1.,.90,.66,.34,.03),seed=20+i+3*(s>0)))
     o+=mane(r,1.13,[a,m,b,b,d,tip],.041,even=.45,off=.048)
     return o,[]

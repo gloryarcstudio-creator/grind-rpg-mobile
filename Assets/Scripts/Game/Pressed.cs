@@ -13,7 +13,7 @@ namespace Ember.Game
     /// </summary>
     public class Pressed
     {
-        const int Bend = 4, Tone = 3, Part = 3, Turn = 4, Back = 16;
+        const int Bend = 4, Tone = 3, Part = 3, Turn = 4, Back = 16, Fine = 8191;
 
         /// <summary>Всё, кроме сеток и кадров: имена, скелет, длины клипов.</summary>
         public readonly byte[] Head;
@@ -76,7 +76,33 @@ namespace Ember.Game
             for (int i = 0; i < n; i++) { int p = place[i] * 3; h.Points[i] = new Vector3(at[p] * scale, at[p + 1] * scale, at[p + 2] * scale); }
             if (part < 2) { Normals(h, n); Colors(h, n); }
             if (skinned) Skin(h, n);
+            if (part == 0 && o + n * 4 <= (packed ? b.Length : from[0] + raw[0])) Paint(h, n);
             return h;
+        }
+
+        /// <summary>Развёртка под рисованную текстуру (art/skins.py): есть только у полной сетки героев и их шапок.</summary>
+        void Paint(Hide h, int n)
+        {
+            var c = new int[n * 2];
+            h.Paint = new Vector2[n];
+            for (int i = 0, next = 0; i < triangles.Length && next < n; i += 3)
+                for (int k = 0; k < 3; k++)
+                {
+                    if (triangles[i + k] != next) continue;
+                    int before = Before(i, next);
+                    for (int w = 0; w < 2; w++) c[next * 2 + w] = (before < 0 ? 0 : c[before * 2 + w]) + Signed(b[o + w * n + next] << 8 | b[o + (w + 2) * n + next]);
+                    h.Paint[next] = new Vector2(c[next * 2] * (1f / Fine), 1 - c[next * 2 + 1] * (1f / Fine));
+                    next++;
+                }
+            o += n * 4;
+        }
+
+        /// <summary>Вершина того же треугольника, встреченная раньше: от неё считаются цвет и развёртка.</summary>
+        int Before(int i, int next)
+        {
+            int before = -1;
+            for (int w = 0; w < 3; w++) if (triangles[i + w] < next && triangles[i + w] > before) before = triangles[i + w];
+            return before < 0 ? next - 1 : before;
         }
 
         int Places(bool light, out float scale)
@@ -208,9 +234,7 @@ namespace Ember.Game
                 for (int k = 0; k < 3; k++)
                 {
                     if (triangles[i + k] != next) continue;
-                    int before = -1;
-                    for (int w = 0; w < 3; w++) if (triangles[i + w] < next && triangles[i + w] > before) before = triangles[i + w];
-                    if (before < 0) before = next - 1;
+                    int before = Before(i, next);
                     for (int w = 0; w < 4; w++) c[next * 4 + w] = (byte)((before < 0 ? 0 : c[before * 4 + w]) + Signed(b[o + w * n + next]));
                     next++;
                 }

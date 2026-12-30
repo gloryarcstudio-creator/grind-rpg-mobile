@@ -45,9 +45,9 @@ FACES_=dict(
     hewer=(0xD9A27A,dict(low_=True,hair=0x5A3820,iris=0x6A7A4A,sock=.18,smile=.8,tilt=2,brow=1.4,nose=1.2,bridge=1.1,fat=.5,jaw=1.08,cheek=1.05,blush=.8)),
     wife=(0xEDBE98,dict(low_=True,fem=1,hair=0x6A3A20,iris=0x5A8AB0,sock=.18,smile=1.2,tilt=-3,brow=.9,eyes=1.08,fat=.9,wide=1.03,chin=1.02,mouth=1.05,lips=.95,blush=1.1)),
     kid=(0xF0C09C,dict(low_=True,hair=0xA86A2C,iris=0x6A9AC8,sock=.10,smile=1.2,tilt=-4,brow=.8,jaw=.92,chin=.62,fat=1.5,wide=1.05,nose=.60,eyes=1.34,blush=1.3,ridge=.5,lips=.6)),
-    grom=(0xEBAC7E,dict(hair=0x9A4414,iris=0x3E86C8,sock=.22,old=.35,nose=1.36,bridge=1.16,tip=.002,jaw=1.10,cheek=1.10,wide=1.05,ridge=1.1,brow=1.75,tilt=10,fat=.7,blush=1.0,smile=.5,scars=[([(.0200,1.7520),(.0265,1.7400),(.0300,1.7290)],.0022,0xC87A5A)])),
-    klyk=(0xC08458,dict(hair=0x1E181C,iris=0xE8A02A,sock=.30,old=.30,stub=.55,nose=1.10,bridge=1.06,tip=-.003,jaw=1.02,chin=1.12,cheek=1.08,bone=.006,wide=1.02,brow=1.35,tilt=13,arch=1.1,slant=3.0,eyes=1.04,lid=20.,smirk=1.0,smile=.4,long=.45,fat=.1,blush=.4,scars=[([(-.0560,1.7660),(-.0530,1.7520),(-.0500,1.7400)],.0034,0x8E4636),([(-.0420,1.6640),(-.0385,1.6500),(-.0360,1.6370)],.0034,0x8E4636)])),
-    sever=(0xBEDCF4,dict(hair=0xF4FAFF,iris=0x2F9FE8,sock=.18,old=.85,nose=1.20,bridge=.92,tip=-.004,jaw=.96,chin=.95,cheek=1.12,bone=.005,wide=1.02,ridge=1.05,brow=1.2,tilt=6,lid=18,long=.6,fat=0.,blush=.42,lip=0x9AA6C0,smile=.5)))
+    grom=(0xEBAC7E,dict(hair=0x9A4414,iris=0x3E86C8,rad=25.,lid=12.,low=14.,sock=.22,old=.35,nose=1.36,bridge=1.16,tip=.002,jaw=1.10,cheek=1.10,wide=1.05,ridge=1.1,brow=1.75,tilt=10,fat=.7,blush=1.0,smile=.5,scars=[([(.0200,1.7520),(.0265,1.7400),(.0300,1.7290)],.0022,0xC87A5A)])),
+    klyk=(0xC08458,dict(hair=0x1E181C,iris=0xE8A02A,sock=.30,old=.30,stub=.55,nose=1.10,bridge=1.06,tip=-.003,jaw=1.02,chin=1.12,cheek=1.08,bone=.006,wide=1.02,brow=1.15,tilt=14,arch=.6,slant=3.0,eyes=1.04,rad=26.,lid=12.5,low=14.,smirk=0.,smile=.2,long=.45,fat=.1,blush=.4,scars=[([(-.0560,1.7660),(-.0530,1.7520),(-.0500,1.7400)],.0034,0x8E4636),([(-.0420,1.6640),(-.0385,1.6500),(-.0360,1.6370)],.0034,0x8E4636)])),
+    sever=(0xBEDCF4,dict(hair=0xF4FAFF,iris=0x2F9FE8,sock=.18,old=.85,nose=1.20,bridge=.92,tip=-.004,jaw=.96,chin=.95,cheek=1.12,bone=.005,wide=1.02,ridge=1.05,brow=1.2,tilt=6,rad=26.,lid=15.,low=16.,long=.6,fat=0.,blush=.42,lip=0x9AA6C0,smile=.5)))
 def face(r,n):
     sk,f=FACES_[n];return visage(r,sk,**f)
 def miron(r):
@@ -144,7 +144,8 @@ def klyk(r):
     """чёрная волчья грива назад с двумя седыми прядями, баки, короткая бородка и косица с клыком"""
     a,b,d=0x120E12,0x2E252B,0x5A4C54;g=[0x5A5558,0xA8A29E,0xE4DED4];c=[a,b,b,d];o=[cap_(r,0x1C161A,57,1.630)]
     for i,(az,e,k) in enumerate(((-66,30,0),(-46,44,1),(-24,56,0),(-4,60,0),(16,58,0),(36,50,1),(58,36,0))):      # ряд ото лба: приподнят и зачёсан назад
-        s=np.sign(az);o.append(lock(r,[on(az,e,.002),on(az*1.04,min(80,e+16),.030),on(az*1.35+s*4,min(84,e+36),.034),on(s*(180-(180-abs(az))*.55),58,.026),on(s*(180-(180-abs(az))*.45),40,.034+.010*k),on(s*(180-(180-abs(az))*.42),14 if k else 26,.046)],.0270 if k else .0260,g if k else c,n=10,t=.62,shape=(.55,1.,1.08,1.05,1.,.9,.72,.5,.28,.04),seed=i))
+        s=np.sign(az);o.append(lock(r,[on(az,e-5,.002),on(az*.98,min(80,e+12),.040),on(az*1.30+s*4,min(84,e+34),.050),on(s*(180-(180-abs(az))*.55),58,.036),on(s*(180-(180-abs(az))*.45),40,.034+.010*k),on(s*(180-(180-abs(az))*.42),14 if k else 26,.046)],.0270 if k else .0260,g if k else c,n=10,t=.62,shape=(.55,1.,1.08,1.05,1.,.9,.72,.5,.28,.04),seed=i))
+    for i,(q,w) in enumerate((([on(14,60,.010),on(24,58,.052),on(38,44,.056),on(50,26,.044),V(.098,1.700,.084),V(.104,1.668,.082)],.0125),([on(8,58,.008),on(16,54,.050),on(28,42,.054),on(38,26,.042),on(44,12,.030)],.0095),([on(-40,48,.010),on(-52,46,.048),on(-64,30,.046),V(-.112,1.700,.060),V(-.116,1.650,.062)],.0120))): o.append(lock(r,q,w,c,n=9,t=.6,shape=(.45,.9,1.05,1.,.85,.62,.36,.04),seed=90+i))      # выбились вперёд через повязку
     for i,(az,e) in enumerate(((-108,40),(-134,48),(-160,52),(174,54),(150,50),(124,44),(102,36))):      # второй ряд: клочья на темени и затылке
         o.append(lock(r,[on(az,min(84,e+30),.008),on(az,e+6,.028),on(az,e-22,.032),on(az+(9 if i%2 else -9),e-46,.054)],.0270,c,n=7,t=.66,shape=(.5,1.,1.08,1.,.8,.45,.04),seed=20+i))
     for i,az in enumerate((94,112,132,154,180,206,228,248,266)):      # низ гривы торчит над воротником

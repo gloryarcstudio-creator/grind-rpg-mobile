@@ -183,6 +183,15 @@ namespace Ember.EditorTools
                 t.anisoLevel = ground ? 4 : 1;
                 t.textureCompression = ground || assetPath.EndsWith("particles.png") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             }
+            else if (assetPath.StartsWith("Assets/Resources/Skins/"))
+            {
+                // Рисованные текстуры героев: видно их и вблизи, и с высоты, поэтому нужны уменьшенные копии
+                t.textureType = TextureImporterType.Default;
+                t.wrapMode = TextureWrapMode.Clamp;
+                t.mipmapEnabled = true;
+                t.anisoLevel = 2;
+                t.textureCompression = TextureImporterCompression.Compressed;
+            }
             else if (assetPath.StartsWith("Assets/Resources/Atlas/"))
             {
                 // Снимок мира для карты и облака над ней: сжатые, иначе они заняли бы в памяти вшестеро больше
