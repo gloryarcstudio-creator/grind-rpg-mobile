@@ -60,7 +60,7 @@ vP=worldPosition.xyz;vec3 transformedNormal=normalMatrix*objectNormal;gl_Positio
 }`;
 const FRAG=`
 #ifdef SKIN
-uniform sampler2D uSkin;varying vec2 vU;
+uniform sampler2D uSkin,uKit;varying vec2 vU;
 #endif
 varying vec4 vC;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uTint,uFlash,uEdge;uniform vec3 uFireC,uOwn,uSky,uSide,uLow,uSun,uL;uniform sampler2D uMap,uDetail,uSoil,uKind,uLava,uTread;uniform vec4 uCloud;uniform vec4 uLines,uBendA,uBendB,uBendC,uBendD;uniform vec4 uWind,uGap[10],uView;uniform float uRain;float clamp01(float v){return clamp(v,0.,1.);}
 #include <common>
@@ -121,7 +121,7 @@ float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.);rim=c*.12+uFlas
 
 float drawn=0.;
 #ifdef SKIN
-if(vU.x>.0005){c*=texture2D(uSkin,vU).rgb*2.;drawn=1.;}
+if(vU.x>.0005){c*=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb*2.;drawn=1.;}
 #endif
 float hot=0.;vec3 heat=vec3(0.);if(uTint.a<.999){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(n);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=texture2D(uLava,q*.62+w.yx*.11).rgb;float h=.01+s.g*.66+(1.-smoothstep(0.,.55,s.r))*.32;if(h>uTint.a)discard;hot=smoothstep(uTint.a-.13,uTint.a,h)*(1.-.8*smoothstep(.06,.34,s.r));heat=dot(uFlash.rgb,vec3(1.))>.01?uFlash.rgb:vec3(1.,.8,.4);}
 float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<0.?-uFlash.a*(.45+.55*turned):uFlash.a,frost=clamp(uTint.a-1.,0.,1.);bool gilt=uTint.b>1.5;float glint=0.;float spark=0.,made=floor(vC.a*255.+.5);vec3 paint=c*uTint.rgb;
@@ -214,8 +214,8 @@ shared[99]=solid({WATER:1},THREE.DoubleSide);Object.assign(shared[99],{transpare
 const order=k=>k===99?20.5:k===100?20:k===2||k===6||k>11?21:k===5?22:k===0||k===3||k===4?20:k===8||k===9?10:0;
 const geos=new Map(),objs=new Map(),rigs=new Map();
 // Герои с рисованной текстурой: вид 200 и дальше — обычный боец, 300 и дальше — стоит на месте и заслоняет других
-const skins=new Map(),grey=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);grey.needsUpdate=true;const base=k=>k<200?k:k<300?0:10;
-const own=(m,sk)=>{const d=sk?{SKIN:1}:{},s=solid({...d,...(m.kind===1?{SWAY:1}:m.kind===11?{SWAY:1,FIRM:1}:m.kind===10?{COVER:1}:{})});if(sk)s.uniforms.uSkin=skins.get(sk)??{value:grey};return s;};
+const skins=new Map(),grey=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);grey.needsUpdate=true;const kit={value:grey,src:null};const base=k=>k<200?k:k<300?0:10;
+const own=(m,sk)=>{const d=sk?{SKIN:1}:{},s=solid({...d,...(m.kind===1?{SWAY:1}:m.kind===11?{SWAY:1,FIRM:1}:m.kind===10?{COVER:1}:{})});if(sk){s.uniforms.uSkin=skins.get(sk)??{value:grey};s.uniforms.uKit=kit;}return s;};
 const copy=v=>{const u=v.slice();return u.buffer.byteLength===u.byteLength?u.buffer:u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)};
 const flipZ=a=>{for(let i=2;i<a.length;i+=3)a[i]=-a[i];return a;};
 const burn=k=>k===102?1:k===106?2:k===107?3:0;
@@ -242,7 +242,7 @@ return{gl,scene,camera,guts:{THREE,G,sun,sunDir,objs},
  live(id,p,t,c,n){const g=geos.get(id),a=g.attributes;g.boundingSphere=everywhere;a.position.array.set(flipZ(new Float32Array(copy(p))));if(t.length){a.uv.array.set(new Float32Array(copy(t)));a.uv.needsUpdate=true;}if(n.length){a.normal.array.set(flipZ(new Float32Array(copy(n))));a.normal.needsUpdate=true;}a.color.array.set(new Uint8Array(copy(c)));a.position.needsUpdate=a.color.needsUpdate=true;},
  rig(id,v){rigs.set(id,new Float32Array(copy(v)));},
  param(kind,n,x,y,z,w){if(n==='_Rect')G.uRect.value.set(x,y,z,w);else if(n==='_Rain')G.uRain.value=x;else if(n==='_Lines')G.uLines.value.set(x,y,z,w);else if(n.startsWith('_Bend'))G['u'+n.slice(1)].value.set(x,y,z,w);},
- map(kind,n,src){if(n==='_Skin'){const t=new THREE.Texture(src),u={value:grey};t.anisotropy=4;skins.set(kind,u);const on=()=>{t.needsUpdate=true;u.value=t;};if(src.complete&&src.naturalWidth)on();else src.addEventListener('load',on);return;}if(kind>11&&kind<99){const m=shared[kind]??=far(),u=m.uniforms.uPic,t=new THREE.Texture(src);t.anisotropy=4;u.value?.dispose();u.value=t;const on=()=>{if(u.value!==t)return;t.needsUpdate=true;m.visible=true;};m.visible=false;if(src.complete&&src.naturalWidth)on();else src.addEventListener('load',on);return;}
+ map(kind,n,src){if(n==='_Skin'||n==='_Kit'){if(n==='_Kit'&&kit.src===src)return;const t=new THREE.Texture(src),u=n==='_Kit'?kit:{value:grey};t.anisotropy=4;if(n==='_Kit')kit.src=src;else skins.set(kind,u);const on=()=>{t.needsUpdate=true;u.value=t;};if(src.complete&&src.naturalWidth)on();else src.addEventListener('load',on);return;}if(kind>11&&kind<99){const m=shared[kind]??=far(),u=m.uniforms.uPic,t=new THREE.Texture(src);t.anisotropy=4;u.value?.dispose();u.value=t;const on=()=>{if(u.value!==t)return;t.needsUpdate=true;m.visible=true;};m.visible=false;if(src.complete&&src.naturalWidth)on();else src.addEventListener('load',on);return;}
   const own={_Map:G.uMap,_Kind:G.uKind}[n];if(own){own.value?.dispose();const w=src.width,h=src.height,d=new Uint8Array(w*h*4);for(let y=0;y<h;y++)d.set(src.raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);const t=new THREE.DataTexture(d,w,h);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;own.value=t;return;}
   const t=new THREE.Texture(src);t.needsUpdate=true;if(n==='_Detail'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;G.uDetail.value=t;}else if(n==='_Soil'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;G.uSoil.value=t;}else if(n==='_Lava'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;G.uLava.value=t;}else G.uAtlas.value=t;},
  raw(id,w,h,v){let t=G.uTread.value;if(!t){t=new THREE.DataTexture(new Uint8Array(w*h),w,h,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.unpackAlignment=1;G.uTread.value=t;}t.image.data.set(v);t.needsUpdate=true;},

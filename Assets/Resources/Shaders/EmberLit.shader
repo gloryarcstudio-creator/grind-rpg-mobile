@@ -11,6 +11,7 @@ Shader "Ember/Lit"
         _Sway ("Wind", Float) = 0
         _Cover ("Part of the scenery", Float) = 0
         _Skin ("Painted map of a hero, grey changes nothing", 2D) = "gray" {}
+        _Kit ("Painted map of weapons, helmets and shields", 2D) = "gray" {}
     }
     SubShader
     {
@@ -27,6 +28,7 @@ Shader "Ember/Lit"
         float _Sway;
         float _Cover;
         sampler2D _Skin; // рисунок героя: во сколько раз точка светлее или темнее цвета вершины, 0.5 — как есть
+        sampler2D _Kit;  // такой же рисунок снаряжения, один на всех: его точки сдвинуты по ширине на единицу
 
         struct Input
         {
@@ -85,7 +87,7 @@ Shader "Ember/Lit"
             half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
             half3 raw = IN.color.rgb;
             half drawn = IN.uv_Skin.x > 0.0005 ? 1 : 0; // у точки есть рисунок
-            if (drawn > 0) raw *= tex2D(_Skin, IN.uv_Skin).rgb * 2;
+            if (drawn > 0) raw *= (IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb) * 2;
             half3 paint = raw * _Tint.rgb;
             if (made == 250) paint = lerp(paint, EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark), 1 - 0.62 * drawn); // нарисованная сталь отражает небо слабее: блеск уже на картине
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);

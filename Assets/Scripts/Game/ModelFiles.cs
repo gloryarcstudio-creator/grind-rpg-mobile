@@ -605,7 +605,7 @@ namespace Ember.Game
         {
             var file = Load("env/" + name);
             Hide h = file.Read(0);
-            var m = new StaticModel { Height = new Reader(file).F(), Points = h.Points, Normals = h.Normals, Colors = h.Colors, Triangles = h.Triangles };
+            var m = new StaticModel { Height = new Reader(file).F(), Points = h.Points, Normals = h.Normals, Colors = h.Colors, Triangles = h.Triangles, Paint = h.Paint };
             if (file.Parts > 1)
             {
                 m.Light = file.Read(1);
@@ -613,6 +613,7 @@ namespace Ember.Game
                 if (m.Light.Points.Length == 0) m.Light = null; // скалам и постройкам лёгкая сетка не нужна
             }
             m.Mesh = new Mesh { name = name, vertices = m.Points, normals = m.Normals, colors32 = m.Colors, triangles = m.Triangles };
+            if (m.Paint != null) m.Mesh.uv = m.Paint;
             m.Mesh.RecalculateBounds();
             return m;
         }

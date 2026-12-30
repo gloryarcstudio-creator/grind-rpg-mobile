@@ -167,17 +167,21 @@ def unclips(h,d):
     for _ in range(k):
         s=o;o+=1+b[o]+15;f,=struct.unpack_from('<H',b,o-11);w=3+n*4;x=np.cumsum(d[a:a+w*f].reshape(w,f),axis=1).T;a+=w*f;out+=b[s:o]+x[:,:3].astype('<i2').tobytes()+(x[:,3:]*TURN).astype('<i2').tobytes()
     return out
+def half(n):
+    """где лист вещи в игре: герой и шапка слева, его наряды справа на том же листе, снаряжение на своём листе, со сдвигом на единицу"""
+    b=os.path.basename(n);return (.5,.5) if b.startswith('star_') else (1.,1.) if b.startswith('gear_') else (.5,0.)
 def one(n):
     b=open(RAW+n+'.bytes','rb').read();q=f"{RAW}skin/{os.path.basename(n)}.uv";uv=np.fromfile(q,'<u2').reshape(-1,2)/65535 if os.path.exists(q) else None
     if uv is not None:
         o=head(b) if b[:4]==b'EMM2' else 8
         if struct.unpack_from('<I',b,o)[0]!=len(uv): print('развёртка от другой модели, запусти skins.py:',n);uv=None
+    if uv is not None: k,a=half(n);uv=uv*[k,1]+[a,0]
     z=press(b,uv);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
     if z!=old: os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
     return len(b),len(z)
 def back(a):
     n,to=a;unpart.uv=None;z=unpress(open(GAME+n+'.bytes','rb').read());f=to+n+'.bytes';os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
-    if unpart.uv is not None: os.makedirs(to+'skin',exist_ok=True);unpart.uv.astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.uv')
+    if unpart.uv is not None: k,a=half(n);os.makedirs(to+'skin',exist_ok=True);np.clip(np.round((unpart.uv-[a*65535,0])/[k,1]),1,65535).astype('<u2').tofile(f'{to}skin/{os.path.basename(n)}.uv')
 if __name__=='__main__':
     a=sys.argv[1:];every=lambda d: sorted(f[len(d):-6] for f in glob.glob(d+'**/*.bytes',recursive=True))
     with ProcessPoolExecutor(4) as ex:

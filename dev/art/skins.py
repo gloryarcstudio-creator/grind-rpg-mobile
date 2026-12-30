@@ -269,12 +269,13 @@ def store(r):
         if m is None: continue
         s,order=split(m,r['vm'],r['ix'][rng],first,0);S=s['S'] if m['k'] else np.zeros((len(s['P']),0),int);open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],S,s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest())
         (np.clip(np.round(r['uv'][order]*65535),1,65535)).astype('<u2').tofile(f"{RAW}/skin/{os.path.basename(f)[:-6]}.uv")
-def tones(h):
-    """наряды за звёзды красятся в те же тона, что и сам герой"""
-    import glob
-    for f in sorted(glob.glob(f'{RAW}/env/star_{h}_*.bytes')):
-        m,f,mk=plain('env/'+os.path.basename(f)[:-6]);b=open(f"{RAW}/skin/plain/env_{os.path.basename(f)}",'rb').read();m['C']=retone(h,m['C']);n=len(b)-len(m['rest']);z=m['head']+lean.pack(m['P'],m['sc'],m['N'],m['C'],m['S'] if m['k'] else np.zeros((len(m['P']),0),int),m['T']);assert len(z)==n,(f,len(z),n);open(f,'wb').write(z+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest())
+def game(h):
+    """лист для игры: слева герой с шапкой, справа его наряды за звёзды из kit.py"""
+    a=f'{RAW}/skin/hero_{h}.jpg';b=f'{RAW}/skin/star_{h}.jpg';im=Image.new('RGB',(2*SIZE,SIZE),(128,128,128))
+    for i,f in enumerate((a,b)):
+        if os.path.exists(f): im.paste(Image.open(f),(i*SIZE,0))
+    os.makedirs(GAME,exist_ok=True);im.save(f'{GAME}/hero_{h}.jpg',quality=78,subsampling=0)
 def main(h):
-    r=paint(h);store(r);im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{GAME}/hero_{h}.jpg',quality=82,subsampling=0);im.save(f'{RAW}/skin/hero_{h}.jpg',quality=92,subsampling=0)
+    r=paint(h);store(r);im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{RAW}/skin/hero_{h}.jpg',quality=95,subsampling=0);game(h)
 if __name__=='__main__':
-    for h in sys.argv[2:] if sys.argv[1:2]==['tones'] else sys.argv[1:]: (tones if sys.argv[1]=='tones' else main)(h)
+    for h in sys.argv[1:]: main(h)

@@ -140,6 +140,7 @@ namespace Ember.Game
         void Hang(StaticModel m)
         {
             look.GetComponent<MeshFilter>().sharedMesh = m.Mesh;
+            look.sharedMaterial = m.Paint != null && Quality.Level != Quality.Fast ? Gfx.Painted("kit", false) : Gfx.Lit;
             Vector3 low = m.Points[0], high = m.Points[0];
             foreach (var p in m.Points)
             {
