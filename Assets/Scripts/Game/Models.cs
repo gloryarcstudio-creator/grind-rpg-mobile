@@ -264,7 +264,8 @@ namespace Ember.Game
             if (kid) look.Wave = look.Cheer; // машут взрослые, ребёнок прыгает
             look.Dyes = new[] { MeshKit.Hex(dyes[i * 2]), MeshKit.Hex(dyes[i * 2 + 1]) };
             look.Kit = new List<Worn> { new Worn { Model = Env(kid ? "wear_sword" : wife ? "wear_broom" : land == 1 || land == 4 ? "wear_hammer" : "wear_axe"), Bone = "Wrist.R", Fitted = true } };
-            if (trade == Trade.Hewer) look.Kit.Add(new Worn { Model = Env("wear_cap" + land), Bone = "Head", Fitted = true });
+            look.Kit.Add(new Worn { Model = Env((kid ? "wear_lid" : wife ? "wear_veil" : "wear_cap") + land), Bone = "Head", Fitted = true });
+            if (trade == Trade.Hewer) look.Kit.Add(new Worn { Model = Env("wear_pack" + land), Bone = "Chest", Fitted = true });
             return dwellers[i] = look;
         }
 

@@ -136,7 +136,10 @@ namespace Ember.Game
                     made = true;
                     a = Body(h, i);
                 }
-                bool away = d.Inside || Aside(d.Pos);
+                // Под свесом крыши человек в полный рост протыкал бы её шапкой: из дверей он вырастает, а на пороге его не видно
+                float step = Mathf.Clamp01((V2.Dist(d.Pos, h.Life.Door) - 0.28f) / 0.5f);
+                bool away = d.Inside || step <= 0 || Aside(d.Pos);
+                a.Grown = step * (2 - step);
                 if (a.Go.activeSelf == away) { a.Go.SetActive(!away); a.Face(d.Dir); }
                 if (d.Inside) { h.Met[i] = false; continue; }
 

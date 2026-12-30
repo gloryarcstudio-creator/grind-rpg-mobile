@@ -44,7 +44,7 @@ FACES_=dict(
     savva=(0xE4B794,dict(hair=0xC9C6BE,iris=0x7A9AAA,sock=.42,old=1.,brow=1.5,tilt=-9,arch=.4,nose=1.22,bridge=.82,tip=-.003,smile=-.1,cheek=1.16,bone=.006,lid=15,blush=.35,jaw=.92,chin=.9,long=.9,fat=0.)),
     hewer=(0xD9A27A,dict(low_=True,hair=0x5A3820,iris=0x6A7A4A,sock=.18,smile=.8,tilt=2,brow=1.4,nose=1.2,bridge=1.1,fat=.5,jaw=1.08,cheek=1.05,blush=.8)),
     wife=(0xEDBE98,dict(low_=True,fem=1,hair=0x6A3A20,iris=0x5A8AB0,sock=.18,smile=1.2,tilt=-3,brow=.9,eyes=1.08,fat=.9,wide=1.03,chin=1.02,mouth=1.05,lips=.95,blush=1.1)),
-    kid=(0xF0C09C,dict(low_=True,hair=0xA86A2C,iris=0x6A9AC8,sock=.10,smile=1.2,tilt=-4,brow=.8,jaw=.94,chin=.72,fat=1.,nose=.72,eyes=1.18,blush=1.2,ridge=.6,lips=.6)),
+    kid=(0xF0C09C,dict(low_=True,hair=0xA86A2C,iris=0x6A9AC8,sock=.10,smile=1.2,tilt=-4,brow=.8,jaw=.92,chin=.62,fat=1.5,wide=1.05,nose=.60,eyes=1.34,blush=1.3,ridge=.5,lips=.6)),
     grom=(0xEBAC7E,dict(hair=0x9A4414,iris=0x3E86C8,sock=.22,old=.35,nose=1.36,bridge=1.16,tip=.002,jaw=1.10,cheek=1.10,wide=1.05,ridge=1.1,brow=1.75,tilt=10,fat=.7,blush=1.0,smile=.5,scars=[([(.0200,1.7520),(.0265,1.7400),(.0300,1.7290)],.0022,0xC87A5A)])),
     klyk=(0xC08458,dict(hair=0x1E181C,iris=0xE8A02A,sock=.30,old=.30,stub=.55,nose=1.10,bridge=1.06,tip=-.003,jaw=1.02,chin=1.12,cheek=1.08,bone=.006,wide=1.02,brow=1.35,tilt=13,arch=1.1,slant=3.0,eyes=1.04,lid=20.,smirk=1.0,smile=.4,long=.45,fat=.1,blush=.4,scars=[([(-.0560,1.7660),(-.0530,1.7520),(-.0500,1.7400)],.0034,0x8E4636),([(-.0420,1.6640),(-.0385,1.6500),(-.0360,1.6370)],.0034,0x8E4636)])),
     sever=(0xBEDCF4,dict(hair=0xF4FAFF,iris=0x2F9FE8,sock=.18,old=.85,nose=1.20,bridge=.92,tip=-.004,jaw=.96,chin=.95,cheek=1.12,bone=.005,wide=1.02,ridge=1.05,brow=1.2,tilt=6,lid=18,long=.6,fat=0.,blush=.42,lip=0x9AA6C0,smile=.5)))
@@ -115,13 +115,15 @@ def wife(r):
     """пробор под платком, волна у каждой щеки"""
     a,b,d=0x5A2E18,0x8A4E2A,0xB87444;c=[a,b,d];o=[cap_(r,a,60,1.66,tris=180,fat=-.004)]
     for s in(-1,1): o+=[lock(r,[on(s*3,64,.006),on(s*26,48,.018),on(s*62,20,.015),on(s*82,-6,.010)],.032,c,n=6,shape=(.4,1.,1.,.9,.6,.08),seed=s+3),lock(r,[on(s*64,26,.006),V(s*.094,1.690,.070),V(s*.102,1.620,.072),V(s*.080,1.545,.082)],.0190,c,n=6,shape=(.5,1.,1.,.9,.6,.05),seed=s+8)]
+    B=[('Head',0),('Head',.10),('Chest',.72),('Chest',1.)];o+=[lock(r,[on(az,22,.010),on(az-4,-4,.022),V(.112,1.650,.020)],.026,[a,b,d],n=5,shape=(.5,1.,1.,.8,.5),seed=30+i) for i,az in enumerate((84,104,124))]
+    o+=braid(r,[V(.108,1.668,.016),V(.134,1.590,.050),V(.142,1.480,.120),V(.126,1.370,.172),V(.112,1.255,.176)],.0400,[b,0x74401F],n=8,bone=B,end=0xE8B04A,tip=[b,d],out=(0,1.40,-.05),k=.64)
     return [face(r,'wife')]+o
 def kid(r):
     """соломенные вихры: крупные пряди от макушки во все стороны, концы торчат"""
     a,b,d=0xB87A32,0xDC9C46,0xF4C870;c=[a,b,b,d];o=[cap_(r,0xC88A3C,56,1.625,tris=240,fat=.006)]
     for i,(az,e,h) in enumerate(((-72,-10,.026),(-98,-22,.024),(-128,-34,.024),(-156,-42,.020),(180,-38,.026),(156,-44,.020),(128,-32,.024),(98,-20,.024),(72,-8,.026))): o.append(lock(r,[on(az,72,.004),on(az,44,.020),on(az,12,.022),on(az+(8 if i%2 else -8),e,h)],.034,c,n=6,shape=(.55,1.,1.1,1.,.62,.04),seed=i))
     for i,(az,az2,e,h) in enumerate(((-30,-56,16,.034),(-8,-30,6,.026),(16,2,18,.036),(40,30,6,.028))): o.append(lock(r,[on(az+20,86,.004),on(az,64,.026),on((az+az2)/2,38,.028),on(az2,e,h)],.031,c,n=6,shape=(.55,1.,1.1,1.,.62,.04),seed=20+i))
-    for i,(az,e0,e1,h) in enumerate(((160,60,70,.060),(200,64,58,.048),(20,72,58,.058),(-60,74,52,.050),(90,76,50,.052))): o.append(lock(r,[on(az+(170 if i<2 else 185),84,.004),on(az,min(88,e0+20),.022),on(az,(e0+e1)/2,.036),on(az,e1-22,h)],.034,[b,b,d],n=6,shape=(.6,1.,1.1,.95,.55,.04),seed=30+i))
+    for i,(az,e0,e1,h) in enumerate(((160,60,70,.030),(200,64,58,.026),(20,72,58,.030),(-60,74,52,.028),(90,76,50,.028))): o.append(lock(r,[on(az+(170 if i<2 else 185),84,.004),on(az,min(88,e0+20),.022),on(az,(e0+e1)/2,.036),on(az,e1-22,h)],.034,[b,b,d],n=6,shape=(.6,1.,1.1,.95,.55,.04),seed=30+i))
     return [face(r,'kid')]+o
 # ---------- трое героев: борода Грома, волчья грива Клыка, иней Севера ----------
 def grom(r):
