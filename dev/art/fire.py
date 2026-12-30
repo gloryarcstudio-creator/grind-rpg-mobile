@@ -36,25 +36,12 @@ def ashfire(r):
 def ashgoat(): return quads.goat('ashgoat')
 # ---------- духи и великаны ----------
 def cinder(H,Sr):
-    """огневик: живой костёр в каменной маске"""
-    r=hum(H,1.10,1.05,1.05,1.12,1.02,1.,1,.04);p=lambda n:r.pos[r.i(n)];c=p('Chest');y0=r.pos[0][1]/H.pos[0][1];o=[];rk=lambda q,h,b,sd,rot=None,col=0x3A343C,**kw:o.append(rock(r,q,h,col,b,sd,rot,**kw))
-    o.append(brawn.grow(H,r,gaunt.cinder(H),1.08,1.10));m=sculpt(r,[cone(p('Neck')+V(0,-.04,0),p('Head')+V(0,.06,.0),.09,.10,HOT,'Neck',k=.05),ell(p('Head')+V(0,.12,.01),(.125,.145,.13),SUN,'Head',k=.04)],.024,300,crease=60);m.em[:]=.9;back=np.clip((p('Head')[2]+.045-m.v[:,2])/.05,0,1)[m.f].mean(1);m.fc=np.where(back[:,None]>.5,hexc(0x3A2A2E),m.fc);m.cc=None;m.em=np.where(back>.5,0,m.em);o.append(m)
-    r=jaw(r,p('Head')+V(0,.10,.06),1.,-.080,.0);p=lambda n:r.pos[r.i(n)]
-    # каменная маска, грудная плита, наплечники, браслеты и когти
-    h=p('Head')+V(0,.10,.06);rk(h+V(0,.082,.070),(.125,.040,.055),'Head',3,E(8,0,0),j=.08);rk(h+V(0,-.004,.110),(.026,.052,.030),'Head',4,j=.06);rk(h+V(0,-.128,.066),(.090,.036,.062),'Maw',5,j=.08);rk(h+V(0,-.155,.100),(.040,.030,.028),'Maw',9,j=.08)
-    for s in(-1,1): rk(h+V(s*.052,-.052,.098),(.050,.018,.030),'Head',60+s,E(0,s*22,-s*10),j=.08);o+=[rod(r,[h+V(s*x,-.066,z),h+V(s*x*.96,-.066-L_,z+.004)],[.012,.002],0x5A4A48,'Head',4) for x,z,L_ in((.018,.122,.026),(.050,.110,.030),(.080,.088,.022))];o+=[rod(r,[h+V(s*x,-.104,z),h+V(s*x*.96,-.104+L_,z+.004)],[.012,.002],0x5A4A48,'Maw',4) for x,z,L_ in((.034,.116,.026),(.066,.100,.024))]
-    m=sculpt(r,[ell(h+V(0,-.085,.045),(.080,.040,.058),0xFFE08A,'Head',k=.001)],.016,90);m.em[:]=1;o.append(m)
-    for s in(-1,1):
-        rk(h+V(s*.098,-.010,.058),(.030,.080,.055),'Head',6+s,E(0,s*24,0),j=.08);rk(h+V(s*.052,.058,.100),(.050,.016,.026),'Head',63+s,E(0,s*18,s*20),j=.06)
-        o.append(rod(r,[h+V(s*.10,.09,.05),h+V(s*.19,.15,.04),h+V(s*.23,.27,.02)],[.036,.028,.002],[0x3A343C,0x5A4A48],'Head',5,crease=20))
-        rk(c+V(s*.090,.03,.125),(.080,.085,.040),'Chest',10+s,E(-6,s*20,-s*8),j=.10);rk(c+V(s*.075,-.10,.120),(.058,.045,.035),'Chest',13+s,E(4,s*16,0),j=.10)
-    for sd,s in SDS:
-        a,e,w=p('UpperArm'+sd),p('LowerArm'+sd),p('Wrist'+sd);rk(a+V(s*.01,.065,0),(.115,.065,.110),'Shoulder'+sd,20+s,E(0,0,-s*16),j=.12);rk((e+w)/2+V(s*.02,.0,0),(.085,.070,.072),'LowerArm'+sd,23+s,j=.12)
-        o.append(rod(r,[a+V(s*.0,.10,0),a+V(s*.05,.19,-.02),a+V(s*.11,.27,-.05)],[.034,.026,.002],[0x3A343C,HOT],'Shoulder'+sd,5,crease=20))
-        g=sculpt(r,[ell(w+V(s*.075,.075,.0),(.070,.070,.070),SUN,'Wrist'+sd,k=.001)],.022,110);g.em[:]=1;o.append(g)
-    o+=eyes_at(r,h+V(.050,.018,.082),.030,0xFFF0A0,out=14,lid=0x3A343C,frown=24,open_=26,glow=1.,pupil=(8,22))
+    """огневик: живой огонь в базальтовой личине и плитах (вещи в ashlings.py)"""
+    import ashlings as AL
+    r=hum(H,1.10,1.05,1.05,1.12,1.02,1.,1,.04);p=lambda n:r.pos[r.i(n)];o=[brawn.grow(H,r,gaunt.cinder(H),1.08,1.10)]
+    m=sculpt(r,[cone(p('Neck')+V(0,-.04,0),p('Head')+V(0,.06,.0),.09,.10,HOT,'Neck',k=.05)],.024,160,crease=60);m.em[:]=.9;o.append(m);r=jaw(r,p('Head')+V(0,.10,.06),1.,-.080,.0);h=p('Head')+V(0,.10,.06);o+=flatl(AL.cinder(r,h,p))
     for bn,q in dict(Cape1=(0,.80,-.01),Cape2=(0,.55,-.02),Cape3=(0,.26,-.06)).items(): i=r.i(bn);r.pos[i]=V(*q);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
-    sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,M.join(o),2.15,sp
+    sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,(M.join(o),AL.pour()),2.15,sp
 SDS=(('.L',1),('.R',-1))
 def stoker(H,Sr):
     """горновой: великан с топкой в животе, борода из огня, на спине котёл и трубы, в руке молот (вещи в cultists.py)"""

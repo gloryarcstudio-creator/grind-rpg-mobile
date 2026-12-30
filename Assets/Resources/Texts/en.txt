@@ -871,6 +871,7 @@
 "Горшок с огнём" = "Fire pot"
 "Уйди из круга, пока он не разбился" = "Leave the circle before it breaks"
 "Кузнец заносит молот" = "The smith raises the hammer"
+"Мясник заносит тесак" = "The butcher raises the cleaver"
 "Отбеги, пока он не ударил в землю" = "Run before it hits the ground"
 "Башня боссов открыта!" = "The Boss Tower is open!"
 "Она стоит у первого лагеря. За каждый этаж награда" = "It stands by the first camp. Every floor gives a reward"

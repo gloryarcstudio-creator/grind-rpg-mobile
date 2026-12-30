@@ -1717,7 +1717,7 @@ namespace Ember.Game
             if (e.Id == "Flare") { sfx.Play("inhale", e.From, 1.35f, 0.6f); return; }
             if (a != null) a.Act("Pound", Content.QuakeWarn);
             sfx.Play("warn", e.From, 0.8f, 0.6f);
-            if (!toldQuake) { toldQuake = true; hud.Toast("skull", Lang.T("Кузнец заносит молот"), Lang.T("Отбеги, пока он не ударил в землю"), Urge.Now); }
+            if (!toldQuake) { toldQuake = true; hud.Toast("skull", e.Enemy.Def.Id == "butcher" ? Lang.T("Мясник заносит тесак") : Lang.T("Кузнец заносит молот"), Lang.T("Отбеги, пока он не ударил в землю"), Urge.Now); }
         }
 
         /// <summary>Горшок разбился или молот ударил в землю.</summary>

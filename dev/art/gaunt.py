@@ -97,18 +97,22 @@ def imp(H):
         c,X,Y,Z=f.A[sd].frame(.485,182,.020)
         for i in range(3): p=c+V(0,-.030-.034*i,.0);an=np.linspace(0,2*np.pi,8);ax=V(1,0,0) if i%2 else V(0,0,1);f.add(rod(H,[p+ax*np.cos(a)*.013+V(0,1,0)*np.sin(a)*.024 for a in an],[.0065]*8,ir,'LowerArm'+sd,4,crease=30))
     return f.done()
-def imptail(r,col,tip):
-    """хвост с шипом на кончике: три кости качаются сзади"""
-    y=r.pos[0][1];Z=[V(0,y+.02,-.12),V(0,y-.16,-.26),V(0,y-.34,-.36)];o=[]
+def TAILEND(r):
+    """(конец хвоста, куда он смотрит): туда садится огонёк из ashlings.py"""
+    y=r.pos[0][1];return V(0,y-.46,-.575),V(0,.10,-1.)
+def imptail(r,col):
+    """хвост с позвонками: три кости качаются сзади"""
+    y=r.pos[0][1];Z=[V(0,y+.02,-.12),V(0,y-.16,-.26),V(0,y-.34,-.36)]
     for bn,q in zip(('Tail1','Tail2','Tail3'),Z): i=r.i(bn);r.pos[i]=q;r.par[i]=0 if bn=='Tail1' else r.i('Tail1' if bn=='Tail2' else 'Tail2')
-    P=[V(0,y+.07,-.07),Z[0],Z[1],Z[2],V(0,y-.44,-.46),V(0,y-.46,-.58)];m=rod(r,P,[.042,.040,.030,.024,.019,.014],col,'Tail1',6,crease=70);t=np.clip(-(m.v[:,2]+.07)/.40,0,1)*3;m.w[:]=0
+    K=np.array([V(0,y+.07,-.07),Z[0],Z[1],Z[2],V(0,y-.44,-.46),V(0,y-.46,-.58)]);u=np.linspace(0,5,19);P=np.stack([np.interp(u,range(6),K[:,k]) for k in range(3)],1);P[1:-1]=(P[:-2]+2*P[1:-1]+P[2:])/4;R_=np.interp(u,range(6),[.046,.042,.033,.026,.021,.016])*np.where(np.arange(19)%2,1.16,.90)
+    m=rod(r,list(P),list(R_),col,'Tail1',8,crease=60);t=np.clip(-(m.v[:,2]+.07)/.40,0,1)*3;m.w[:]=0
     for k,bn in enumerate(('Body','Tail1','Tail2','Tail3')): m.w[:,r.i(bn)]=np.maximum(0,1-np.abs(t-k))
-    e=P[-1];o.append(m);o.append(solid(r,np.array([e+V(0,0,.02),e+V(.050,.0,-.02),e+V(0,.012,-.05),e+V(-.050,0,-.02),e+V(0,.02,-.13),e+V(0,-.014,-.05)]),[[0,1,2],[0,2,3],[2,1,4],[3,2,4],[0,5,1],[0,3,5],[1,5,4],[5,3,4]],tip,'Tail3',0,10));return o
+    return [m]
 def imp_archer(H):
     """бес-стрелок: кожаный жилет со шнуровкой, наручи, повязка на бёдрах, мягкие сапоги"""
     ash=0x6A5F66;a2=0x544A52;em=0xFF7A2A;le=0x3E343A;l2=0x241E24;v_=0x5A2E26;tr=0xA0522A;pt=0x2E2A32;ir=0x7A7480
     f=Lean(H,False,.98,.96,ak=.94,lk=.96,baggy=.018,tuck=.40);T=f.T;sinew(f,ash,.8,.4,.004,14,1.28);thin(f,ash,.95,n=8);f.hands(a2)
-    f.trunk(v_,y0=.90,y1=1.40,off=.012,fold=creases(.003,1.2,.4),n=14);f.add(*[T.strap([(1.40,s_*52),(1.445,s_*56),(1.475,s_*90),(1.445,s_*124),(1.40,s_*128)],.050,.020,v_,edge=tr) for s_ in(-1,1)],T.band(1.402,.018,.024,tr,14),T.lace([1.10,1.16,1.22,1.28,1.34],10,tr,0.,.008,.006,.016),T.shell([1.03,1.18,1.33,1.40],10,le,lambda U,t:.020+.0*U,lit(1.0,1.35,.82,1.08),62,298,rim=.010,crease=40))
+    f.trunk(v_,y0=.90,y1=1.40,off=.021,fold=creases(.003,1.2,.4),n=14);f.add(*[T.strap([(1.40,s_*52),(1.445,s_*56),(1.475,s_*90),(1.445,s_*124),(1.40,s_*128)],.050,.020,v_,edge=tr) for s_ in(-1,1)],T.band(1.402,.018,.024,tr,14),T.lace([1.10,1.16,1.22,1.28,1.34],10,tr,0.,.008,.006,.016),T.shell([1.03,1.18,1.33,1.40],10,le,lambda U,t:.020+.0*U,lit(1.0,1.35,.82,1.08),62,298,rim=.010,crease=40))
     f.add(*[T.strap(p,.012,.006,em,.018,em=1,taper=True) for p in([(1.445,-20),(1.41,-10),(1.385,-18)],)]);f.both(lambda sd,q:f.A[sd].strap([(.17,60),(.21,44),(.245,60),(.29,48)],.011,.005,em,.014,em=1,taper=True))
     sling(f,DOWN,.034,.032,l2,ir);f.add(hem(T,.62,1.03,14,v_,tr,20,340,.020,.085,7,.2,.010,4,torn(9,.12,.1),legs=f.L));f.belt(1.03,.048,l2,ir,off=.030,n=12);f.add(T.pouch(.98,-64,.036,.040,.024,le,l2,ir,.034))
     f.bracer(.385,.552,le,tr,.012,flare=.010,n=8,lace=tr);A=f.A['.L'];f.add(A.shell([.09,.14,.19,.225],8,le,lambda U,t:.018+.014*g2(U-.14,.05),t0=-100,t1=100,rim=.010,crease=40),spikes(A,[(.15,t) for t in(-40,0,40)],0xC9BBA8,.055,.015,.030))

@@ -39,33 +39,13 @@ def ghost(H,Sr):
     for q in(m,*(cast:=RV.pour())): q.em=np.maximum(q.em,.24)
     return H,(m,cast),1.95,springs(True,True,.17)
 def butcher(H,Sr):
-    """мясник: необъятный мертвец в кожаной маске, тесак и крюк на цепи"""
-    r=hum(H,1.30,.80,1.06,1.10,1.50,1.42,1,.10);p=lambda n:r.pos[r.i(n)];sk=0x9FB08A;sd2=0x7E9270;sk3=0xB9C6A2;pt=0x3E3A44;o=[];c,t,h0=p('Chest'),p('Torso'),p('Body')
-    ps=[];o.append(brawn.grow(H,r,brawn.butcher(H),1.64,1.42,1.46))
-    ps+=[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.150,.130,sk,'Neck',k=.05)];h=p('Head')+V(0,.095,.060);ps+=[ell(h,(.135,.140,.138),sk,'Head',k=.04),ell(h+V(0,-.095,.035),(.135,.070,.112),sk3,'Head',k=.05)]
-    o.append(sculpt(r,ps,.025,900,noise=.003,nf=13,crease=38))
-    # маска из мешковины: швы, прорези, верёвка на шее
-    r=jaw(r,h,1.,-.020,.0);tug=lambda q:shift(r,q,soft(h[1]-.030,h[1]-.075,q.v[:,1])*soft(h[2]+.02,h[2]+.12,q.v[:,2])*.9)
-    n=16;an=np.arange(n)*2*np.pi/n;K=0xB89A6A;K2=0x8E7248;rg=lambda y,q_,z=0,w_=0:h+np.c_[np.cos(an)*q_,np.full(n,y)+w_*np.cos(an*4),np.sin(an)*q_*1.04+z]
-    o+=[loft(r,[rg(-.150,.158,.012,.012),rg(-.130,.166,.012),rg(-.060,.164,.010),rg(.040,.158,.004),rg(.120,.130,-.006),rg(.172,.082,-.012),rg(.194,.044,-.020),rg(.200,.018,-.022),rg(.201,.004,-.022)],[K2,K,K,K,K,K,K,K],'Head',cap=False,crease=40),rod(r,[h+V(np.cos(q)*.170,-.126,np.sin(q)*.176+.012) for q in np.linspace(0,2*np.pi,15)],[.017]*15,0x5E4630,'Head',5)]+backs.ears(r,h)+backs.block(o[:1],r)
-    sack=next(q for q in o if isinstance(q,M) and len(q.v)==9*n);tug(sack);sf=lambda x,y:h+V(x,y,1.04*np.sqrt(max(.0,(.163 if y<.04 else .163-.45*(y-.04))**2-x*x))+.006)
-    o+=eyes_at(r,h+V(.056,.030,.138),.027,0xFFE04A,out=16,lid=0x5E4630,frown=22,open_=28,glow=.85,pupil=(9,9))
-    for s in(-1,1): o.append(rod(r,[sf(s*.056+.036*np.cos(q),.030+.027*np.sin(q)) for q in np.linspace(0,2*np.pi,9)],[.008]*9,0x4A3626,'Head',4));o.append(rod(r,[sf(s*.100,.082),sf(s*.060,.074),sf(s*.018,.052)],[.006,.012,.008],K2,'Head',4))
-    # зашитый рот: разрез, а поперёк стежки, которые натягиваются, когда он ревёт
-    mo=lambda x:-.066-.10*x*x*4;o.append(sculpt(r,[ell(h+V(0,-.066,.118),(.074,.018,.040),0x2A1A18,'Head',k=.001)],.012,110));xs=np.linspace(-.084,.084,9)
-    for sg,bn in((1,'Head'),(-1,'Maw')): o.append(rod(r,[sf(x,mo(x)+sg*.012*(1-(x/.09)**2)) for x in xs],[.004]+[.009]*7+[.004],0x5E4630,bn,4))
-    for x in(-.054,-.027,0,.027,.054):
-        q=rod(r,[sf(x-.004,mo(x)+.030)+V(0,0,.006),sf(x,mo(x))+V(0,0,.010),sf(x+.004,mo(x)-.030)+V(0,0,.006)],[.0065,.0055,.0065],0x2E201A,'Head',4);o.append(shift(r,q,soft(h[1]+mo(x)+.012,h[1]+mo(x)-.012,q.v[:,1])))
-    # тесак
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.38;q=lambda a,s=0:g+z*a+x*s;o+=[rod(r,[q(-.20),q(-.17),q(.14)],[.024,.034,.030],0x4A3426,bn,7),rod(r,[q(.13),q(.17)],[.044,.044],OLD2,bn,7)]
-    out=[(.16,-.045),(.80,-.060),(.86,.020),(.82,.330),(.30,.300),(.20,.080)];N=V(0,1,0);tk=[.024,.022,.018,.003,.003,.020];n=len(out);v=np.array([q(a,s)+N*k_ for (a,s),k_ in zip(out,tk)]+[q(a,s)-N*k_ for (a,s),k_ in zip(out,tk)]);F=[[0,1,2],[0,2,5],[2,3,5],[3,4,5]];C_=[0xA7ADB6,0xA7ADB6,0xC9CED6,0xC9CED6];F2=F+[[a_+n,c_+n,b_+n] for a_,b_,c_ in F]
-    for i in range(n): j=(i+1)%n;F2+=[[i,j,j+n],[i,j+n,i+n]]
-    o.append(solid(r,v,F2,C_+C_+[0xE9EEF4 if i in(3,3) else 0x8A9099 for i in range(n) for _ in(0,1)],bn,0,12));o.append(rod(r,[q(.74,.04)+N*.030,q(.74,.04)-N*.030],[.030,.030],0x2A2622,bn,8,crease=14))
-    # крюк на цепи в левой руке
-    g,z,x,bn=hand('.L');g=p('Wrist.L')+(g-H.pos[H.i('Wrist.L')])*1.38;q=lambda a,s=0,t_=0:g+z*a+x*s+N*t_
-    for i in range(5): o.append(rod(r,[q(.03+.055*i)+(x if i%2 else N)*np.cos(w_)*.022+z*np.sin(w_)*.036 for w_ in np.linspace(0,2*np.pi,7)],[.010]*7,OLD if i%2 else OLD2,bn,4))
-    o.append(rod(r,[q(.30),q(.44),q(.54,.03),q(.60,.11),q(.55,.20),q(.44,.22),q(.36,.17)],[.020,.024,.026,.026,.024,.018,.002],[OLD2,OLD,OLD],bn,6,crease=30));o+=[rod(r,[q(-.05+.05*i),q(-.03+.05*i)],[.030,.030],OLD2,bn,6) for i in range(3)]
-    return r,M.join(flatl(o)),2.45,{}
+    """мясник: необъятный мертвец в сшитой свиной маске, тесак, крюк на цепи, колода за спиной (вещи в ashlings.py)"""
+    import ashlings as AL
+    r=hum(H,1.30,.80,1.06,1.10,1.50,1.42,1,.10);p=lambda n:r.pos[r.i(n)];sk=0x9FB08A;sk3=0xB9C6A2;b=brawn.grow(H,r,brawn.butcher(H),1.64,1.42,1.46);h=p('Head')+V(0,.095,.060)
+    nk=sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.150,.130,sk,'Neck',k=.05),ell(h+V(0,-.095,.020),(.120,.062,.100),sk3,'Head',k=.05)],.025,500,noise=.003,nf=13,crease=38);r=jaw(r,h,1.,-.045,.010)
+    G=[]
+    for sd in('.R','.L'): g,z,x,bn=hand(sd);G.append((p('Wrist'+sd)+(g-H.pos[H.i('Wrist'+sd)])*1.38,z,x,bn))
+    x,u,z,o0=backs.frame([b],r,0,.06);e=AL.butcher(r,h,G[0],G[1],p,(x,u,z,o0+z*.075));return r,(M.join(flatl([b,nk,e])),AL.pour()),2.45,{}
 def aged(m,y0,y1,dark,k=.62):
     """кость темнеет к низу и в пятнах, как в старом склепе"""
     q=m.v[m.f];t=np.clip((q[...,1]-y0)/(y1-y0),0,1);n=.5+.5*np.sin(q@V(61.,37.,23.)+2.2*np.sin(q@V(-29.,43.,17.)));w=np.clip((1-t)*k+.22*n*(1-t*.5),0,1)[...,None];m.cc=np.clip(m.fc[:,None,:]*((1-w)+w*hexc(dark)),0,1);m.fc=m.cc.mean(1);return m

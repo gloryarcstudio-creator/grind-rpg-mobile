@@ -64,7 +64,7 @@ def blaze(H):
 def hair(r,s,h):
     """огненные волосы: корни на темени, языки назад и вверх"""
     x=np.linspace(0,1,6)
-    for i in range(9): q=np.pi/2+(i-4)*.66;c=h+V(np.cos(q)*.080,.150,np.sin(q)*.080-.02);L=.44-.035*abs(i-4);d=V(np.cos(q)*.45,1.25,np.sin(q)*.35-.45);d/=np.linalg.norm(d);s.lick([c+d*L*z+V(0,.10,-.06)*z*z+V(.04*np.sin(z*5+i*2),0,0)*z for z in x],.062,(WH,SU,OR,HO),lambda P: wrow(r,len(P),'Head'))
+    for i in range(9): q=np.pi/2+(i-4)*.66;c=h+V(np.cos(q)*.080,.150,np.sin(q)*.070-.05);L=.33-.028*abs(i-4);d=V(np.cos(q)*.45,1.25,np.sin(q)*.35-.45);d/=np.linalg.norm(d);s.lick([c+d*L*z+V(0,.10,-.06)*z*z+V(.04*np.sin(z*5+i*2),0,0)*z for z in x],.044,(SU,OR,HO,RE),lambda P: wrow(r,len(P),'Head'))
     for i in range(4): a=(i-1.5)*.55;c=h+V(np.sin(a)*.10,.04-.03*(i%2),-np.cos(a)*.09);s.lick([c+V(np.sin(a)*.10*z,.30*z,-.24*z**.8) for z in x],.060,(SU,OR,HO,RE),lambda P: wrow(r,len(P),'Head'))
 # ---------- вихри ----------
 def gale(H,sand):

@@ -35,12 +35,6 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if m is not None and n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
     if cast: m=M.join(([] if m is None else [m])+cast)
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
-def imphead(r,base,ember=0xFF7A2A,horn=0x2A2326,c=(0,1.66,.02),k=1.):
-    """рогатая голова беса: лицо из fiend.py, рога с раскалёнными концами, шипы по темени"""
-    c=np.array(c);e=lambda x,y,z:c+V(x,y,z)*k;o=grim(r,c,k,base,tuple_mix(base,.62),tuple_mix(base,1.14),ember,fire=.9)
-    for s in(-1,1): o.append(rod(r,[e(s*.070,.110,.030),e(s*.130,.185,.040),e(s*.170,.280,.005),e(s*.155,.375,-.055)],[.040*k,.033*k,.021*k,.002],[horn,0x3B3134,tuple_mix(ember,.8)],'Head',6,crease=22))
-    for i in range(3): o.append(rod(r,[e(0,.140-.012*i*i,.055-.075*i),e(0,.205-.016*i*i,.035-.095*i)],[.020*k,.001],horn,'Head',4))
-    return o
 def cracks(r,b,pts,w=.012,col=0xFF6A1E):
     o=[]
     for i in range(len(pts)-1):
@@ -50,25 +44,17 @@ def reshape(H,r,m):
     """перенос готового тела на скелет с другими пропорциями"""
     n=len(H.names);d=np.zeros((m.w.shape[1],3));d[:n]=r.pos[:n]-H.pos;m.v=m.v+m.w@d;return m
 def imp(H,S):
-    import brawn,gaunt,smithy as FG
-    r=hum(H,.88,.86,.95,1.12,1.12,1.1,1,.10);ash=0x5E565C;emb=0xFF7A2A;b=brawn.grow(H,r,gaunt.imp(H),1.04,1.04,1.0);hy=r.pos[r.i('Head')]+V(0,.09,.015);r=jaw(r,hy,1.18,-.066,.020)
-    pads=[]
-    for sd,s in(('.L',1),('.R',-1)): p=r.pos[r.i('UpperArm'+sd)];pads+=FG.spaulder(r,p+V(s*.03,.050,0),(.125,.080,.125),0x4A4146,0x8A4A26,'Shoulder'+sd,E(0,0,-s*16),5)+[FG.thorn(r,p+V(s*.02,.10,q),V(s*.30,1,q*3),.17,.026,[0x2A2326,0x5A4A48,0xFF9A3A],'Shoulder'+sd,(s*.10,0,0)) for q in(-.05,.05)]
-    b=[b]+gaunt.imptail(r,0x4A434A,emb)
-    g,z,x,bn=hand('.R');g=r.pos[r.i('Wrist.R')]+(g-H.pos[H.i('Wrist.R')])*1.04;p=lambda q,s=0,y=0:g+z*q+x*s+V(0,y,0);club=FG.club(r,p,bn,[(-.21,.012),(-.18,.024),(.0,.023),(.20,.030),(.42,.050),(.56,.064),(.645,.044),(.665,.006)],[0x2A1C16,0x553A2C,0x7A5640],0x4A4146,((.235,.018),));rng=np.random.default_rng(2)
-    for i in range(9): q=.26+.034*i;t=i*2.4;d=x*np.cos(t)+V(0,1,0)*np.sin(t);c=p(q)+d*(.03+.03*(q-.2)/.35);th=FG.thorn(r,c-d*.012,d,.080,.017,[0x8A7A68,0xD8CBB4,0xF4EBD8] if i%2 else [0xD8481A,emb,0xFFD98A],bn,n=5);th.em[:]=0 if i%2 else 1;club.append(th)
-    return r,M.join([b,imphead(r,ash,c=hy,k=1.18),pads,club]),1.85,springs(False,True,.2)
+    """пепельник: рогатая морда с трещинами жара, тлеющая дубина, огонь на хвосте (вещи в ashlings.py)"""
+    import brawn,gaunt,ashlings as AL
+    r=hum(H,.88,.86,.95,1.12,1.12,1.1,1,.10);b=brawn.grow(H,r,gaunt.imp(H),1.04,1.04,1.0);h=r.pos[r.i('Head')]+V(0,.09,.015);r=jaw(r,h,1.18,-.066,.020)
+    g,z,x,bn=hand('.R');g=r.pos[r.i('Wrist.R')]+(g-H.pos[H.i('Wrist.R')])*1.04;tail=gaunt.imptail(r,0x4A434A);e=AL.imp(r,h,g,z,x,bn,lambda n:r.pos[r.i(n)],gaunt.TAILEND(r))
+    return r,(M.join(flatl([b,tail,e])),AL.pour()),1.85,springs(False,True,.2)
 def imp_archer(H,S):
-    r=hum(H,.9,.9,.95,1.05,1.0,1.,1,.07);h=S['h'];emb=0xFF7A2A;ash=0x6A5F66
-    import brawn,gaunt
-    b=brawn.grow(H,r,gaunt.imp_archer(H),.97,.96,.94);hy=r.pos[r.i('Head')]+V(0,.10,.015);r=jaw(r,hy,1.08,-.066,.020);ey=grim(r,hy,1.08,0x5A4E58,0x342A32,0x6A5C66,emb,fire=.95)
-    import hoods;ey.append(hoods.blaze(r,hy,1.08))
-    for s in(-1,1): ey.append(rod(r,[hy+V(s*.085,.100,.045),hy+V(s*.165,.150,.050),hy+V(s*.215,.250,.020),hy+V(s*.205,.350,-.030)],[.040,.033,.021,.002],[0x2A2326,0x3B3134,emb],'Head',6,crease=22))
-    r=strung(r,'.L');bw=bow(r,0x2E2529,emb)
-    qv=quiver(H,at=(.03,1.24,-.19),col=0x2E2529,feather=emb)
-    for q in qv: reshape(H,r,q)
-    mant=cape(H,0x5A2420,0x2E1716,0x2A1414,top=1.46,bot=.86,w0=.16,w1=.27,jag=.12,wrap=.09,z1=-.22,rows=6,seed=8);reshape(H,r,mant)
-    return r,M.join(flatl([b,ey,bw,qv,mant])),1.8,springs(True)
+    """пепельный стрелок: огненный гребень, лук из рога, тлеющие стрелы"""
+    import brawn,gaunt,capes,ashlings as AL
+    r=hum(H,.9,.9,.95,1.05,1.0,1.,1,.07);b=brawn.grow(H,r,gaunt.imp_archer(H),.97,.96,.94);h=r.pos[r.i('Head')]+V(0,.10,.015);r=jaw(r,h,1.08,-.066,.020);r=strung(r,'.L');e=AL.imp_archer(H,r,h)
+    AL.put(lambda:reshape(H,r,capes.quiver(H,(.03,1.27,-.235),-28,'klyk',AL.RF.QUIV['ember'])));AL.put(lambda:reshape(H,r,capes.mantle(H,0x7E2A22,0xE8862E,0x2A1214,top=1.46,bot=.86,w0=.16,w1=.27,jag=.13,wrap=.09,z1=-.22,seed=8,cord=0xE8A048,tris=1900)))
+    return r,(M.join(flatl([b,e,AL.RF.cord(r,'.L')])),AL.pour()),1.8,springs(True)
 def spirit(H,S):
     r=hum(H,1.05,1.05,1.05,1.05,1.,1.,1,.03);h=S['h'];ic=0xB4ECFF;dk=0x35648C
     hd=reshape(H,r,h.get({'Head'},{SK:0x0E1E30,'DarkBrown':0x2A4F8A,'Black':0x0E1E30,'White':0x0E1E30,'Brown':0x0E1E30},HD,skip=('White',)));hy=r.pos[r.i('Head')]+V(0,.10,.01);fc=hy+V(0,.002,.040);r=jaw(r,fc,.86,-.066,.020);o=[hd,grim(r,fc,.86,0x8CC4EA,0x3A6EA6,0xC4E8FA,0xD8F6FF,ear=0,nose=.8,lip=0x12263E,throat=0x9FE8FF,glow=.85,tris=560,fire=1.,tooth=0xE8FAFF,teeth=((.93,.020,.008),(.74,.030,.010),(.52,.018,.008)),low=((.86,.018,.008),(.62,.026,.009),(.40,.016,.008))),rod(r,[r.pos[r.i('Neck')]+V(0,-.05,-.005),r.pos[r.i('Head')]+V(0,.02,.0)],[.062,.052],0x1F3E64,'Neck',7)]
