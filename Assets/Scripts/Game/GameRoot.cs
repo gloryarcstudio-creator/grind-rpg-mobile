@@ -283,7 +283,7 @@ namespace Ember.Game
             scenery.Gates.OnCrack = at => { shake = Mathf.Max(shake, 0.7f); sfx.Play("shatter", at); sfx.Play("boom", at, 1f, 0.8f); sfx.Play("rattle", at); };
             scenery.Gates.OnSwing = at => { shake = Mathf.Max(shake, 0.35f); sfx.Play("gate", at); };
             scenery.Gates.OnStop = at => { shake = Mathf.Max(shake, 0.45f); sfx.Play("thud", at, 0.8f); sfx.Play("rubble", at, 0.9f, 0.7f); };
-            lairs = new Lairs(world, fx.Bits);
+            lairs = new Lairs(world, stage, fx.Bits);
             vista = new Vista(stage);
             tread = new Tread();
             enemies = new Actor[world.Enemies.Count];
@@ -373,7 +373,7 @@ namespace Ember.Game
             };
             villagers = new Villagers(world, stage, bars, spots) { Aside = p => InLens(p, 1), Antics = Antics };
             hamlets = new Hamlets(world, stage, bars, spots, fx.Bits, sfx) { Aside = p => InLens(p, 1) };
-            raiders = new Raiders(world, fx, sfx);
+            raiders = new Raiders(world, stage, fx, sfx);
             birds = new Birds(world, stage, sfx);
             fishes = new Fishes(world, stage, fx.Bits, sfx);
             daylight = new Daylight(world, stage, fx.Bits);

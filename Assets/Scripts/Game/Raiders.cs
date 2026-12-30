@@ -14,9 +14,10 @@ namespace Ember.Game
         const int Most = 6;
 
         class Rap { public V2 At, From; public float In; public bool Stone; }
-        class Blaze { public V2 At; public float Up, Grown, Dies, Next; }
+        class Blaze { public V2 At; public float Up, Grown, Dies, Next; public Transform Fire; }
 
         readonly World world;
+        readonly Transform stage;
         readonly Fx fx;
         readonly Sfx sfx;
         readonly List<Rap> raps = new List<Rap>();
@@ -24,7 +25,7 @@ namespace Ember.Game
         float dustIn, bellIn;
         int bells;
 
-        public Raiders(World world, Fx fx, Sfx sfx) { this.world = world; this.fx = fx; this.sfx = sfx; }
+        public Raiders(World world, Transform stage, Fx fx, Sfx sfx) { this.world = world; this.stage = stage; this.fx = fx; this.sfx = sfx; }
 
         static float R { get { return Random.value; } }
 
@@ -61,8 +62,11 @@ namespace Ember.Game
                 Blaze f = fires[i];
                 f.Grown = Mathf.MoveTowards(f.Grown, 1, dt * 0.35f);
                 if (!on) f.Dies += dt;
-                if (f.Dies > Smoulder) { fires.RemoveAt(i); continue; }
-                if (V2.Dist(f.At, eye) < 15) Burn(f, dt, time + i);
+                if (f.Dies > Smoulder) { if (f.Fire != null) Object.Destroy(f.Fire.gameObject); fires.RemoveAt(i); continue; }
+                if (f.Fire == null) f.Fire = Flame.Bowl(stage, Gfx.W(f.At, f.Up), 0.62f, 1.5f, Flame.Warm, i * 0.27f);
+                float k = f.Grown * Mathf.Clamp01(1 - f.Dies * 1.4f);
+                f.Fire.localScale = Vector3.one * Mathf.Max(0.01f, k);
+                if (V2.Dist(f.At, eye) < 15) Burn(f, k, dt);
             }
             March(dt, eye);
         }
@@ -88,21 +92,20 @@ namespace Ember.Game
         }
 
         /// <summary>Язычок пламени у стены и дым над ним. После победы пламя опадает, дым ещё тянется.</summary>
-        void Burn(Blaze f, float dt, float time)
+        void Burn(Blaze f, float k, float dt)
         {
             f.Next -= dt;
             if (f.Next > 0) return;
             f.Next = 0.045f;
-            float k = f.Grown * Mathf.Clamp01(1 - f.Dies * 1.4f);
             Vector3 at = Gfx.W(f.At, f.Up + 0.15f + R * R * 0.7f) + new Vector3((R - 0.5f) * 0.8f, 0, (R - 0.5f) * 0.3f);
             if (k > 0.05f)
             {
-                fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, at, new Vector3((R - 0.5f) * 0.3f, 1.4f + R * 1.1f, 0), 0.5f + R * 0.25f, (0.75f + R * 0.5f) * k, 0.1f, new Color(1f, 0.62f, 0.18f, 0.9f), new Color(1f, 0.2f, 0.05f, 0), true);
+                if (R < 0.25f) fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, at, new Vector3((R - 0.5f) * 0.3f, 1.4f + R * 1.1f, 0), 0.5f + R * 0.25f, (0.40f + R * 0.3f) * k, 0.1f, new Color(1f, 0.62f, 0.18f, 0.9f), new Color(1f, 0.2f, 0.05f, 0), true);
                 if (R < 0.1f) fx.Bits.Emit(Particles.Spark, Particles.Pose.Along, at, new Vector3((R - 0.5f) * 1.2f, 1.8f + R * 1.6f, (R - 0.5f) * 0.8f), 0.7f, 0.12f, 0.03f, new Color(1f, 0.85f, 0.5f, 1), new Color(1f, 0.35f, 0.1f, 0), true);
             }
             if (R > 0.35f) return;
             float thin = Mathf.Clamp01(1 - f.Dies / Smoulder);
-            fx.Bits.Emit(Particles.Puff, Particles.Pose.Camera, at + new Vector3(0, 0.7f, 0), new Vector3(0.25f + R * 0.3f, 1.2f + R * 0.5f, 0.05f), 2.2f, 0.35f, 1.5f, new Color(0.2f, 0.18f, 0.2f, 0.42f * f.Grown * thin), new Color(0.3f, 0.28f, 0.3f, 0), false, 0, 0, R * 6, 0.4f);
+            fx.Bits.Emit(Particles.Puff, Particles.Pose.Camera, at + new Vector3(0.1f, 1.15f, 0.45f), new Vector3(0.25f + R * 0.3f, 1.2f + R * 0.5f, 0.05f), 2.2f, 0.35f, 1.5f, new Color(0.2f, 0.18f, 0.2f, 0.42f * f.Grown * thin), new Color(0.3f, 0.28f, 0.3f, 0), false, 0, 0, R * 6, 0.4f);
         }
 
         /// <summary>Пыль из-под ног, пока ватага топает к посёлку.</summary>

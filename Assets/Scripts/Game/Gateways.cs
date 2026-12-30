@@ -86,6 +86,8 @@ namespace Ember.Game
             t.SetParent(root, false);
             t.position = Gfx.W(at);
             Gfx.Make("frame", Models.Env("gate" + look).Mesh, Gfx.Solid, t);
+            if (vip == 0 && bowls[look].y > 0)
+                for (int s = -1; s <= 1; s += 2) Flame.Bowl(t, new Vector3(bowls[look].x * s, bowls[look].y - 0.12f, 0), 0.30f, 0.86f, land == 5 ? Flame.Dead : Flame.Warm, look * 0.23f + s * 0.31f);
             for (int i = 0; i < 2; i++)
             {
                 float side = i == 0 ? 1 : -1;

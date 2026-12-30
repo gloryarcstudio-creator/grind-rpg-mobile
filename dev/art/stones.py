@@ -114,7 +114,8 @@ def stela(i=0):
         a=drum(rng,.41,.93,.30,.292,SANDY,16);b=drum(rng,.94,1.46,.290,.282,0xD0B07C,16);ms+=[a,b,ringb(.60,.306,.10,TEAL,16),ringb(.71,.304,.035,GOLD,16),ringb(1.28,.294,.05,GOLD,16),ringb(1.335,.292,.08,RUST,16)]
         ms+=carve([a,b],(0,1.10,0),(0,0,1),SIGNS[2],.34,.026)+carve([a,b],(0,1.10,0),(0,0,-1),SIGNS[0],.34,.026)+petals(rng,1.40,.25,.42,.24,8,(0xE2C080,TEAL));ms.append(blk(rng,(0,1.60,0),(.31,.05,.31),0xCCAA72,10))
         n=14;a_=np.arange(n)*2*np.pi/n;g=lambda y,r,z=0:np.c_[np.cos(a_)*r,np.full(n,y)+z*(np.arange(n)%2),np.sin(a_)*r];ms.append(loft(RG,[g(1.63,.23),g(1.69,.20),g(1.80,.33),g(1.92,.41),g(1.97,.43,.015),g(1.975,.375),g(1.88,.30)],[0x8A5228,0xA8683A,0xC8864A,0xE0A85A,0xF0C070,0x3A2214],B,crease=22));ms+=[rock(RG,V(np.cos(t)*.20,1.91,np.sin(t)*.20),(.09,.05,.08),0x2A1C18,B,k,turn(k*50),j=.15,sub=0) for k,t in enumerate(np.arange(6)*1.05)]
-        ms+=flame_(rng,(0,1.86,0),.72)
+        # пламя рисуют листы (Flame.cs), здесь только жар между углями
+        m=loft(RG,[g(1.90,.30),g(1.93,.16),g(1.94,.02)],[0xC8401A,0xFF9A2E,0xFFE08A],B,crease=40);m.em[:]=.9;ms.append(m)
     else:
         m=drum(rng,.41,.92,.30,.292,SANDY,16,top=lambda a:.10*np.cos(a+2)+.04*np.sin(a*4));ms+=[m,ringb(.56,.306,.09,TEAL,16)]+carve([m],(0,.72,0),(0,0,1),SIGNS[4],.30,.024)
         for z,L,y,c in((.98,.40,9,0xD0B07C),(1.92,.34,-15,SANDY)):

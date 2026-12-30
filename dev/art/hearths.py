@@ -164,13 +164,7 @@ def hearth6():
     for i in range(4): o+=k.rug(rng,at(i,sd),face_(*at(i,sd))+rng.uniform(-7,7),.94,.62,C.plaid(*W[i]),W[i][2],curl=.05*(i%2),seed=60+i)
     o+=k.pelt(rng,at(4,sd),face_(*at(4,sd)),.94,(0x8A8494,0x564F60,0xC6C0CE),64)
     ms+=k.add(o);s.mesh(ms,.42,dist=.4);k.save('hearth6',[(np.array(tufts(s,rng,14,.98,1.12,(0x7E7A9A,0x6E8A5A,0x8E86A8))),C.LEAF)]);return s.save('hearth6',1.5)
-def tongue(i):
-    """язык пламени высотой 1 м: снизу жёлтый, к острию красный; 0 — тёплый, 1 — мёртвый зелёный. Светится целиком"""
-    s=S();rng=np.random.default_rng(2130);pal=((0xFFE88A,0xFFCB45,0xFF9E2A,0xFA6A1C,0xE23E14),(0xD8FFD0,0x9CFFA0,0x4FEB82,0x22B878,0x147A66))[i];n=6;Y=(0,.10,.26,.46,.68,.86,1.);R_=(.12,.20,.225,.175,.105,.050,.004);rg=[]
-    for k,(y,r) in enumerate(zip(Y,R_)): q=np.arange(n)*2*np.pi/n+y*1.1;c=V(.085*np.sin(y*5.2)*y,y,.050*np.sin(y*4+1)*y);rg.append(np.c_[np.cos(q)*r,np.zeros(n),np.sin(q)*r]*(1+rng.uniform(-.10,.10,(n,1)))+c)
-    m=loft(RG,rg,0xFFFFFF,B);v=m.v;P0=np.array([hexc(c) for c in pal]);K=(0,.22,.45,.72,1.)
-    y=v[m.f][:,:,1];cc=np.stack([np.interp(y,K,P0[:,j]) for j in range(3)],-1)*rng.uniform(.93,1.07,len(m.f))[:,None,None];m.cc=np.clip(cc,0,1);m.em[:]=1.;s.mesh([m],0);return s.save(f'tongue{i}',1.)
-ALL=dict([('embers0',embers),('tongue0',lambda:tongue(0)),('tongue1',lambda:tongue(1))]+[(f'hearth{i}',globals()[f'hearth{i}']) for i in range(7)])
+ALL=dict([('embers0',embers)]+[(f'hearth{i}',globals()[f'hearth{i}']) for i in range(7)])
 def one(n): return ALL[n]()
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex:

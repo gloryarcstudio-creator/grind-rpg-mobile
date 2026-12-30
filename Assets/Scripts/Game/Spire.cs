@@ -49,6 +49,9 @@ namespace Ember.Game
         Transform[] clouds;
         int zone = -1;
         float bowlIn, risen;
+        /// <summary>Огонь на верхушке башни, пока она открыта, и в восьми чашах наверху.</summary>
+        Transform beacon;
+        readonly Transform[] braziers = new Transform[Bowls];
 
         public Spire(World world, Transform parent, Fx fx, Bars bars)
         {
@@ -63,6 +66,8 @@ namespace Ember.Game
             ring = Gfx.Make("tower ring", Landing(), Gfx.Flat, root, false);
             ring.transform.localPosition = Gfx.W(Map.TowerDoor - Map.Tower, 0.05f);
             unlock = world.TowerOpen ? 1 : 0;
+            beacon = Flame.Bowl(root, new Vector3(0, 6.36f, 0), 0.72f, 1.9f, Flame.Warm, 0.17f);
+            beacon.gameObject.SetActive(false);
 
             plate = Ui.Pic("hud_pill", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(190, 54), Color.white, 96f / 54).rectTransform;
             open = Ui.Node("open", plate, C, Vector2.zero, new Vector2(190, 54));
@@ -130,6 +135,7 @@ namespace Ember.Game
             risen = 0;
             if (this.zone == zone) return;
             this.zone = zone;
+            for (int i = 0; i < Bowls; i++) Flame.Dye(braziers[i], zone == 2 ? Flame.Cold : zone == 5 ? Flame.Dead : Flame.Warm, i * 0.29f);
             top.position = Gfx.W(Map.Arena(zone));
             StaticModel summit = Models.Env("summit" + zone);
             floor.sharedMesh = summit.Mesh;
@@ -149,6 +155,7 @@ namespace Ember.Game
         void BuildTop()
         {
             top = new GameObject("Tower top").transform;
+            for (int i = 0; i < Bowls; i++) braziers[i] = Flame.Bowl(top, new Vector3(Mathf.Cos(i * Mathf.PI / 4) * BowlAt, 1.2f, Mathf.Sin(i * Mathf.PI / 4) * BowlAt), 0.36f, 1.0f, Flame.Warm, i * 0.29f);
             top.SetParent(parent, false);
             MeshRenderer slabs = Gfx.Make("floor", null, Gfx.Solid, top), shade = Gfx.Make("floor shade", null, Gfx.Solid, top);
             slabs.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -270,7 +277,7 @@ namespace Ember.Game
                 Gfx.Color(door.GetComponent<Renderer>(), new Color(1, 1, 1, 1 - unlock), Color.clear);
             }
             if (door.activeSelf != unlock < 1) door.SetActive(unlock < 1);
-            if (gleam.gameObject.activeSelf != free) { gleam.gameObject.SetActive(free); ring.gameObject.SetActive(free); }
+            if (gleam.gameObject.activeSelf != free) { gleam.gameObject.SetActive(free); ring.gameObject.SetActive(free); beacon.gameObject.SetActive(free); }
             if (!free) return;
             float beat = 0.86f + Mathf.Sin(time * 2.3f) * 0.14f;
             Gfx.Color(gleam, new Color(1, 1, 1, unlock * beat), Color.clear);
@@ -279,8 +286,8 @@ namespace Ember.Game
             flameIn -= dt;
             for (int guard = 0; flameIn <= 0 && guard < 4; guard++)
             {
-                flameIn += 0.035f;
-                Flame(at + new Vector3(0, 6.45f, 0), 0.62f, 1.25f, warm, hot);
+                flameIn += 0.14f;
+                Lick(at + new Vector3(0, 7.3f, 0), 0.5f, 0.6f, warm, hot);
             }
             moteIn -= dt;
             if (moteIn > 0) return;
@@ -290,8 +297,8 @@ namespace Ember.Game
             fx.Bits.Emit(Particles.Glow, Particles.Pose.Camera, mote, new Vector3(0, 0.7f + Random.value * 0.6f, 0), 1.2f, 0.16f, 0.04f, new Color(1f, 0.72f, 0.2f, 0.95f), new Color(1f, 0.6f, 0.2f, 0), false);
         }
 
-        /// <summary>Язык пламени в чаше.</summary>
-        void Flame(Vector3 at, float wide, float size, Color core, Color tip)
+        /// <summary>Язычок, который сорвался с пламени, и искра.</summary>
+        void Lick(Vector3 at, float wide, float size, Color core, Color tip)
         {
             float a = Random.value * Mathf.PI * 2, r = Mathf.Sqrt(Random.value) * wide, heat = 1 - r / wide;
             fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, at + new Vector3(Mathf.Cos(a) * r, 0.1f, Mathf.Sin(a) * r), new Vector3(-Mathf.Cos(a) * r * 0.7f, 1.2f + heat * 1.5f, -Mathf.Sin(a) * r * 0.7f), 0.45f + heat * 0.35f,
@@ -347,12 +354,12 @@ namespace Ember.Game
             bowlIn -= dt;
             for (int guard = 0; bowlIn <= 0 && guard < 3; guard++)
             {
-                bowlIn += 0.05f;
+                bowlIn += 0.22f;
                 for (int i = 0; i < Bowls; i++)
                 {
                     float a = i * Mathf.PI / 4;
                     var at = new Vector3(Mathf.Cos(a) * BowlAt, 1.3f, Mathf.Sin(a) * BowlAt);
-                    if (Mathf.Abs(top.position.x + at.x - world.Pos.x) < 8) Flame(top.position + at, 0.24f, 0.62f, zone == 2 ? cold : zone == 5 ? pale : warm, zone == 2 ? blue : zone == 5 ? green : hot);
+                    if (Mathf.Abs(top.position.x + at.x - world.Pos.x) < 8) Lick(top.position + at + new Vector3(0, 0.45f, 0), 0.2f, 0.34f, zone == 2 ? cold : zone == 5 ? pale : warm, zone == 2 ? blue : zone == 5 ? green : hot);
                 }
             }
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ember.Game
 {
     /// <summary>
-    /// Живой огонь из гранёных язычков: они тянутся вверх, опадают и покачиваются каждый сам по себе.
+    /// Живой огонь из трёх рисованных листов (EmberBlaze.shader): дальний красный и высокий, средний и передний светлый, языки бегут вверх сами.
     /// Один и тот же огонь переезжает к ближнему очагу или лагерю, второго рядом не бывает.
     /// Искры, дым и мягкое свечение добавляют частицы.
     /// </summary>
@@ -17,11 +17,9 @@ namespace Ember.Game
             public Shape(float tall, float wide, float south = 0, bool pot = false, float low = 0.10f) { Tall = tall; Wide = wide; South = south; Pot = pot; Base = low; }
         }
 
-        static readonly Color[] Tones = { new Color(1, 0.80f, 0.62f, 1), new Color(1, 0.92f, 0.80f, 1), new Color(1, 0.70f, 0.52f, 1) };
-        const int Around = 6, Front = 3, All = 1 + Around + Front;
         readonly Particles bits;
         readonly GameObject root;
-        readonly Transform[] tongues = new Transform[All];
+        readonly MeshRenderer[] sheets = new MeshRenderer[3];
         readonly bool dead;
         float power, licks;
 
@@ -32,14 +30,7 @@ namespace Ember.Game
             this.dead = dead;
             root = new GameObject(dead ? "dead fire" : "fire");
             root.transform.SetParent(parent, false);
-            Mesh mesh = Models.Env(dead ? "tongue1" : "tongue0").Mesh;
-            for (int i = 0; i < All; i++)
-            {
-                MeshRenderer r = Gfx.Make("tongue", mesh, Gfx.Lit, root.transform, false);
-                // дальние язычки краснее, передние светлее: пламя не сливается в одно пятно
-                if (!dead) Gfx.Color(r, i == 0 || i > Around ? Color.white : Tones[i % 3], Color.clear);
-                tongues[i] = r.transform;
-            }
+            for (int i = 0; i < sheets.Length; i++) sheets[i] = Flame.Make(root.transform);
             root.SetActive(false);
         }
 
@@ -59,21 +50,21 @@ namespace Ember.Game
             // молодой огонёк держится кучкой посередине, поверх дров, и только потом расходится вширь
             float young = Mathf.Clamp01((1 - heat) * 2);
             root.transform.position = at + new Vector3(0, shape.Base + 0.14f * young, -shape.South);
-            for (int i = 0; i < All; i++)
+            float side = (shape.Wide * 1.15f + shape.Tall * 0.17f) * (1 - 0.35f * young);
+            bool plain = Quality.Level == Quality.Fast;
+            for (int i = 0; i < sheets.Length; i++)
             {
-                bool core = i == 0, front = i > Around;
-                float seed = i * 2.4f, a = core ? 0 : front ? -Mathf.PI / 2 + (i - Around - 2) * 0.85f : (i + 0.5f) * Mathf.PI * 2 / Around;
-                float r = core ? 0 : shape.Wide * (front ? 1.12f : 0.72f) * (1 - 0.55f * young);
-                // два ритма с разной скоростью: язычок то вытягивается, то приседает
-                float beat = Mathf.Sin(time * (6.1f + i % 3 * 1.3f) + seed) * 0.17f + Mathf.Sin(time * (13.7f + i % 4) + seed * 1.7f) * 0.09f;
-                float tall = shape.Tall * (core ? shape.Pot ? 0.62f : 1.12f : front ? 0.42f : shape.Pot ? 0.80f : 0.70f + 0.14f * (i % 2)) * (1 + beat);
-                float girth = shape.Tall * (core ? 1.0f : front ? 0.50f : 0.72f) * (1 - beat * 0.7f);
-                Transform t = tongues[i];
-                t.localPosition = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
-                t.localScale = new Vector3(girth, tall, girth) * Mathf.Max(0.01f, all);
-                // наклон: боковые язычки сходятся к середине, все вместе ложатся по ветру
-                float sway = Mathf.Sin(time * 3.3f + seed) * 6, lean = core ? 0 : front ? 5 : shape.Pot ? -4 : 12;
-                t.localRotation = Quaternion.Euler(-Mathf.Sin(a) * lean + sway * 0.6f, 0, Mathf.Cos(a) * lean - 4 + sway) * Quaternion.Euler(0, time * (i % 2 == 0 ? 34 : -27) + i * 57, 0);
+                // среднему листу на слабой графике отдыхать: дальний и передний держат весь рисунок
+                bool rest = plain && i == 1;
+                if (sheets[i].gameObject.activeSelf == rest) sheets[i].gameObject.SetActive(!rest);
+                if (rest) continue;
+                // два ритма с разной скоростью: пламя то вытягивается, то приседает
+                float beat = Mathf.Sin(time * (3.1f + i * 1.3f) + i * 2.4f) * 0.06f + Mathf.Sin(time * (7.7f + i) + i * 4f) * 0.035f;
+                float tall = shape.Tall * (i == 0 ? shape.Pot ? 1.32f : 1.36f : i == 1 ? shape.Pot ? 0.92f : 1.08f : shape.Pot ? 0.66f : 0.74f) * (1 + beat);
+                Transform t = sheets[i].transform;
+                t.localPosition = new Vector3((i - 1) * shape.Wide * 0.12f, 0, (1 - i) * shape.Wide * 0.62f);
+                t.localScale = new Vector3(side * (i == 0 ? 1f : i == 1 ? 0.86f : 0.74f) * (1 - beat * 0.6f), tall, 1) * Mathf.Max(0.01f, all);
+                Flame.Paint(sheets[i], dead ? Flame.Dead : Flame.Warm, i, i * 0.37f + 0.11f);
             }
             Licks(dt, at + new Vector3(0, 0, -shape.South), shape, all);
         }

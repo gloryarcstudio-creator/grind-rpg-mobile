@@ -15,7 +15,7 @@ namespace Ember.Game
         /// <summary>Контур вокруг фигуры (EmberInk): свои, враги и житель, который ждёт разговора.</summary>
         public static Material InkOurs, InkTheirs, InkAsks;
         /// <summary>Заклинания: Bloom — терновник, лёд и земля, растут и вянут, Ghost — прозрачные серпы и ветер, Blaze — пламя (Strikes.cs), Whirl — вихрь, Shroud — саван (Souls.cs).</summary>
-        public static Material Bloom, Ghost, Blaze, Whirl, Shroud, Trail, Peril, Pool;
+        public static Material Bloom, Ghost, Blaze, Whirl, Shroud, Trail, Peril, Pool, Fire;
         /// <summary>Порядок: сначала то, что заслоняет, поверх него силуэты, потом бойцы и земля. Так силуэт не проступает ни сквозь землю, ни сквозь самого бойца.</summary>
         const int Cover = 2000, Behind = 2010, Open = 2020;
         static MaterialPropertyBlock block;
@@ -61,6 +61,7 @@ namespace Ember.Game
             Trail = Load("EmberTrail");
             Peril = Load("EmberPeril");
             Pool = Load("EmberPool");
+            Fire = Load("EmberBlaze"); // листы живого пламени, см. Flame.cs
             Flat = Load("EmberFlat");
             Shine = Load("EmberFlat");
             Shine.SetFloat("_Add", 1f);

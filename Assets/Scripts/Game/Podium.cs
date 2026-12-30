@@ -49,6 +49,7 @@ namespace Ember.Game
             stand = Put("stand", Vector3.zero, 0, 1);
             braziers[0] = Put("brazier", new Vector3(-2.15f, -0.6f, 0.9f), 0, 1);
             braziers[1] = Put("brazier", new Vector3(2.15f, -0.6f, 0.9f), 60, 1);
+            for (int i = 0; i < 2; i++) Flame.Bowl(braziers[i], new Vector3(0, 1.16f, 0), 0.36f, 1.0f, Flame.Warm, i * 0.43f);
             raysLook = Gfx.Make("rays", Beams(9, 3), Gfx.Shine, root, false);
             rays = raysLook.transform;
             crossLook = Gfx.Make("cross rays", Beams(7, 8), Gfx.Shine, root, false);
@@ -376,9 +377,9 @@ namespace Ember.Game
             flameIn -= dt;
             for (int guard = 0; flameIn <= 0 && guard < 6; guard++)
             {
-                flameIn += 0.03f;
+                flameIn += 0.12f;
                 float side = Random.value < 0.5f ? -1 : 1, q = Random.value * Mathf.PI * 2, r = Random.value * 0.2f;
-                fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, root.position + new Vector3(side * braziers[1].localPosition.x + Mathf.Cos(q) * r, 0.62f + Random.value * 0.1f, braziers[1].localPosition.z + Mathf.Sin(q) * r), new Vector3(-Mathf.Cos(q) * r * 0.6f, 0.9f + Random.value * 0.9f, 0), 0.4f + Random.value * 0.3f, 0.5f + Random.value * 0.25f, 0.12f, new Color(1f, 0.56f, 0.14f, 0.6f), new Color(0.95f, 0.16f, 0.03f, 0.1f), true, 0, 0.3f, (Random.value - 0.5f) * 0.5f, (Random.value - 0.5f) * 1.2f, 0.3f);
+                fx.Bits.Emit(Particles.Flame, Particles.Pose.Camera, root.position + new Vector3(side * braziers[1].localPosition.x + Mathf.Cos(q) * r, 1.05f + Random.value * 0.2f, braziers[1].localPosition.z + Mathf.Sin(q) * r), new Vector3(-Mathf.Cos(q) * r * 0.6f, 0.9f + Random.value * 0.9f, 0), 0.4f + Random.value * 0.3f, 0.26f + Random.value * 0.12f, 0.08f, new Color(1f, 0.56f, 0.14f, 0.6f), new Color(0.95f, 0.16f, 0.03f, 0.1f), true, 0, 0.3f, (Random.value - 0.5f) * 0.5f, (Random.value - 0.5f) * 1.2f, 0.3f);
             }
             emberIn -= dt;
             if (emberIn > 0) return;

@@ -24,14 +24,19 @@ namespace Ember.Game
 
         static float R { get { return Random.value; } }
 
-        public Lairs(World world, Particles bits)
+        public Lairs(World world, Transform stage, Particles bits)
         {
             this.world = world;
             this.bits = bits;
             for (int i = 0; i < things.Length; i++) things[i] = new List<Prop>();
             foreach (var p in world.Map.Props)
                 if (p.Kind == PropKind.Wayside && System.Array.IndexOf(busy, p.Model) >= 0) things[Map.ZoneOf(p.A)].Add(p);
-                else if (p.Model == "stela0" || p.Model == "pyre0") bowls.Add(p);
+                else if (p.Model == "stela0" || p.Model == "pyre0")
+                {
+                    bool stela = p.Model == "stela0";
+                    Flame.Bowl(stage, Gfx.W(p.A, stela ? 2.02f : 1.12f), stela ? 0.27f : 0.33f, stela ? 0.78f : 0.98f, stela ? Flame.Warm : Flame.Dead, bowls.Count * 0.29f);
+                    bowls.Add(p);
+                }
         }
 
         public void Tick(float dt, float time, Vector3 focus)
@@ -99,15 +104,11 @@ namespace Ember.Game
             }
         }
 
-        /// <summary>Язык пламени непрозрачный, иначе на светлом песке его не видно; поверх идёт светлая сердцевина.</summary>
+        /// <summary>Искры и оторвавшиеся язычки над чашей, само пламя рисуют листы (Flame.cs).</summary>
         public static void Fire(Particles bits, Vector3 at, Color hot, Color cold)
         {
-            at += new Vector3((R - 0.5f) * 0.26f, 0, (R - 0.5f) * 0.2f);
-            var speed = new Vector3((R - 0.5f) * 0.3f, 1f + R * 0.7f, 0);
-            float life = 0.42f + R * 0.22f, size = 0.5f + R * 0.2f, turn = (R - 0.5f) * 0.7f;
-            bits.Emit(Particles.Flame, Particles.Pose.Camera, at, speed, life, size, 0.1f, hot, cold, false, 0, 0, turn, (R - 0.5f) * 2);
-            if (R < 0.5f) bits.Emit(Particles.Flame, Particles.Pose.Camera, at, speed, life * 0.7f, size * 0.55f, 0.06f, new Color(1f, 0.95f, 0.75f, 0.8f), new Color(hot.r, hot.g, hot.b, 0), true, 0, 0, turn);
-            if (R < 0.08f) Glow(bits, at + Vector3.up * 0.2f, new Vector3((R - 0.5f) * 0.6f, 1.2f + R, 0), 1.1f, 0.1f, hot);
+            if (R < 0.3f) bits.Emit(Particles.Flame, Particles.Pose.Camera, at + new Vector3((R - 0.5f) * 0.26f, 0.45f, -0.1f), new Vector3((R - 0.5f) * 0.3f, 1f + R * 0.7f, 0), 0.36f + R * 0.2f, 0.26f, 0.06f, new Color(hot.r, hot.g, hot.b, hot.a * 0.7f), cold, false, 0, 0, (R - 0.5f) * 0.7f, (R - 0.5f) * 2);
+            if (R < 0.16f) Glow(bits, at + Vector3.up * 0.3f, new Vector3((R - 0.5f) * 0.6f, 1.2f + R, 0), 1.1f, 0.1f, hot);
         }
     }
 }

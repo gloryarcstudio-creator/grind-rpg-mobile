@@ -355,7 +355,9 @@ def pyre():
         for k in range(n): t=k*2*np.pi/n+lv*.4;ms+=skull((np.cos(t)*r_,.165*lv,np.sin(t)*r_),1.25,90-np.degrees(t)+rng.uniform(-12,12),(BONE,BONE2,0xD4C6AA)[k%3],kind='man')
     q=np.arange(9)*2*np.pi/9;g=lambda y,r:np.c_[np.cos(q)*r,np.full(9,y),np.sin(q)*r];ms.append(rod(RG,[V(0,.3,0),V(0,.95,0)],[.09,.06],0x3A3540,B,6));ms.append(loft(RG,[g(.92,.10),g(1.02,.28),g(1.18,.36),g(1.185,.29),g(1.10,.24)],[0x3A3540,0x4E4856,0x5E5866,0x1E2A22],B,crease=22))
     for k in range(4): t=k*np.pi/2+.4;d=V(np.cos(t),0,np.sin(t));ms.append(rod(RG,[d*.33+V(0,1.15,0),d*.44+V(0,1.36,0),d*.36+V(0,1.56,0)],[.035,.030,.004],0x3A3540,B,5))
-    for k in range(5): t=k*1.257;m=rod(RG,[V(np.cos(t)*.11,1.10,np.sin(t)*.11),V(np.cos(t)*.11,1.38+.05*(k%2),np.sin(t)*.11),V(np.cos(t)*.03,1.70+.14*(k%2),np.sin(t)*.03)],[.12,.085,.006],[0xA8FFC0,0x4CE88A],B,5,crease=20);m.em[:]=.9;ms.append(m)
+    # пламя рисуют листы (Flame.cs), здесь только угли в чаше
+    m=loft(RG,[g(1.10,.245),g(1.13,.13),g(1.14,.02)],[0x2E8A5A,0x5CF0A0,0xA8FFC8],B,crease=40);m.em[:]=.9;ms.append(m)
+    for k in range(6): t=k*1.05+.3;ms.append(rock(RG,V(np.cos(t)*.15,1.13,np.sin(t)*.15),(.055,.038,.050),(0x22342C,0x2C4238)[k%2],B,6120+k,j=.12,sub=0))
     s.mesh(ms,.65,dist=.45);return s.save('pyre0')
 BUILD={**{'hive0':(hive,),'icethrone0':(icethrone,),'frozen0':(frozen,0),'frozen1':(frozen,1),'icefan0':(icefan,),
  'colossus0':(colossus,),'clutch0':(clutch,),'nest0':(nest,),'pike0':(pike,),'bonethrone0':(bonethrone,),'pyre0':(pyre,)},**{f'court{i}':(globals()[f'court{i}'],) for i in range(6)}}
