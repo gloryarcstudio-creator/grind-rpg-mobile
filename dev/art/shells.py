@@ -45,28 +45,8 @@ def bird(n,pal,tuft,k,height,dress=None,quill=None,glow=0,rag=None,cov=None):
     """сова. quill — цвета маховых перьев от корня к концу, glow — чем светятся их части, rag(i) — длина i-го пера, dress(r) — то, чем одна сова отличается от другой: см. owls.py. cov — три ряда перьев поверх плеча крыла от заднего к переднему: (у корня, на конце)"""
     c,d,l,l2,am=pal;fl=quill or [c,d,l];rg=rag or (lambda i:1)     # спина, полосы, грудь, крапины, глаза
     r0=mkrig(dict(Body=(None,(0,.42,0)),Head=('Body',(0,.60,.07)),WingL=('Body',(.17,.50,.0)),WingR=('Body',(-.17,.50,.0)),TipL=('WingL',(.62,.53,-.02)),TipR=('WingR',(-.62,.53,-.02)),TailF=('Body',(0,.31,-.22)),LegL=('Body',(.08,.24,.02)),LegR=('Body',(-.08,.24,.02))));r=hinge(r0,True,Maw=('Head',(0,.668,.245)))
-    ps=[ell((0,.42,-.01),(.20,.25,.20),c,B,k=.06),ell((0,.40,.06),(.165,.21,.16),l,B,k=.03,bias=.004),ell((0,.70,.08),(.195,.17,.175),c,'Head',k=.05)]+[ell((s*.082,.70,.20),(.10,.108,.058),l,'Head',k=.02,bias=.004) for s in(-1,1)]+[ell((0,.79,.17),(.03,.07,.07),d if tuft else l2,'Head',k=.03,bias=.006)]
-    if tuft: ps+=[cone((s*.12,.82,.08),(s*.21,.99,.02),.055,.006,d,'Head',k=.03,flat=(1,1,.6)) for s in(-1,1)]
-    o=[sculpt(r,ps,.019,1200,noise=.0015,nf=28,crease=40)]
-    o.append(pelt(r,o[0],.115,.34,.10,.50,COOL if not tuft else WARM,calm=0.,piece=clump_,short={'Head':.72},ok=lambda q,b_,u:u[1]>-.75 and not(b_=='Head' and (q[2]>.145 or tuft and q[1]>.845 and abs(q[0])>.10)) and not(b_=='Body' and q[2]>.10),k=(.62,.98,1.12),under=.82,mix=.10,flow=lambda b_,q,u:V(q[0]*(4 if b_=='Head' else .5),-.9 if b_!='Head' else -.5,-.55 if b_!='Head' else -1.),paint=lambda q,b_,u,c_:hexc(d)*.55+c_*.45 if b_=='Body' and u[2]<.25 and (int(q[1]*26)%2==0) and int(abs(q[0])*22+q[1]*13)%2 else c_))
-    for q in range(4):            # крапины на груди чешуёй
-        for j in range(4-(q%2)): x=(j-(3-(q%2))/2)*.082;y=.53-.075*q;z=.06+.165*np.sqrt(max(.05,1-(x/.175)**2-((y-.40)/.24)**2));o.append(feather(r,(x,y+.028,z+.006),(0,-1,.05),(0,.05,1),.055,.022,[l2,l2],B,seg=2,prof=[.5,1,.1]))
-    for s in(-1,1):
-        q=EU(0,s*17);e=V(s*.084,.705,.255)
-        o.append(rod(r,[e+q.apply(V(-s*.05,.052,.012)),e+q.apply(V(0,.062,.02)),e+q.apply(V(s*.055,.082,.0))],[.012,.017,.003],d,'Head',5,crease=20))     # сердитая бровь
-        w,t=('WingL','TipL') if s>0 else ('WingR','TipR');o.append(sculpt(r,[ell((s*.38,.515,.015),(.25,.033,.085),c,w,k=.02),ell((s*.74,.535,.0),(.19,.024,.062),c,t,k=.03)],.02,420,crease=40))
-        for i in range(8): u=i/7;o.append(feather(r,(s*(.20+.42*u),.505,.0),(s*(.08+.22*u),0,-1),(0,1,0),(.30+.05*u)*rg(i*3+s),.052,fl,w,glow,seg=3,prof=[.8,1,1,.95,.5]))
-        for i in range(8): u=i/7;o.append(feather(r,(s*(.62+.27*u),.53,-.01),(s*(.3+1.5*u),0,-1+.62*u),(0,1,0),(.36+.05*u-.1*u*u)*rg(i*3+s+40),.048,fl,t,glow,seg=3,prof=[.8,1,1,.9,.4]))
-        # плечо крыла сверху закрыто тремя рядами перьев внахлёст, как черепицей: с игровой камеры это самое заметное место
-        for j,(z,L_,W_,N_) in enumerate(((.020,.165,.046,9),(.052,.105,.040,10),(.082,.072,.034,11))):
-            a_,b_=(cov or [(c,d),(c,l2),(c,d)])[j]
-            for i in range(N_):
-                u=(i+.5*(j%2))/(N_-.5);x=.17+.70*u-.05*(j==2);far=x>.60;h=(.024 if far else .033)*np.sqrt(max(.04,1-((z-(0 if far else .015))/(.075 if far else .100))**2))
-                o.append(feather(r,(s*x,(.535 if far else .515)+h+.004+.003*j,z*(1-.35*u*u)),(s*(.15+.5*u*u),.02 if j==0 else -.10,-1),(0,1,0),L_*(1-.25*u),W_,[a_,a_,b_],t if far else w,seg=2,prof=[.7,1,.25],one=True))
-        for q_ in(-.045,0,.045): o.append(rod(r,[V(s*.085+q_*.5,.22,.04),V(s*.085+q_,.13,.10),V(s*.085+q_,.085,.075)],[.034,.020,.003],[l,0x2A2420],'LegL' if s>0 else 'LegR',5,crease=20))
-    o.append(gaze(r,o[0],(.084,.705,.25),.058,am,out=17,up=2,bag=l,sink=.30,glow=.5,lid=tuple_mix(c,.8),frown=18,open_=40,pupil=(27,29)));o.append(rod(r,[V(0,.668,.235),V(0,.652,.278),V(0,.630,.294)],[.027,.020,.003],0x2A2422 if not tuft else 0x9A6420,'Maw',6,crease=30))
-    o.append(rod(r,[V(0,.70,.255),V(0,.67,.315),V(0,.615,.310)],[.034,.027,.003],0x3A332E if not tuft else 0xE0A03A,'Head',6,crease=30))
-    for i in range(7): a=(i-3)*.26;o.append(feather(r,(0,.33,-.17),(np.sin(a),-.2,-np.cos(a)),(0,1,-.2),.30*rg(i+80),.055,fl,'TailF',glow,seg=3,prof=[.6,1,1,.95,.6]))
+    import nightbirds
+    o,head,kd=nightbirds.build(n,r,rag);o.append(gaze(r,head,(.079,.704,.256),.054,am,out=17,up=2,bag=kd['tn'],sink=.22,glow=.5,lid=kd['dp'],frown=18,open_=42,pupil=(27,29)))
     if dress: o+=dress(r)
     m=M.join(o)
     def fly(u,q=1.,lean=0): a=c_(u);f=34*a*q;t=26*c_(u-.17)*q;return (0,-.07*c_(u-.02)*q,0),dict(Body=EU(18+lean+2*s_(u)),Head=EU(-18-lean*.85-2*s_(u)),WingL=EU(0,0,f+7),WingR=EU(0,0,-f-7),TipL=EU(0,0,t),TipR=EU(0,0,-t),TailF=EU(8*s_(u)-lean*.3),LegL=EU(30+lean),LegR=EU(30+lean))

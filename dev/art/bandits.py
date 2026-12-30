@@ -284,7 +284,7 @@ def rider(H,Sr):
     m=M.join(flatl(o));gob=r
     m,P=astride(gob,m);g_,s_,p_=srcw();n0=varanrig(s_)
     rr,m=saddled(gob,m,P,n0,V(0,.60,.02))
-    vm,vr=varanmesh(n0,(0xC98A3A,0x7A4A22,0xF0DDA8,0xB43A2A));k_=len(n0.names);vm.w=np.hstack([vm.w[:,:k_],np.zeros((len(vm.v),3)),vm.w[:,k_:]])
+    vm,vr=varanmesh(n0,(0xE6B45A,0x94602E,0xF6E6B8,0xD0452E));k_=len(n0.names);vm.w=np.hstack([vm.w[:,:k_],np.zeros((len(vm.v),3)),vm.w[:,k_:]])
     # веки и челюсть ящера: в клипах их нет, поэтому клипы пишутся для скелета без них
     ax=rr;rr=hinge(ax,True,Maw=('Head',vr.pos[vr.i('Maw')]))
     for n in('LidsL','LidsR'): rr.pos[rr.i(n)]=vr.pos[vr.i(n)];rr.rot[rr.i(n)]=vr.rot[vr.i(n)]
@@ -305,7 +305,7 @@ def varanmesh(r,cols):
     import skink as D;got={};s0=D.save
     def cap(n,rig,m,C,height,*a,**k): got.update(m=m,r=rig);return n
     D.save=cap;D.varan(cols);D.save=s0;m=got['m']
-    c=m.v[m.f].mean(1);kf=~((c[:,1]>.60)&(np.abs(c[:,0])<.09)&(c[:,2]<.27)&(c[:,2]>-.30));m.f=m.f[kf];m.fc=m.fc[kf];m.em=m.em[kf];m.cr=m.cr[kf];m.nn=m.nn[kf];m.cc=m.cc[kf];return prune(m),got['r']
+    c=m.v[m.f].mean(1);kf=~((c[:,1]>.612)&(np.abs(c[:,0])<.09)&(c[:,2]<.27)&(c[:,2]>-.30));m.f=m.f[kf];m.fc=m.fc[kf];m.em=m.em[kf];m.cr=m.cr[kf];m.nn=m.nn[kf];m.cc=m.cc[kf];return prune(m),got['r']
 # ---------- постройки ----------
 W1=0x7A5636;W2=0x5E4029;W3=0x8E6A44;PALE=0xD8B684
 def stake(x,z,h,r,c,rng,lean=.05):

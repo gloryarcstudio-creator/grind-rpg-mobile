@@ -4,7 +4,7 @@ import numpy as np
 from kiln import *
 from colossi import shoot,pour,low,smax,N_,glowgem,tube_at,E,JOBS
 from sculpt import V,M,wrow
-F=np.float32;S='Body'
+F=np.float32;S='Body';BAND=True;SAW=1.      # пояса с мозаикой и зубцы на гребнях: у простого скорпиона (stinger.py) их нет
 C1,C2,C3=0x241A4C,0x4B369A,0x7E62D6;TEAL=0x2FC0B4
 GOLD=Mat(cloudy(0xFFDC74,0xFFBE44,7),metal=True,rise=hammered(.35),rough=.2);DGOLD=Mat(cloudy(0xB4741E,0x8A5216,9),metal=True,rise=hammered(1.),rough=.3)
 def g_(x,s): return np.exp(-(x/s)**2)
@@ -70,12 +70,12 @@ def back(H):
     def f(p):
         x,y,z=p;sh=[];rim=[];band=[];tl=[]
         for i in range(7):
-            th,rho,u,R,a,b,k=_arch(p,i);d=(rho-R)*k;ke=g_(th,.085)+.8*g_(np.abs(th)-.73,.07)+.55*g_(np.abs(th)-1.28,.07);cr=.55+.45*np.sin(z*165+i)
+            th,rho,u,R,a,b,k=_arch(p,i);d=(rho-R)*k;ke=g_(th,.085)+.8*g_(np.abs(th)-.73,.07)+.55*g_(np.abs(th)-1.28,.07);cr=.55+.45*SAW*np.sin(z*165+i)
             d=d-.017*ke*cr*sm(.05,.3,u)+.008*g_(u-.20,.030)
             c=np.maximum(np.maximum(d,(z-a)),(b-z));sh.append(np.maximum(c,.300-y));rr=np.hypot((rho-R)*k-.002,(z-b)-.007)-.0135;rim.append(np.maximum(rr,.300-y))
             zm=b+.047;q=(rho-R)*k;band.append(np.maximum(np.maximum(np.abs(z-zm)-.0225,q-.0060),.305-y));j=th/STEP;fr=np.abs(j-np.floor(j)-.5);tl.append(np.maximum(np.maximum(np.abs(z-zm)-.0145,q-.0190),np.maximum((fr-.385)*STEP*W[i],.315-y)))
         bel=blend(egg(p,(0,.315,-.05),(.285,.115,.46)),egg(p,(0,.33,-.46),(.15,.10,.12)),.05)+.008*np.cos(z*52)*sm(.33,.25,y)
-        return [(low(*sh),'ch'),(bel,'be'),(low(*rim,*band),'go'),(low(*tl),'ti'),(A(p),'sp'),(B_(p),'sd')]
+        return [(low(*sh),'ch'),(bel,'be'),(low(*rim,*(band if BAND else [])),'go'),(low(*tl),'ti'),(A(p),'sp'),(B_(p),'sd')]
     def ix(p):
         x,y,z=p;i=np.zeros(len(x),int);b=np.full(len(x),1e9)
         for k in range(7): th,_,_,_,_,zb,_=_arch(p,k);d=np.abs(z-zb-.047);q=d<b;b[q]=d[q];i[q]=(np.floor(th/STEP)+40+k*3)[q]
@@ -163,11 +163,11 @@ def tail(H,TP):
             for s in(-1,1): e=p0+d*L*u+(n*.86+V(s*.50,0,0))*w*(1.04 if u<.5 else 1.0);sp.append((e,n+V(s*.30,0,0),l,.021,d*.045))
         SP_=Spines(sp)
         def f(p,fr=fr,L=L,w=w,SP_=SP_):
-            x,v,t=loc(p,fr);u=t/L;th=np.arctan2(x,v);r=np.hypot(x,v);R=w*np.interp(u,[0,.05,.16,.38,.62,.80,.90,.97,1.02],[.60,.80,.97,1.05,1.05,1.08,1.16,1.14,.98]);a=np.abs(th);ke=low(*[-g_(a-c,.115) for c in(.46,1.18,1.95,2.72)])*-1;cr=.55+.45*np.sin(t*150)
+            x,v,t=loc(p,fr);u=t/L;th=np.arctan2(x,v);r=np.hypot(x,v);R=w*np.interp(u,[0,.05,.16,.38,.62,.80,.90,.97,1.02],[.60,.80,.97,1.05,1.05,1.08,1.16,1.14,.98]);a=np.abs(th);ke=low(*[-g_(a-c,.115) for c in(.46,1.18,1.95,2.72)])*-1;cr=.55+.45*SAW*np.sin(t*150)
             d=r-R-.017*ke*cr*sm(.06,.18,u)*(1-sm(.88,.93,u))+.010*g_(th,.16)*sm(.1,.2,u)-gran(p,46,.005)*(1-ke);d=np.maximum(np.maximum(d,-t+.004),t-L*1.0)*.9
             rim=np.hypot(r-R*.985,t-L*.955)-.0165;b0,b1=.475*L,.625*L;bm=(b0+b1)/2;bw=(b1-b0)/2;q=r-w*1.13;band=np.maximum(np.abs(t-bm)-bw,np.abs(q)-.009);ed=low(np.hypot(q-.010,t-b0)-.0110,np.hypot(q-.010,t-b1)-.0110);st=2*np.pi/12;j=th/st;fr_=np.abs(j-np.floor(j)-.5);tl=np.maximum(np.maximum(np.abs(t-bm)-bw+.011,q-.0215),(fr_-.38)*st*w)
             jo=egg((x,v,t-L*1.0),(0,0,0),(w*.80,w*.80,.050))+.006*np.cos(t*150)
-            return [(d,'ch'),(jo,'jo'),(low(rim,band,ed),'go'),(tl,'ti'),(SP_(p),'sp')]
+            return [(d,'ch'),(jo,'jo'),(low(rim,band,ed) if BAND else rim,'go'),(tl,'ti'),(SP_(p),'sp')]
         def tone(p,fr=fr,L=L): x,v,t=loc(p,fr);u=t/L;th=np.arctan2(x,v);return .12+.40*sm(.02,.35,u)*(1-.5*sm(.35,.48,u))+.25*sm(.62,.9,u)+.36*sum(g_(np.abs(th)-c,.13) for c in(.46,1.18,1.95))-.10*g_(th,.2)-.9*sm(.955,.985,u)
         ix=lambda p,fr=fr,i=i:(np.floor(np.arctan2(*loc(p,fr)[:2])/(2*np.pi/12))+24+i)*3
         c=(p0+p1)/2;h=np.abs(p1-p0)/2+.10+w*1.05;split(o,H,f'Tail{i}',f,dict(ch=chitin(tone,i*2.),jo=JOINT(),go=GOLD,ti=tiles(ix),sp=SP_.mat()),c-h,c+h,(('ch','jo'),1000),1000,cell=.0092,colour=.05,ao=.7)
@@ -202,7 +202,7 @@ def claw(H,k=1.18):
         d1,te=fing(p,FX,-1,TT);d=low(d,np.maximum(d1,P(0,0,.90)[2]-p[2]-.02)+0*d)if False else d
         b0,b1=.045*L,.225*L;bm=(b0+b1)/2;bw=(b1-b0)/2;Rb=w*np.interp(u,[.0,.05,.13,.22,.30],[.72,.80,.93,1.04,1.10]);q=(r-Rb)*.86;band=np.maximum(np.abs(t-bm)-bw,np.abs(q)-.009);ed=low(np.hypot(q-.008,t-b0)-.0120,np.hypot(q-.008,t-b1)-.0135);st=2*np.pi/14;j=th/st;fr_=np.abs(j-np.floor(j)-.5);tl=np.maximum(np.maximum(np.abs(t-bm)-bw+.015,q-.0245),(fr_-.39)*st*w*.86)
         ck=np.hypot(r-w*.80,t-L*.925)*.85-.0135
-        return [(d,'ch'),(d1,'fi'),(te,'bo'),(low(band,ed,ck),'go'),(tl,'ti'),(A(p),'sp')]
+        return [(d,'ch'),(d1,'fi'),(te,'bo'),(low(band,ed,ck) if BAND else low(ed,ck),'go'),(tl,'ti'),(A(p),'sp')]
     def tone(p): x,v,t=loc(p,fr);u=t/L;th=np.arctan2(x,v/.8);a=np.abs(th);return .16+.34*sm(.24,.55,u)*(1-.4*sm(.8,.97,u))+.40*(g_(th,.12)+g_(a-.62,.11)+.8*g_(a-1.25,.11)+.4*g_(a-2.1,.14))
     ix=lambda p:(np.floor(np.arctan2(loc(p,fr)[0],loc(p,fr)[1]/.8)/(2*np.pi/14))+28)*3
     t=[];split(t,H,'Fore.L',f,dict(ch=chitin(tone,4.),fi=fm,bo=BONE_,go=GOLD,ti=tiles(ix),sp=A.mat()),(.28,.13,.55),(.86,.68,1.52),(('ch','fi'),2000),1500,cell=.0108,colour=.05,ao=.7);o+=[('Fore',i) for i in t]

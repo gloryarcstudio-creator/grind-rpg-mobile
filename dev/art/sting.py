@@ -203,7 +203,17 @@ def cactusman():
         for sd,s in(('.L',1),('.R',-1)): o+=bloom(r,(s*.603,1.215,.04),(s*.1,1,.1),.070 if s>0 else .055,PK if s>0 else (0xD87A1E,0xFFB43A,0xFFE9A0),'Fore'+sd,5)
         return o
     return desert.cactusman(body,1.55)
-def scorpion(): return desert.scorp('scorpion',lambda r:sting(r,(0x6A1E1A,0xC2402A,0xF2B24E,0x3A1A18,0x34161A,0x1E1012,0x9CFF5A,0xFFE6B4)),1.0,False,1.15)
+def scorpion():
+    """отлит в stinger.py теми же формулами, что Царь; живые глаза с веками"""
+    import stinger
+    class Lidless:      # у него нет кости век: веки сидят на голове неподвижно
+        def __init__(s,r): s.r=r;s.names=r.names;s.pos=r.pos
+        def i(s,n): return s.r.i('Head' if n=='Lids' else n)
+    def body(r):
+        o=[]
+        for s in(-1,1): o+=orb(Lidless(r),(.108,.448,.540),s,.055,0x9CFF4A,out=20,up=8,glow=.9,lid=0x8E2418,open_=28,frown=16)
+        return o+stinger.scorpion(r,desert.TP)
+    return desert.scorp('scorpion',body,1.0,False,1.15)
 def king():
     """Царь отлит по формулам (tyrants.py), из мягких частей остались живые глаза с веками"""
     import tyrants as T
