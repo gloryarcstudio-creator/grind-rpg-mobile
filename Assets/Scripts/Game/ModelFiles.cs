@@ -615,8 +615,9 @@ namespace Ember.Game
                 m.Shade = file.Read(2);
                 if (m.Light.Points.Length == 0) m.Light = null; // скалам и постройкам лёгкая сетка не нужна
             }
-            m.Mesh = new Mesh { name = name, vertices = m.Points, normals = m.Normals, colors32 = m.Colors, triangles = m.Triangles };
+            m.Mesh = new Mesh { name = name, vertices = m.Points, normals = m.Normals, colors32 = m.Colors };
             if (m.Paint != null) m.Mesh.uv = m.Paint;
+            m.Mesh.triangles = m.Triangles;
             m.Mesh.RecalculateBounds();
             return m;
         }

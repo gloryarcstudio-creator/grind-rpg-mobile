@@ -28,7 +28,7 @@ def squeeze(k):
     return k, len(packs[k]), len(data) >> 10, os.path.getsize(f'{out}/m_{k}.wasm') >> 10
 if os.path.exists(out + '/models.wasm'): os.remove(out + '/models.wasm')
 with cf.ThreadPoolExecutor(4) as pool: print('модели:', ', '.join(f'{k} {n} шт. {a} КБ, сжато {b}' for k, n, a, b in pool.map(squeeze, packs)))
-for n in ('detail', 'soil', 'lava', 'particles'): shutil.copy(f'{root}env/{n}.png', out)
+for n in ('detail', 'soil', 'lava', 'matter', 'particles'): shutil.copy(f'{root}env/{n}.png', out)
 # Советы для экрана загрузки страницы: те же строки, что в Loading.cs, на всех языках
 import json, re
 tips = re.findall(r'^            "(.+)",$', re.search(r'tips =\s*\{(.*?)\};', open('../../UnityProject/Assets/Scripts/Game/Loading.cs', encoding='utf8').read(), re.S).group(1), re.M)

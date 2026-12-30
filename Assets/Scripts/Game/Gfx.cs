@@ -68,8 +68,16 @@ namespace Ember.Game
             Ground.SetTexture("_Soil", Resources.Load<Texture2D>("Models/env/soil"));
             Ground.SetTexture("_Lava", Resources.Load<Texture2D>("Models/env/lava"));
             Shader.SetGlobalTexture("_Shade", Resources.Load<Texture2D>("Models/env/lava"));
+            Shader.SetGlobalTexture("_Matter", Resources.Load<Texture2D>("Models/env/matter"));
             foreach (var m in new[] { Solid, Firm, Leaves, Embers }) m.SetFloat("_Cover", 1f);
+            Grain(Quality.Level != Quality.Fast);
             block = new MaterialPropertyBlock();
+        }
+
+        /// <summary>Рисунок камня, дерева, ткани и кости на предметах и постройках (art/matter.py, EmberMatter). На слабом телефоне его нет.</summary>
+        public static void Grain(bool on)
+        {
+            if (Lit != null) foreach (var m in new[] { Lit, Solid, Firm, Leaves }) m.SetFloat("_Grain", on ? 1f : 0f);
         }
 
         static readonly System.Collections.Generic.Dictionary<string, Material> painted = new System.Collections.Generic.Dictionary<string, Material>();

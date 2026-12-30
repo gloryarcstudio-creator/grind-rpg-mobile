@@ -80,7 +80,7 @@ namespace Ember.Game
             return h;
         }
 
-        /// <summary>Развёртка под рисованную текстуру (art/skins.py): есть только у полной сетки героев и их шапок.</summary>
+        /// <summary>Развёртка под рисованную текстуру (art/skins.py) или порода и направление волокон у построек и предметов (art/matter.py). Есть только у полной сетки.</summary>
         void Paint(Hide h, int n)
         {
             var c = new int[n * 2];
@@ -90,7 +90,7 @@ namespace Ember.Game
                 {
                     if (triangles[i + k] != next) continue;
                     int before = Before(i, next);
-                    for (int w = 0; w < 2; w++) c[next * 2 + w] = (before < 0 ? 0 : c[before * 2 + w]) + Signed(b[o + w * n + next] << 8 | b[o + (w + 2) * n + next]);
+                    for (int w = 0; w < 2; w++) c[next * 2 + w] = (before < 0 ? 0 : c[before * 2 + w]) + Signed(b[o + w * n + next] << 8 | b[o + (w + 2) * n + next]) & 65535;
                     h.Paint[next] = new Vector2(c[next * 2] * (1f / Fine), 1 - c[next * 2 + 1] * (1f / Fine));
                     next++;
                 }

@@ -12,6 +12,7 @@ Shader "Ember/Lit"
         _Cover ("Part of the scenery", Float) = 0
         _Skin ("Painted map of a hero, grey changes nothing", 2D) = "gray" {}
         _Kit ("Painted map of weapons, helmets and shields", 2D) = "gray" {}
+        _Grain ("Stone, wood, cloth and bone drawn on things", Float) = 0
     }
     SubShader
     {
@@ -27,6 +28,7 @@ Shader "Ember/Lit"
         float _Hole;
         float _Sway;
         float _Cover;
+        half _Grain;     // 1 — на вещах виден рисунок камня, дерева, ткани и кости (EmberMatter)
         sampler2D _Skin; // рисунок героя: во сколько раз точка светлее или темнее цвета вершины, 0.5 — как есть
         sampler2D _Kit;  // такой же рисунок снаряжения, один на всех: его точки сдвинуты по ширине на единицу
 
@@ -86,8 +88,11 @@ Shader "Ember/Lit"
             half turned = 1 - saturate(dot(n, view)), flash = _Flash.a < 0 ? -_Flash.a * (0.45 + 0.55 * turned) : _Flash.a;
             half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
             half3 raw = IN.color.rgb;
-            half drawn = IN.uv_Skin.x > 0.0005 ? 1 : 0; // у точки есть рисунок
+            half drawn = IN.uv_Skin.x > 0.0005 && IN.uv_Skin.x < 2 ? 1 : 0; // у точки есть рисунок
             if (drawn > 0) raw *= (IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb) * 2;
+            #ifndef UNITY_PASS_SHADOWCASTER
+            if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin);
+            #endif
             half3 paint = raw * _Tint.rgb;
             if (made == 250) paint = lerp(paint, EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark), 1 - 0.62 * drawn); // нарисованная сталь отражает небо слабее: блеск уже на картине
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);

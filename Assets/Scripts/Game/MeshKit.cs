@@ -10,6 +10,7 @@ namespace Ember.Game
         readonly List<Vector3> normals = new List<Vector3>();
         readonly List<Color> colors = new List<Color>();
         readonly List<int> tris = new List<int>();
+        List<Vector2> paint; // порода и направление волокон, если среди добавленного есть вещи с рисунком
         Vector3 offset = Vector3.zero;
         Quaternion turn = Quaternion.identity;
         float scale = 1f;
@@ -53,6 +54,31 @@ namespace Ember.Game
                 colors.Add(new Color(c.r * s + veil.r, c.g * s + veil.g, c.b * s + veil.b, c.a * k));
             }
             for (int i = 0; i < m.Triangles.Length; i++) tris.Add(from + m.Triangles[i]);
+            if (m.Paint == null || m.Normals == null) return;
+            if (paint == null) paint = new List<Vector2>();
+            while (paint.Count < from) paint.Add(Vector2.zero);
+            Vector2 last = Vector2.zero, code = Vector2.zero;
+            for (int i = 0; i < m.Points.Length; i++)
+            {
+                Vector2 p = i < m.Paint.Length ? m.Paint[i] : Vector2.zero;
+                if (p.x != last.x || p.y != last.y) { last = p; code = Turned(p, turn); }
+                paint.Add(code);
+            }
+        }
+
+        /// <summary>
+        /// Порода и направление волокон записаны в двух числах, как их пишет art/matter.py и читает EmberMatter: целая часть — порода и единица,
+        /// дробная — поворот вокруг вертикали в долях полуоборота, второе число — наклон. У повёрнутой вещи волокна поворачиваются вместе с ней.
+        /// </summary>
+        public static Vector2 Turned(Vector2 code, Quaternion turn)
+        {
+            if (code.x < 2) return code;
+            float kind = Mathf.Floor(code.x), az = (code.x - kind - 0.02f) / 0.96f * Mathf.PI, el = ((code.y - 0.01f) / 0.98f - 0.5f) * Mathf.PI, flat = Mathf.Cos(el);
+            Vector3 d = turn * new Vector3(Mathf.Cos(az) * flat, Mathf.Sin(el), Mathf.Sin(az) * flat);
+            if (d.z < 0) d = d * -1f;
+            az = Mathf.Atan2(d.z, d.x) / Mathf.PI;
+            flat = Mathf.Sqrt(d.x * d.x + d.z * d.z);
+            return new Vector2(kind + 0.02f + 0.96f * Mathf.Clamp(az, 0, 0.9999f), 0.01f + 0.98f * (Mathf.Atan2(d.y, flat) / Mathf.PI + 0.5f));
         }
 
         /// <summary>
@@ -286,6 +312,11 @@ namespace Ember.Game
             m.SetVertices(verts);
             m.SetNormals(normals);
             m.SetColors(colors);
+            if (paint != null)
+            {
+                while (paint.Count < verts.Count) paint.Add(Vector2.zero);
+                m.SetUVs(0, paint);
+            }
             m.SetTriangles(tris, 0);
             m.RecalculateBounds();
             return m;

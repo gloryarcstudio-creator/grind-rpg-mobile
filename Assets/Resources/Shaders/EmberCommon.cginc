@@ -156,4 +156,29 @@ float3 EmberFlutter(float3 world, float weight)
     return float3(sin(b), sin(b * 1.31 + 1.7) * 0.7, cos(b * 0.87)) * (weight * weight * 0.022 * wave * _Wind.y);
 }
 
+sampler2D _Matter; // общий лист art/matter.py: красный камень, зелёный дерево, синий ткань, прозрачность кость; 0.5 — цвет как есть
+
+// Рисунок породы по месту в мире. code пишет art/matter.py: порода и единица в целой части, направление волокон в остальном (MeshKit.Turned).
+// Лист ложится на грань так, чтобы волокна шли вдоль вещи; у круглых вещей он повёрнут восемью ступенями. Светлое чуть теплее, тёмное холоднее.
+half3 EmberMatter (float3 p, half3 n, float2 code)
+{
+    float kind = floor(code.x) - 1, az = (frac(code.x) - 0.02) / 0.96 * 3.14159, el = ((code.y - 0.01) / 0.98 - 0.5) * 3.14159;
+    float3 d = float3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
+    d = normalize(mul((float3x3)unity_ObjectToWorld, d));
+    float3 e1 = abs(d.y) > 0.95 ? float3(1, 0, 0) : normalize(float3(d.z, 0, -d.x)), e2 = cross(d, e1), across = e1, along = d;
+    e1 = normalize(cross(e2, d));
+    float a = dot(n, e1), b = dot(n, e2), x = abs(a), y = abs(b);
+    bool end = abs(dot(n, d)) > 0.76; // торец
+    if (end) { across = e1; along = e2; }
+    else if (min(x, y) > 0.414 * max(x, y)) across = (e2 * (a < 0 ? -1 : 1) - e1 * (b < 0 ? -1 : 1)) * 0.7071;
+    else across = x > y ? e2 : e1;
+    // порода: сколько листов в метре поперёк и вдоль, сила
+    half3 way = kind < 1.5 ? half3(0.60, 0.60, 1) : kind < 2.5 ? half3(1.25, 0.60, 1) : kind < 3.5 ? half3(1.1, 1.1, 1) : kind < 4.5 ? half3(1.2, 1.2, 1.2) : kind < 5.5 ? half3(1.1, 1.1, 0.6) : half3(2.8, 1.1, 0.9);
+    half4 mask = kind < 1.5 || kind > 4.5 && kind < 5.5 ? half4(1, 0, 0, 0) : kind < 2.5 || kind > 5.5 ? half4(0, 1, 0, 0) : kind < 3.5 ? half4(0, 0, 1, 0) : half4(0, 0, 0, 1);
+    if (end && mask.g > 0) { mask = half4(0, 0, 0, 1); way = half3(2, 2, 1.3); }
+    float3 px = ddx(p), py = ddy(p);
+    half m = dot(tex2Dgrad(_Matter, float2(dot(p, across), dot(p, along)) * way.xy, float2(dot(px, across), dot(px, along)) * way.xy, float2(dot(py, across), dot(py, along)) * way.xy), mask);
+    return 1 + (m * 2 - 1) * way.z * half3(1.08, 1, 0.84);
+}
+
 #endif

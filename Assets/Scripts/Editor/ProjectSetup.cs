@@ -183,7 +183,7 @@ namespace Ember.EditorTools
             }
             else if (assetPath.StartsWith("Assets/Resources/Models/env/"))
             {
-                bool ground = assetPath.EndsWith("detail.png") || assetPath.EndsWith("soil.png") || assetPath.EndsWith("lava.png");
+                bool ground = assetPath.EndsWith("detail.png") || assetPath.EndsWith("soil.png") || assetPath.EndsWith("lava.png") || assetPath.EndsWith("matter.png");
                 t.textureType = TextureImporterType.Default;
                 t.wrapMode = ground ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 t.mipmapEnabled = true;

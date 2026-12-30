@@ -67,6 +67,7 @@ namespace Ember.Game
         {
             Level = Mathf.Clamp(level, Fast, Full);
             wait = Settle; spent = 0; frames = 0;
+            Gfx.Grain(Level != Fast);
             sun.shadows = Level == Full ? LightShadows.Soft : Level == Middle ? LightShadows.Hard : LightShadows.None;
             QualitySettings.shadows = Level == Fast ? ShadowQuality.Disable : ShadowQuality.All;
             QualitySettings.shadowResolution = Level == Full ? ShadowResolution.High : ShadowResolution.Medium;
