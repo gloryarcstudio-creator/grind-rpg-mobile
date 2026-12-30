@@ -1,4 +1,0 @@
-const S=require('./shots.js');(async()=>{const g=await S.start();await g.dbg('stat',0,9e12);await g.dbg('gates',5,6);
-for(const[x,y]of JSON.parse(process.env.AT)){await g.dbg('go',x,y);await g.step(40);const r=await g.p.evaluate(()=>{const gl=game.gl,o=[],draw=gl.renderBufferDirect;gl.renderBufferDirect=function(cam,scene,geo,mat,obj){const f=Math.min(geo.index?geo.index.count:0,geo.drawRange.count)/3;if(!!obj.isSkinnedMesh===true)o.push([cam.isOrthographicCamera?'т':'в',obj.kind,f,obj.matrixWorld.elements[12],-obj.matrixWorld.elements[14],geo.boundingSphere?geo.boundingSphere.radius:0]);return draw.apply(gl,arguments);};game.ex.Draw();gl.renderBufferDirect=draw;return o;});
-r.sort((a,b)=>b[2]-a[2]);console.log('##',x,y,r.length,r.slice(0,34).map(o=>`${o[0]}${o[1]}:${(o[2]/1000).toFixed(1)}@${o[3].toFixed(0)},${o[4].toFixed(0)}`).join(' '));}
-await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,400));process.exit(1)});

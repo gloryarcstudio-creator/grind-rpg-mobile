@@ -23,7 +23,7 @@ namespace Ember.Game
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Resources.Load<Texture2D>("Icons/" + name);
-            float edge = name == "window" ? 96 : name == "panel" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" || name == "hud_orb" || name == "hud_orbit" || name == "hud_tail" || name == "hud_titan" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) || name.StartsWith("kit_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
+            float edge = name == "window" ? 96 : name == "panel" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" || name == "hud_orb" || name == "hud_orbit" || name == "hud_tail" || name == "hud_titan" || name == "hud_bare" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) || name.StartsWith("kit_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
             Vector4 border = new Vector4(edge, edge, edge, edge);
             s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
             sprites[name] = s;
@@ -226,6 +226,15 @@ namespace Ember.Game
             if (kit) Suit(press, lip, face, color);
             int rank = System.Array.IndexOf(Cells, sprite) - 1;
             if (rank >= Dear) press.Shine = Glint.On(face, 7, 4, 0.6f);
+            return b;
+        }
+
+        /// <summary>Кнопка без подложки: один значок поверх поля и мягкая тень под ним, чтобы он читался и на снегу. Возвращает кнопку, значок лежит в targetGraphic.</summary>
+        public static Button Bare(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, UnityAction click)
+        {
+            Button b = Btn(name, parent, anchor, pos, size, Color.white, click, "hud_bare");
+            b.GetComponent<Image>().color = Color.white;
+            b.targetGraphic.color = Color.clear;
             return b;
         }
 

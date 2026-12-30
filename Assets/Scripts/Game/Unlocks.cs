@@ -45,8 +45,8 @@ namespace Ember.Game
             Expect(gearButton, "gear_sword", Lang.T("Снаряжение"), () => world.Quest > 3 || world.Gear.Count > 1);
             Expect(titanButton, "star", Lang.T("Мощь Титана"), () => world.Quest > 4 || world.GemsFound > 0);
             Expect(treeButton, "tree", Lang.T("Древо душ"), () => world.TreeAwake);
-            Shrinks(shopButton, SmallSide, shopIcon, shopWord);
-            Shrinks(todayButton, SmallSide, todayIcon, todayWord);
+            Shrinks(shopButton, SmallSide, shopIcon);
+            Shrinks(todayButton, SmallSide, todayIcon);
             Shrinks(dailyButton, SmallSide, dailyIcon, dailyText);
             Shrinks(treeButton, SmallSide, treeFace, treeCount, treeSoul);
             Shrinks(offer.GetComponent<Button>(), 0.76f, null); // на ней важно число, поэтому подпись остаётся

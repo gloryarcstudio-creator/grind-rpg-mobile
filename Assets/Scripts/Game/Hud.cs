@@ -35,7 +35,6 @@ namespace Ember.Game
         readonly Text[] slotLevel = new Text[Content.MaxSlots];
         readonly Button squadButton, shopButton, dailyButton;
         readonly Image shopIcon;
-        readonly Text shopWord;
         readonly GameObject shopGift;
         readonly Text vipLevel, dailyText, slotVip, petLevel;
         readonly Button petSlot;
@@ -53,6 +52,9 @@ namespace Ember.Game
         static readonly Vector2 C = new Vector2(0.5f, 0.5f);
         /// <summary>Высота кнопки лавки у правого края, от середины экрана.</summary>
         public const float ShopAt = 54;
+        /// <summary>Кнопки по бокам: сколько от края экрана до середины, шаг между ними, сторона значка.</summary>
+        const float SideAt = 62, SideStep = 124, SideIcon = 98;
+        static readonly Vector2 SideSize = new Vector2(108, 108);
 
         public bool WindowOpen { get { return window != null || feast != null || unbox != null || vipSheet != null || wakeSheet != null || Unpacking || Scene; } }
 
@@ -81,13 +83,12 @@ namespace Ember.Game
                 var badge = Ui.Pic("panel", safe, new Vector2(0, 1), new Vector2(98, -172), new Vector2(104, 30), Ui.Ink, 3f);
                 Ui.Label(Lang.T("Круг ") + (world.Circle + 1), badge.transform, C, Vector2.zero, new Vector2(100, 28), 19, Ui.Gold);
             }
-            Ui.Btn("settings", safe, new Vector2(0, 1), new Vector2(48, -216), new Vector2(62, 62), Color.white, OpenSettings, "hud_dusk", 2f).gameObject.AddComponent<CanvasGroup>().alpha = 0.92f;
-            Ui.Icn("gear", safe.GetChild(safe.childCount - 1).GetChild(0), C, Vector2.zero, 44);
+            // Кнопки поля без подложек: значок с тёмным контуром сам отделяется от земли, и рамок на экране меньше
+            Ui.Icn("gear", Ui.Bare("settings", safe, new Vector2(0, 1), new Vector2(48, -214), new Vector2(72, 72), OpenSettings).targetGraphic.transform, C, Vector2.zero, 52);
 
-            var vip = Ui.Btn("vip", safe, new Vector2(0, 1), new Vector2(136, -216), new Vector2(108, 62), Color.white, () => OpenVip(0), "hud_dusk", 2f);
-            vip.gameObject.AddComponent<CanvasGroup>().alpha = 0.92f;
-            Ui.Icn("vip", vip.targetGraphic.transform, new Vector2(0, 0.5f), new Vector2(25, 3), 46);
-            vipLevel = Ui.Label("", vip.targetGraphic.transform, C, new Vector2(20, 0), new Vector2(70, 40), 19, Ui.Gold);
+            var vip = Ui.Bare("vip", safe, new Vector2(0, 1), new Vector2(126, -214), new Vector2(84, 76), () => OpenVip(0));
+            Ui.Icn("vip", vip.targetGraphic.transform, C, new Vector2(0, 8), 60);
+            vipLevel = Ui.Label("", vip.targetGraphic.transform, C, new Vector2(0, -23), new Vector2(84, 28), 21, Ui.Gold);
 
             questBox = Ui.Pic("hud_plate", safe, new Vector2(1, 1), new Vector2(-196, -64), new Vector2(364, 100), Color.white, 1.7f).rectTransform;
             questBox.gameObject.name = "quest";
@@ -96,8 +97,8 @@ namespace Ember.Game
             ask.targetGraphic.raycastTarget = true;
             ask.onClick.AddListener(ShowGoal);
             questIcon = Ui.Icn("quest", questBox, new Vector2(0, 0.5f), new Vector2(42, 0), 60);
-            questTitle = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(212, -24), new Vector2(280, 34), 25, Ui.Gold, TextAnchor.MiddleLeft);
-            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(209, -66), new Vector2(274, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
+            questTitle = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(218, -24), new Vector2(280, 34), 25, Ui.Gold, TextAnchor.MiddleLeft);
+            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(215, -66), new Vector2(274, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
 
             var purse = Ui.Pic("hud_pill", safe, new Vector2(1, 1), new Vector2(-84, -146), new Vector2(136, 46), Color.white, PillThick);
             Ui.Icn("crystal", purse.transform, new Vector2(0, 0.5f), new Vector2(19, 1), 52);
@@ -137,19 +138,18 @@ namespace Ember.Game
             BuildGearButton();
             BuildTitan();
             BuildTreeButton();
-            squadButton = Ui.Btn("squad", safe, new Vector2(1, 0), new Vector2(-57, 66), new Vector2(94, 94), Color.white, OpenSquad, "hud_sky", 1.6f);
+            squadButton = Ui.Btn("squad", safe, new Vector2(1, 0), new Vector2(-57, 66), new Vector2(94, 94), Color.white, OpenSquad, "hud_dusk", 1.6f);
             Ui.Icn("squad", squadButton.targetGraphic.transform, C, new Vector2(0, 5), 92);
             squadBetter = Dot(squadButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-6, -6), 30);
             squadBetter.SetActive(false);
 
             // Справа лавка, под ней ежедневный сундук для VIP
-            shopButton = Ui.Btn("shop", safe, new Vector2(1, 0.5f), new Vector2(-64, ShopAt), new Vector2(104, 112), Color.white, OpenShop, "hud_hot", 1.45f);
-            shopIcon = Ui.Icn("shop", shopButton.targetGraphic.transform, C, new Vector2(0, 17), 88);
-            shopWord = Ui.Label(Lang.T("Лавка"), shopButton.targetGraphic.transform, C, new Vector2(0, -37), new Vector2(110, 28), 19, Color.white);
-            shopGift = Dot(shopButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-10, -10), 30);
-            dailyButton = Ui.Btn("daily", safe, new Vector2(1, 0.5f), new Vector2(-64, -70), new Vector2(104, 112), Color.white, TakeDaily, "hud_dusk", 1.45f);
-            dailyIcon = Ui.Icn("daily", dailyButton.targetGraphic.transform, C, new Vector2(0, 16), 86);
-            dailyText = Ui.Label("", dailyButton.targetGraphic.transform, C, new Vector2(0, -37), new Vector2(110, 28), 19, Ui.Cream);
+            shopButton = Ui.Bare("shop", safe, new Vector2(1, 0.5f), new Vector2(-SideAt, ShopAt), SideSize, OpenShop);
+            shopIcon = Ui.Icn("shop", shopButton.targetGraphic.transform, C, Vector2.zero, SideIcon);
+            shopGift = Dot(shopButton.targetGraphic.transform, new Vector2(1, 1), new Vector2(-12, -14), 30);
+            dailyButton = Ui.Bare("daily", safe, new Vector2(1, 0.5f), new Vector2(-SideAt, ShopAt - SideStep), SideSize, TakeDaily);
+            dailyIcon = Ui.Icn("daily", dailyButton.targetGraphic.transform, C, Vector2.zero, SideIcon);
+            dailyText = Ui.Label("", dailyButton.targetGraphic.transform, C, new Vector2(0, -44), new Vector2(118, 28), 21, Ui.Cream);
 
             BuildToday();
             BuildOrders();

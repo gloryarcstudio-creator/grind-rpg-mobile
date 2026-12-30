@@ -141,7 +141,11 @@ def spout(name='hud_tail',N=64):
     """Хвостик реплики: клин вниз с бронзовым кантом, верх без канта и ложится на край таблички"""
     x,y=grid(N,N);X=abs(x-N/2);k=(N-5-y)/(N-5.);d=np.minimum((24*k-X)*.93,99.);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);w=6.6;e=np.broadcast_to(rgb(0x0D0B12),c.shape)
     c,a=over(c,a,rgb(0x1F1D30)*np.ones_like(c),aa(d-w+1)*.95);c,a=over(c,a,metal(rope(d,1.2,w,2.),'bronze',1.15,.7),aa(d)*aa(w-d));c,a=over(c,a,e,aa(d)*aa(1.9-d));c,a=over(c,a,e,.95*aa(d-w+.6)*aa(w+.9-d));save(name,c,a)
+def bare(name='hud_bare',N=128):
+    """Тень под значком без подложки: мягкое тёмное пятно, на снегу и песке значок не сливается с землёй"""
+    x,y=grid(N,N);r=np.hypot((x-N/2)/(N*.5),(y-N*.54)/(N*.46));a=.40*np.clip(1-r,0,1)**1.15*(1.6-.6*np.clip(1-r,0,1));save(name,np.broadcast_to(rgb(0x14101F),x.shape+(3,)).copy(),a)
 def hud():
+    bare()
     forged('hud_dusk','bronze',(0x6A6398,0x1D1B32),crest=17);forged('hud_hot','gold',(0xFFBE55,0xC2500C),crest=19);forged('hud_sky','bronze',(0x62B2FA,0x1A468F),crest=17);forged('hud_alarm','gold',(0xB23A34,0x3E1016),crest=17,alpha=.97);forged('hud_plate','bronze',(0x413E60,0x1F1D30),w=6.6,crest=15,alpha=.95,wide=True);pill();bead();orb();orbit();spout();bust()
     forged('hud_map','bronze',(0,0),w=12.5,crest=25,R=20,cut=12,hole=True)
 RAMP['iron']=(0x14131F,0x3A3854,0x6A6790,0x9F9BC6,0xEAE6FF)

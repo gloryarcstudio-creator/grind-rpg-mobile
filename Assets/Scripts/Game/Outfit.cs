@@ -51,7 +51,7 @@ namespace Ember.Game
         /// <summary>Кнопка снаряжения внизу: видно, что надето.</summary>
         void BuildGearButton()
         {
-            gearButton = Ui.Btn("gear", safe, new Vector2(1, 0), new Vector2(-158, 66), new Vector2(94, 94), Color.white, OpenGear, "hud_sky", 1.6f);
+            gearButton = Ui.Btn("gear", safe, new Vector2(1, 0), new Vector2(-158, 66), new Vector2(94, 94), Color.white, OpenGear, "hud_dusk", 1.6f);
             Transform face = gearButton.targetGraphic.transform;
             gearFace[0] = Ui.Icn("gear_sword", face, C, new Vector2(-4, 8), 80);
             gearFace[1] = Ui.Icn("gear_cap", face, new Vector2(1, 1), new Vector2(-17, -19), 38);
