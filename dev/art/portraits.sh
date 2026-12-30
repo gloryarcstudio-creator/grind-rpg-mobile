@@ -10,7 +10,7 @@ pets() { local T=$(mktemp -d); TWIST='{"Maw":6}' node view.js $T portrait titan:
 node view.js $T portrait pet_cub:Idle:.2:3.5:1.75:.06 pet_stone:Idle:.2:3.45:1.4:.05 pet_pup:Idle:.2:3.55:1.6:.08 pet_fawn:Idle:.2:3.55:1.75:.12 pet_owl:Idle:.1:3.4:1.5:.02 pet_fire:Idle:.2:3.6:2.1:.02 pet_drake:Idle:.2:3.55:1.6:.04 pet_mosol:Idle:.2:3.55:1.6:.08
 py/bin/python gloss.py $T "$I" 256 3; }
 # боссы: портрет для полоски здоровья наверху
-bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:.9:.06 king:Idle:.2:3.27:.50:.02 dragon:Roar:.35:3.75:.50:.16 necro:Idle2:.2:3.45:1.15:.12
+bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:1.22:.10 king:Idle:.2:3.27:.50:.02 dragon:Roar:.35:3.75:.50:.16 necro:Idle2:.2:3.45:1.15:.12
 py/bin/python gloss.py $B/a $B/b 192 3.2; for f in $B/b/*.png; do cp $f "$I/boss_$(basename $f)"; done; }
 # жители: портрет по пояс для разговора, две позы: talk говорит, glad радуется, у каждого свои (миг клипа из manners.py). Мягкий свет, тонкие линии по краям рук (bust в view.html).
 # Лицо в разговоре живое: те же снимки с закрытыми веками и открытым ртом, talkface.py вырезает из них только глаза и рот

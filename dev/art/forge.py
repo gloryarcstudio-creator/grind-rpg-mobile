@@ -26,6 +26,17 @@ def thin(V,T,A,wt,goal,err=1e9,lock=None):
     """упростить всю вещь разом: каждый треугольник уходит туда, где он нужнее"""
     T=T.astype(np.uint32).ravel();V=np.ascontiguousarray(V,np.float32);A=np.ascontiguousarray(A,np.float32);wt=np.asarray(wt,np.float32);o=np.zeros(T.size,np.uint32);e=ctypes.c_float(0)
     n=SIMPLIFY(o.ctypes.data_as(U),T.ctypes.data_as(U),Z(T.size),V.ctypes.data_as(Fl),Z(len(V)),Z(12),A.ctypes.data_as(Fl),Z(4*A.shape[1]),wt.ctypes.data_as(Fl),Z(A.shape[1]),None,Z(goal*3),ctypes.c_float(err),4,ctypes.byref(e));thin.err=e.value;return o[:n].reshape(-1,3).astype(int)
+def fins(X,R,dist,cell):
+    """схлопнутая щель оставляет плавник: два листка спина к спине торчат из ровного места чёрной чёрточкой. dist(q, треугольники) — расстояние до своей части"""
+    k=np.unique(np.round(X/2e-5).astype(np.int64)//2,axis=0,return_inverse=True)[1].reshape(-1)
+    for _ in range(4):
+        P=X[R];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1),1e-12)[:,None];c=P.mean(1);h=cell*.5;lost=np.nonzero((dist(c+n*h,R)-dist(c-n*h,R))/(2*h)<.30)[0]
+        if not len(lost): break
+        q=k[R[lost]];E=np.sort(np.vstack([q[:,[0,1]],q[:,[1,2]],q[:,[2,0]]]),1);t=np.tile(np.arange(len(lost)),3);o=np.lexsort((E[:,1],E[:,0]));E=E[o];t=t[o];bad=np.zeros(len(lost),bool)
+        for j in(1,2,3): s=np.nonzero((E[j:]==E[:-j]).all(1))[0];a,b=t[s],t[s+j];f=(n[lost[a]]*n[lost[b]]).sum(1)<-.94;bad[a[f]]=True;bad[b[f]]=True
+        if not bad.any(): break
+        R=np.delete(R,lost[bad],0)
+    return R
 LIGHT=np.array([-.35,.80,.50]);LIGHT/=np.linalg.norm(LIGHT)
 def paint(m,p,n,up,worn):
     """цвет, свечение и пометка материала в точках p с нормалями n"""
@@ -39,9 +50,9 @@ def paint(m,p,n,up,worn):
         if s>1e-6: c*=(1+(.05 if m.metal else .12)*np.clip((h-h.mean())/s,-1.6,1.6))[:,None]
     if m.ice is None: k=np.clip(worn*m.edge*(.9 if m.metal else .5),0,1)[:,None];c=c*(1-k)+np.clip(c*1.25+.16,0,1)*k       # стёртая кромка светлее
     e=np.maximum(e,getattr(m,'lit',0.))
-    if m.glow is not None: g=K.tint(m.glow,q);c=c+g;e=np.maximum(e,np.clip(g.max(1)*1.25,0,1))
+    if m.glow is not None: g=K.tint(m.glow,q);c=c+g;e=np.maximum(e,np.clip(g.max(1)*1.25,0,1)*(not getattr(m,'warm',False)))      # warm: отсвет только в цвете. Свечение, что плавно сходит к нулю, по дороге проходит метки железа и глянца и чертит полоски
     e[e<.05]=0;return np.clip(c,0,1),np.where(e>0,e,mark)
-def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),bury=.018,skip=(),up=(0,1,0),ao=1.,bend=.006,shell=()):
+def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),bury=.018,skip=(),up=(0,1,0),ao=1.,bend=.006,shell=(),even=.965,tone=.16):
     """scene(p) -> [(расстояние, материал)] в осях чертежа; place = (матрица, сдвиг) в оси героя; relief — материалы, рельеф которых лепится настоящей формой"""
     up=np.array(up,float);A,t=place;A=np.array(A,float);raw=scene
     def scene(p): return [(d-mats[n].rise(p) if n in relief else d,n) for d,n in raw(p) if n not in skip]
@@ -53,9 +64,9 @@ def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),
         V.append(v);T.append(f+k);W.append(np.full(len(f),w));C.append(K.tint(mats[nm].color,tuple(v.T.astype(F))).astype(float)+(K.tint(mats[nm].glow,tuple(v.T.astype(F))) if mats[nm].glow is not None else 0));k+=len(v)
     V=np.vstack(V);T=np.vstack(T);part=np.concatenate(W);own=np.zeros(len(V),int);own[T[:,0]]=part;own[T[:,1]]=part;own[T[:,2]]=part;I=np.arange(len(V));at=lambda q,w:np.stack([x[0] for x in scene(tuple(q.T.astype(F)))])[w,np.arange(len(q))]
     q=np.stack([a[0] for a in scene(tuple(V.T.astype(F)))]);q[own,I]=9;T=T[~(q.min(0)<-bury)[T].all(1)]       # что целиком внутри соседней части, никто не увидит
-    X=V@A.T+t;big=np.ptp(X,0).max();n0=np.stack([at(V+np.eye(3)[i]*cell,own)-at(V-np.eye(3)[i]*cell,own) for i in range(3)],1);n0/=np.maximum(np.linalg.norm(n0,axis=1),1e-9)[:,None]
+    Ainv=np.linalg.inv(A);X=V@A.T+t;big=np.ptp(X,0).max();n0=np.stack([at(V+np.eye(3)[i]*cell,own)-at(V-np.eye(3)[i]*cell,own) for i in range(3)],1);n0/=np.maximum(np.linalg.norm(n0,axis=1),1e-9)[:,None]
     if shell: d=V[T].mean(1);k=(n0[T].mean(1)[:,[0,2]]*d[:,[0,2]]).sum(1)<0;T=T[~(np.isin(own[T[:,0]],[i for i,n in enumerate(names) if n in shell])&k)]      # изнанка, которую закрывает голова
-    R=thin(X+own[:,None]*2.3e-5,T,np.c_[np.vstack(C),n0]*big,(colour,)*3+(bend,)*3,tris);part=own[R[:,0]];P=V[R];cast.log=(round(thin.err*1000,2),' '.join(f'{names[w]}:{(part==w).sum()}' for w in np.unique(part)))                 # ошибка цвета и сгиба считается в долях размера вещи; части чуть разведены, иначе совпавшие точки двух частей не упрощаются
+    R=thin(X+own[:,None]*2.3e-5,T,np.c_[np.vstack(C),n0]*big,(colour,)*3+(bend,)*3,tris);R=fins(X,R,lambda q,r:at((q-t)@Ainv.T,own[r[:,0]]),cell);part=own[R[:,0]];P=V[R];cast.log=(round(thin.err*1000,2),' '.join(f'{names[w]}:{(part==w).sum()}' for w in np.unique(part)))                 # ошибка цвета и сгиба считается в долях размера вещи; части чуть разведены, иначе совпавшие точки двух частей не упрощаются
     a=np.cross(X[R[:,1]]-X[R[:,0]],X[R[:,2]]-X[R[:,0]]);good=np.linalg.norm(a,axis=1)>1e-10;R,part,P=R[good],part[good],P[good]
     # углы: точку чуть сдвигаем внутрь своей грани, и формула сама говорит, куда смотрит поверхность по эту сторону ребра
     mid=P.mean(1,keepdims=True);Q=P+(mid-P)*np.minimum(.30,cell*1.1/np.maximum(np.linalg.norm(mid-P,axis=2,keepdims=True),1e-6));Q=Q.reshape(-1,3);w3=np.repeat(part,3);e=cell*.55
@@ -73,7 +84,7 @@ def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),
     for a_,b_ in zip(cut_[:-1],cut_[1:]):
         L=list(by[a_:b_])
         while L:
-            j=np.array(L);k0=(N[j]@N[j[0]]>.965)&(np.abs(col[j]-col[j[0]]).max(1)<.16)&(np.abs(em[j]-em[j[0]])<.2);h=j[k0];q=N[h].sum(0);N[h]=q/np.linalg.norm(q);col[h]=col[h].mean(0);em[h]=em[h].mean() if em[h].max()>.05 else em[h].max();L=list(j[~k0])
+            j=np.array(L);k0=(N[j]@N[j[0]]>even)&(np.abs(col[j]-col[j[0]]).max(1)<tone)&(np.abs(em[j]-em[j[0]])<.2);h=j[k0];q=N[h].sum(0);N[h]=q/np.linalg.norm(q);col[h]=col[h].mean(0);em[h]=em[h].mean() if em[h].max()>.05 else em[h].max();L=list(j[~k0])
     Ai=np.linalg.inv(A);N=N@Ai;N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None]
     i,f=np.unique(R,return_inverse=True);f=f.reshape(-1,3);v=X[i];c3=col.reshape(-1,3,3);n3=N.reshape(-1,3,3);e3=em.reshape(-1,3)
     if np.linalg.det(A)<0: f=f[:,::-1];c3=c3[:,::-1];n3=n3[:,::-1];e3=e3[:,::-1]

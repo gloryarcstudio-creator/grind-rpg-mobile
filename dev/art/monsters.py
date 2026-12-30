@@ -30,8 +30,10 @@ def rock(r,c,h,col,b,seed=1,rot=None,j=.16,em=0,sub=1,bev=.72):
     if rot is not None: v=rot.apply(v)
     m=solid(r,v+np.array(c),F,col,b,em,12);m.fc=np.clip(m.fc*(1+(rng.random((len(F),1))-.5)*.22),0,1);return m
 def hsave(n,r,m,height,st=.55,spr={}):
-    m=relief(m)
-    if n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
+    m,cast=m if isinstance(m,tuple) else (m,[])      # отлитое по формулам уже со своим светом: его не трогаем
+    if m is not None: m=relief(m)
+    if m is not None and n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
+    if cast: m=M.join(([] if m is None else [m])+cast)
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
 def imphead(r,base,ember=0xFF7A2A,horn=0x2A2326,c=(0,1.66,.02),k=1.):
     """рогатая голова беса: лицо из fiend.py, рога с раскалёнными концами, шипы по темени"""
@@ -78,42 +80,8 @@ def spirit(H,S):
     for bn,p in dict(Cape1=(0,.86,-.02),Cape2=(0,.62,-.06),Cape3=(0,.32,-.16)).items(): i=r.i(bn);r.pos[i]=V(*p);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
     sp={'Cape1':((0,-.24,-.04),(40,6,.5,35)),'Cape2':((0,-.3,-.1),(24,5,.6,45)),'Cape3':((0,-.3,-.06),(16,4,.6,55))};return r,M.join(o),2.0,sp
 def golem(H,S):
-    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));g1=0x7E5C44;g2=0x5A4032;g3=0x9C7454;L=0xFFA63A;o=[];p=lambda n:r.pos[r.i(n)];from dress import robe
-    import giants as G_;by={};face={};tooth=[]
-    def rc(c,h,col,b,sd,rot=None,**k):
-        big=not k.get('em') and b not in('Head','Maw');
-        if b in('Head','Maw') and not k.get('em'): (tooth if col==0xCFC4B4 else face.setdefault(b,[])).append((c,h,sd,rot));return
-        m=G_.lump(r,c,h,col,b,sd,rot,k.get('em',0));o.append(m)
-        if big: by.setdefault(b,[]).append(m)
-    c=p('Chest');rc(c+V(0,.02,.02),(.50,.36,.36),g1,'Chest',1,E(8,0,0));[o.append(crystal(r,c+V(0,-.03,.24)+V(np.cos(q)*u,np.sin(q)*u,0),V(np.cos(q)*u*3.2,np.sin(q)*u*3.2,1),z,.060,k,'Chest',6,em=.9,mid=.6)) for q,u,z,k in((0,0,.24,0xFFE08A),(.5,.075,.19,L),(1.6,.075,.18,0xFFC050),(2.7,.078,.19,L),(3.8,.075,.18,0xFFC050),(4.9,.075,.19,L),(5.7,.080,.15,0xFFC050))];rc(c+V(-.29,.05,.27),(.19,.24,.13),g3,'Chest',2,E(0,-18,8));rc(c+V(.29,.05,.27),(.19,.24,.13),g2,'Chest',3,E(0,18,-8));rc(c+V(0,.21,.28),(.24,.11,.12),g3,'Chest',4);rc(c+V(0,-.24,.25),(.24,.10,.12),g2,'Chest',5)
-    rc(c+V(0,.22,-.16),(.40,.26,.28),g2,'Chest',6);t=p('Abdomen');rc(t+V(0,.02,.03),(.31,.20,.25),g2,'Abdomen',7);rc(p('Body')+V(0,.05,.03),(.38,.19,.28),g1,'Body',8);rc(t+V(0,.13,.10),(.15,.13,.12),L,'Torso',42,em=1);rc(t+V(0,.17,-.03),(.29,.17,.22),g1,'Torso',101);rc(t+V(0,.31,-.05),(.25,.13,.19),g2,'Torso',103)
-    # голова: тяжёлые брови, щели глаз с белым жаром, скулы, а за каменной челюстью видна лава
-    rc(h+V(0,.03,0),(.21,.19,.21),g1,'Head',9,sub=2,j=.08);rc(h+V(0,.12,.07),(.22,.06,.15),g2,'Head',10);rc(h+V(0,-.085,.09),(.125,.055,.105),L,'Head',45,em=1);rc(h+V(0,.0,.205),(.040,.055,.045),g3,'Head',46)
-    rc(h+V(0,-.055,.175),(.150,.032,.062),g3,'Head',47,j=.10);rc(h+V(0,-.165,.07),(.175,.070,.165),g3,'Maw',11);rc(h+V(0,-.215,.17),(.095,.045,.070),g1,'Maw',48)
-    for s in(-1,1):
-        rc(h+V(s*.115,.095,.185),(.115,.034,.060),g2,'Head',49+s,E(0,s*14,s*17),j=.09);rc(h+V(s*.092,.032,.200),(.058,.030,.036),L,'Head',12+s,E(0,s*8,s*10),em=1);rc(h+V(s*.086,.031,.230),(.022,.015,.014),0xFFF3C4,'Head',52+s,em=1);rc(h+V(s*.155,-.035,.12),(.060,.065,.085),g1,'Head',55+s)
-        for x,z,t in((.045,.215,.030),(.105,.185,.042)): rc(h+V(s*x,-.100+.02*(t>.04),z),(.024,t,.022),0xCFC4B4,'Maw',58+s+int(x*100),j=.10)
-        rc(h+V(s*.075,-.095,.225),(.020,.032,.020),0xCFC4B4,'Head',66+s,j=.10)
-    for sd,s in(('.L',1),('.R',-1)):
-        a,e,w=p('UpperArm'+sd),p('LowerArm'+sd),p('Wrist'+sd);rc(a+V(s*.04,.08,0),(.31,.26,.31),g3 if s>0 else g1,'Shoulder'+sd,14+s,E(0,0,-s*14));rc((a+e)/2+V(s*.08,0,0),(.20,.15,.16),g2,'UpperArm'+sd,17+s);rc(e,(.12,.11,.12),L,'LowerArm'+sd,43+s,em=1);rc((e+w)/2+V(s*.06,0,0),(.28,.20,.22),g1,'LowerArm'+sd,20+s);rc(w+V(s*.22,-.02,0),(.23,.21,.25),g3,'Wrist'+sd,23+s)
-        for k in range(3): rc(w+V(s*.42,-.06,-.14+.14*k),(.085,.10,.062),g2,'Wrist'+sd,26+k+s)
-        u,l,f=p('UpperLeg'+sd),p('LowerLeg'+sd),p('Foot'+sd);rc((u+l)/2+V(0,.02,0),(.20,.26,.21),g2,'UpperLeg'+sd,30+s);rc((l+f)/2+V(0,.02,0),(.23,.27,.23),g1,'LowerLeg'+sd,33+s);rc(l+V(0,.02,.03),(.15,.13,.15),g3,'LowerLeg'+sd,92+s);rc(u+V(s*.02,.04,0),(.17,.15,.17),g3,'UpperLeg'+sd,95+s);rc(f+V(0,.13,.0),(.15,.12,.15),g2,'Foot'+sd,98+s);rc(f+V(0,.045,.08),(.24,.10,.31),g3,'Foot'+sd,36+s)
-    o+=G_.visage(r,h,face,tooth,g1,g3)
-    # трещины с жаром от сердца по груди, на плечах вырезанные знаки, на кулаках и голенях трещины
-    rng=np.random.default_rng(6);moss=[];C_=by['Chest'];J=G_.jag
-    moss+=G_.cracks(r,C_,'Chest',c+V(0,.0,.0),(0,0,1),[J(rng,(.17*np.cos(a),.17*np.sin(a)),(q*np.cos(a+.2),q*np.sin(a+.2))) for a,q in((.35,.46),(-.45,.44),(2.8,.46),(3.6,.42),(1.25,.36),(1.95,.34),(-1.3,.34),(-1.9,.33))],1.,.030)
-    from stones import SIGNS
-    for sd,s in(('.L',1),('.R',-1)):
-        a,e,w=p('UpperArm'+sd),p('LowerArm'+sd),p('Wrist'+sd);moss+=G_.cracks(r,by['Shoulder'+sd],'Shoulder'+sd,a+V(s*.06,.06,0),(s*.45,.1,1),SIGNS[2 if s>0 else 0],.36,.034)
-        moss+=G_.cracks(r,by['LowerArm'+sd],'LowerArm'+sd,(e+w)/2+V(s*.06,0,0),(s*.2,0,1),[J(rng,(-.16,-.10),(.14,.12)),J(rng,(-.02,.02),(.10,-.12),3)],1.,.024)
-        l=(p('LowerLeg'+sd)+p('Foot'+sd))/2;moss+=G_.cracks(r,by['LowerLeg'+sd],'LowerLeg'+sd,l,(0,0,1),[J(rng,(-.08,.20),(.05,-.16)),J(rng,(.0,.04),(.13,.12),3)],1.,.024)
-        q=G_.mossy(r,by['Shoulder'+sd],'Shoulder'+sd,9+s,150,.13,5);moss+=[q]
-        for k in range(5): z=k*1.3+s;moss.append(G_.stone(r,e+V(np.cos(z)*.15,np.sin(z)*.13,np.sin(z*2.1)*.10),(.055,.045,.050),(g1,g2,g3)[k%3],'LowerArm'+sd,80+k+3*s,None,9))
-    moss+=[G_.mossy(r,C_,'Chest',21,230,.16,7),G_.mossy(r,by['Body']+by['Abdomen'],'Body',23,60,.09,4)]
-    # друза на загривке и деревце на левом плече
-    for x,z,L_,q in((-.24,-.26,.42,.080),(-.08,-.30,.56,.095),(.09,-.27,.40,.075),(-.17,-.17,.26,.055),(.02,-.20,.28,.050)): moss.append(crystal(r,c+V(x,.33,z),V(x*1.1,1,-.50+z*.3),L_,q,0xFFC86A if q>.07 else 0xFFE0A0,'Chest',6,em=.75,mid=.55))
-    moss+=G_.sapling(r,p('UpperArm.L')+V(.10,.31,-.04),'Shoulder.L',1.35)
-    return r,M.join(o+moss),3.05,{}
+    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));import colossi
+    return r,(None,colossi.golem(r,lambda n:r.pos[r.i(n)],h)),3.05,{}
 def furcol(m,lo,hi,c0,k=.5):
     y=m.v[m.f].mean(1)[:,1];t=np.clip((y-lo)/(hi-lo),0,1)[:,None];m.fc=m.fc*(1-k*(1-t))+hexc(c0)*k*(1-t);return m
 def yeti(H,S):
@@ -153,34 +121,17 @@ def frost(H,S):
     r=hum(H,1.6,1.,1.02,1.08,1.28,1.12,1,.04);m=S['m'];nv=0x22355A;ic=0x9FE8FF;st=0x5B7FA8
     import rogues;b=reshape(H,r,rogues.frostlord(H));p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.13,.02);o=[b]
     r=jaw(r,h,1.5,-.060,.040);e=lambda x,y,z:h+V(x,y,z)
-    o.append(sculpt(r,[ell(h,(.17,.2,.18),0x2C4266,'Head',k=.03),ell(h+V(0,.105,.125),(.17,.045,.075),st,'Head',k=.03),cone(e(0,.125,.185),e(0,.030,.222),.026,.012,st,'Head',k=.015),ell(h+V(.142,-.055,.075),(.034,.120,.080),st,'Head',k=.03),ell(h+V(-.142,-.055,.075),(.034,.120,.080),st,'Head',k=.03),ell(e(0,-.030,.150),(.112,.120,.110),0x0D1626,'Head',k=.012,sub=True)],.022,900))
+    o.append(sculpt(r,[ell(h,(.17,.2,.18),0x6FA2D0,'Head',k=.03),cone(e(0,.125,.185),e(0,.030,.222),.026,.012,0x86B6E0,'Head',k=.015),ell(h+V(.142,-.055,.075),(.034,.120,.080),0x86B6E0,'Head',k=.03),ell(h+V(-.142,-.055,.075),(.034,.120,.080),0x86B6E0,'Head',k=.03),ell(e(0,-.030,.150),(.112,.120,.110),0x5C8CBC,'Head',k=.012,sub=True)],.022,900))
     # лицо старого великана: ледяная кожа, тяжёлые брови, скулы и пасть с зубами-сосульками
-    sk_=0x7FAEDA;s2=0x4A78AA;s3=0xA9D2F0;ps=[ell(e(0,.010,.060),(.122,.120,.105),sk_,'Head',k=.03),ell(e(0,-.090,.085),(.098,.072,.090),sk_,'Head',k=.04),cone(e(0,.040,.165),e(0,-.032,.205),.018,.026,s3,'Head',k=.018)]
+    sk_=0x8FBCE4;s2=0x5E90C2;s3=0xB8DCF6;ps=[ell(e(0,.010,.060),(.122,.120,.105),sk_,'Head',k=.03),ell(e(0,-.090,.085),(.098,.072,.090),sk_,'Head',k=.04),cone(e(0,.040,.165),e(0,-.032,.205),.018,.026,s3,'Head',k=.018)]
     for s in(-1,1): ps+=[cone(e(s*.108,.062,.120),e(s*.016,.030,.172),.028,.026,s2,'Head',k=.02),ell(e(s*.080,-.030,.120),(.036,.026,.040),s3,'Head',k=.025),ell(e(s*.054,.008,.178),(.034,.024,.026),s2,'Head',k=.012,sub=True)]
     fc=sculpt(r,ps,.017,900,crease=36)
     o+=[gape(r,fc,(h[1]-.082,h[2]+.045),.03,teeth=((.94,.026,.011),(.76,.040,.013),(.56,.030,.012),(.38,.020,.010)),low=((.86,.026,.011),(.64,.036,.012),(.44,.022,.010)),lip=0x16243C,skin=0x2C5A8C,tongue=0x86B8E0,tooth=0xE8FAFF,line=.005,glow=.30,arch=.40),gaze(r,fc,e(.054,.010,.170),.034,0x8FF0FF,out=16,up=2,sink=.30,glow=1.,lid=s2,frown=28,open_=24,pupil=(9,22))]
-    for s in(-1,1): o.append(rod(r,[e(s*.012,.040,.196),e(s*.050,.058,.194),e(s*.100,.086,.160),e(s*.150,.128,.120)],[.012,.022,.018,.001],0xDDF1FF,'Head',5,crease=30))      # седые брови вразлёт
-    for i in range(7): q=np.pi/2+(i-3)*.60;hh=.62-.10*abs(i-3);o.append(crystal(r,h+V(np.cos(q)*.15,.13,np.sin(q)*.15-.01),V(np.cos(q)*.42,1,np.sin(q)*.25-.12),hh,.055,ic if i%2 else 0xDDF8FF,'Head',5,em=.75,mid=.25))
     import giants as G_
-    o+=G_.beard(r,h)
-    # обруч короны с камнями
-    q=np.linspace(0,2*np.pi,19);o.append(rod(r,[h+V(np.cos(x)*.168,.118+.012*np.sin(x*3),np.sin(x)*.182-.004) for x in q],[.024]*19,0x7FA6D0,'Head',5))
-    for i in range(7): x=np.pi/2+(i-3)*.46;o.append(crystal(r,h+V(np.cos(x)*.180,.118,np.sin(x)*.196-.004),V(np.cos(x),0,np.sin(x)),.034,.020 if i-3 else .030,0xE8FBFF,'Head',6,em=.9,mid=.4))
-    for sd,s in(('.L',1),('.R',-1)):
-        a=p('UpperArm'+sd);o+=G_.pauldron(r,a+V(s*.01,.02,0),s,'Shoulder'+sd,ic,st,3+s)
-        for k in range(4): o.append(crystal(r,a+V(s*(.0+.075*k),.18-.025*k,-.08+.05*(k%2)),V(s*(.25+.28*k),1,-.25),.52-.09*k,.07,ic,'Shoulder'+sd,5,em=.6,mid=.25))
-        w=p('Wrist'+sd);e=p('LowerArm'+sd);o.append(rod(r,[e+V(s*.06,0,0),e+V(s*.14,0,0),w-V(s*.02,0,0)],[.10,.125,.10],st,'LowerArm'+sd,8));o.append(crystal(r,e+V(s*.12,.06,0),V(-s*.5,1,0),.24,.045,ic,'LowerArm'+sd,5,em=.6));o+=G_.cuff(r,e+V(s*.055,0,0),V(-s,0,0),.105,'LowerArm'+sd,7+s)+G_.cuff(r,w-V(s*.035,0,0),V(s,0,0),.108,'LowerArm'+sd,17+s)
-        for u in(.35,.68): q=e+(w-e)*u;o.append(rod(r,[q-V(s*.020,0,0),q+V(s*.020,0,0)],[.127,.127],0x9FD6F2,'LowerArm'+sd,8,em=.12))
-    sk=robe(H,0x28416E,ic,(0xDFF6FF,0x5FA4DC),top=1.06,bot=.16,r0=.18,r1=.335,seed=9,inner=0x101B30,dz=.88,front=.25,k=9,teeth=22);cp=cape(H,0x1B2F57,0x9FD6F2,0x0F1B33,bot=.06,w0=.21,w1=.44,jag=.16,seed=12,rows=11,z1=-.34,sign='snow',sc=(0xDFF6FF,0x9FD6F2),sy=.36,sk=.175);o+=[reshape(H,r,sk),reshape(H,r,cp)]
-    fur=sculpt(r,[ell(p('Chest')+V(.27*np.cos(q),.16+.03*np.sin(q*4),-.03+.21*np.sin(q)),(.12,.10,.11),0xEAF2FA if i%2 else 0xC6D8E8,'Chest',k=.05) for i,q in enumerate(np.linspace(0,2*np.pi,14)[:-1])],.036,520,noise=.014,nf=16);from dress import ruff;o.append(ruff(r,fur,.13,.30,.36,COOL,seed=6))
-    c=p('Chest');o+=G_.breast(r,c,ic,b);o+=[reshape(H,r,q) for q in G_.tabard(H,sk,1.0,.36,.080,.125,0x3A5F9C,0x9FD6F2,0xDFF6FF)]
+    sk=robe(H,0x28416E,ic,(0xDFF6FF,0x5FA4DC),top=1.06,bot=.16,r0=.18,r1=.335,seed=9,inner=0x101B30,dz=.88,front=.25,k=9,teeth=22);import capes;cp=[capes.mantle(H,0x24467C,0xDCEFFB,0x142443,bot=.10,w0=.20,w1=.42,jag=.13,seed=12,z1=-.36,at=.92,R=.22,cord=0xC8DCF0,dots=0x58C8FF),capes.crest(H,'sever',1.15)];o+=[reshape(H,r,sk)]
+    o+=[reshape(H,r,q) for q in G_.tabard(H,sk,1.0,.36,.080,.125,0x3A5F9C,0x9FD6F2,0xDFF6FF)]
     import smithy as FG;g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.5;q,z,x,bn=FG.frame(r,'.R',hand,g)
-    o+=FG.haft(r,q,bn,-.47,.95,.036,[0x111C33,0x1B2946,0x35507E],metal=0x7FA6D0,bands=((.60,.022),(.34,.014)),wrap=(-.16,.18,0x0F1830,0x2B4470))+[crystal(r,q(-.45),-z,.22,.05,ic,bn,5)]
-    for s_,L in((1,.60),(-1,.42)):
-        o.append(FG.bit(r,q,bn,s_,.02,L,.40 if s_>0 else .30,0x4E9FD4,0xBCE4F8,0x9FDCF8,(),.30,.93,(.10,.22),.035,.062))
-        for k in(-1,1): o.append(crystal(r,q(.93+k*.12,s_*.05,0),x*s_*1.+z*k*.9,.34*L/.6,.045,0xA8E6FF,bn,5,em=.45,mid=.35))
-    for y in(-1,1): o.append(crystal(r,q(.93,0,y*.045),V(0,y,0),.06,.055,0xE8FBFF,bn,6,em=.9,mid=.3))
-    o.append(crystal(r,q(1.0),z,.55,.075,0xE8FBFF,bn,5,em=.8));return r,M.join(o),3.35,springs2()
+    import colossi;return r,(M.join(o),[reshape(H,r,x) for x in cp]+colossi.frost(r,p,h,(g,z,x,bn))),3.35,springs2()
 def springs2(): return {'Cape1':((0,-.46,-.08),(46,9,1.2,30)),'Cape2':((0,-.52,-.06),(26,7,1.6,40)),'Cape3':((0,-.58,-.02),(18,6,1.6,45))}
 def one2(n):
     H,S=load();r,m,h,sp=globals()[n](H,S);return hsave(n,r,m,h,.6,sp)
