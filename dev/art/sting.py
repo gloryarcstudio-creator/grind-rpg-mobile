@@ -204,7 +204,14 @@ def cactusman():
         return o
     return desert.cactusman(body,1.55)
 def scorpion(): return desert.scorp('scorpion',lambda r:sting(r,(0x6A1E1A,0xC2402A,0xF2B24E,0x3A1A18,0x34161A,0x1E1012,0x9CFF5A,0xFFE6B4)),1.0,False,1.15)
-def king(): return desert.scorp('king',lambda r:sting(r,(0x221C40,0x483A86,0xE8B23A,0x1C1630,0x1E1836,0x141022,0x9CFF4A,0xFFF3D6),True,1.18),2.35,True,3.4)
+def king():
+    """Царь отлит по формулам (tyrants.py), из мягких частей остались живые глаза с веками"""
+    import tyrants as T
+    def body(r):
+        o=[]
+        for s in(-1,1): o+=orb(r,(.108,.448,.540),s,.056,0x9CFF4A,out=20,up=8,glow=.9,lid=0x4B369A,open_=28,frown=18)
+        return o+T.king(r,desert.TP)
+    return desert.scorp('king',body,2.35,True,3.4)
 JOBS=dict(scorpion=scorpion,king=king,cactusman=cactusman)
 def one(n): return JOBS[n]()
 if __name__=='__main__':

@@ -98,7 +98,7 @@ half3 EmberRim (half3 albedo, half3 n, half3 view)
 half3 EmberEdge (half3 albedo, half3 n, half3 view)
 {
     half r = 1 - saturate(dot(n, view));
-    return _Edge.rgb * (smoothstep(0.36, 0.72, r) * (0.25 + 0.75 * saturate(dot(n, half3(0, 0.55, 0.83)))) * (albedo * 0.6 + 0.4));
+    return _Edge.rgb * (smoothstep(0.36, 0.72, r) * (0.25 + 0.75 * saturate(dot(n, half3(0, 0.55, 0.83)))) * (albedo * 0.88 + 0.12));
 }
 
 // Золото: от своей окраски остаётся только светлое и тёмное, остальное рисует воображаемое небо, которое в нём отражается.

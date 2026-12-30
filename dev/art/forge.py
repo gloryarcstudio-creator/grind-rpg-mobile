@@ -52,13 +52,13 @@ def paint(m,p,n,up,worn):
     e=np.maximum(e,getattr(m,'lit',0.))
     if m.glow is not None: g=K.tint(m.glow,q);c=c+g;e=np.maximum(e,np.clip(g.max(1)*1.25,0,1)*(not getattr(m,'warm',False)))      # warm: отсвет только в цвете. Свечение, что плавно сходит к нулю, по дороге проходит метки железа и глянца и чертит полоски
     e[e<.05]=0;return np.clip(c,0,1),np.where(e>0,e,mark)
-def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),bury=.018,skip=(),up=(0,1,0),ao=1.,bend=.006,shell=(),even=.965,tone=.16):
+def cast(H,bone,scene,mats,place,lo,hi,tris=4000,cell=.014,colour=.10,relief=(),bury=.018,skip=(),up=(0,1,0),ao=1.,bend=.006,shell=(),even=.965,tone=.16,only=()):
     """scene(p) -> [(расстояние, материал)] в осях чертежа; place = (матрица, сдвиг) в оси героя; relief — материалы, рельеф которых лепится настоящей формой"""
     up=np.array(up,float);A,t=place;A=np.array(A,float);raw=scene
     def scene(p): return [(d-mats[n].rise(p) if n in relief else d,n) for d,n in raw(p) if n not in skip]
     D,names,o=grid(scene,np.array(lo,float)+cell*np.array([.137,.291,.419]),np.array(hi,float),cell);V=[];T=[];C=[];W=[];k=0      # сдвиг, чтобы ровная плоскость не легла точно на узлы
     for w,(d,nm) in enumerate(zip(D,names)):
-        if d.min()>=0 or d.max()<=0: continue
+        if d.min()>=0 or d.max()<=0 or only and nm not in only: continue      # only — отлить лишь эти материалы, остальные рядом только затеняют
         v,f,_,_=measure.marching_cubes(d,0);v=v*cell+o;f=f[:,[0,2,1]] if np.einsum('ij,ij->',np.cross(v[f[:,0]],v[f[:,1]]),v[f[:,2]])<0 else f
         g=np.unique(np.round(v/(cell*.08)).astype(np.int64),axis=0,return_index=True,return_inverse=True);v=v[g[1]];f=g[2].reshape(-1)[f];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
         V.append(v);T.append(f+k);W.append(np.full(len(f),w));C.append(K.tint(mats[nm].color,tuple(v.T.astype(F))).astype(float)+(K.tint(mats[nm].glow,tuple(v.T.astype(F))) if mats[nm].glow is not None else 0));k+=len(v)

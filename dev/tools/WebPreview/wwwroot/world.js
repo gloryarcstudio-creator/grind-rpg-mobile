@@ -120,7 +120,7 @@ c=c*(1.+uEdge.w)+uEdge.rgb*(.14*uEdge.w);
 #endif
 float r=turned;rim=vec3(.3,.68,1.)*(r*r*.6*frost)+vec3(.55,.62,.75)*(r*r*r*.35*(.4+.6*clamp(n.y+.3,0.,1.)))*(c*.7+.3)+heat*(hot*hot*.9)+uFlash.rgb*flash*.6+vec3(1.,.86,.5)*(glint*.7)+(gilt?c*.16:vec3(0.))+(made==250.?c*.10+spark*(c*.6+.4)*uSun*.55:spark*(c*.5+.5)*uSun*.5);
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
-rim+=uEdge.rgb*(smoothstep(.36,.72,r)*(.25+.75*clamp(dot(n,vec3(0.,.55,-.83)),0.,1.))*(c*.6+.4));
+rim+=uEdge.rgb*(smoothstep(.36,.72,r)*(.25+.75*clamp(dot(n,vec3(0.,.55,-.83)),0.,1.))*(c*.88+.12));
 #endif
 
 #endif
