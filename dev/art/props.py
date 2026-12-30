@@ -115,45 +115,14 @@ def tree(i):
         [(V(.04,h+.80,0),(.44,.50,.44)),(V(.10,h+.26,.08),(.62,.54,.60)),(V(-.34,h-.12,.18),(.50,.42,.48)),(V(.44,h-.16,-.18),(.48,.42,.48)),(V(.0,h-.22,-.42),(.42,.34,.40))],
         [(V(-.05,h+.48,.05),(.88,.62,.86)),(V(.80,h+.16,-.10),(.70,.52,.66)),(V(.42,h-.02,.66),(.62,.46,.56)),(V(-.80,h+.08,.18),(.66,.50,.62)),(V(-.30,h+.02,-.70),(.62,.46,.56))],
         [(V(-.05,h+1.02,-.05),(.56,.52,.54)),(V(-.30,h+.42,.10),(.74,.56,.72)),(V(.46,h+.46,-.10),(.64,.54,.62)),(V(.36,h+.02,.44),(.56,.44,.52)),(V(-.52,h+.02,-.30),(.58,.44,.54))]][i]
-    s.mesh(birch(rng,h+.3,[c for c,r in bl[2:5]]) if i==2 else trunk(rng,h+.2,(.15,.14,0,.18,.15)[i],(0x5E4334,0x5A3F36,0,0x54402F,0x625040)[i],[(c,r) for c,r in bl[1:4]]),.5);crown(s,bl,cols,rng,puff=(.42,.38,.34,.42,.40)[i],L=(.23,.24,.18,.22,.21)[i],W=(.33,.32,.30,.31,.31)[i],kind=('heart','heart','oval','oval','oval')[i]);return s.save(f'tree{i}')
-def bough(s,p,d,L,W,droop,col,k,sway,snow=None,turn=0.,lift=.0,teeth=3,tip=None):
-    """еловая лапа: ребро посередине, по краям зубцы, конец свисает. snow — цвета подушки снега сверху: край и верх; col — цвет хвои, k — свет, tip — цвет молодых концов"""
-    tint=lambda t,g:(col if tip is None else col*(1-g*t*t)+tip*(g*t*t))*k
-    x=np.cross(d,V(0,1,0));x/=np.linalg.norm(x);x=x*np.cos(turn)+V(0,1,0)*np.sin(turn);nn=d*.45+V(0,.85,0)
-    ax=lambda t:p+d*L*t*(1-.10*t)+V(0,lift*L*t-droop*L*t**1.7,0);wd=lambda t:W*np.interp(t,[0,.16,.42,.72,1],[.35,.80,1.,.70,.05]);T=np.linspace(0,1,teeth+2);v=[];c=[];n=[];w=[]
-    for t in T: v.append(ax(t)+V(0,.030,0));c.append(tint(t,.45)*(.50+.66*t));n.append(nn);w.append(1-sway*(.25+.75*t))
-    f=[];q=len(T)
-    for sg in(1,-1):
-        o=len(v)
-        for j in range(teeth+1): # впадина и зубец по очереди, зубцы смотрят к концу лапы
-            t=T[j]+.03;v.append(ax(t)+x*sg*wd(t)*.56-V(0,.02,0));c.append(tint(t,.30)*(.46+.54*t));n.append(nn+x*sg*.35);w.append(1-sway*(.25+.75*t))
-            if j<teeth: t=T[j]+.40;v.append(ax(t)+x*sg*wd(T[j]+.17)-V(0,.045,0));c.append(tint(min(t,1),.75)*(.86+.50*t));n.append(nn+x*sg*.45);w.append(1-sway*(.25+.75*t))
-        for j in range(teeth+1): m=o+2*j;g=[[j,m,j+1]]+([[j+1,m,m+2],[m,m+1,m+2]] if j<teeth else []);f+=[r if sg>0 else r[::-1] for r in g]
-    s.add(v,n,[np.clip(z,0,1) for z in c],w,f)
-    if snow is None: return
-    lo,hi=snow;A,B_=.08,.80;U=np.linspace(A,B_,4);v=[];c=[];n=[];w=[];f=[]
-    for j,t in enumerate(U): v.append(ax(t)+V(0,.09+.085*np.sin((j+.6)/4.2*np.pi),0));c.append(hi);n.append(V(0,1,0)+d*(.25*(j-1)));w.append(1-sway*(.25+.75*t))
-    for sg in(1,-1):
-        for j,t in enumerate(U): z=(.62,.94,.98,.74)[j];v.append(ax(t)+x*sg*wd(min(t,.8))*z+V(0,.012,0));c.append(lo*(.90+.10*t));n.append(V(0,.55,0)+x*sg*.8+d*(.25*(j-1)));w.append(1-sway*(.25+.75*t))
-        o=4 if sg>0 else 8
-        for j in range(3): g=[[j,o+j,o+j+1],[j,o+j+1,j+1]];f+=[r if sg>0 else r[::-1] for r in g]
-    e=len(v);t=.93;v.append(ax(t)+V(0,.020,0));c.append(lo);n.append(V(0,.5,0)+d*.8);w.append(1-sway);f+=[[3,7,e],[11,3,e]];v.append(ax(.02)+V(0,.05,0));c.append(lo*.8);n.append(V(0,1,0));w.append(1-sway*.25);f+=[[0,e+1,4],[0,8,e+1]]
-    s.add(v,n,[np.clip(z,0,1) for z in c],w,f)
-def fir(name,rng,H,base,T,wide,snow=None,teeth=3,tip=None):
-    """ель из ярусов широких лап с зубцами. base — три цвета хвои, snow — цвета подушек снега: край и верх, tip — чем светлеют молодые концы лап"""
-    s=S();s.mesh([rod(RG,[V(0,-.05,0),V(0,.12,0),V(.02,H*.5,0),V(0,H*.93,.01)],[.24,.15,.10,.02],0x4E3A2E,B,6,crease=30)],.4)
-    for t in range(T):
-        u=t/(T-1);y=.66+(H-.92)*u**.94;R_=1.20*(1-u)**.80+.22;n=int(round((7.4-3.2*u)*(1.12 if snow is None else 1)));a0=rng.uniform(0,6.28)
-        for lay in range(2):
-            m=n if lay==0 else max(3,n-1)
-            for k in range(m):
-                a=a0+(k+.5*lay)/m*2*np.pi+rng.uniform(-.09,.09);d=V(np.cos(a),0,np.sin(a));L=R_*(1-.27*lay)*(.90+.18*rng.random());col=hx(base[rng.integers(3)]);top=snow and (lay==1 or rng.random()<.80)
-                bough(s,V(0,y+.15*lay,0)+d*.04,d,L,(wide-.15*u)*(1.04 if lay==0 else .96),.62-.12*lay-.14*u,col,(.66+.42*u)*(.92+.14*rng.random()+.10*lay),.5*(.3+u*.7),(snow[0]*(.90+.10*u),snow[1]*(.95+.05*u)) if top else None,rng.uniform(-.10,.10),.10,teeth,tip)
-    q=V(0,H-.12,0);n=5
-    for k in range(n): a=k*2*np.pi/n;d=V(np.cos(a),0,np.sin(a));bough(s,q+V(0,.12,0),d,.20,.10,1.25,hx(base[k%3]),1.15,.5,snow,0,.0,2,tip)
-    s.mesh([rod(RG,[q,q+V(0,.17,0),q+V(0,.30,0)],[.055,.042,.004],0xDCE7F2 if snow else base[1],B,5,crease=40)],.2);return s.save(name)
-def pine(i): return fir(f'pine{i}',np.random.default_rng(200+i),3.3+.35*(i%2),(0x2F5B47,0x3C6E50,0x28503F),6,.36,None,4,hx(0x7FB070))
-def snowpine(i): return fir(f'snowpine{i}',np.random.default_rng(250+i),3.3+.35*(i%2),((0x2C605E,0x35706C,0x265254),(0x2A6652,0x33745C,0x235848))[i%2],6,.38,(hx(0x9DB8D6),hx(0xDCE7F2)))
+    old=birch(rng,h+.3,[c for c,r in bl[2:5]]) if i==2 else trunk(rng,h+.2,.15,0x5E4334,[(c,r) for c,r in bl[1:4]])   # старый ствол только держит ход случайных чисел: крона остаётся прежней
+    import conifers as Q;Q.tree(i,s,rng,h+(.3 if i==2 else .2),bl[2:5] if i==2 else bl[1:4],(.15,.14,.125,.18,.15)[i])
+    if i==2: s.mesh(old[1:16],.0)
+    crown(s,bl,cols,rng,puff=(.42,.38,.34,.42,.40)[i],L=(.23,.24,.18,.22,.21)[i],W=(.33,.32,.30,.31,.31)[i],kind=('heart','heart','oval','oval','oval')[i]);return s.save(f'tree{i}')
+def pine(i):
+    import conifers as Q;return Q.JOBS[f'pine{i}']()
+def snowpine(i):
+    import conifers as Q;return Q.JOBS[f'snowpine{i}']()
 def bush(i):
     rng=np.random.default_rng(300+i);s=S();cols=[(0x5F7E34,0x7A9940,0x4C6A2C),(0x7C8E38,0x9AA648,0x5F7230),(0x9C6A3C,0xB4844A,0x7E5434)][i];bl=[(V(0,.28,0),(.52,.40,.48)),(V(.38,.20,.16),(.36,.30,.34)),(V(-.34,.18,-.12),(.34,.28,.32))];crown(s,bl,cols,rng,puff=.26,L=.155,W=.30,sw=.35,k0=.44,tone='fall' if i==2 else 'green')
     if i<2:
@@ -223,15 +192,9 @@ def upper(m,rng,n,lim=.45):
     return o
 MOSS_=(0x66883A,0x7A9A42,0x587A36);ROPE_=0xCBB083
 def stump(i=0):
-    rng=np.random.default_rng(5);s=S();body=bark(rod(RG,[V(0,-.05,0),V(0,.06,0),V(0,.20,0),V(0,.40,0),V(0,.46,0)],[.50,.40,.335,.31,.295],[0x5E4334,0x6B4C3A,0x6B4C3A,0x7A5742],B,15,crease=16),rng,V(0,1,0),.24);ms=[body]+cut(V(0,.455,0),V(0,1,0),.272,rng)
-    for k in range(6): a=k*1.047+rng.uniform(-.2,.2);d=V(np.cos(a),0,np.sin(a));e=V(-d[2],0,d[0])*rng.uniform(-.12,.12);ms.append(bark(rod(RG,[d*.24+V(0,.20,0),d*.46+V(0,.075,0)+e*.4,d*.80+V(0,-.05,0)+e],[.115,.085,.02],[0x6B4C3A,0x5E4334],B,7,crease=20),rng,d,.18))
-    ms.append(rod(RG,[V(-.05,.44,-.26),V(-.09,.66,-.30),V(-.10,.72,-.31)],[.075,.045,.004],[0x7A5742,0xC08A50],B,5,crease=20))
-    ms+=mush(V(.36,.22,.16),.8)+mush(V(.42,.14,.05),.6)+mush(V(.33,.17,.28),.5);s.mesh(ms,.75);moss(s,rng,[x for x in upper(body,rng,500,.05) if x[0][1]<.44 and x[0][0]<.1],5,.20,MOSS_,'green',.10);return s.save('stump0')
+    import conifers as Q;return Q.stump0()
 def log(i=0):
-    """поваленный ствол: кора полосами, спил с кольцами, сук, мох ковром и грибы"""
-    rng=np.random.default_rng(15);s=S();pts=[V(-.82,.17,.02),V(-.45,.185,.05),V(0,.20,.05),V(.42,.185,.0),V(.80,.165,-.06)];body=bark(rod(RG,pts,[.185,.205,.215,.20,.175],[0x5E4334,0x6B4C3A,0x5E4334,0x6B4C3A],B,13,crease=16),rng,V(1,0,0),.26);ms=[body]+cut(V(.795,.165,-.06),V(1.6,.15,-.18),.158,rng)+cut(V(-.815,.17,.02),V(-1.6,.17,-.02),.165,rng)
-    ms+=[rod(RG,[V(-.1,.28,.05),V(-.03,.46,.18),V(.03,.60,.30)],[.07,.045,.015],[0x5E4334,0x7A5742],B,6,crease=25),rod(RG,[V(.45,.26,-.08),V(.52,.38,-.20)],[.055,.04],0x5E4334,B,6,crease=25),rod(RG,[V(.52,.38,-.20),V(.527,.39,-.21)],[.034,.034],0xD9A66B,B,6)]+mush(V(-.35,.37,.10),.9,0xE8DCC0)+mush(V(-.22,.39,.02),.7,0xE8DCC0)+mush(V(-.29,.36,-.05),.5,0xE8DCC0)
-    s.mesh(ms,.7);moss(s,rng,upper(body,rng,420,.35),3,.27,MOSS_,'green',.12);return s.save('log')
+    import conifers as Q;return Q.log()
 def lathe(p,rh,cols,n,ph=0.,em=0,crease=60,lean=(0,0)):
     """тело вращения: пары радиус и высота, цвет каждого пояса"""
     q=np.arange(n)*2*np.pi/n+ph;top=max(h for _,h in rh);m=loft(RG,[np.c_[p[0]+np.cos(q)*r+lean[0]*h/top,np.full(n,p[1]+h),p[2]+np.sin(q)*r+lean[1]*h/top] for r,h in rh],cols,B,crease=crease);m.em[:]=em;return m
