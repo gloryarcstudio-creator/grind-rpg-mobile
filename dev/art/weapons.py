@@ -3,6 +3,7 @@
 import numpy as np,forge,crowns
 from kiln import *
 from armory import LEATHER,VOID
+from scipy.interpolate import PchipInterpolator,CubicSpline
 from crowns import bright,hornmat,cloth,K,low,IRON,SILVER
 F=np.float32
 class At(crowns.In):
@@ -163,6 +164,92 @@ def stormmaul(m):
         tp=low(turned(i,[.885,.905,.935],[.062,.050,.030]),i.crystal((0,.925,0),(0,1.015,0),.0290,4,.9,.785,.0));p1,g1=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(0,.78,.119),(0,0,1),.0330)
         return [(low(hd,f0),'steel'),(nk,'dark'),(cb,'dark'),(low(rm,vv,rv,bd,co,pm,tp,p1),'gold'),(sl,'ice'),(sh,'pole'),(wr,'wrap'),(g1,'gem')]
     return s
+# ================================================================ Стрелковое: ствол и ложе идут вдоль x, y вверх к большому пальцу, z вбок
+def stock(i,X,Y,HH,HW,pw=3.2):
+    """ложе: середина, полувысота и полуширина заданы по длине, края скруглены"""
+    x=np.clip(i.x,X[0],X[-1]);t=np.linspace(X[0],X[-1],200);f=lambda v:np.interp(x,t,PchipInterpolator(X,v)(t));h,w=f(HH),f(HW);a=abs(i.y-f(Y))/h;b=abs(i.z)/w;e=np.maximum(X[0]-i.x,i.x-X[-1]);r=(a**pw+b**pw)**(1/pw);return np.maximum((r-1)*np.minimum(h,w),e)/K*.8
+def along(i,y0,X,R):
+    """точёное вдоль x: радиус по длине, ось на высоте y0"""
+    r=np.hypot(i.y-y0,i.z);x=np.clip(i.x,X[0],X[-1]);return np.maximum(r-np.interp(x,X,R),np.maximum(X[0]-i.x,i.x-X[-1]))/K*.75
+def hoop(i,x,y,R,t): return (np.hypot(np.hypot(i.y-y,i.z)-R,i.x-x)-t)/K*.95
+def flat_(i,k): return At((i.p[0],i.p[1],i.p[2]*k))
+BOW=[(-.13,-.625),(-.075,-.590),(.020,-.470),(.085,-.285),(.052,-.120),(.010,0),(.052,.120),(.085,.285),(.020,.470),(-.075,.590),(-.130,.625)]
+@arm('longbow',(-.20,-.72,-.08),(.20,.72,.08),5200)
+def longbow(m):
+    m.update(wood=pole(0xA86A3C,0x5E3820),gold=GOLD,wrap=wrap(0x3E7A46,0x1E4428,10.,1.),leaf=Mat(cloudy(0x9ADA66,0x4E9A40,5),shine=.35,edge=.6),gem=gem(0x8CF25A),fox=Mat(cloudy(0xF08A34,0xC85A1C,4),shine=.3))
+    from kiln import _spline
+    u=np.linspace(0,1,len(BOW));P=np.array(BOW);t=np.linspace(0,1,300);cx=_spline(u,P[:,0],t);cy=_spline(u,P[:,1],t)
+    def s(i):
+        y=np.clip(i.y,-.625,.625);a_=abs(i.y);x=np.interp(y,cy,cx);sl=np.gradient(cx,cy);k=1/np.sqrt(1+np.interp(y,cy,sl)**2);a=abs(y);w=np.interp(a,[0,.09,.14,.30,.48,.60,.625],[.0190,.0190,.0250,.0225,.0165,.0110,.0080]);tw=.0016*np.sin(np.arctan2(i.z,(i.x-x))*3+i.y*52)*(a>.12)
+        lm=np.maximum((np.sqrt(((i.x-x)*np.maximum(k,.62))**2+(i.z*.92)**2)-w-tw)/K*.8,(a_-.616)/K);q=At((i.p[0],abs(i.p[1]),i.p[2]))
+        gr=np.maximum((np.hypot(i.x-x,i.z)-.0235-.0012*np.sin(i.y*330))/K,(abs(i.y)-.082)/K);b=lambda c,h,r:np.maximum((np.hypot((i.x-x)*k,i.z)-np.interp(a,[c-h,c-h*.4,c+h*.4,c+h],[r-.004,r,r,r-.004]))/K*.8,(abs(a-c)-h)/K)
+        cu=q.horn([(-.118,.610,0),(-.150,.650,0),(-.140,.690,0),(-.108,.692,0),(-.100,.665,0)],[.0125,.0115,.0095,.0065,.0035],14);tip=b(.592,.022,.0150);kn=low(q.egg((.090,.230,.004),(.026,.034,.024)),q.egg((.046,.420,-.003),(.0200,.030,.0190)))
+        sp=q.horn([(.098,.250,0),(.130,.275,.004),(.146,.315,.006)],[.0100,.0065,.0015],7);lv=low(*[q.leaf(c,d,n,L,.030,.35) for c,d,n,L in(((.138,.300,.004),(.55,1,.25),(-.6,.3,1),.105),((.118,.262,.0),(1,.35,-.5),(0,.5,1),.090),((.062,.395,.010),(.75,.9,.5),(-.4,.2,1),.085),((.060,.160,-.010),(.9,.5,-.6),(.1,.4,-1),.075))])
+        z=At((i.p[0],i.p[1],abs(i.p[2])));p1,g1=stud(z,(.034,0,.0),(1,0,0),.0170)
+        return [(blend(lm,low(kn,sp),.03),'wood'),(gr,'wrap'),(low(b(.104,.017,.0290),b(.455,.011,.0235),cu,tip,p1),'gold'),(lv,'leaf'),(g1,'gem')]
+    return s
+@arm('longbow2',(-.12,-.66,-.10),(.27,.66,.10),2700)
+def longbow2(m):
+    m.update(gold=GOLD,gem=gem(0x9CFF6A),leaf=Mat(cloudy(0xCDEB78,0x8CC850,5),shine=.35,edge=.7),l1=Mat(cloudy(0x6FBF50,0x3A8A3C,5),shine=.35,edge=.6))
+    def s(i):
+        q=At((i.p[0],abs(i.p[1]),i.p[2]));h=low(q.horn([(.050,.120,0),(.125,.150,0),(.185,.225,0),(.215,.330,0),(.190,.430,0)],[.0165,.0190,.0170,.0120,.0012],15),q.horn([(.176,.210,0),(.235,.235,0),(.255,.290,0)],[.0130,.0095,.0012],7),q.horn([(.060,.355,0),(.110,.420,0),(.125,.510,0),(.095,.600,0)],[.0140,.0145,.0105,.0012],11))
+        g=low(q.egg((.150,.182,0),(.0250,.0250,.0270)),q.crystal((.066,.325,0),(.128,.352,0),.0190,6,.5,.2,.2));lv=low(*[q.leaf((.080,.140,0),d,n,L,.036,.4) for d,n,L in(((1,.05,.5),(-.3,.4,1),.140),((1,.05,-.5),(-.3,.4,-1),.140))]);l1=low(*[q.leaf((.070,.345,0),d,n,L,.030,.4) for d,n,L in(((.75,1,.6),(-.5,.2,1),.125),((.75,1,-.6),(-.5,.2,-1),.125))])
+        return [(h,'gold'),(g,'gem'),(lv,'leaf'),(l1,'l1')]
+    return s
+@arm('crossbow',(-.42,-.10,-.45),(.70,.20,.45),6000)
+def crossbow(m):
+    m.update(wood=pole(0x8A5A3C,0x452A1E),iron=Mat(0x8A92A6,metal=True,rise=hammered(1.6),rough=.3),red=wrap(0xB83A32,0x661616,11.,.6,.03,0),gold=GOLD,bone=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:abs(p[2])*.8+p[0]*.3,.2,1.6),gem=gem(0xFF4A3A),steel=STEEL)
+    m['wood']=Mat(grain(0x8A5A3C,0x452A1E,0,7.),shine=.35,rise=woody(0,7.),edge=.4)
+    def s(i):
+        z=abs(i.z);q=At((i.p[0],i.p[1],abs(i.p[2])));st=stock(i,[-.350,-.325,-.24,-.14,-.03,.16,.34,.47,.530],[.026,.026,.038,.060,.072,.076,.078,.080,.082],[.064,.068,.060,.037,.032,.032,.030,.028,.022],[.026,.033,.034,.029,.031,.036,.033,.030,.022]);gv=np.maximum(abs(i.z)/K-.0075/K,(.104-i.y)/K);st=np.maximum(st,-np.maximum(gv,(-.18-i.x)/K))
+        gp=blend(st,i.horn([(-.010,.055,0),(-.022,.010,0),(-.014,-.040,0),(-.004,-.075,0)],[.0200,.0195,.0175,.0190],9),.05);bt=stock(i,[-.366,-.352,-.336,-.325],[.025,.025,.026,.026],[.060,.072,.073,.069],[.026,.036,.037,.034]);rl=np.maximum(np.maximum(abs(i.x-.150)-.330,abs(z-.0165)-.0055),abs(i.y-.110)-.0055)/K*.9
+        X=.503-.095*np.minimum(z/.402,1)**2;k=1/np.sqrt(1+(2*.095*z/.402**2)**2);w=np.interp(z,[0,.10,.25,.36,.402],[.0165,.0155,.0120,.0095,.0080]);hh=np.interp(z,[0,.10,.30,.402],[.0290,.0265,.0170,.0120]);ar=np.maximum((np.sqrt(((i.x-X)*k/w)**2+((i.y-.090)/hh)**2)-1)*np.minimum(w,hh),z-.402)/K*.75
+        tk=q.horn([(.402,.090,.385),(.412,.092,.425),(.450,.094,.448),(.492,.096,.440)],[.0150,.0150,.0105,.0012],9);wr=np.maximum((np.sqrt(((i.x-X)*k/(w+.005))**2+((i.y-.090)/(hh+.005))**2)-1)*.018,abs(z-.115)-.035)/K*.75;cp=np.maximum((np.sqrt(((i.x-X)*k/(w+.0065))**2+((i.y-.090)/(hh+.0065))**2)-1)*.016,abs(z-.362)-.011)/K*.75
+        lash=low(*[(np.maximum(abs((i.x-.487)*c+(i.y-.090)*.9)-.0085,0)+np.maximum(np.maximum(abs(i.y-.088)-.044,abs(i.z)-.047),0)+np.maximum(-(np.maximum(abs(i.y-.088)-.036,abs(i.z)-.039)),0)*.5-.002)/K*.6 for c in(1,-1)]);sr=np.maximum((np.hypot(np.hypot((i.x-.575),(i.z))-.052,i.y-.085)-.0085)/K,0*i.x-9)
+        tr=(np.hypot(np.hypot((i.x-.020)*1.0,(i.y-.020)*1.0)-.036,i.z)-.0048)/K;tr=np.maximum(tr,(i.y-.045)/K);tg=i.horn([(.036,.045,0),(.030,.020,0),(.012,.000,0)],[.0065,.0055,.0040],5);nt=low(i.rod((.098,.108,-.026),(.098,.108,.026),.0165),0*i.x+9);bd=low(stock(i,[.300,.306,.324,.330],[.078]*4,[.033,.037,.037,.033],[.036,.040,.040,.036]),stock(i,[-.105,-.099,-.081,-.075],[.067,.067,.068,.068],[.034,.039,.039,.034],[.030,.034,.034,.030]))
+        tu=q.horn([(.500,.050,.030),(.560,.020,.046),(.622,.022,.046),(.662,.056,.032)],[.0185,.0175,.0115,.0012],10);p1,g1=stud(q,(-.250,.040,.031),(0,.0,1),.0190);cc=q.rod((.495,.052,.028),(.520,.040,.036),.0215,.0210)
+        return [(gp,'wood'),(low(bt,rl,sr,tr,tg,nt),'iron'),(ar,'iron'),(low(wr,lash),'red'),(low(cp,bd,p1,cc),'gold'),(low(tk,tu),'bone'),(g1,'gem')]
+    return s
+@arm('crossbow2',(-.40,-.06,-.68),(.98,.26,.68),3200)
+def crossbow2(m):
+    m.update(bone=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:np.hypot(p[2],p[0]-1.6),.75,2.3),gold=GOLD,gem=gem(0xFF4A3A),steel=Mat(lambda p:mix(rgb(0x98A4B8),rgb(0xFFFFFF),sm(.018,.030,abs(p[1]*K-.036))[:,None]),metal=True,rise=hammered(.7),rough=.18))
+    def s(i):
+        q=At((i.p[0],i.p[1],abs(i.p[2])));T=low(q.horn([(.478,.095,.200),(.560,.100,.265),(.660,.105,.295),(.770,.108,.270)],[.0240,.0260,.0190,.0013],13),q.horn([(.445,.095,.285),(.470,.100,.390),(.555,.105,.465),(.660,.108,.470)],[.0220,.0245,.0180,.0013],13),q.horn([(.410,.095,.350),(.340,.100,.440),(.255,.103,.500),(.165,.104,.500)],[.0200,.0220,.0165,.0013],13))
+        C=low(q.rod((.478,.095,.200),(.505,.097,.222),.0300,.0310),q.rod((.446,.095,.290),(.451,.097,.315),.0280,.0290),q.rod((.408,.095,.353),(.388,.097,.379),.0255,.0265));f=flat_(i,3.2);x=np.clip(i.x,.52,.92);w=np.interp(x,[.52,.60,.78,.92],[.022,.034,.026,.0]);bl=np.maximum(abs(i.y-.036-.02*(x-.52))-w,np.maximum(abs(i.z)-np.maximum(.0085-.0085*abs(i.y-.036-.02*(x-.52))/np.maximum(w,.002),.0008),np.maximum(.52-i.x,i.x-.92)))/K*.8
+        cl=low(stock(i,[.505,.512,.545,.552],[.038]*4,[.024,.030,.030,.024],[.015,.021,.021,.015]));p1,g1=stud(q,(.390,.116,0),(0,1,0),.0290);p2,g2=stud(q,(.458,.118,.155),(0,1,0),.0170)
+        return [(T,'bone'),(low(C,cl,p1,p2),'gold'),(low(g1,g2),'gem'),(bl,'steel')]
+    return s
+@arm('musket',(-.36,-.09,-.08),(.92,.20,.08),6000)
+def musket(m):
+    m.update(wood=Mat(grain(0x9A5E36,0x4E2C18,0,7.),shine=.55,rise=woody(0,7.),edge=.4),steel=Mat(0x98A4BC,metal=True,rise=hammered(1.),rough=.22),gold=GOLD,black=Mat(cloudy(0x3A4468,0x1A2036,5),shine=.5),eye=bright(0xFFB43A,1.),hot=bright(lambda p:mix(rgb(0xFF7A1E),rgb(0xFFE08A),noise(p[0]*9,p[1]*9,p[2]*9)[:,None]),.9),bore=VOID)
+    def s(i):
+        q=At((i.p[0],i.p[1],abs(i.p[2])));bt=stock(i,[-.305,-.285,-.225,-.160,-.095,-.030,.100,.280,.480,.565],[-.044,-.044,-.030,-.004,.026,.040,.050,.052,.056,.060],[.066,.074,.066,.050,.032,.028,.030,.026,.021,.013],[.021,.026,.027,.023,.0205,.0215,.0235,.0220,.0190,.0130]);pl=stock(i,[-.325,-.312,-.294,-.284],[-.046]*4,[.066,.078,.079,.074],[.020,.029,.030,.027])
+        ba=along(i,.082,[-.060,-.040,.06,.38,.70,.735],[.0140,.0225,.0215,.0185,.0170,.0170]);oc=np.maximum(np.maximum(abs(i.y-.082),abs(i.z)),(abs(i.y-.082)+abs(i.z))*.7071)-.0208;oc=np.maximum(oc,np.maximum(-.040-i.x,i.x-.200))/K*.9;bl=along(i,.082,[.700,.722,.745,.800,.848,.872],[.0180,.0235,.0190,.0215,.0320,.0415]);bo=along(i,.082,[.700,.800,.874],[.0100,.0120,.0330]);mr=low(hoop(i,.870,.082,.0385,.0062),hoop(i,.722,.082,.0215,.0055),hoop(i,-.040,.082,.0200,.0060))
+        bd=low(*[low(stock(i,[a-.014,a-.008,a+.008,a+.014],[.068]*4,[.034,.038,.038,.034],[.0225,.0265,.0265,.0225],2.6)) for a in(.175,.345,.515)]);rr=i.rod((.110,.030,0),(.640,.044,0),.0058);rt=i.rod((.636,.044,0),(.655,.0445,0),.0085)
+        lk=low(np.maximum(np.maximum((np.hypot((i.x-.010)/2.6,i.y-.050)-.0270),0*i.x-1),abs(abs(i.z)-.0225)-.0050)/K*.8,np.maximum(np.maximum(abs(i.x-.070)-.022,abs(i.y-.052)-.014),abs(abs(i.z)-.0225)-.0050)/K*.8);cv=(np.hypot(np.hypot((i.x-.010),(i.y-.050))-.0150,abs(i.z)-.0275)-.0026)/K
+        n=At((i.p[0],i.p[1],i.p[2]+.032/K));hd=blend(n.horn([(-.028,.056,0),(-.046,.090,0),(-.036,.120,0),(-.014,.134,0)],[.0100,.0125,.0165,.0180],9),n.egg((-.010,.136,0),(.0230,.0190,.0170)),.03);bk=n.horn([(.006,.138,0),(.030,.130,0),(.046,.110,0)],[.0115,.0080,.0012],7);cr=low(*[n.horn([(-.026,.140+.004*k,0),(-.046-.004*k,.152+.006*k,0),(-.062-.006*k,.150+.012*k,0)],[.0085,.0060,.0010],5) for k in range(2)]);ey=At((n.p[0],n.p[1],abs(n.p[2]))).egg((-.006,.140,.0145),(.0062,.0062,.0050))
+        pan=low(i.egg((.054,.070,-.036),(.0230,.0095,.0150)));co=i.egg((.054,.079,-.036),(.0165,.0100,.0110));tr=np.maximum((np.hypot(np.hypot((i.x-.008)/1.35,i.y-.018)-.036,i.z)-.0055)/K*.8,(i.y-.030)/K);tg=i.horn([(.012,.026,0),(.010,.004,0),(-.004,-.010,0)],[.0062,.0052,.0035],5);sg=i.rod((.845,.112,0),(.852,.126,0),.0060,.0050);p1,g1=stud(q,(-.225,-.030,.0245),(0,0,1),.0200)
+        return [(bt,'wood'),(low(ba,oc,rr),'steel'),(low(cut(bl,bo),mr,bd,pl,lk,cv,rt,tr,tg,sg,pan,p1),'gold'),(low(hd,cr),'black'),(bk,'steel'),(low(ey,g1),'eye'),(co,'hot'),(np.maximum(bo,(i.x-.85)/K)+.004,'bore')]
+    return s
+@arm('musket2',(-.36,-.12,-.14),(1.24,.30,.14),2900)
+def musket2(m):
+    m.update(steel=Mat(lambda p:mix(rgb(0x98A8C8),rgb(0xFFFFFF),sm(.014,.026,abs(p[1]*K-.020))[:,None]),metal=True,rise=hammered(.7),rough=.18),gold=GOLD,amber=bright(lambda p:mix(rgb(0xFFF0B8),rgb(0xFFA828),sm(.35,.65,noise(p[0]*7,p[1]*7,p[2]*7))[:,None]),.85),f1=feather_mat(0x4A66B0,0x1C2850),f2=feather_mat(0xF0C050,0xB87A20),fire=bright(lambda p:mix(mix(rgb(0xFFF4C0),rgb(0xFFB62C),sm(.92,.99,p[0]*K)[:,None]),rgb(0xF2500E),sm(.98,1.10,p[0]*K)[:,None]),.92))
+    def s(i):
+        x=np.clip(i.x,.78,1.19);c=.020-.03*(x-.78)*0;w=np.interp(x,[.78,.84,1.02,1.19],[.016,.0265,.0230,0]);bl=np.maximum(abs(i.y-c)-w,np.maximum(abs(i.z)-np.maximum(.0080-.0080*abs(i.y-c)/np.maximum(w,.002),.0008),np.maximum(.78-i.x,i.x-1.19)))/K*.8
+        so=low(along(i,.020,[.745,.752,.790,.797],[.0140,.0190,.0190,.0140]),i.horn([(.768,.030,0),(.770,.052,0),(.768,.066,0)],[.0110,.0095,.0110],5),hoop(i,.768,.082,.0235,.0075));am=low(*[low(hoop(i,a,.082,.0265,.0080),hoop(i,a+.024,.082,.0250,.0050)) for a in(.245,.420,.585)])
+        F1=low(*[At((i.p[0],i.p[1],w*i.p[2])).feather((.105-.030*k,.020-.006*k,.020),(-1,-.30+.24*k,.50-.05*k),(0,.6,1),.215-.012*k,.0270,.35) for w in(1,-1) for k in range(2)]);F2=low(*[At((i.p[0],i.p[1],w*i.p[2])).feather((.112,.028,.022),(-1,.42,.45),(0,.6,1),.160,.0230,.35) for w in(1,-1)]);cl=stock(i,[.088,.096,.118,.126],[.040]*4,[.030,.036,.036,.030],[.0245,.0290,.0290,.0245])
+        T=At(((i.p[0]),(i.p[1]),i.p[2]));fl=low(*[tongue(T,(.880,.082+.004*b,.014*b),(1,.18*a,.20*b),L,.030,b or 1,.8) for a,b,L in((0,0,.230),(1.6,1,.150),(-1.2,-1,.140))]);z=At((i.p[0],i.p[1],abs(i.p[2])));p1,g1=stud(z,(-.225,-.030,.0265),(0,0,1),.0290);wg=low(*[z.horn([(-.225+.018*k,-.030+.026*k,.028),(-.205+.040*k,.004+.040*k,.034),(-.165+.060*k,.030+.046*k,.034)],[.0095,.0080,.0010],6) for k in range(0)] or [0*i.x+9])
+        return [(bl,'steel'),(low(so,cl,p1),'gold'),(low(am,g1),'amber'),(F1,'f1'),(F2,'f2'),(fl,'fire')]
+    return s
+def shooter(H,name):
+    """лук и арбалет: плечи гнутся за костями LimbU и LimbD, тетива остаётся ниткой, её середину держит Nock"""
+    import hero_defs as HD;sd='.L' if name=='longbow' else '.R';g,z,x,b=HD.grasp(H,sd) if sd=='.L' else HD.hand(sd);m=make(H,name,sd);n='Nock' in H.names
+    if sd=='.L': P=lambda a,s:g+z*a+x*s;cord=HD.rod(H,[P(a,-.1) for a in((-.6,0,.6) if n else (-.6,.6))],[.0045]*(2+n),0xF3EAD8,b,4);at=lambda v:(v-g)@z
+    else: P=lambda a,h,w:g+x*a+z*h+np.array([0,w,0.]);cord=HD.rod(H,[P(.408,.095,-.392),P(.1,.125,0),P(.408,.095,.392)],[.005]*3,0xF3EAD8,b,4);at=lambda v:v[...,1]-g[1]
+    if n:
+        a=at(m.v);far=np.clip(((m.v-g)@x-.33)/.05,0,1) if sd=='.R' else 1.;k=np.clip((abs(a)-(.07 if sd=='.L' else .055))/.09,0,1)*far;k=k*k*(3-2*k);m.w[:]=0;m.w[:,H.i(b)]=1-k;I=a>0;m.w[I,H.i('LimbU')]=k[I];m.w[~I,H.i('LimbD')]=k[~I]
+        HD.bent(H,cord,lambda v:'LimbU' if at(v)>.11 else 'LimbD' if at(v)<-.11 else 'Nock')
+    return HD.onhead(m)+[cord]
 # ================================================================ Вторая звезда: украшения поверх оружия, в тех же осях
 @arm('branch2',(-.24,.50,-.24),(.24,1.12,.24),2400)
 def branch2(m):
@@ -240,7 +327,7 @@ if __name__=='__main__':
     T=sys.argv[1];os.makedirs(T+'/env',exist_ok=True);props.OUT=T
     def job(n):
         t=time.time();H=hrig(human()[1])
-        try: m=make(H,n);g,z,x,_=hand('.R');m.v=m.v-g;gear.spin(m,np.stack([x,z,np.array([0,1.,0])]));k=len(m.f);m.v=m.v-np.array([0,m.v[:,1].min(),0]);r=gear.static(m,'arm_'+n);return n,k,round(time.time()-t,1),*forge.cast.log
+        try: sd='.L' if 'bow' in n and 'cross' not in n else '.R';m=make(H,n,sd);g,z,x,_=hand(sd);m.v=m.v-g;gear.spin(m,np.stack([x,z,np.array([0,1.,0])]));k=len(m.f);m.v=m.v-np.array([0,m.v[:,1].min(),0]);r=gear.static(m,'arm_'+n);return n,k,round(time.time()-t,1),*forge.cast.log
         except Exception: import traceback;return n,traceback.format_exc()[-900:]
     with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:
         for r in ex.map(job,sys.argv[2:] or list(ARMS)): print(*r)

@@ -35,7 +35,7 @@ def lisa(H,S):
     tail=TL.fluff(H,[(0,1.02,-.13),(0,.88,-.255),(0,.66,-.335),(0,.44,-.340),(0,.27,-.285)],[.028,.054,.082,.070,.012],[0xD0621C,fox,0xF08A34,fox,0xFBE9D2,0xFFF6E8],wt)
     H2=H
     mant=cape(H,0x3E7241,0xE0B04A,0x27492C,top=1.46,bot=1.02,w0=.17,w1=.26,jag=.04,wrap=.11,z1=-.19,rows=4,seed=8);mant=mant;mant.w[:]=0;mant.w[:,H.i('Chest')]=1
-    return M.join([b,hd,hat(hood),tail,mant,quiver(H,at=(.03,1.26,-.24)),bow(H)]),springs(True)
+    return M.join([b,hd,hat(hood),tail,mant,quiver(H,at=(.03,1.26,-.24)),weapons.shooter(H,'longbow')]),springs(True)
 def veresk(H,S):
     h=S['h'];p=0x8450A0;gr=0x7BD88F;dk=0x4A2F5C
     b=garb.veresk(H)
@@ -52,7 +52,7 @@ def klyk(H,S):
     col=TL.furs(H,(0,1.470,-.018),(.122,.098),.038,(0xE2DCCE,0xC4BBA8,0xF2EDE0,0xD4CCBA))
     pads=[[TL.pauldron(H,s,sd,(.200,1.452,.012),(.098,.064,.102),lt,0x7A5A44,low=[0x2C2022,lt],rivets=6,ridge=.08,u=(.170,.262),off=.022),[TL.thorn(H,V(s*(.165+.052*k),1.500-.016*k,.012),V(s*(.30+.35*k),1,0),.088-.010*k,.019,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
     cp=cape(H,0x4A2026,0x2A1418,0x2A1418,bot=.55,w0=.17,w1=.29,jag=.14,seed=11,sign='claw',sc=(0xC8B48A,0x8E2F39),sy=.68,sk=.125)
-    return M.join([b,hd,st,col,pads,cp,quiver(H,at=(-.02,1.2,-.27),tilt=24,col=0x3A2620,feather=0x9A2B33),crossbow(H)]),springs(True)
+    return M.join([b,hd,st,col,pads,cp,quiver(H,at=(-.02,1.2,-.27),tilt=24,col=0x3A2620,feather=0x9A2B33),weapons.shooter(H,'crossbow')]),springs(True)
 def sever(H,S):
     m=S['m'];a=S['a'];ice=0x2F9BC1;dk=0x1E3A5F;lt=0xBDF1FF
     b=garb.sever(H)

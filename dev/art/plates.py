@@ -32,7 +32,7 @@ def make(H,name):
     f,lo,hi,tris,at,tilt,kw=PLATES[name];o=[];t=np.radians(tilt)
     for s,sd in((1,'.L'),(-1,'.R')):
         m={};g=f(m);A=np.stack([[s*np.cos(t),-np.sin(t),0],[s*np.sin(t),np.cos(t),0],[0,0,1.]],1)*K
-        o.append(forge.cast(H,'Shoulder'+sd,lambda p:g(Sh(p)),m,(A,np.array([s*at[0],at[1],.006])),Sh.P(lo),Sh.P(hi),tris,kw.get('cell',.0145),kw.get('colour',.03),relief=kw.get('relief',()),up=(s*np.sin(t),np.cos(t),0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief')}))
+        o.append(forge.cast(H,kw.get('bone','Shoulder')+sd,lambda p:g(Sh(p)),m,(A,np.array([s*at[0],at[1],.006])),Sh.P(lo),Sh.P(hi),tris,kw.get('cell',.0145),kw.get('colour',.03),relief=kw.get('relief',()),up=(s*np.sin(t),np.cos(t),0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')}))
     return o
 # ================================================================ Искра: синяя эмаль и три языка пламени
 @plate('iskra',(-.16,-.13,-.17),(.27,.34,.17),2700)
@@ -152,4 +152,14 @@ def lisa(m):
     def s(i):
         D=i.dome(.108,.066);e=i.rim(-.030,.110,.0085);o,g=stud(i,(.0,.074,0),(0,1,0),.030)
         return [(D,'hide'),(low(e,o),'gold'),(g,'gem'),(row(i,5,-.022,.060,.205,.0470,-.10,1.45,.55),'l1'),(row(i,4,.014,.046,.170,.0420,.06,1.15,.75),'l2'),(row(i,5,.046,.028,.115,.0320,.20,2.0,.95),'l3')]
+    return s
+# ================================================================ Искра, вторая звезда: наручи с пламенем
+@plate('iskra2',(-.20,-.09,-.15),(.14,.27,.10),2300,(.455,1.433),0,bone='LowerArm')
+def iskra2(m):
+    m.update(blue=enamel(0x3C68D8,0x1E3C9A),gold=GOLD,gem=gem(0xFF9A2A),fire=bright(lambda p:mix(mix(rgb(0xFFF4C0),rgb(0xFFB62C),sm(.075,.115,np.hypot(p[1],p[2])*K)[:,None]),rgb(0xF2500E),sm(.115,.190,np.hypot(p[1],p[2])*K)[:,None]),.92))
+    def s(i):
+        zc=np.interp(i.x,[-.095,-.045,.045,.10],[.004,.006,.020,.028]);r=np.hypot(i.y,i.z-zc);R=np.interp(i.x,[-.095,-.050,.020,.095],[.0575,.0680,.0600,.0530]);T=lambda x0,t:(np.hypot(r-np.interp(x0,[-.095,-.050,.020,.095],[.0575,.0680,.0600,.0530]),i.x-x0)-t)/K*.9
+        B=np.maximum(r-R,abs(i.x)-.092)/K*.8;b2=np.maximum(np.maximum(r-R-.0050,abs(abs(i.x)-.075)-.017),0*r-1)/K*.8;rm=low(T(-.092,.0085),T(-.057,.0050),T(.057,.0050),T(.092,.0080));cr=np.maximum(np.maximum(r-R-.0085,abs(np.arctan2(i.z-zc,i.y))*.062-.0230*np.clip(1-abs(i.x)/.085,.15,1)),abs(i.x)-.088)/K*.7
+        o,g=stud(i,(.004,.074,.014),(0,1,0),.0260);st=low(*[(np.sqrt((abs(i.x)-.075)**2+(r-R-.006)**2+((np.arctan2(i.z-zc,i.y)-a)*.062)**2)-.0062)/K*.9 for a in(-1.1,1.1,1.9,-1.9)]);F=low(*[tongue(i,(-.020-.034*k,.052,-.022-.010*k),(-.55,1,-.52),(.165,.155,.130)[k],.0310,(-1)**k,.8) for k in range(3)])
+        return [(B,'blue'),(low(b2,rm,cr,o),'gold'),(low(g,st),'gem'),(F,'fire')]
     return s

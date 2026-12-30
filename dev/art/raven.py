@@ -1,5 +1,5 @@
 """Ворон: стрелок в вороньей маске и его птицы. raven.py собирает героя и снаряд shot_voron."""
-import sys,garb,crowns
+import sys,garb,crowns,weapons
 from dead import *
 from dress import *
 from props import S as St,RG,B
@@ -63,7 +63,7 @@ def cloak(H):
     return [cp]+o
 def voron(H,Sr):
     b=garb.voron(H)
-    return M.join(flatl([b,mask(H),hat(tricorn(H)),plumage(H),cloak(H),corvid(H,(.216,1.424,-.012),'Shoulder.L',1.36,yaw=20),musket(H)])),springs(True)
+    return M.join(flatl([b,mask(H),hat(tricorn(H)),plumage(H),cloak(H),corvid(H,(.216,1.424,-.012),'Shoulder.L',1.36,yaw=20),onhead(weapons.make(H,'musket'))])),springs(True)
 def shot():
     """свинцовая пуля с огненным хвостом"""
     A=V(0,0,1);s=St();ms=[glow(rod(RG,[-A*.62,-A*.30,-A*.04,A*.10,A*.17],[.002,.022,.046,.048,.004],[0xFF7A1E,0xFFB43A,0xFFE9A8,0xFFFFFF],B,7),.95),glow(rock(RG,A*.09,(.055,.055,.062),0xFFF6D8,B,3,j=.05),1.)]
