@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from desert import *
 from fiend import *
 import rogues,brawn,gaunt,hats,backs
-import ruffians as RF
+import ruffians as RF,greenskins as GS
 import sculpt as SC
 from folk import fur,beard,lantern
 from fire import EU,SDS,LAVA,HOT,SUN
@@ -179,16 +179,8 @@ def plunder(r):
     for s in(-1,1): o.append(rod(r,[e(s*.10,.075,-.115),e(s*.112,.112,-.02),e(s*.112,.070,.085),e(s*.105,-.03,.140),e(s*.125,-.13,.110),e(s*.150,-.16,.0),e(s*.115,-.17,-.10)],[.013,.018,.018,.018,.015,.013,.013],0x6B4226,b,4,crease=30))
     return o
 def goblin(H,Sr):
-    r=hum(H,.84,.80,.94,1.10,.92,1.0,1,.11);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r)+gobhead(r,h,1.12)+plunder(r)+sash(r)
-    # медный шлем набекрень с хвостом
-    n=14;an=np.arange(n)*2*np.pi/n;Q=EU(-8,0,9);rg=lambda y,q,z=0:h+V(0,.01,-.01)+Q.apply(np.c_[np.cos(an)*q,np.full(n,y),np.sin(an)*q*1.04+z])
-    o+=[loft(r,[rg(.085,.146),rg(.095,.160),rg(.118,.158),rg(.125,.146),rg(.175,.118),rg(.215,.060),rg(.228,.010)],[0x7A4A22,0xC98A32,0x7A4A22,0xB4732A,0xC98A32,0xB4732A],'Head',cap=False,crease=28),rod(r,[h+Q.apply(V(0,.20,-.01)),h+Q.apply(V(0,.30,-.02))],[.018,.010],GOLD,'Head',6)]+[feather(r,h+Q.apply(V(0,.28,-.02)),V(x,-.12,-1),V(0,1,0),.24,.036,[RED,0xE8622A,RED],'Head',seg=4,tip=.5,bend=.5) for x in(-.35,.05,.4)]
-    # заклёпки, бирюзовая повязка под шлемом с узлом на затылке
-    o+=[rod(r,[h+Q.apply(V(np.cos(q)*.152,.107,np.sin(q)*.158-.01)),h+Q.apply(V(np.cos(q)*.172,.107,np.sin(q)*.178-.01))],[.014,.007],GOLD,'Head',5) for q in np.arange(9)*2*np.pi/9]
-    w=lambda q,y=.074:h+Q.apply(V(np.cos(q)*.146,y+.006*np.sin(q*4),np.sin(q)*.150-.01));o+=[rod(r,[w(q) for q in np.linspace(0,2*np.pi,15)],[.021]*15,[TQ,TQ2],'Head',5,crease=40)]
-    a=w(-np.pi/2-.35);o+=[rod(r,[a+V(-.03,0,0),a+V(0,0,-.012),a+V(.03,0,0)],[.012,.032,.012],TQ,'Head',6)]+[feather(r,a+V(0,-.01,-.01),V(x,-.75,-.8),V(0,.6,-.6),L,.030,[TQ2,TQ,0x6FD0C2],'Head',seg=3,prof=[.6,1,1,.6]) for x,L in((-.45,.20),(.05,.25))]
-    for sd in('.R','.L'): g=r.pos[r.i('Wrist'+sd)]+(hand(sd)[0]-H.pos[H.i('Wrist'+sd)])*.94;o+=knife(r,sd,.40,g)
-    return r,M.join(flatl(o)),1.6,{}
+    """гоблин: тело слеплено в gaunt.py, голова и вещи отлиты в greenskins.py"""
+    r=hum(H,.84,.80,.94,1.10,.92,1.0,1,.11);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);return r,M.join(flatl(gobbody(H,r)+GS.goblin(H,r,h))),1.6,{}
 def bake_pose(r,m,q,p,D=None):
     """застывшая поза: вершины проходят обычный скиннинг"""
     P,Q=fk(r,q,p);w=m.w[:,:len(r.names)];o=np.zeros_like(m.v)
@@ -196,14 +188,6 @@ def bake_pose(r,m,q,p,D=None):
         k=w[:,i]>1e-6
         if k.any(): o[k]+=w[k,i:i+1]*((Q[i]*r.rot[i].inv()).apply(m.v[k]-r.pos[i])+P[i])
     m.v=o;return m,P,Q
-def pennon(r):
-    """флажок наездника за спиной: виден издалека"""
-    b='Chest';c=r.pos[r.i(b)];e=lambda x,y,z:c+V(x,y,z);T=e(.03,.80,-.225)
-    o=[rod(r,[e(.03,-.20,-.115),e(.03,.35,-.175),T],[.017,.015,.012],0x7A5230,b,5),rod(r,[T-V(0,.01,0),T+V(0,.03,-.003),T+V(0,.09,-.008)],[.014,.030,.002],GOLD,b,6,crease=15)]
-    for y,L,w,k in((-.17,.62,.165,[0xE8792E,0xEAD9AE,TQ,0xEAD9AE,0xE8792E]),(-.44,.36,.085,[TQ,0xEAD9AE,TQ2])): o.append(feather(r,T+V(0,y,0),V(.02,-.03,-1),V(1,0,0),L,w,k,b,seg=6,bend=.10,prof=[1,.98,.86,.70,.50,.28,.06]))
-    o.append(rod(r,[T+V(.0,-.17,-.15)+V(0,np.sin(q)*(.014+.011*q),np.cos(q)*(.014+.011*q)) for q in np.linspace(0,4.6*np.pi/1.3,15)],[.011]*15,0x5A2A1C,b,4))   # завиток на полотнище
-    o+=[rod(r,[e(-.13,-.10,.0),e(-.09,.02,.115),e(.02,.10,.10),e(.10,.13,.0),e(.05,.06,-.115)],[.014,.017,.017,.015,.013],0x6B4226,b,4,crease=30)]
-    return o
 def astride(r,m,arm=(-.17,.03,.10),lean=1.):
     """посадка верхом: ноги в стороны, правая рука с оружием поднята, левая на поводьях"""
     base=np.array([x_.as_quat() for x_ in r.rot]);lp,lr=r.local();ps=Pose(r,np.array([x_.as_quat() for x_ in lr]),np.zeros(3))
@@ -245,29 +229,14 @@ def ridden(C,n0):
     return C
 def rider(H,Sr):
     """наездник: гоблин с копьём на варане. К скелету ящера добавлены кости седока с собственными движениями"""
-    import quads as QD
-    r=hum(H,.80,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,True)+gobhead(r,h,1.12)+pennon(r)+sash(r)
-    # тюрбан
-    o+=[rod(r,[h+V(np.cos(q)*.128,.100+.018*np.sin(q*2),np.sin(q)*.134-.012) for q in np.linspace(0,2*np.pi,13)],[.036]*13,0xD9C9A0,'Head',6,crease=40),rod(r,[h+V(np.cos(q)*.098,.150+.014*np.sin(q*2+1),np.sin(q)*.104-.014) for q in np.linspace(0,2*np.pi,12)],[.036]*12,0xEBDDB8,'Head',6,crease=40),sculpt(r,[ell(h+V(0,.165,-.014),(.085,.040,.088),0xD9C9A0,'Head',k=.01)],.016,120),rod(r,[h+V(0,.118,.142),h+V(0,.122,.160)],[.024,.014],0x3CF0D0,'Head',6)]+[feather(r,h+V(0,.13,.14),V(.1,1,-.25),V(0,.2,1),.20,.030,[RED,0xFFB627],'Head',seg=3,tip=.6)]
-    g=r.pos[r.i('Wrist.R')]+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*.94;_,z,x,bn=hand('.R');q=lambda a,s=0:g+z*a+x*s
-    o+=[rod(r,[q(-.62),q(.0),q(.78)],[.014,.018,.016],0x7A5230,bn,6),blade(r,q(.76),z,x,.30,.052,.016,0xAEB9C6,0xF1F6FB,bn,tip=.6),rod(r,[q(.70),q(.74),q(.78)],[.018,.034,.018],GOLD,bn,6)]+[feather(r,q(.71),V(s,-.4,-.9),V(0,0,1),.18,.028,[RED,0x7A241C],bn,seg=3,tip=.6) for s in(-.4,.4)]
-    m=M.join(flatl(o));gob=r
+    r=hum(H,.80,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,True)+GS.spearman(H,r,h);m=M.join(flatl(o)+RF.pour());gob=r
     m,P=astride(gob,m);g_,s_,p_=srcw();n0=varanrig(s_)
     rr,m=saddled(gob,m,P,n0,V(0,.60,.02))
     vm,vr=varanmesh(n0,(0xE6B45A,0x94602E,0xF6E6B8,0xD0452E));k_=len(n0.names);vm.w=np.hstack([vm.w[:,:k_],np.zeros((len(vm.v),3)),vm.w[:,k_:]])
     # веки и челюсть ящера: в клипах их нет, поэтому клипы пишутся для скелета без них
     ax=rr;rr=hinge(ax,True,Maw=('Head',vr.pos[vr.i('Maw')]))
     for n in('LidsL','LidsR'): rr.pos[rr.i(n)]=vr.pos[vr.i(n)];rr.rot[rr.i(n)]=vr.rot[vr.i(n)]
-    # седло, поводья, намордник
-    t='Torso';sd_=[]
-    a=np.linspace(-1.5,1.5,11);rows=[]
-    for z_,e in((-.26,.012),(-.22,.026),(.20,.026),(.24,.012)): rows.append(np.c_[np.sin(a)*(.262+e),.42+np.cos(a)*(.178+e),np.full(11,z_)])
-    v=np.array(rows).reshape(-1,3);f=[];c=[]
-    for i in range(3):
-        for j in range(10): b_=i*11+j;f+=[[b_,b_+1,b_+12],[b_,b_+12,b_+11]];c+=[hexc(GOLD if i in(0,2) or j in(0,9) else 0x2E7A8C if (j//2)%2 else 0xB43A34)]*2
-    f=np.array(f);nn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);oo=v[f].mean(1)-V(0,.40,0);bad=(nn*oo).sum(1)<0;f[bad]=f[bad][:,::-1];k_=len(v);sd_.append(M(np.vstack([v,v*V(.97,.985,1)]),np.vstack([f,f[:,::-1]+k_]),np.vstack([c,np.array(c)*.5]),wrow(rr,2*k_,t),None,40))
-    sd_+=[rod(rr,[V(-.13,.625,z_),V(0,.66,z_),V(.13,.625,z_)],[.030,.036,.030],LEA,t,6) for z_ in(-.21,.19)]+[sculpt(rr,[ell((s*.245,.43,-.17),(.055,.085,.080),0x8A5A33,t,k=.02),ell((s*.262,.48,-.17),(.050,.035,.082),LEA,t,k=.012)],.018,130) for s in(-1,1)]
-    hb='Head';sd_+=[rod(rr,[V(np.cos(q)*.112,.460+.072*np.sin(q),1.06) for q in np.linspace(0,np.pi,7)],[.013]*7,0x7A2A22,hb,5),rod(rr,[V(-.118,.458,1.06),V(.118,.458,1.06)],[.010,.010],0xB8A070,hb,5)]+[rod(rr,[V(s*.108,.465,1.06),V(s*.165,.52,.86),V(s*.120,.60,.66)],[.010,.010,.010],0x7A2A22,hb,4) for s in(-1,1)]
+    GS.put(GS.lay,rr,'Torso','lizardseat',(0,0,0),1.);GS.put(GS.lay,rr,'Head','lizardbit',(0,0,0),1.);sd_=RF.pour()
     return 'rider',rr,M.join([vm,sd_,m]),ridden(clips(g_,s_,n0,WOLF,.2),n0)
 def varanrig(s): return quad(s,.40,[(.40,-.40),(.43,-.14),(.44,.14),(.43,.38)],[(.44,.50),(.46,.60),(.48,.70),(.50,.80)],(.25,.36,.34),(.26,.37,-.38),foot=.05,ears=V(.12,.6,.8),tail=[(.37,-.62),(.28,-.98),(.20,-1.34)])
 def varanmesh(r,cols):
@@ -396,7 +365,7 @@ def one(n):
     if r is H:
         for q in(m,*cast): headscale(H,q,1.08)
         r.rs=1.
-    elif n!='brute': fit(H,r,cast)      # отлито на обычном скелете
+    elif n not in('brute','goblin'): fit(H,r,cast)      # отлито на обычном скелете
     return hsave(n,r,(m,cast),h,.6,sp)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]

@@ -54,7 +54,7 @@ def limb(H,bone,P,R_,col,tris=260,z=1.,more=None,cell=.0062,flat=1.,**k):
         q=(c[0]+(q[0]-c[0])/flat,q[1],q[2]);d=horn(q,[tuple(a) for a in P],R_,12)*flat;d=more(q,d) if more else d;return d if isinstance(d,list) else [(d,'fu')]
     return piece(H,bone,f,col if isinstance(col,dict) else dict(fu=col),lo,hi,tris,cell,z,ao=.9,**k)
 # ================================================================ волчья порода
-def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A2428,inner=0x8C6A66,mask=.75,seed=5,tris=1.,hot=None):
+def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A2428,inner=0x8C6A66,mask=.75,seed=5,tris=1.,hot=None,face=True):
     """волк: лоб с вертикальной складкой, скулы, губы, клыки, баки в два ряда, уши раковиной, сухие ноги с жилами, лапы с пальцами и когтями"""
     o=[];M_,L_,D_=rc(main),rc(light),rc(dark);W_=rc(muzzle) if muzzle is not None else mix(L_,np.ones(3,F),.45);T_=rc(tip) if tip is not None else W_;g=np.random.default_rng(seed)
     y0=lambda z_:.880-.055*(z_-.945)
@@ -121,7 +121,42 @@ def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A24
             for a_,z0,yw in((-.040,.052,-.25),(-.0145,.072,-.07),(.0145,.072,.07),(.040,.052,.25)): d=blend(d,egg(q,(a_,-.008,z0),(.0175,.021,.032)),.007);cl.append(claw(q,(a_+yw*.03,-.012,z0+.026),(yw*.5,-.10,1),.030,.0062))
             return [(np.maximum(d,-(y+.0345/k)),'fu'),(low(*cl),'cl')]
         o_.append((bn,piece(H,bn+'.L',pw,dict(fu=hairy(lambda p_,e=e_:mix(W_*.98,W_*.62,np.clip(sm(.030,.0,np.abs(np.mod(p_[0]-e[0]+.0145,.029)-.0145)*2.4)*.5*sm(.03,.07,p_[2]-e[2])+.5*(streak(p_,60,30)-.5),0,1)[:,None]),.4,.003),cl=Mat(claws,shine=.6)),e_-[.075,.040,.070],e_+[.075,.060,.125],280,.0056,z)))
-    n=len(o_);R=pour([i for _,i in o_]+o);return R+[mirror(H,m_,b+'.R') for (b,_),m_ in zip(o_,R[:n])],R[n]
+    if not face: o_=o_[1:]; o=[]      # гиене нужны только ноги: голову льёт hyaenid
+    n=len(o_);R=pour([i for _,i in o_]+o);return R+[mirror(H,m_,b+'.R') for (b,_),m_ in zip(o_,R[:n])],R[n] if face else None
+def hyaenid(H,z,main=0xD9A24A,light=0xF2D9A0,dark=0x5A3620,soot=0x3A2822,seed=5):
+    """голова гиены: широкая тупая морда в саже, толстые жвалы, большой нос, круглые уши с пучками, кривая ухмылка с клыками. Чертёж волчий"""
+    M_,L_,D_,S_=rc(main),rc(light),rc(dark),rc(soot);o=[]
+    y0=lambda z_,x=0.:.884-.030*(z_-.945)+.030*sm(.050,.085,x)
+    lipL=[(0,.880,1.176),(.028,.877,1.168),(.050,.876,1.138),(.060,.880,1.080),(.069,.888,1.020),(.082,.906,.965),(.090,.922,.940)]
+    TT=[(1.140,.0440,.0118,.046),(1.166,.014,.0062,.016),(1.160,.028,.0068,.019),(1.090,.052,.0092,.022),(1.052,.057,.0100,.023),(1.012,.064,.0095,.020)]
+    def f(p_):
+        q=X_(p_);x,y,zz=q;d=egg(q,(0,.972,.885),(.112,.098,.124));d=blend(d,egg(q,(.076,.922,.912),(.052,.066,.084)),.035)
+        mz=rod((x/1.06,y,zz),(0,.921,.965),(0,.912,1.128),.080,.060)*.95;d=blend(d,mz,.034);d=blend(d,rod(q,(0,.978,.980),(0,.950,1.140),.040,.029),.020);d=blend(d,egg(q,(.036,.898,1.125),(.034,.032,.048)),.014)
+        d=d+.0045*g_(x,.0055)*sm(1.02,.97,zz)*sm(.970,.990,y)-.0032*np.maximum(np.sin((zz+x*.9-y*.6)*140),-.3)*g_(zz-1.055,.055)*sm(.014,.030,x)*sm(.900,.925,y)
+        d=blend(d,horn(q,[(.020,1.000,1.020),(.052,1.012,1.004),(.090,1.012,.965),(.116,.996,.905)],[.007,.0155,.0170,.004],12),.012);d=np.maximum(d,np.where(zz>.94,y0(zz,x)-y,-1.));d=np.maximum(d,-egg(q,(.088,.970,.996),(.036,.030,.040)))
+        no=blend(egg(q,(0,.944,1.160),(.043,.031,.030)),egg(q,(.026,.932,1.158),(.022,.021,.024)),.010);no=np.maximum(no,-horn(q,[(.013,.936,1.196),(.025,.932,1.184),(.040,.939,1.166),(.046,.948,1.152)],[.0070,.0088,.0062,.003],7));no=np.maximum(no,-egg(q,(0,.930,1.192),(.0026,.024,.007)))
+        lp=horn(q,lipL,[.0062,.0070,.0078,.0076,.0076,.0070,.003],14);gum=horn(q,[(0,.886,1.150),(.030,.886,1.140),(.046,.886,1.10),(.052,.888,1.04),(.060,.898,.985)],[.010,.011,.012,.011,.007],10);te=low(*[horn(q,[(a,.888,z1),(a+.002,.888-l*.55,z1+.006),(a-.002,.888-l,z1)],[r,r*.82,.0012],6) for z1,a,r,l in TT]);return [(d,'sk'),(no,'no'),(lp,'lp'),(gum,'gu'),(te,'bo')]
+    def skc(p_):
+        x,y,zz=X_(p_);s=streak(p_,62,18)-.5;c=mix(D_,M_,np.clip(.72+.9*s,0,1)[:,None]);c=mix(c,L_*(.95+.2*s)[:,None],np.clip(sm(.955,.915,y+.03*s)*sm(1.06,.98,zz)+.8*g_(np.hypot(x-.060,y-1.018),.020),0,1)[:,None]);c=mix(c,S_*(1.05+.35*s)[:,None],np.clip(sm(.985,1.060,zz+.03*s-.25*np.maximum(y-.955,0))+.72*np.clip(1-ball((x,y,zz),(.088,.968,.992),0)/.058,0,1)**.5,0,1)[:,None])
+        dots=sm(.35,.75,np.sin(zz*300)*np.sin(y*300+1.))*g_(zz-1.115,.030)*g_(y-.902,.012)*sm(.03,.045,x);return c*(1-.5*dots)[:,None]
+    m=dict(sk=hairy(skc,.35,.0032,60,18),no=Mat(lambda p_:mix(rc(0x17141A),rc(0x5C5662),sm(.945,.966,p_[1])[:,None]),shine=.85),lp=Mat(0x1A1214,shine=.55),gu=Mat(0x9A4650,shine=.6),bo=BONE_)
+    o.append(piece(H,'Head',f,m,(-.160,.80,.755),(.160,1.085,1.215),1900,.0062,z,only=('sk','no','lp')));o.append(piece(H,'Head',f,m,(-.085,.81,.96),(.085,.91,1.19),280,.0050,z,only=('gu','bo')))
+    lj=[(0,.870,1.150),(.026,.869,1.140),(.045,.870,1.105),(.054,.876,1.040),(.070,.892,.975)];TJ=[(1.120,.0365,.0094,.042),(1.146,.011,.0055,.013),(1.138,.024,.0058,.015),(1.065,.045,.0085,.019),(1.025,.050,.0088,.019)]
+    def j(p_):
+        q=X_(p_);x,y,zz=q;d=rod((x,.846+(y-.846)/.80,zz),(0,.850,.945),(0,.846,1.112),.076,.048)*.80;d=blend(d,egg(q,(0,.842,1.120),(.036,.026,.032)),.012);d=np.maximum(d,y-y0(zz,x)+.008);d=np.maximum(d,-egg(q,(0,.884,1.05),(.036,.020,.090)))
+        lp=horn(q,lj,[.0055,.0060,.0066,.0066,.003],10);te=low(*[horn(q,[(a,.868,z1),(a+.002,.868+l*.5,z1+.004),(a-.001,.868+l,z1-.001)],[r,r*.8,.001],6) for z1,a,r,l in TJ]);to=horn(q,[(.006,.866,.98),(.006,.876,1.04),(.007,.878,1.10),(.006,.873,1.135)],[.024,.027,.023,.007],8)+.0024*g_(x,.004)
+        go=low(*[horn(q,[tuple(V3(a,.838,c)+[0,.012,.004]),tuple(V3(a,.838,c)+[.003,-l*.45,.002]),tuple(V3(a,.838,c)+[.001,-l,-.014])],[.016,.017,.0015],6) for a,c,l in((.0,1.080,.030),(.026,1.045,.042),(.0,1.005,.058),(.042,.985,.062),(.016,.950,.070))]);return [(d,'jw'),(lp,'lp'),(te,'bo'),(to,'to'),(go,'be')]
+    o.append(piece(H,'Maw',j,dict(jw=hairy(lambda p_:mix(L_,S_,sm(.97,1.05,p_[2])[:,None])*(.92+.3*(streak(p_,64,18)-.5))[:,None],.3,.003,60,18),lp=m['lp'],bo=BONE_,to=Mat(cloudy(0xE0707A,0x9A3848,30),shine=.7),be=hairy(lambda p_:mix(S_,L_*.75,sm(1.04,.96,p_[2])[:,None]),.7,.004,60,30)),(-.105,.750,.90),(.105,.915,1.180),800,.0056,z,relief=('be',)))
+    # баки: толстая светлая шея под скулами
+    g=np.random.default_rng(seed);A=[]
+    for R0,z0,l,w in((.100,.930,.098,.0205),(.116,.872,.120,.0230)): A+=fan(g,.940,R0,z0,l,w,np.linspace(-2.75,-.55,8),size=lambda a:1.05 if a<-1.2 else .8)
+    o.append(tufts(H,'Head',A,lambda p_:mix(D_,mix(M_,L_,sm(.965,.90,p_[1])[:,None]),np.clip(.25+1.2*(streak(p_,66,22))+0*p_[0],0,1)[:,None]),(-.24,.74,.68),(.24,1.10,1.0),1500,.0066,z))
+    C=V3(.090,1.092,.862);n=N_(V3(.46,.10,.88));u=N_(V3(.42,1.,-.18));u=N_(u-n*(u@n));w=np.cross(u,n)
+    def e(p_):
+        q=[p_[i]-F(C[i]) for i in range(3)];a,b,c=[sum(q[i]*F(t[i]) for i in range(3)) for t in(w,u,n)];r=np.sqrt((a/.074)**2+(b/.084)**2);cup=c-.034*np.clip(r,0,1.3)**2+.016;d=np.maximum(np.abs(cup)-.0068,(r-1)*.074)*.8;rim=(np.sqrt(((r-1)*.076)**2+(cup)**2)-.0100)*.85;d=blend(low(d,rim),egg(p_,tuple(C-u*.070-n*.004),(.042,.040,.034)),.02);ins=np.maximum(np.abs(cup-.0068)-.0030,(r-.80)*.074)*.8
+        tf=low(*[horn(p_,[tuple(C-u*.070+w*x_+n*.012),tuple(C-u*.030+w*x_*1.1+n*(.022)),tuple(C+u*l_+w*x_*1.2+n*.016)],[.0110,.0115,.0012],6) for x_,l_ in((-.034,.000),(-.012,.030),(.012,.024),(.032,-.004))]);return [(d,'fu'),(ins,'in'),(tf,'tu')]
+    ea=piece(H,'Ear1.L',e,{'fu':hairy(lambda p_:mix(M_*.9,D_*.8,np.clip(sm(1.11,1.165,p_[1])+.6*(streak(p_,60,60)-.5),0,1)[:,None]),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(0xC98672),rc(0x6E3A34),sm(1.11,1.05,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:L_*(.88+.3*(streak(p_,60,20)-.5))[:,None],.6,.003)},(.0,.985,.79),(.200,1.200,.945),420,.0060,z)
+    return o,ea
 # ---------------------------------------------------------------- общее для остальных
 def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,**k):
     """отлитые клочья по обе стороны: A = [(точки, толщины)]"""
