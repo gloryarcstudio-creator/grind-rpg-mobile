@@ -6,10 +6,10 @@ from ruff import sleek,fleece,LEGS
 from fur import pelt,crest,curls,bones,WARM,COOL,EVEN
 import monsters as MS
 from monsters import hum,rock,hsave,reshape,cracks,prune,inflate,belt,cape,skirt,blade,hand,loftbox,crystal,HD,SK,springs,headscale,hrig
-from make_heroes import load,hat,under,scalp,save_hero
+from make_heroes import load,hat,under,onhead,scalp,save_hero
 from hero_defs import held
 from dress import tress,beardy,ruff,brush,relief,LOW,robe
-import props as PR,garb,coifs,body,tailor as TL
+import props as PR,garb,coifs,crowns,body,tailor as TL
 from props import S as St,RG,hx,mush,trimesh
 from pets import feather
 from roofs import cloth,fringe,patch,wedge
@@ -185,7 +185,7 @@ def yara(H,Sr):
     h=Sr['h'];t=0x159086;sk=0xB87A4E;hair=0x2A1C22;cr=0xF6EAD0
     b=garb.yara(H)
     hd=coifs.head(H,'yara')
-    band=[loft(H,[np.c_[np.cos(q)*rr,1.765+dy+.012*np.sin(q),np.sin(q)*rr*1.06-.004] for q in[np.arange(14)*2*np.pi/14] for dy,rr in((-.024,.124),(-.018,.131),(.018,.131),(.024,.122))],[GOLD,cr,GOLD],'Head',cap=False,crease=24)];gm=rock(H,V(0,1.772,.137),(.022,.028,.012),0x3CF0D0,'Head',3,j=.05);gm.em[:]=1;band+=[gm,rod(H,[V(0,1.772,.128),V(0,1.772,.137)],[.036,.033],GOLD,'Head',8)]
+    band=[crowns.make(H,'diadem')]
     sh=[]     # белый платок на плечах и золотые наплечники
     sh+=TL.scarf(H,(0,1.472,.006),(.094,.084),.038,(cr,0xB79A6A),seed=4)
     for sd,s in(('.L',1),('.R',-1)):
@@ -203,9 +203,7 @@ def vikhr(H,Sr):
     a=Sr['a'];cr=0xF1E3C2;ind=0x3A4FA8;sk=0xA8683F
     b=garb.vikhr(H)
     hd=a.get({'Head'},{SK:sk,'Eyebrows':0x1E1418,'Hair':0x241A1E,'Face':dict(iris=0x4AA8E8,tilt=8,brow=1.2,stub=.5,ears=0,nose=.95)},HD,skip=('Hair',))
-    tb=[ell((.108*np.cos(q),1.795+.018*np.sin(q*2+.6),.112*np.sin(q)-.004),(.060,.042,.058),ind if i%3==0 else cr if i%3==1 else 0xDCC898,'Head',EU(0,-np.degrees(q)),k=.016) for i,q in enumerate(np.linspace(0,2*np.pi,12)[:-1])]+[ell((0,1.845,-.005),(.108,.072,.112),cr,'Head',k=.03),ell((0,1.70,-.075),(.105,.13,.07),cr,'Head',k=.03)];C1,C2,C3=(cr,0xB9A06C),(0x4A62C4,0x26347A),(0xE4D3A8,0xA68C58);o=[M.join(TL.swirl(H,(0,1.782,-.004),(.112,.118),.125,(C1,C2,C3,C1,C2,C1),w=.036)+[sculpt(H,[ell((0,1.70,-.075),(.105,.13,.07),cr,'Head',k=.03)],.016,200,crease=80,smooth=.008,jit=0.)])]
-    o.append(sculpt(H,[ell((0,1.625,.055),(.095,.055,.085),ind,'Head',k=.03),cone((0,1.61,.10),(0,1.53,.112),.068,.018,ind,'Head',k=.03)]+[cone((s*.086,1.650-.024*i,.070),(s*.004,1.632-.036*i,.150-.012*i),.012,.017,ind,'Head',k=.013) for i in range(3) for s in(-1,1)]+[ell((0,1.664,.10),(.076,.014,.050),0x5C72D0,'Head',k=.008)],.0105,560,crease=80,smooth=.005,jit=0.))     # платок на лице, складки сходятся к узлу
-    tb=[o.pop(0),rock(H,V(0,1.80,.158),(.022,.030,.012),0x59B8FF,'Head',3,j=.05,em=1),rod(H,[V(0,1.80,.148),V(0,1.80,.156)],[.036,.033],GOLD,'Head',8)];under(scalp(H,0x241A1E))
+    tb=[crowns.make(H,'turban')];o=onhead(crowns.make(H,'veil'));under(scalp(H,0x241A1E))
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
     sc=TL.scarf(H,(0,1.480,.004),(.100,.090),.040,(cr,0xB49A66),seed=7,loops=1)+TL.scarf(H,(0,1.512,.006),(.086,.080),.032,(0x4A62C4,0x26347A),seed=9,loops=1)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.235,-28)],.036,(cr,0xB49A66),hem=ind,off=.034)
     sk_=robe(H,cr,ind,(0xDDA23A,0x3A62C8),top=1.03,bot=.50,r0=.155,r1=.27,seed=6,dz=.86,inner=0x9A8456,front=.16,k=8,wave=.8);cp=cape(H,0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,sign='wind',sc=(ind,0x3E9BE8),sy=.52,sk=.145)

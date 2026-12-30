@@ -1,5 +1,5 @@
 """Ворон: стрелок в вороньей маске и его птицы. raven.py собирает героя и снаряд shot_voron."""
-import sys,garb
+import sys,garb,crowns
 from dead import *
 from dress import *
 from props import S as St,RG,B
@@ -37,28 +37,12 @@ def musket(r):
     return o
 def brick_(r,c,hx,hy,hz,col,b,ax): m=garb.brick(r,c,hx,hy,hz,col,ax);m.w[:]=0;m.w[:,r.i(b)]=1;return m
 def mask(r):
-    """кожаный капюшон, костяная маска с клювом, медные окуляры"""
-    hood=sculpt(r,[ell((0,1.735,-.022),(.124,.126,.130),CD,'Head',k=.03),ell((0,1.60,-.036),(.090,.080,.088),CD,'Head',k=.04)],.016,360,crease=80,smooth=.008,jit=0.)
-    neck=TL.scarf(r,(0,1.500,-.002),(.092,.084),.038,(0xE4AC36,0x94601A),seed=12)
-    face=sculpt(r,[ell((0,1.682,.058),(.102,.118,.066),BO,'Head',k=.03),ell((0,1.752,.104),(.078,.018,.028),BO,'Head',k=.02),ell((0,1.700,.120),(.040,.052,.034),BO,'Head',k=.03)],.012,520,crease=80,smooth=.006,jit=0.)
-    beak=[loft(r,[np.array([V(np.cos(t)*w,y+np.sin(t)*h,zz) for t in np.arange(8)*np.pi/4+np.pi/8]) for y,zz,w,h in((1.690,.118,.046,.050),(1.684,.170,.038,.041),(1.670,.222,.028,.031),(1.648,.268,.019,.022),(1.618,.304,.011,.014),(1.588,.322,.004,.005))],[BO,BO,BO,BO2,GD],'Head',crease=30)]
-    seam=[rod(r,[V(s*(.0465-.0085*i),1.690-.004*i-.0045*i*i*.5,.122+.050*i) for i in range(4)],[.0030]*4,0x6A5A44,'Head',4) for s in(-1,1)]+[rod(r,[V(s*.034,1.712,.158),V(s*.031,1.706,.178)],[.0065,.0045],0x3A2E28,'Head',5) for s in(-1,1)]
-    st=[rod(r,[V(0,1.690+.043-.006*i-.004*i*i,.140+.034*i)+V(a*.013,.002,0) for a in(-1,1)],[.0030]*2,0x6A5A44,'Head',4) for i in range(4)]
-    eyes=[]
-    for s in(-1,1):
-        c=V(s*.0500,1.710,.114);d=V(s*.46,.10,1);d/=np.linalg.norm(d);eyes+=[rod(r,[c-d*.010,c+d*.010,c+d*.024,c+d*.026],[.043,.043,.039,.031],GD,'Head',12,crease=26),rod(r,[c+d*.012,c+d*.019],[.0305,.0290],0x8A4A12,'Head',12,crease=20),glow(rod(r,[c+d*.019,c+d*.0245,c+d*.027],[.0275,.0205,.002],[EY,0xFFE9A0],'Head',12,crease=20))]
-    band=[loft(r,[np.c_[np.sin(a)*(.128+e),np.full(16,1.712+y),np.cos(a)*(.132+e)-.018] for a in[np.linspace(.62,2*np.pi-.62,16)] for y,e in((-.014,-.004),(-.011,.006),(.011,.006),(.014,-.004))],LE,'Head',cap=False)]
-    return [hood,neck,face,beak,seam,st,eyes]
+    """костяная маска с клювом в суконном капюшоне и жёлтый шарф"""
+    return [TL.scarf(r,(0,1.500,-.002),(.092,.084),.038,(0xE4AC36,0x94601A),seed=12)]+onhead(crowns.make(r,'beak'))
 def tricorn(r):
-    """широкополая шляпа: поля сзади широкие, спереди подогнуты, перья назад"""
-    n=28;a=np.arange(n)*2*np.pi/n;fr=np.maximum(0,np.cos(a));bk=np.maximum(0,-np.cos(a));sd=np.abs(np.sin(a))
-    rg=lambda k,y,l=0.,w=0.:np.c_[np.sin(a)*(k+w*(.10*sd)),y-.022+l*(1.15*fr**2+.62*sd**4-.16*bk),np.cos(a)*(k*1.04+w*(.070*bk-.050*fr))-.012]
-    top=[rg(.118,1.792),rg(.150,1.790,.012,.3),rg(.196,1.790,.050,.8),rg(.232,1.796,.085,1.),rg(.238,1.806,.090,1.),rg(.198,1.806,.055,.8),rg(.146,1.808,.016,.3),rg(.124,1.814),rg(.118,1.862),rg(.104,1.902),rg(.070,1.922),rg(.010,1.924)]
-    o=[loft(r,top,[BK2,BK2,BK2,MU,CO,CO,CO,CO,CO,CO,CO],'Head',crease=56)]
-    o.append(loft(r,[rg(.124,1.814),rg(.131,1.818),rg(.128,1.846),rg(.119,1.850)],MU,'Head',cap=False,crease=26))
-    c=V(.112,1.816,.060);o+=[feather(r,c+V(-.004*i,.004*i,-.014*i),V(.50+.10*i,.82-.24*i,-1.0),V(-.6,1,.2),.40-.05*i,.046-.004*i,cs,'Head',seg=5,tip=.10,bend=-.22,prof=[.4,.9,1.05,.9,.12]) for i,cs in enumerate(([BK,SH,0x7FA0DC],[BK2,BK,SH],[MU,0xF0C45A,0xFFF0C8]))]
-    o+=[rod(r,[c+V(.010,-.002,.010),c+V(.020,-.002,.018)],[.024,.019],GD,'Head',8),glow(rock(r,c+V(.022,-.002,.020),(.010,.012,.010),EY,'Head',2,j=.04,sub=0))]
-    return o
+    """треуголка с золотым кантом, перья назад"""
+    c=V(.112,1.822,.060)
+    return [crowns.make(r,'tricorn')]+[feather(r,c+V(-.004*i,.004*i,-.014*i),V(.50+.10*i,.82-.24*i,-1.0),V(-.6,1,.2),.40-.05*i,.046-.004*i,cs,'Head',seg=5,tip=.10,bend=-.22,prof=[.4,.9,1.05,.9,.12]) for i,cs in enumerate(([BK,SH,0x7FA0DC],[BK2,BK,SH],[MU,0xF0C45A,0xFFF0C8]))]
 def plumage(r):
     """воронья накидка: перья рядами по плечам"""
     o=[];rng=np.random.default_rng(6)

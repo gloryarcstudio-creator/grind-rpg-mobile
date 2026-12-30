@@ -12,15 +12,26 @@ def hat(*m):
 def under(*m):
     """волосы или лицо, которые убор закрывает целиком: файл env/under_ГЕРОЙ, надеты вместе со шлемом"""
     UNDER.extend(flatl(m));return []
+SOLID=[]
+def onhead(*m):
+    """отлитая вещь, которая остаётся на герое и под шлемом: маска, повязка"""
+    SOLID.extend(flatl(m));return []
 def save_hero(n,rig,m,height,s):
-    """WHOLE=1 пишет героя вместе с убором одним файлом: таким его снимают на портреты"""
+    """WHOLE=1 пишет героя вместе с убором одним файлом: таким его снимают на портреты.
+    Отлитые вещи (crowns.py) приходят со своим светом и пометками металла, поэтому рельеф и polish их обходят"""
     from props import S
-    m=relief(headscale(rig,m));h=[relief(headscale(rig,M.join(x))) if x else None for x in(HAT,UNDER)];HAT.clear();UNDER.clear()
-    import polish as PL;PL.look(m,rig,n);[PL.look(x,rig,n,k) for x,k in zip(h,('hat','under')) if x]
-    if os.environ.get('WHOLE'): return write_model(f'{OUT}/hero_{n}.bytes',rig,M.join([m,h[0]] if h[0] else [m]),'human',height,s)
+    import polish as PL
+    def ready(L,kind):
+        a=[x for x in L if not getattr(x,'cast',False)];b=[x for x in L if getattr(x,'cast',False)];o=[]
+        if a: o.append(PL.look(relief(headscale(rig,M.join(a))),rig,n,*kind) or None)
+        for x in b: headscale(rig,x);x.calm=.25;o.append(x)
+        return o
+    h=[ready(x,(k,)) for x,k in zip((HAT,UNDER),('hat','under'))];m=ready([m]+SOLID,());HAT.clear();UNDER.clear();SOLID.clear()
+    def one(L): cv=np.concatenate([np.full(len(x.v),getattr(x,'calm',1.)) for x in L]);q=M.join(L);q.cv=cv;return q
+    if os.environ.get('WHOLE'): return write_model(f'{OUT}/hero_{n}.bytes',rig,one(m+h[0]),'human',height,s)
     for x,k in zip(h,('hat','under')):
         if x: q=S();q.mesh(x,.35);q.save(f'{k}_{n}')
-    return write_model(f'{OUT}/hero_{n}.bytes',rig,m,'human',height,s)
+    return write_model(f'{OUT}/hero_{n}.bytes',rig,one(m),'human',height,s)
 CH=['Cape1','Cape2','Cape3','Tail1','Tail2','Tail3']+FACE;CP=dict({'Cape1':'Chest','Cape2':'Cape1','Cape3':'Cape2','Tail1':'Head','Tail2':'Tail1','Tail3':'Tail2'},**FACEPAR)
 def hrig(rig,tail=((0,1.76,-.13),(0,1.66,-.24),(0,1.48,-.28)),cape=((0,1.44,-.115),(0,1.14,-.19),(0,.82,-.23))):
     names=rig.names+CH;par=dict(HPAR,**CP);pos={n:rig.pos[i] for i,n in enumerate(rig.names)};rot={n:rig.rot[i] for i,n in enumerate(rig.names)}

@@ -1,6 +1,7 @@
 """Жители старого погоста: скелет, костяной лучник, страж склепа, костяной чародей, плакальщица, мясник, некромант Морок
 и героиня Мара с косой. dead.py [имена] собирает только нужных."""
 import tailor as TL,os,sys,garb,brawn,gaunt,coifs,hats,backs
+import crowns
 from concurrent.futures import ProcessPoolExecutor
 from cult import *
 from fiend import *
@@ -205,7 +206,7 @@ def mara(H,Sr):
     h=Sr['h'];dr=0x5A3A86;dk=0x2A2140;li=0x8E6AC8;sv=0xD8D2E6;sk=0xEFC4AE;hr=0xE9E2F4;hr2=0xB9AED2;so=0x8CFFE0
     b=garb.mara(H);hd=coifs.head(H,'mara')
     # венец-полумесяц
-    cr=[rod(H,[V(np.sin(q)*.133,1.800+.012*np.cos(q),np.cos(q)*.142-.004) for q in np.linspace(-1.9,1.9,11)],[.008]*11,sv,'Head',4),rod(H,[V(-.050,1.868,.128),V(-.036,1.824,.142),V(0,1.806,.148),V(.036,1.824,.142),V(.050,1.868,.128)],[.002,.012,.016,.012,.002],sv,'Head',5,crease=24),glow(rock(H,V(0,1.842,.144),(.014,.018,.010),so,'Head',3,j=.04))]
+    cr=[crowns.make(H,'circlet')]
     hood=[sculpt(H,[ell((.135*np.cos(t),1.500+.020*np.cos(t*2),-.030+.110*np.sin(t)),(.050,.040,.046),dk,'Chest',k=.03) for i,t in enumerate(np.linspace(np.pi*.95,np.pi*2.05,9))]+[ell((0,1.47,-.165),(.110,.085,.062),dk,'Chest',k=.04)]+[cone((s*.125,1.515-.030*i,-.060-.030*i),(0,1.500-.052*i,-.222+.004*i),.012,.016,dk,'Chest',k=.012) for s in(-1,1) for i in range(3)],.014,620,crease=80,smooth=.006,jit=0.)]
     sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=tatters(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.16,edge=.016,dz=.86,fade=0x43346A);cp=cape(H,dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.24,z1=-.35,seed=53,sign='moon',sc=(sv,so),sy=.50,sk=.155);
     o=[]

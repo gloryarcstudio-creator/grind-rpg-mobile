@@ -1,0 +1,220 @@
+"""Головные уборы героев: шлем-дракон, чалма и повязка, маска с клювом, треуголка, венцы, капюшон, шляпа. Каждая вещь задана формулой и отлита как снаряжение (forge.cast).
+Размеры в метрах, в осях героя: лицо смотрит в +z, макушка черепа на 1.83, середина лица на 1.72. Новая вещь: функция под @crown(имя, границы, треугольники)."""
+import numpy as np,forge
+from kiln import *
+from armory import scale_mat,LEATHER,VOID
+K=.25;Y0=1.74;F=np.float32      # чертёж вчетверо крупнее головы: рельеф и тени в материалах рассчитаны на вещь размером около единицы
+P_=lambda c:(c[0]/K,(c[1]-Y0)/K,c[2]/K)
+low=lambda *a:np.minimum.reduce(a)
+class In:
+    """точки чертежа и формы в метрах; q — то же, отражённое: одна формула на обе стороны"""
+    def __init__(s,p): s.p=p;s.q=(abs(p[0]),p[1],p[2]);s.x,s.y,s.z=p[0]*K,p[1]*K+Y0,p[2]*K
+    def egg(s,c,r,two=False): return egg(s.q if two else s.p,P_(c),tuple(v/K for v in r))
+    def rod(s,a,b,ra,rb=None,two=False): return rod(s.q if two else s.p,P_(a),P_(b),ra/K,None if rb is None else rb/K)
+    def horn(s,P,R,n=9,two=False): return horn(s.q if two else s.p,[P_(c) for c in P],[r/K for r in R],n)
+    def thorn(s,a,b,r,two=False): return rod(s.q if two else s.p,P_(a),P_(b),r/K,.006)
+    def crystal(s,a,b,r,n=6,tip=.35,turn=0.,taper=.15,sx=1.,two=False): return crystal(s.q if two else s.p,P_(a),P_(b),r/K,n,tip,turn,taper,sx)
+    def band(s,y,h,r,th,zk=1.09,zc=-.004,tilt=0.,rnd=.004):
+        """обруч вокруг головы: середина на высоте y, полувысота h, радиус r, толщина th; tilt поднимает лоб"""
+        R=np.hypot(s.x,(s.z-zc)/zk)-r;Y=s.y-y-tilt*(s.z-zc);a=abs(R)-th+rnd;b=abs(Y)-h+rnd;return (np.sqrt(np.maximum(a,0)**2+np.maximum(b,0)**2)+np.minimum(np.maximum(a,b),0)-rnd)/K*.95
+    def a(s,zc=-.004): return np.arctan2(s.x,s.z-zc)
+ITEMS={}
+def crown(name,lo,hi,tris,**kw):
+    def put(f): ITEMS[name]=(f,lo,hi,tris,kw);return f
+    return put
+def make(H,name,bone='Head'):
+    f,lo,hi,tris,kw=ITEMS[name];m={};g=f(m);g_=lambda p:g(In(p))
+    return forge.cast(H,bone,g_,m,(np.eye(3)*K,np.array([0,Y0,0])),P_(lo),P_(hi),tris,kw.get('cell',.014),kw.get('colour',.03),relief=kw.get('relief',()),up=(0,1,0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief')})
+def bright(col,lit): m=Mat(col,shine=.9);m.lit=lit;return m
+def hornmat(root,mid,tip,axis,a,b): return Mat(lambda p:mix(mix(rgb(root),rgb(mid),sm(0,.45,np.clip((axis(p)-a)/(b-a),0,1))[:,None]),rgb(tip),sm(.45,1,np.clip((axis(p)-a)/(b-a),0,1))[:,None]),shine=.5,rise=lambda p:.010*np.sin(axis(p)*34))
+def cloth(a,b,f=3.,shine=.12): return Mat(cloudy(a,b,f),shine=shine,edge=.35)
+IRON=Mat(0x6A6470,metal=True,rise=hammered(),rough=.3);SILVER=Mat(0xCFCBE0,metal=True,rise=hammered(.5),rough=.2)
+# ================================================================ Булат: голова дракона
+@crown('dragon',(-.27,1.55,-.26),(.27,2.21,.30),9500,relief=('red',),cell=.0155)
+def dragon(m):
+    m.update(red=scale_mat(0xE03420,0x8E161A,8.4,shine=.5),plate=Mat(cloudy(0xC22A20,0x8A121A,4),shine=.6),jaw=Mat(cloudy(0x4A3640,0x2A1E28,4),shine=.5),void=VOID,hot=bright(lambda p:mix(rgb(0x7A1408),rgb(0xFF7A1E),sm(.62,.20,p[2])[:,None]),.6),eye=bright(lambda p:mix(rgb(0xFF7A10),rgb(0xFFE45A),sm(.075,.015,np.hypot(abs(p[0])-.285,(p[1]-.200)*1.5))[:,None]),.8),bone=BONE,gold=GOLD,
+        horn=hornmat(0x3A2A30,0x9A744E,0xF2E2BE,lambda p:p[1]-abs(p[0])*.2,.40,1.62),spike=hornmat(0x3A2A30,0x9A744E,0xF2E2BE,lambda p:abs(p[0])*1.0-p[2]*.8,.55,1.25))
+    old=m['red'].rise;m['red'].rise=lambda p:old(p)*(.62-.40*sm(.45,.80,p[2]))
+    T=[(.011,.250,.030,.0085),(.029,.236,.044,.0105),(.043,.206,.028,.009),(.054,.174,.034,.009),(.064,.140,.022,.0075)]
+    P=[(.092,1.855,-.010),(.158,1.925,-.045),(.205,2.012,-.108),(.208,2.105,-.160),(.170,2.190,-.172)];Rh=[.046,.042,.033,.021,.002]
+    t=np.linspace(0,1,41);Hc=np.stack([np.interp(t,np.linspace(0,1,41),__import__('scipy.interpolate',fromlist=['x']).PchipInterpolator(np.linspace(0,1,5),np.array(P)[:,k])(t)) for k in range(3)],1);Hr=np.interp(t,np.linspace(0,1,5),Rh)
+    def s(i):
+        E_,R_,x=i.egg,i.rod,i.x
+        hd=blend(E_((0,1.795,-.025),(.134,.132,.146)),E_((.082,1.735,.030),(.066,.068,.098),True),.12);sn=blend(rod((i.p[0],i.p[1]*1.12-.02,i.p[2]),P_((0,1.768,.09)),P_((0,1.750,.205)),.078/K,.050/K),E_((0,1.752,.232),(.050,.034,.036)),.08);sn=blend(sn,E_((.028,1.768,.240),(.020,.017,.022),True),.05)
+        hd=blend(hd,sn,.12);hd=blend(hd,R_((.0,1.822,.150),(.0,1.880,.030),.022,.030),.06);hd=blend(hd,low(R_((.024,1.806,.176),(.070,1.836,.142),.017,.021,True),R_((.070,1.836,.142),(.124,1.862,.045),.021,.020,True)),.05)
+        hd=cut(hd,low(E_((.027,1.764,.266),(.009,.008,.016),True),E_((.070,1.791,.152),(.036,.019,.046),True)));hd=cut(hd,low(E_((0,1.690,.190),(.096,.030,.120)),E_((0,1.640,.10),(.13,.050,.16))))
+        br=low(E_((.028,1.768,.240),(.001,.001,.001),True)+9,E_((0,1.90,-.10),(.001,.001,.001))+9)
+        bh=low(*[i.thorn((a,b,c),(a+d,b+e,c+f),r,True) for a,b,c,d,e,f,r in((.050,1.836,.156,.006,.026,.002,.011),(.076,1.848,.132,.014,.032,-.008,.013),(.100,1.856,.098,.024,.036,-.018,.014),(.120,1.860,.056,.034,.036,-.030,.014),(.112,1.782,.098,.034,.006,-.018,.012),(.118,1.748,.080,.036,-.004,-.026,.012),(.116,1.714,.060,.034,-.014,-.030,.011))])
+        jw=blend(rod((i.p[0]*.82,i.p[1]*1.25+.09,i.p[2]),P_((0,1.660,.04)),P_((0,1.652,.196)),.072/K,.046/K),E_((.084,1.690,.005),(.040,.055,.060),True),.08);jw=cut(jw,E_((0,1.706,.165),(.056,.038,.095)));nk=E_((0,1.675,-.055),(.118,.100,.100))
+        tt=low(*[i.thorn((a,1.718-.010*(b<.2)+.004*(b>.24),b),(a*1.03,1.718-l,b+.004),r,True) for a,b,l,r in T],*[i.thorn((a,1.668,b),(a*1.02,1.668+l,b+.004),r,True) for a,b,l,r in((.020,.222,.034,.0085),(.040,.200,.026,.0078),(.052,.166,.024,.007))])
+        h=i.horn(P,Rh,12,True);rg=[]
+        for k in(5,9,14): c=Hc[k];d=Hc[k+1]-Hc[k-1];d/=np.linalg.norm(d);v=[abs(i.x)-c[0],i.y-c[1],i.z-c[2]];l=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];q=np.sqrt(np.maximum(v[0]**2+v[1]**2+v[2]**2-l*l,0))-Hr[k];rg.append((np.sqrt(np.maximum(abs(q)-.003,0)**2+np.maximum(abs(l)-(.006 if k!=9 else .003),0)**2)-.0035)/K*.9)
+        sp=low(*[i.horn([(.112,y,z),(.112+L*.6,y+.006-.012*k,z-L*.40),(.112+L*.92,y+.045-.034*k,z-L*1.10)],[r,r*.72,.0016],6,True) for k,(y,z,L,r) in enumerate(((1.795,-.050,.112,.028),(1.735,-.045,.100,.025),(1.678,-.040,.080,.021)))])
+        cr=low(*[i.thorn((0,1.905-.085*u*u*1.25,.060-.235*u),(0,1.985-.020*u-.085*u*u*1.25,-.010-.270*u),.026-.006*u) for u in np.linspace(0,1,6)])
+        nh=i.horn([(0,1.775,.212),(0,1.815,.238),(0,1.866,.230)],[.024,.016,.0012],6);ch=i.horn([(0,1.648,.186),(0,1.612,.206),(0,1.572,.198)],[.019,.013,.0012],6)
+        return [(hd,'red'),(low(br,bh),'plate'),(jw,'jaw'),(nk,'jaw'),(E_((0,1.690,.075),(.062,.022,.085)),'hot'),(E_((.067,1.790,.120),(.029,.0165,.027),True),'eye'),(E_((.0685,1.790,.1465),(.0034,.012,.004),True),'void'),(tt,'bone'),(low(nh,ch),'bone'),(h,'horn'),(low(sp,cr),'spike'),(low(*rg),'gold')]
+    return s
+# ================================================================ Вихрь: чалма и повязка
+def roll(i,c,R,r,tx=0.,tz=0.,zk=1.05,fold=5,dep=.0022,flat=.86):
+    """виток ткани: наклонённое кольцо с продольными складками"""
+    x,y,z=i.x-c[0],i.y-c[1]-tx*(i.z-c[2])-tz*(i.x-c[0]),(i.z-c[2])/zk;q=np.hypot(x,z)-R;a=np.arctan2(y,q);w=np.arctan2(x,z);d=np.hypot(q,y/flat)-r-dep*np.sin(a*fold+w*2.5+tx*30)-.0016*np.sin(w*5+tz*40)
+    return d/K*.80
+@crown('turban',(-.20,1.55,-.21),(.20,1.96,.20),5200,cell=.0135)
+def turban(m):
+    m.update(cream=cloth(0xF6EACB,0xDCC79A),pale=cloth(0xE8D8AE,0xC8AE7C),ind=cloth(0x4A66D0,0x2C3E98),gold=GOLD,gem=gem(0x46B8FF))
+    def s(i):
+        top=blend(i.egg((0,1.850,-.012),(.112,.082,.118)),i.egg((0,1.905,-.018),(.045,.028,.047)),.10);cap=low(i.egg((0,1.715,-.070),(.108,.135,.078)),i.egg((0,1.775,-.012),(.124,.090,.128)))
+        A=low(roll(i,(0,1.790,-.004),.108,.037,.10,.12),roll(i,(0,1.858,-.012),.080,.034,-.14,-.10));B=low(roll(i,(0,1.812,-.004),.112,.031,-.16,-.20),roll(i,(0,1.892,-.016),.046,.026,.10,.16));C=low(roll(i,(0,1.836,-.008),.100,.032,.20,-.06),cap)
+        c=(0,1.822,.150);n=np.array([0,.10,1.]);q=(i.p,);x,y,z=i.x,i.y-c[1],i.z-c[2]
+        el=np.hypot(x/.82,y);bez=np.maximum(np.sqrt((el-.032)**2+z*z)-.0085,-9)/K*.8;back=np.maximum(el-.034,abs(z+.004)-.008)/K*.8
+        g=np.maximum(np.maximum.reduce([x/.82*np.cos(t)+y*np.sin(t) for t in np.arange(8)*np.pi/4])-.028+np.maximum(z,0)*.9,-z-.004)/K*.62
+        kn=low(*[i.horn([(.0,1.800,-.135),(s_*.030,1.770,-.165),(s_*.040,1.700,-.175)],[.026,.024,.010],6) for s_ in(-1,1)])
+        return [(low(top,A),'cream'),(B,'ind'),(low(C,kn),'pale'),(low(bez,back),'gold'),(g,'gem')]
+    return s
+@crown('veil',(-.13,1.50,-.10),(.13,1.75,.20),1800,cell=.011)
+def veil(m):
+    m.update(ind=cloth(0x4560CC,0x2E3E9C,4.),hem=cloth(0x5F7CE2,0x4058BC,4.))
+    def base(i):
+        x,y,z=i.x,i.y,i.z;d=blend(i.egg((0,1.662,.046),(.101,.064,.108)),i.rod((0,1.640,.108),(0,1.545,.120),.050,.008),.20);d=blend(d,i.rod((0,1.700,.120),(0,1.660,.136),.022,.030),.10)
+        ang=np.arctan2(y-1.690,abs(x)+.012);f=.0032*np.sin(ang*15+abs(x)*30)*sm(.015,.05,np.hypot(x,y-1.69));return d-f/K
+    def s(i):
+        top=1.687-.10*np.maximum(abs(i.x)-.020,0)+.006*sm(.022,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0035/K,abs(i.y-top+.004)/K-.0075/K),bk)
+        return [(body,'ind'),(hem,'hem')]
+    return s
+# ================================================================ Ворон: маска и треуголка
+@crown('beak',(-.15,1.50,-.17),(.15,1.90,.35),6500,cell=.0125)
+def beak(m):
+    st=lambda p:.010*fbm(p[0]*6,p[1]*6,p[2]*6)
+    m.update(bone=Mat(lambda p:mix(cloudy(0xF6EACC,0xDDC79C,3)(p),rgb(0x9A7E58)*np.ones((len(p[0]),1),F),(.55*sm(.42,.70,fbm(p[0]*7,p[1]*7,p[2]*7,3)))[:,None]),shine=.5,edge=.6),gold=GOLD,cloth=cloth(0x2A2E4E,0x171A30,3.),lens=bright(lambda p:mix(rgb(0xD87A12),rgb(0xFFE58A),sm(-.1,.35,p[1]+.14)[:,None]),.55),dark=Mat(0x3A2C24,shine=.3),strap=LEATHER)
+    B=[(0,1.704,.095),(0,1.700,.155),(0,1.684,.215),(0,1.650,.272),(0,1.598,.314),(0,1.566,.326)];R=[.054,.046,.036,.024,.011,.002]
+    def s(i):
+        x,y,z=i.x,i.y,i.z;pq=(i.p[0]*1.12,i.p[1],i.p[2]);bk=horn(pq,[P_(c) for c in B],[r/K for r in R],16)*.92
+        f=blend(i.egg((0,1.690,.045),(.100,.122,.074)),i.egg((0,1.756,.092),(.080,.024,.036)),.10);f=blend(f,bk,.12);cx=x-.004*np.sin(y*140);crack=low(i.rod((-.060,1.800,.095),(-.044,1.775,.112),.0036),i.rod((-.044,1.775,.112),(-.056,1.760,.106),.0030),i.rod((.082,1.660,.080),(.062,1.640,.098),.0036),i.rod((.062,1.640,.098),(.066,1.618,.092),.0030))
+        u=np.clip((z-.13)/.18,0,1);seam=abs(y-(1.7000-.020*u-.115*u*u))-.0030;side=np.maximum(np.maximum(seam,.13-z),z-.305)/K;f=cut(f,crack);tip=np.maximum(bk-.0035/K,(y-1.612)/K);f=np.maximum(f,-(y-1.606)/K)
+        n=np.array([.40,.08,1.]);n/=np.linalg.norm(n);c=np.array([.0500,1.716,.112]);d=[abs(x)-c[0],y-c[1],z-c[2]];h=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];r=np.sqrt(np.maximum(d[0]**2+d[1]**2+d[2]**2-h*h,0))
+        rim=low(np.hypot(r-.0385,(h-.012)*.8)-.0085,np.maximum(np.maximum(r-.041,h-.012),-h-.02),np.hypot(r-.0300,h-.018)-.0035)/K*.9;ln=(np.sqrt(r*r+((h-.004)/.55)**2)-.0310)/K*.5;t=np.arctan2(d[1],d[0]*n[2]-d[2]*n[0])
+        k=np.round(t/(np.pi/4))*np.pi/4;riv=(np.sqrt((r*np.cos(t-k)-.0385)**2+(r*np.sin(t-k))**2+(h-.020)**2)-.0040)/K
+        stc=low(*[i.rod((-.012,1.7525-.0060*j-.0042*j*j,.150+.030*j),(.012,1.7525-.0060*j-.0042*j*j,.152+.030*j),.0036) for j in range(4)])
+        hood=low(blend(i.egg((0,1.738,-.024),(.126,.128,.130)),i.egg((0,1.600,-.034),(.092,.084,.090)),.18),9*np.ones_like(x));an=i.a(-.02);hood=hood-(.0026*np.sin(an*7+y*26)+.0018*np.sin(y*90+an*2))/K*sm(1.80,1.66,y);op=i.egg((0,1.690,.120),(.098,.118,.120));hood=np.maximum(hood,-op)
+        edge=np.maximum(abs(op)-.010/K,abs(blend(i.egg((0,1.738,-.024),(.129,.131,.133)),i.egg((0,1.600,-.034),(.095,.087,.093)),.18))-.007/K);sb=np.maximum(i.band(1.716,.0095,.1265,.005,1.06,-.022),(z-.070)/K)
+        return [(f,'bone'),(tip,'gold'),(low(rim,riv),'gold'),(ln,'lens'),(stc,'dark'),(low(hood,edge),'cloth'),(sb,'strap')]
+    return s
+def brim(i,H_,R_,th,k=.62):
+    """поля шляпы: поверхность высоты H_ до края R_"""
+    r=np.hypot(i.x,(i.z+.012)/1.04);return np.maximum((abs(i.y-H_)-th)*k,(r-R_)*.95)/K
+@crown('tricorn',(-.36,1.74,-.36),(.36,1.96,.30),4200,cell=.016)
+def tricorn(m):
+    m.update(felt=cloth(0x2C3460,0x1A1E3C,4.,.2),band=cloth(0xD89A2C,0xA06A16,4.,.2),gold=GOLD,gem=gem(0xFFB02A))
+    def s(i):
+        a=i.a(-.012);fr=np.maximum(0,np.cos(a));bk=np.maximum(0,-np.cos(a));sd=np.abs(np.sin(a));r=np.hypot(i.x,(i.z+.012)/1.04);t=np.clip((r-.125)/.12,0,1.3);H_=1.785+.090*(1.05*fr**2+.72*sd**4-.16*bk)*t**1.5+.004*np.sin(a*3+1)*t;R_=.238+.090*sd+.055*bk-.030*fr
+        br=brim(i,H_,R_,.0055);ed=np.hypot(r-R_,(i.y-H_))-.0085;ed=ed/K*.62;dome=blend(i.egg((0,1.840,-.012),(.122,.086,.126)),i.egg((0,1.795,-.012),(.132,.050,.137)),.08);dent=i.rod((0,1.945,.06),(0,1.940,-.09),.020,.026);dome=cut(dome,dent-.004/K);dome=np.maximum(dome,-(i.y-1.782)/K)
+        bd=np.maximum(blend(i.egg((0,1.840,-.012),(.1265,.0905,.1305)),i.egg((0,1.795,-.012),(.1365,.0545,.1415)),.08),abs(i.y-1.818)/K-.0165/K)-.0012*np.sin(i.y*420)/K
+        c=np.array([.112,1.822,.070]);n=np.array([.82,.05,.57]);d=[i.x-c[0],i.y-c[1],i.z-c[2]];h=sum(d[j]*n[j] for j in range(3));q=np.sqrt(np.maximum(sum(v*v for v in d)-h*h,0));pin=low(np.hypot(q-.0175,h-.006)-.0055,np.maximum(q-.018,abs(h)-.006))/K*.9;gm=(np.sqrt(q*q+((h-.004)/.8)**2)-.0145)/K*.7
+        return [(low(br,dome),'felt'),(bd,'band'),(ed,'gold'),(pin,'gold'),(gm,'gem')]
+    return s
+# ================================================================ Гром: рогатый шлем
+@crown('horned',(-.30,1.60,-.20),(.30,2.06,.21),6200)
+def horned(m):
+    m.update(steel=Mat(0xB9C4D6,metal=True,rise=hammered(1.6),rough=.25),gold=GOLD,horn=hornmat(0xA88658,0xE6D2A6,0xFFF8E6,lambda p:abs(p[0])*.7+p[1]*.5,.55,1.25))
+    def s(i):
+        x,y,z=i.x,i.y,i.z;D=i.egg((0,1.772,.0),(.138,.172,.153));dome=np.maximum(D,-(y-1.745)/K);a=i.a(0.);cross=np.minimum(abs(x)-.0170,np.maximum(abs(z)-.0155,-(abs(x)-.0)));strip=np.maximum(np.maximum(i.egg((0,1.772,.0),(.1455,.1795,.1605)),cross/K*.95),-(y-1.750)/K)
+        lp=np.abs(cross+.0045)-.0;bd=i.band(1.752,.0300,.1435,.0100,1.115,0.);lip=low(i.band(1.781,.0050,.1435,.0135,1.115,0.),i.band(1.724,.0055,.1435,.0135,1.115,0.))
+        nz=np.maximum(np.maximum(abs(x)-(.0135+.010*sm(1.700,1.645,y)),abs(z-.166-.05*(1.72-y)*0)-.0075-.004*np.maximum(0,1-abs(x)/.012)),np.maximum(1.640-y,y-1.775))/K*.9
+        br=low(blend(i.rod((.004,1.724,.166),(.050,1.738,.156),.0095,.0105,True),i.rod((.050,1.738,.156),(.104,1.750,.112),.0105,.009,True),.03));rv=low(*[i.egg((np.sin(t)*.1525,1.752,np.cos(t)*.170),(.0095,.0095,.0095),True) for t in np.radians((22,50,128,158))],*[i.egg((0,1.772+.1805*np.sin(t),np.cos(t)*.161),(.0080,.0080,.0080)) for t in np.radians((38,66,114,142))])
+        P=[(.122,1.790,0),(.195,1.812,.0),(.246,1.890,.010),(.240,1.985,.030),(.212,2.035,.045)];h=i.horn(P,[.036,.036,.028,.014,.0016],14,True);col=low(i.rod((.118,1.789,0),(.150,1.797,0),.0435,.0425,True),i.rod((.146,1.796,0),(.158,1.800,0),.0470,.0465,True),i.rod((.112,1.788,0),(.122,1.790,0),.0480,.0480,True))
+        return [(dome,'steel'),(low(strip,bd,lip,nz,br,rv,col),'gold'),(h,'horn')]
+    return s
+# ================================================================ Север: ледяной венец
+@crown('frost',(-.20,1.72,-.20),(.20,2.09,.22),3600)
+def frost(m):
+    m.update(ice=ice(0x2A86C8,0x7CD8F8,0xF0FDFF),band=Mat(cloudy(0x8ED8F0,0x3E8EC0,4),shine=.9,rise=lambda p:.02*fbm(p[0]*7,p[1]*7,p[2]*7,3)),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4),gem=gem(0x3AA0FF))
+    G=[]
+    for k in range(9): q=(k-4)*.52;h=(.215,.120,.165,.095,.120)[abs(k-4)];G.append((q,h,.0265 if abs(k-4)%2==0 else .0190,.14+.05*(k%2)))
+    def s(i):
+        L=[]
+        for q,h,r,l in G:
+            c=np.array([np.sin(q)*.130,1.765,np.cos(q)*.141-.004]);d=np.array([np.sin(q)*l,1,np.cos(q)*l]);L.append(i.crystal(c,c+d*(h+.02),r,6,.42,q+.3,.25))
+            for e,g in((-.13,.38),(.12,.28)): c2=np.array([np.sin(q+e)*.133,1.770,np.cos(q+e)*.144-.004]);d2=np.array([np.sin(q+e)*.35+np.cos(q)*np.sign(e)*.22,1,np.cos(q+e)*.35-np.sin(q)*np.sign(e)*.22]);L.append(i.crystal(c2,c2+d2*(h*g+.018),r*.50,5,.5,q,.2))
+        a=i.a();bd=i.band(1.785,.0200-.0,.1325,.0085)-(.004*fbm(i.p[0]*6,i.p[1]*6,i.p[2]*6,2)-.002)/K;rm=low(i.band(1.806,.0055,.1325,.0115),i.band(1.7655,.0055,.1325,.0105))-(.005*fbm(i.p[0]*9,i.p[1]*9,i.p[2]*9,2)-.0025)/K
+        ic=np.maximum(i.band(1.752,.020,.1330,.0055),-((1.752-.018*np.abs(np.sin(a*11))**3)-i.y)/K*-1) if False else low(*[i.thorn((np.sin(t)*.1335,1.764,np.cos(t)*.1455-.004),(np.sin(t)*.1345,1.764-.020-.014*abs(np.sin(t*7)),np.cos(t)*.1465-.004),.0055) for t in np.linspace(-2.6,2.6,17) if abs(t)>.35])
+        gm=i.crystal((0,1.786,.139),(0,1.786,.163),.0165,6,.75,.5,.0);return [(low(*L),'ice'),(bd,'band'),(low(rm,ic),'rime'),(gm,'gem')]
+    return s
+# ================================================================ Зола: огненный венец
+@crown('flames',(-.20,1.73,-.20),(.20,2.06,.23),4200)
+def flames(m):
+    m.update(iron=IRON,gold=GOLD,out=bright(lambda p:mix(mix(rgb(0xFFF4C0),rgb(0xFFB62C),sm(.24,.46,p[1])[:,None]),rgb(0xF2500E),sm(.48,.98,p[1])[:,None]),.92),gem=gem(0xFF6A1E))
+    G=[(0,.205,.026),(-.52,.140,.021),(.54,.155,.021),(-1.02,.155,.021),(1.04,.130,.020),(-1.52,.105,.017),(1.54,.112,.017)]
+    def tongue(i,q,h,w,s0):
+        c=(np.sin(q)*.130,1.812,np.cos(q)*.139-.004);ca,sa=np.cos(q),np.sin(q);X=(i.x-c[0])*ca-(i.z-c[2])*sa;Z=(i.x-c[0])*sa+(i.z-c[2])*ca-.10*(i.y-c[1]);Y=i.y-c[1];d=[]
+        for a,b,l,e in((0,0,1.,1),(.72,.02,.56,-1),(-.66,.06,.44,1)): v=h*l;d.append(wisp(((X-a*w*.9)/K,(Y-b*h)/K,Z/K),[-.014/K,v*.20/K,v*.55/K,v/K],[0,e*s0*.005/K,-e*s0*.011/K,e*s0*.013/K],[w*l*.45/K,w*(.55+.40*l)/K,w*.50*l/K,.0],.68))
+        return blend(blend(d[0],d[1],.04),d[2],.04)
+    def s(i):
+        bd=i.band(1.790,.0170,.1355,.0075,1.06,-.004,.06);pt=low(*[i.crystal((np.sin(t)*.137,1.795+.008*np.cos(t),np.cos(t)*.145-.004),(np.sin(t)*.142,1.795+.008*np.cos(t)+(.056 if j==5 else .036),np.cos(t)*.150-.004),.016 if j==5 else .0125,4,.8,.0,0.) for j,t in enumerate(np.linspace(-1.75,1.75,11))]);ed=low(i.band(1.774,.0035,.1355,.0100,1.06,-.004,.06),i.band(1.806,.0032,.1355,.0095,1.06,-.004,.06))
+        O=low(*[tongue(i,q,h,w,(-1)**j) for j,(q,h,w) in enumerate(G)])
+        gm=i.crystal((0,1.800,.142),(0,1.801,.162),.0125,4,.8,.0,.0);return [(low(bd,pt),'iron'),(ed,'gold'),(O,'out'),(gm,'gem')]
+    return s
+# ================================================================ Мара: серебряный венец
+@crown('circlet',(-.17,1.74,-.19),(.17,1.95,.20),2600,cell=.0105)
+def circlet(m):
+    m.update(silver=SILVER,gem=gem(0x3CE8C8))
+    def s(i):
+        bd=i.band(1.806,.0085,.1335,.0045,1.07,-.004,.07);b2=low(i.band(1.8150,.0024,.1335,.0062,1.07,-.004,.07),i.band(1.7970,.0024,.1335,.0062,1.07,-.004,.07))
+        v=low(i.horn([(0,1.796,.151),(.024,1.812,.149),(.044,1.838,.140),(.054,1.880,.132)],[.0105,.0100,.0072,.0010],8,True),i.horn([(.030,1.812,.148),(.058,1.822,.138),(.080,1.848,.126)],[.0070,.0058,.0010],7,True),i.horn([(0,1.796,.151),(0,1.782,.153),(0,1.764,.152)],[.0095,.0060,.0010],5))
+        sp=low(*[i.crystal((np.sin(t)*.134,1.808+.008*np.cos(t),np.cos(t)*.142-.004),(np.sin(t)*.145,1.808+.010*np.cos(t)+h,np.cos(t)*.153-.004),.0085,4,.85,0,0.,1.,True) for t,h in((.95,.052),(1.40,.040),(1.85,.030))])
+        gm=low(i.crystal((0,1.838,.150),(0,1.880,.150),.0150,6,.75,.3,.0),i.crystal((0,1.840,.150),(0,1.812,.151),.0150,6,.75,.3,.0));cl=low(i.rod((.017,1.818,.150),(.0165,1.846,.152),.0042,.0030,True));ts=low(*[i.crystal((np.sin(t)*.137,1.8065+.0095*np.cos(t),np.cos(t)*.146-.004),(np.sin(t)*.144,1.8065+.0095*np.cos(t),np.cos(t)*.154-.004),.0065,5,.8,0,0.,1.,True) for t in(.70,1.18,1.63)])
+        return [(low(bd,b2,v,sp,cl),'silver'),(low(gm,ts),'gem')]
+    return s
+# ================================================================ Яра: обруч с самоцветом
+@crown('diadem',(-.17,1.71,-.18),(.17,1.84,.18),2400,cell=.0110)
+def diadem(m):
+    m.update(cloth=cloth(0xFBF0D6,0xE0CDA0,4.,.2),gold=GOLD,gem=gem(0x24DCC0))
+    def s(i):
+        bd=i.band(1.767,.0215,.1295,.0050,1.065,-.004,.06);ed=low(i.band(1.7895,.0050,.1295,.0082,1.065,-.004,.06),i.band(1.7445,.0050,.1295,.0082,1.065,-.004,.06));x,y,z=i.x,i.y-1.777,i.z-.139
+        oc=np.maximum.reduce([x/.80*np.cos(t+.39)+y*np.sin(t+.39) for t in np.arange(8)*np.pi/4]);bz=np.maximum(np.maximum(oc-.0385,-(oc-.0265)),abs(z)-.0085+.30*abs(oc-.0325))/K*.8;pl=np.maximum(oc-.034,abs(z+.004)-.006)/K*.8;gm=np.maximum(oc-.0275+np.maximum(z-.004,0)*1.1,abs(z-.008)-.012)/K*.62
+        lk=low(*[i.crystal((np.sin(t)*.131,1.767+.0088*np.cos(t),np.cos(t)*.1395-.004),(np.sin(t)*.1385,1.767+.0090*np.cos(t),np.cos(t)*.1475-.004),.0085,4,.8,0,0.,1.,True) for t in(.46,.80,1.14,1.48,1.82,2.4)])
+        return [(bd,'cloth'),(low(ed,bz,pl,lk),'gold'),(gm,'gem')]
+    return s
+# ================================================================ Лиса: капюшон с ушами
+@crown('foxhood',(-.24,1.44,-.27),(.24,2.03,.21),6400,cell=.0150)
+def foxhood(m):
+    m.update(fox=cloth(0xEE8630,0xC2581A,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xF6D8A0,shine=.2),pale=fur(0xFFF2DC,0xE2C49A,16,.06),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
+    def s(i):
+        x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.735,-.018),(.166,.172,.168)),i.egg((0,1.590,-.020),(.176,.115,.140)),.22),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
+        up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);q=np.hypot(x/.112,up);face=(q-1)*.112/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
+        lin=np.maximum(np.maximum(O+.009/K,-(O+.016/K)),-face-.002/K);lin=np.maximum(lin,-(y-1.495)/K);rim=np.maximum(np.hypot((q-1.03)*.112,np.clip(O*K+.004,-9,9))-.0105,-(z-.0))/K*.72;rim=np.maximum(rim,-(y-1.490)/K)
+        t=np.where(y>1.690,np.arctan2(x/.112,(y-1.690)/.172),np.sign(x)*(np.pi/2+(1.690-y)/.112));k=np.round(t/.21)*.21;st=np.sqrt(((q-1.20)*.112*.55)**2+((t-k)*.14)**2*2.6+(O*K-.0005)**2)-.0040;st=np.maximum(st,-(z-.02))/K*.8
+        # уши: раковина из двух конусов
+        e0=np.array([.100,1.835,-.010]);ax=np.array([.36,1.,-.10]);ax/=np.linalg.norm(ax);fr=np.array([.22,0,1.]);fr-=ax*(fr@ax);fr/=np.linalg.norm(fr);sd=np.cross(ax,fr);d=[abs(x)-e0[0],y-e0[1],z-e0[2]];U_=sum(d[j]*sd[j] for j in range(3));V_=sum(d[j]*ax[j] for j in range(3));W_=sum(d[j]*fr[j] for j in range(3));l=.175
+        v=np.clip(V_/l,0,1);w=.062*(1-v)**.72*(1+.35*v)+.002;out=np.sqrt((U_/1.)**2+((W_)/.62)**2)-w;out=np.maximum(np.maximum(out,V_-l),-V_-.05);inn=np.sqrt((U_/1.)**2+((W_-.022*(1-v)-.004)/.62)**2)-w*.80;shell=np.maximum(out,-inn)/K*.6;pl=np.maximum(np.maximum(out+.004,inn-.006),V_-l*.92)/K*.6;tp=np.maximum(out-.0016,-(V_-l*.70)+.012*np.sin(U_*240)*.4)/K*.6;tp=np.maximum(tp,-inn/K*.6)
+        return [(sh,'fox'),(lin,'lin'),(rim,'hem'),(st,'st'),(shell,'ear'),(pl,'pale'),(tp,'tip')]
+    return s
+# ================================================================ Вереск: остроконечная шляпа
+@crown('witch',(-.36,1.70,-.36),(.36,2.22,.36),6200,cell=.0165)
+def witch(m):
+    m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0x5C3480,0x442460,4.),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(cloudy(0xE8A8F6,0xB868D8,9),shine=.2),gem=gem(0x3CE88A))
+    P=[(0,1.790,0),(0,1.880,-.008),(.004,1.970,-.024),(.012,2.055,-.060),(.020,2.115,-.115),(.024,2.130,-.180),(.022,2.108,-.232)];R=[.134,.112,.086,.062,.040,.021,.004]
+    def s(i):
+        a=np.arctan2(i.x,i.z);r=np.hypot(i.x,i.z);t=np.clip((r-.12)/.19,0,1.2);H_=1.785+.022*np.cos(a*3+.5)*t**1.4+.020*np.cos(a)*t-.014*t*t+.016*np.sin(a*2+1.2)*t**2;R_=.304+.010*np.sin(a*4+.6)-.055*np.maximum(0,np.cos(a))**2
+        hd=(np.maximum((abs(i.y-H_)-.0060)*.80,(r-R_)*.95))/K;un=(np.maximum((abs(i.y-H_+.0062)-.0040)*.80,(r-R_+.012)*.95))/K;ed=(np.hypot(r-R_,i.y-H_)-.0082)/K*.8
+        c=i.horn(P,R,22);w=(.0055*np.sin(i.y*88+i.x*30+np.sin(a*2)*1.4)*sm(1.86,1.98,i.y)+.0035*np.sin(a*4+i.y*30)*sm(1.95,1.84,i.y))/K;c=blend(c-w,hd,.06);c=np.maximum(c,-(i.y-H_+.0045)/K)
+        bd=i.band(1.826,.0245,.1255,.0080,1.0,0.);bd=np.maximum(bd,-9)-.0010*np.sin(i.y*500)/K;e2=low(i.band(1.8475,.0035,.1235,.0100,1.,0.),i.band(1.8045,.0035,.1285,.0100,1.,0.))
+        x,y,z=i.x,i.y-1.826,i.z-.136;bx=np.maximum(np.maximum(abs(x)-.031,abs(y)-.030),abs(z)-.0065);ho=np.maximum(abs(x)-.0185,abs(y)-.0175);bk=np.maximum(bx,-ho)/K*.95;gm=np.maximum(np.maximum.reduce([x*np.cos(q)+y*np.sin(q) for q in np.arange(6)*np.pi/3])-.0150+np.maximum(z,0)*.9,-z-.006)/K*.65
+        S=[];B=[]
+        for k,(dx,dy,dz) in enumerate(((.052,.150,.002),(.080,.115,-.020),(.026,.120,.026))):
+            c0=np.array([.112,1.815,.068]);c1=c0+np.array([dx,dy,dz]);mid=(c0+c1)/2+np.array([-.008,.010,0]);S.append(i.horn([c0,mid,c1],[.0040,.0034,.0026],7))
+            for j in range(9): u=.42+.60*j/8;q=c0*(1-u)**2+2*mid*u*(1-u)+c1*u*u;ph=j*2.4+k;rr=.0125*(1-.055*j);q=q+np.array([np.cos(ph)*.0075,0,np.sin(ph)*.0075]);B.append(i.egg(q,(rr*.78,rr,rr*.78)))
+        return [(c,'felt'),(un,'under'),(low(bd,ed),'mint'),(low(bk,),'gold'),(gm,'gem'),(low(*S),'stem'),(low(*B),'bloom')]
+    return s
+if __name__=='__main__':
+    # crowns.py ПАПКА [имена]: вещи отдельно, для view.js (env/crown_ИМЯ)
+    import sys,os,time,props,gear
+    from make_heroes import hrig,human
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    T=sys.argv[1];os.makedirs(T+'/env',exist_ok=True);props.OUT=T
+    def job(n):
+        t=time.time();H=hrig(human()[1])
+        try: m=make(H,n);r=gear.static(m,'crown_'+n);return n,len(m.f),round(time.time()-t,1),*forge.cast.log
+        except Exception: import traceback;return n,traceback.format_exc()[-900:]
+    with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:
+        for r in ex.map(job,sys.argv[2:] or list(ITEMS)): print(*r)
