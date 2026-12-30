@@ -53,7 +53,7 @@ namespace Ember.Game
             duelFace = Ui.Icn("skull", duelPlate.transform, C, new Vector2(0, 1), 104);
             duelName = Ui.Label("", duel, left, new Vector2(262, 38), new Vector2(280, 40), 29, Color.white, TextAnchor.MiddleLeft);
             const float bar = 122;
-            Ui.Pic("panel", duel, left, new Vector2(bar + DuelBar * 0.5f, -1), new Vector2(DuelBar + 8, 38), MeshKit.Hex(0x0F151D), 3f);
+            Ui.Pic("kit_well", duel, left, new Vector2(bar + DuelBar * 0.5f, -1), new Vector2(DuelBar + 10, 40), Color.white, 3f);
             duelTrail = Strip(new Vector2(bar, -1), Color.white);
             duelFill = Strip(new Vector2(bar, -1), Ui.Red);
             duelFillLook = duelFill.GetComponent<Image>();
@@ -73,7 +73,7 @@ namespace Ember.Game
             // Приём, который босс готовит прямо сейчас
             cue = Ui.Node("cue", safe, new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(720, 130));
             cueTitle = Ui.Label("", cue, C, new Vector2(0, 28), new Vector2(720, 76), 58, Ui.Red);
-            Image under = Ui.Pic("panel", cue, C, new Vector2(0, -30), new Vector2(580, 46), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.84f), 2.4f);
+            Image under = Ui.Pic("hud_plate", cue, C, new Vector2(0, -31), new Vector2(584, 52), Color.white, 2.5f);
             cueText = Ui.Label("", under.transform, C, Vector2.zero, new Vector2(580, 40), 24, Ui.Cream);
             cue.gameObject.SetActive(false);
         }

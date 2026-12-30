@@ -7,6 +7,8 @@ namespace Ember.Game
     public class Speech
     {
         const float Wide = 372, Tall = 84;
+        /// <summary>Насколько середина хвостика вынесена за край таблички.</summary>
+        const float TailOut = 10;
         readonly Bars bars;
         readonly RectTransform box, tail;
         readonly Text words;
@@ -21,10 +23,9 @@ namespace Ember.Game
             this.bars = bars;
             var c = new Vector2(0.5f, 0.5f);
             box = Ui.Node("words", bars.Words, Vector2.zero, Vector2.zero, new Vector2(Wide, 84));
-            var ink = new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.92f);
-            tail = Ui.Pic("arrow", box, new Vector2(0.5f, 0), new Vector2(0, -5), new Vector2(26, 24), ink).rectTransform;
-            tail.localRotation = Quaternion.Euler(0, 0, 180);
-            Ui.Pic("panel", box, c, Vector2.zero, new Vector2(Wide, 84), ink, 2f);
+            // Хвостик рисуется после таблички и закрывает кусок её канта, поэтому кант обходит его кругом
+            Ui.Pic("hud_plate", box, c, Vector2.zero, new Vector2(Wide, 84), Color.white, 1.8f);
+            tail = Ui.Pic("hud_tail", box, new Vector2(0.5f, 0), new Vector2(0, -TailOut), new Vector2(30, 30), Color.white).rectTransform;
             words = Ui.Label("", box, c, new Vector2(0, 1), new Vector2(Wide - 34, 76), 20, Ui.Cream, TextAnchor.MiddleCenter, false);
             box.gameObject.SetActive(false);
         }
@@ -52,9 +53,9 @@ namespace Ember.Game
             box.localScale = Vector3.one * Mathf.Max(0.01f, pop * (1 - shut));
             box.anchoredPosition = new Vector2(x, y);
             if (shut < 1) bars.Taken.Add(x, y, Wide, Tall);
-            tail.localRotation = Quaternion.Euler(0, 0, below ? 0 : 180);
+            tail.localRotation = Quaternion.Euler(0, 0, below ? 180 : 0);
             tail.anchorMin = tail.anchorMax = new Vector2(0.5f, below ? 1 : 0);
-            tail.anchoredPosition = new Vector2(Mathf.Clamp(head.x - x, 34 - Wide * 0.5f, Wide * 0.5f - 34), below ? 5 : -5);
+            tail.anchoredPosition = new Vector2(Mathf.Clamp(head.x - x, 44 - Wide * 0.5f, Wide * 0.5f - 44), below ? TailOut : -TailOut);
         }
 
         /// <summary>Табличка не выходит за край экрана и не заходит под кнопки, которые стоят столбиками по бокам в средней части экрана, а хвостик всё равно показывает на говорящего.</summary>

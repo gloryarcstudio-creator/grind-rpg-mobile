@@ -29,20 +29,19 @@ namespace Ember.Game
 
         void BuildTitan()
         {
-            // Круглая кнопка: тёмный обод, заряд бежит по нему, внутри звезда или лицо Титана
-            titanButton = Ui.Btn("titan", safe, new Vector2(1, 0), TitanAt, new Vector2(120, 120), Ui.Ink, TapTitan);
+            // Круглая кнопка: кованый обод, заряд бежит по жёлобу в нём, в чаше звезда или сам Титан. Картинки рисует art/frames.py
+            titanButton = Ui.Btn("titan", safe, new Vector2(1, 0), TitanAt, new Vector2(130, 130), Color.white, TapTitan, "hud_orb");
             var lip = titanButton.GetComponent<Image>();
-            foreach (var part in new[] { lip, (Image)titanButton.targetGraphic }) { part.sprite = Ui.Icon("circle"); part.type = Image.Type.Simple; }
+            foreach (var part in new[] { lip, (Image)titanButton.targetGraphic }) part.type = Image.Type.Simple;
             Transform face = titanButton.targetGraphic.transform;
-            titanFill = Ui.Pic("ring", face, C, Vector2.zero, new Vector2(118, 118), flame);
+            titanFill = Ui.Pic("hud_orbit", face, C, Vector2.zero, new Vector2(130, 130), flame);
             titanFill.type = Image.Type.Filled;
             titanFill.fillMethod = Image.FillMethod.Radial360;
             titanFill.fillOrigin = 2;
             titanFill.fillAmount = 0;
-            Ui.Pic("circle", face, C, Vector2.zero, new Vector2(90, 90), MeshKit.Hex(0x4A3340));
-            titanFace = Ui.Icn("star", face, C, new Vector2(0, 2), 74);
-            titanLock = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-20, 26), 36);
-            titanText = Ui.Label("", face, new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(150, 38), 28, Ui.Cream);
+            titanFace = Ui.Icn("star", face, C, new Vector2(0, 3), 74);
+            titanLock = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-28, 32), 36);
+            titanText = Ui.Label("", face, new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(150, 38), 28, Ui.Cream);
 
             altarSign = Ui.Pic("hud_plate", canvas.transform, Vector2.zero, Vector2.zero, new Vector2(344, 118), Color.white, 1.7f).rectTransform;
             altarSign.SetSiblingIndex(1);
@@ -102,8 +101,8 @@ namespace Ember.Game
             int now = on ? 2000 + Mathf.CeilToInt(world.TitanLeft) : ready ? 1999 : known ? 1000 + Mathf.FloorToInt(world.Rage * 100) : world.GemsFound;
             if (now == titanShown) return;
             titanShown = now;
-            titanFace.sprite = Ui.Icon(known ? "titan" : "star");
-            titanFace.rectTransform.sizeDelta = Vector2.one * (known ? 88 : 66);
+            titanFace.sprite = Ui.Icon(known ? "hud_titan" : "star");
+            titanFace.rectTransform.sizeDelta = Vector2.one * (known ? 94 : 62);
             titanFace.color = on || ready ? Color.white : known ? new Color(0.68f, 0.68f, 0.74f, 1) : dusk;
             titanLock.gameObject.SetActive(!known);
             titanText.text = on ? Mathf.CeilToInt(world.TitanLeft).ToString() : ready ? Lang.T("Титан!") : known ? Mathf.FloorToInt(world.Rage * 100) + "%" : world.GemsFound + "/" + Content.GemCount;

@@ -30,7 +30,7 @@ namespace Ember.Game
             var left = new Vector2(0, 0.5f);
             raidIcon = Ui.Icn("raid", raidBox, left, new Vector2(44, 0), 72);
             raidTitle = Ui.Label("", raidBox, left, new Vector2(220, 22), new Vector2(264, 34), 24, MeshKit.Hex(0xFFD9A0), TextAnchor.MiddleLeft);
-            Ui.Pic("panel", raidBox, left, new Vector2(88 + RaidBarWide * 0.5f, -20), new Vector2(RaidBarWide + 8, 30), MeshKit.Hex(0x0F151D), 3f);
+            Ui.Pic("kit_well", raidBox, left, new Vector2(88 + RaidBarWide * 0.5f, -20), new Vector2(RaidBarWide + 10, 32), Color.white, 3.4f);
             raidLook = Ui.Pic("panel", raidBox, left, new Vector2(88, -20), new Vector2(RaidBarWide, 22), Ui.Green, 3.8f);
             raidFill = raidLook.rectTransform;
             raidFill.pivot = left;

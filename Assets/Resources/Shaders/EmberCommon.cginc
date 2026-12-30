@@ -14,15 +14,15 @@ float4 _Wind;      // x — время, y — сила, z больше нуля,
 float4 _Gap[EMBER_GAPS];
 float _GapLean;    // насколько голова стоящего бойца ближе к камере, чем пояс
 
-// 0 — здесь боец, 1 — здесь никого. deep — далеко ли от камеры сама крыша
-half EmberGap (float2 at, float deep)
+// 0 — здесь боец, 1 — здесь никого. deep — далеко ли от камеры сама крыша, leafy — 1 у кроны: в ней просвет шире
+half EmberGap (float2 at, float deep, half leafy)
 {
     float2 wide = float2(_ScreenParams.x / _ScreenParams.y * 1.3, 1);
     float k = 1;
     for (int i = 0; i < EMBER_GAPS; i++)
     {
         float2 to = at - _Gap[i].xy, q = to * wide * _Gap[i].z;
-        k = min(k, dot(q, q) + step(_Gap[i].w * (1 - to.y * _GapLean) - 0.3, deep));
+        k = min(k, dot(q, q) * (1 - 0.28 * leafy) + step(_Gap[i].w * (1 - to.y * _GapLean) - 0.3, deep));
     }
     return smoothstep(0.55, 1, k);
 }
@@ -38,6 +38,13 @@ half EmberChip (float3 p, half3 n, half leafy)
     float2 q = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;
     half3 s = tex2Dlod(_Shade, float4((q + p.yx * 0.17) * (0.6 + 0.3 * leafy), 0, 1)).rgb;
     return lerp(0.05 + s.g * 0.72 + (1 - smoothstep(0, 0.3, s.r)) * 0.1, 0.24 + saturate((s.b - 0.2) * 1.7) * 0.64, leafy);
+}
+
+// Край просвета в кроне: листья выпадают вразнобой, а между ними мелкая сетка точек экрана, поэтому край мягкий, без зубцов
+half EmberVeil (half chip, float2 pixel)
+{
+    half grit = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+    return 0.04 + 0.92 * saturate(lerp(chip, grit, 0.45));
 }
 
 // Павший рассыпается по трещинам: сперва между кусками проступает свет, потом куски выпадают один за другим. left — сколько тела

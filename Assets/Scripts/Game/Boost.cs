@@ -11,7 +11,7 @@ namespace Ember.Game
     /// </summary>
     public class Boost
     {
-        class News { public string Icon, Badge, What, Was, Now, Note; public Color Frame; }
+        class News { public string Icon, Badge, What, Was, Now, Note; public int Frame; }
 
         const float Life = 2.7f, Hurry = 1.4f, Ahead = 0.16f, In = 0.22f, Out = 0.45f, Patience = 25, High = 142;
         readonly RectTransform root, card;
@@ -29,8 +29,7 @@ namespace Ember.Game
             root = Ui.Node("boost", parent, Vector2.zero, Vector2.zero, new Vector2(420, 210));
             look = root.gameObject.AddComponent<CanvasGroup>();
             card = Ui.Node("card", root, c, new Vector2(0, 46), new Vector2(98, 98));
-            Ui.Pic("panel", card, c, Vector2.zero, new Vector2(104, 104), Ui.Ink, 2.4f);
-            frame = Ui.Pic("panel", card, c, Vector2.zero, new Vector2(94, 94), Ui.Card, 2.6f);
+            frame = Ui.Pic("hud_dusk", card, c, Vector2.zero, new Vector2(106, 106), Color.white, 1.5f);
             face = Ui.Icn("hero_iskra", card, c, Vector2.zero, 84);
             badge = Ui.Label("", card, new Vector2(1, 0), new Vector2(-28, 16), new Vector2(120, 34), 27, Color.white);
             Ui.Label(Lang.T("УСИЛЕНИЕ"), root, c, new Vector2(0, -24), new Vector2(320, 44), 36, Ui.Green);
@@ -42,7 +41,7 @@ namespace Ember.Game
         }
 
         /// <summary>what — что выросло, was и now — числа, badge — уровень на портрете, note — строка помельче.</summary>
-        public void Show(string icon, Color frame, string badge, string what, string was, string now, string note = "")
+        public void Show(string icon, int frame, string badge, string what, string was, string now, string note = "")
         {
             // Та же карточка ещё на экране или ждёт: меняем в ней число, а не показываем вторую
             News same = shown != null && shown.Icon == icon && shown.What == what ? shown : queue.Find(x => x.Icon == icon && x.What == what);
@@ -56,7 +55,9 @@ namespace Ember.Game
             bool hero = Ui.Portrait(shown.Icon);
             face.sprite = Ui.Icon(shown.Icon);
             face.rectTransform.sizeDelta = Vector2.one * (hero ? 108 : 84); // у портрета рама своя
-            frame.color = hero ? Ui.Ink : shown.Frame;
+            // У портретов своя рама, у вещей клетка их редкости, у силы и питомцев кованая
+            frame.gameObject.SetActive(!hero);
+            frame.sprite = Ui.Icon(shown.Frame < 0 ? "hud_dusk" : Ui.Cell(shown.Frame));
             badge.text = shown.Badge;
             note.text = shown.Note;
             string left = shown.Was.Length == 0 || shown.Was == shown.Now ? shown.What : shown.What + " " + shown.Was + " ›";

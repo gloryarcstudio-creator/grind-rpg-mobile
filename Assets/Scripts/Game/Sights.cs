@@ -72,7 +72,7 @@ namespace Ember.Game
                     boat.rotation = boatTurn;
                 }
 
-            plate = Ui.Pic("panel", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(372, 74), Ui.Ink, 2f).rectTransform;
+            plate = Ui.Pic("hud_plate", bars.Root.transform, Vector2.zero, Vector2.zero, new Vector2(376, 80), Color.white, 1.8f).rectTransform;
             icon = Ui.Icn("shrine", plate, new Vector2(0, 0.5f), new Vector2(38, 1), 54);
             title = Ui.Label("", plate, C, new Vector2(32, 15), new Vector2(290, 32), 23, Ui.Gold);
             line = Ui.Label("", plate, C, new Vector2(32, -15), new Vector2(296, 28), 18, Ui.Cream);

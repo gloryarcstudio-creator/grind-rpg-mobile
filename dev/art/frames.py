@@ -115,8 +115,34 @@ def bead(name='hud_dot',N=64):
     """Красная бусина: здесь есть что забрать"""
     x,y=grid(N,N);d=N/2-2-np.hypot(x-N/2,y-N/2);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);e=np.broadcast_to(rgb(0x0D0B12),c.shape);c,a=over(c,a,e,aa(d));c,a=over(c,a,metal(rope(d,3.,10.5,2.6),'gold',1.15,.7),aa(d-3.)*aa(10.5-d));c,a=over(c,a,e,.9*aa(d-10)*aa(12-d))
     k=np.clip(1-np.hypot((x-N*.42)/(N*.42),(y-N*.36)/(N*.42)),0,1)[...,None];c,a=over(c,a,rgb(0xB0121E)*(1-k)+rgb(0xFF6A58)*k,aa(d-11.4));g=np.clip(1-np.hypot((x-N*.43)/(N*.13),(y-N*.33)/(N*.085)),0,1);c,a=over(c,a,np.ones_like(c),.85*sm(0,.8,g));save(name,c,a)
+def orb(name='hud_orb',N=256):
+    """Круглая кнопка титана: кованый обод с гвоздями, внутри жёлоб, по которому бежит заряд (hud_orbit), и тёмная чаша со светом снизу"""
+    x,y=grid(N,N);X=x-N/2;Y=y-N/2;d=N/2-3-np.hypot(X,Y);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);e=np.broadcast_to(rgb(0x0D0B12),c.shape);v=y/N;K=np.zeros_like(c);W=np.ones_like(c)
+    k=np.clip(1-np.hypot(X/(N*.46),(Y-N*.20)/(N*.46)),0,1)[...,None]**1.2;c,a=over(c,a,rgb(0x1B1830)*(1-k)+rgb(0x6A4A78)*k,aa(d-40))                                    # чаша
+    c,a=over(c,a,K,.62*np.exp(-np.maximum(0,d-46)/11.)*aa(d-44)*np.clip(1.35-v,.3,1))
+    c,a=over(c,a,rgb(0x0B0A14)*(1-v[...,None])+rgb(0x24223A)*v[...,None],aa(d-15)*aa(39-d));c,a=over(c,a,K,.7*np.exp(-np.maximum(0,d-16)/4.)*aa(d-15)*aa(38-d))              # жёлоб заряда
+    H=rope(d,2.,17.,5.4)+rope(d,11.,16.6,1.6);c,a=over(c,a,metal(H,'bronze',1.2,.8),aa(d)*aa(17-d));c,a=over(c,a,e,aa(d)*aa(3.4-d));c,a=over(c,a,e,.95*aa(d-16)*aa(18.6-d))
+    H=rope(d,37.,46.,3.2);c,a=over(c,a,metal(H,'bronze',1.2,.8),aa(d-37)*aa(46-d));c,a=over(c,a,e,.95*aa(d-36.2)*aa(38.4-d));c,a=over(c,a,e,.95*aa(d-45)*aa(47.4-d))
+    for t in np.radians((45,135,225,315)):                                                              # четыре золотых накладки держат обод
+        u=X*np.cos(t)+Y*np.sin(t);w=-X*np.sin(t)+Y*np.cos(t);q=np.minimum(13-abs(w)-.30*np.maximum(0,(N/2-22)-u),np.minimum(d-1.,u-(N/2-50)));h=3.*sm(0,4.,q)+1.2*np.exp(-((q-5.5)/1.4)**2)
+        c,a=over(c,a,e,aa(q+2.)*aa(d));c,a=over(c,a,metal(h,'gold',1.2,.8),aa(q));r=5.2-np.hypot(u-(N/2-25),w);c,a=over(c,a,e,aa(r+1.6));c,a=over(c,a,metal(np.sqrt(np.maximum(0,5.2**2-np.maximum(0,5.2-r)**2))*.9,'bronze',1.1,.9),aa(r))
+    save(name,c,a)
+def orbit(name='hud_orbit',N=256):
+    """Заряд в жёлобе: светлый выпуклый обруч, красится в коде"""
+    x,y=grid(N,N);X=x-N/2;Y=y-N/2;d=N/2-3-np.hypot(X,Y);t=np.clip((d-18)/18,0,1);g=.62+.38*np.sin(np.pi*t)**.8;g=g+.30*np.exp(-((t-.30)/.12)**2);t2=np.arctan2(Y,X);g=g*(1+.05*np.sin(t2*46+d*.3))
+    c=np.clip(np.stack([g,g,g],-1),0,1);A=aa(d-18)*aa(36-d)
+    for t in np.radians((45,135,225,315)): u=X*np.cos(t)+Y*np.sin(t);w=-X*np.sin(t)+Y*np.cos(t);A=A*(1-aa(np.minimum(13-abs(w)-.30*np.maximum(0,(N/2-22)-u),u-(N/2-50))+2.))      # накладки лежат поверх заряда
+    save(name,c,A)
+def bust(name='hud_titan',N=256):
+    """Титан в чаше: плечи обрезаны по кругу, рога и пламя выходят за обод"""
+    im=np.asarray(Image.open(f'{OUT}/titan.png' if os.path.exists(f'{OUT}/titan.png') else '../UnityProject/Assets/Resources/Icons/titan.png').convert('RGBA').resize((N,N),3)).astype(float)/255;y,x=np.mgrid[0:N,0:N]+.5;d=N*.475-np.hypot(x-N/2,y-N*.47);k=np.clip(d+.5,0,1);k=np.where(y<N*.50,1.,k)
+    im=im.copy();im[...,3]*=k;im[...,:3]*=(1-.45*sm(.62*N,.97*N,y))[...,None];Image.fromarray((im*255+.5).astype(np.uint8),'RGBA').save(f'{OUT}/{name}.png')
+def spout(name='hud_tail',N=64):
+    """Хвостик реплики: клин вниз с бронзовым кантом, верх без канта и ложится на край таблички"""
+    x,y=grid(N,N);X=abs(x-N/2);k=(N-5-y)/(N-5.);d=np.minimum((24*k-X)*.93,99.);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);w=6.6;e=np.broadcast_to(rgb(0x0D0B12),c.shape)
+    c,a=over(c,a,rgb(0x1F1D30)*np.ones_like(c),aa(d-w+1)*.95);c,a=over(c,a,metal(rope(d,1.2,w,2.),'bronze',1.15,.7),aa(d)*aa(w-d));c,a=over(c,a,e,aa(d)*aa(1.9-d));c,a=over(c,a,e,.95*aa(d-w+.6)*aa(w+.9-d));save(name,c,a)
 def hud():
-    forged('hud_dusk','bronze',(0x6A6398,0x1D1B32),crest=17);forged('hud_hot','gold',(0xFFBE55,0xC2500C),crest=19);forged('hud_sky','bronze',(0x62B2FA,0x1A468F),crest=17);forged('hud_alarm','gold',(0xB23A34,0x3E1016),crest=17,alpha=.97);forged('hud_plate','bronze',(0x413E60,0x1F1D30),w=6.6,crest=15,alpha=.95,wide=True);pill();bead()
+    forged('hud_dusk','bronze',(0x6A6398,0x1D1B32),crest=17);forged('hud_hot','gold',(0xFFBE55,0xC2500C),crest=19);forged('hud_sky','bronze',(0x62B2FA,0x1A468F),crest=17);forged('hud_alarm','gold',(0xB23A34,0x3E1016),crest=17,alpha=.97);forged('hud_plate','bronze',(0x413E60,0x1F1D30),w=6.6,crest=15,alpha=.95,wide=True);pill();bead();orb();orbit();spout();bust()
     forged('hud_map','bronze',(0,0),w=12.5,crest=25,R=20,cut=12,hole=True)
 RAMP['iron']=(0x14131F,0x3A3854,0x6A6790,0x9F9BC6,0xEAE6FF)
 def kit():

@@ -23,7 +23,7 @@ namespace Ember.Game
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Resources.Load<Texture2D>("Icons/" + name);
-            float edge = name == "window" ? 96 : name == "panel" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) || name.StartsWith("kit_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
+            float edge = name == "window" ? 96 : name == "panel" ? 42 : name == "chart" ? 56 : name == "hud_pill" ? 47 : name == "hud_dot" || name == "hud_orb" || name == "hud_orbit" || name == "hud_tail" || name == "hud_titan" ? 0 : name.StartsWith("hud_", System.StringComparison.Ordinal) || name.StartsWith("kit_", System.StringComparison.Ordinal) ? 42 : name == "plaque" ? 36 : name.StartsWith("cell_", System.StringComparison.Ordinal) ? 30 : 0;
             Vector4 border = new Vector4(edge, edge, edge, edge);
             s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
             sprites[name] = s;

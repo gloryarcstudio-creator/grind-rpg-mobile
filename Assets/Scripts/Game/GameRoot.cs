@@ -1896,7 +1896,7 @@ namespace Ember.Game
                     if (hud.Collecting) hud.SpoilStat(e.Stat, e.Value);
                     // Первая такая прибавка за игру: показываем, что она меняет
                     if ((e.Stat == Stat.Crit || e.Stat == Stat.Edge) && e.Value > 0 && world.Bonus[(int)e.Stat] <= e.Value * 1.01f)
-                        bars.Boost.Show(Ui.StatIcon(e.Stat), Ui.Panel, "", Hud.StatName(e.Stat), Ui.Value(e.Stat, world.Total(e.Stat) - e.Value), Ui.Value(e.Stat, world.Total(e.Stat)), Lang.T("Остаётся с отрядом навсегда"));
+                        bars.Boost.Show(Ui.StatIcon(e.Stat), -1, "", Hud.StatName(e.Stat), Ui.Value(e.Stat, world.Total(e.Stat) - e.Value), Ui.Value(e.Stat, world.Total(e.Stat)), Lang.T("Остаётся с отрядом навсегда"));
                     dirty = true;
                     break;
                 case Ev.HeroGained:
@@ -1910,7 +1910,7 @@ namespace Ember.Game
                     {
                         string had, has;
                         Ui.Pair(world.HeroDamage(h, n - 1), world.HeroDamage(h, n), out had, out has);
-                        bars.Boost.Show("hero_" + e.Id, Ui.RarityColor(h.Rarity), "×" + n, Lang.T("Урон"), had, has, Content.NextStar(n) > 0 ? Lang.T("до звезды ещё ") + (Content.NextStar(n) - n) : "");
+                        bars.Boost.Show("hero_" + e.Id, (int)h.Rarity, "×" + n, Lang.T("Урон"), had, has, Content.NextStar(n) > 0 ? Lang.T("до звезды ещё ") + (Content.NextStar(n) - n) : "");
                     }
                     if (!e.Crit && !captives.Comes(e.Id)) Grown(e.From); // из клетки он прибежит сам
                     sfx.Play("grow");
@@ -2142,7 +2142,7 @@ namespace Ember.Game
                     fx.Ring(e.From, Ui.Gold, 2.6f, 0.5f);
                     fx.Rise(Gfx.W(e.From, 0.3f), new Color(1f, 0.85f, 0.45f, 1f), 26, 0.8f);
                     if (hud.GearNews(e.Id, e.Crit)) { }
-                    else if (!e.Crit && !hud.Collecting) bars.Boost.Show("gear_" + e.Id, Ui.RarityColor(thing.Rarity), Lang.T("ур. ") + (int)e.Value, thing.Slot == GearSlot.Shield ? Lang.T("Защита отряда") : Hud.GearWord(thing), Hud.Percent(thing.Power((int)e.Value - 1)), Hud.Percent(thing.Power((int)e.Value)), thing.Name);
+                    else if (!e.Crit && !hud.Collecting) bars.Boost.Show("gear_" + e.Id, (int)thing.Rarity, Lang.T("ур. ") + (int)e.Value, thing.Slot == GearSlot.Shield ? Lang.T("Защита отряда") : Hud.GearWord(thing), Hud.Percent(thing.Power((int)e.Value - 1)), Hud.Percent(thing.Power((int)e.Value)), thing.Name);
                     else hud.Toast("gear_" + e.Id, e.Crit ? Lang.T("Новая вещь: ") + thing.Name : thing.Name + Lang.T(", уровень ") + (int)e.Value, Hud.GearMain(thing, (int)e.Value) + (!e.Crit || thing.Trait == GearTrait.None ? "" : world.Worn[(int)thing.Slot] == thing ? ". " + Hud.GearHelp(thing, 1) : Lang.T(". Лежит в снаряжении, чтобы не разбить набор")));
                     if (!hud.Collecting) sfx.Play(e.Crit ? "hero" : "grow");
                     if (e.Crit) music.Hush(2);
@@ -2305,7 +2305,7 @@ namespace Ember.Game
                     string was = Hud.PetValue(raised, lv - 1), now = Hud.PetValue(raised, lv);
                     bool skill = was != now; // умение выросло не на каждом уровне, удар растёт всегда
                     if (!skill) Ui.Pair(world.PetDamage(raised, lv - 1), world.PetDamage(raised, lv), out was, out now);
-                    bars.Boost.Show("pet_" + e.Id, Ui.Panel, Lang.T("ур. ") + lv, skill ? Hud.PetWord(raised) : Lang.T("Удар питомца"), was, now, raised.Name);
+                    bars.Boost.Show("pet_" + e.Id, -1, Lang.T("ур. ") + lv, skill ? Hud.PetWord(raised) : Lang.T("Удар питомца"), was, now, raised.Name);
                     sfx.Play("grow");
                     dirty = true;
                     break;

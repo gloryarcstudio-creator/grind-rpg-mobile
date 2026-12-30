@@ -90,7 +90,7 @@ float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035
 void main(){float cut=1.;
 #if !defined(GROUND)&&!defined(GRASS)&&!defined(BLOOM)
 #if defined(SWAY)&&!defined(FIRM)||defined(HOLE)
-bool veils=vP.y>.9&&vP.z>uHole.z;
+bool veils=vP.y>.15&&vP.z>uHole.z;
 #else
 bool veils=false;
 #endif
@@ -100,11 +100,11 @@ float kept=0.;
 float kept=uWind.w;
 #endif
 float seen=1.;{vec3 r=uHole.xyz-cameraPosition,t=vP-cameraPosition;float reach=length(r);r/=reach;
-if(uWind.z>.5?vP.y>.12&&dot(t,r)<reach-uWind.z-kept:veils)seen=smoothstep(uHole.w*.5,uHole.w,length(t-r*dot(t,r)));}
+if(uWind.z>.5?vP.y>.12&&dot(t,r)<reach-uWind.z-kept:veils)seen=smoothstep(uHole.w*mix(.5,.62,LEAFY),uHole.w*mix(1.,1.12,LEAFY),length(t-r*dot(t,r)));}
 #if defined(COVER)||defined(FIRM)||defined(HOLE)||defined(SWAY)
-if(uView.z>0.&&vP.y>.4){vec2 at=gl_FragCoord.xy/uView.xy;float deep=1./gl_FragCoord.w,k=1.;for(int i=0;i<10;i++){vec2 to=at-uGap[i].xy,q=to*vec2(uView.x/uView.y*1.3,1.)*uGap[i].z;k=min(k,dot(q,q)+step(uGap[i].w*(1.-to.y*uView.z)-.3,deep));}seen=min(seen,smoothstep(.55,1.,k));}
+if(uView.z>0.&&vP.y>mix(.4,.15,LEAFY)){vec2 at=gl_FragCoord.xy/uView.xy;float deep=1./gl_FragCoord.w,k=1.;for(int i=0;i<10;i++){vec2 to=at-uGap[i].xy,q=to*vec2(uView.x/uView.y*1.3,1.)*uGap[i].z;k=min(k,dot(q,q)*mix(1.,.72,LEAFY)+step(uGap[i].w*(1.-to.y*uView.z)-.3,deep));}k=smoothstep(.55,1.,k);seen=LEAFY>.5?seen*k:min(seen,k);}
 #endif
-if(seen<.99){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(vN);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=textureLod(uLava,(q+w.yx*.17)*(.6+.3*LEAFY),1.).rgb;cut=seen-mix(.05+s.g*.72+(1.-smoothstep(0.,.3,s.r))*.1,.24+clamp((s.b-.2)*1.7,0.,1.)*.64,LEAFY);if(cut<0.)discard;}
+if(seen<.99){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(vN);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=textureLod(uLava,(q+w.yx*.17)*(.6+.3*LEAFY),1.).rgb;cut=seen-mix(.05+s.g*.72+(1.-smoothstep(0.,.3,s.r))*.1,.24+clamp((s.b-.2)*1.7,0.,1.)*.64,LEAFY);if(LEAFY>.5){float grit=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));cut=seen-.04-.92*clamp(mix(.24+clamp((s.b-.2)*1.7,0.,1.)*.64,grit,.45),0.,1.);}if(cut<0.)discard;}
 #endif
 vec3 n=normalize(vN),c=vC.rgb,rim=vec3(0.);float glow=0.,clear=1.;
 #ifdef GROUND
@@ -140,7 +140,7 @@ float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 if(made==250.)paint=mix(paint,metal(paint,n,normalize(cameraPosition-vP),spark),1.-.62*drawn);else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
 #endif
-c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
+c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));if(LEAFY>.5)c=mix(c,c*1.3+vec3(.085,.10,.09),1.-seen);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
 #ifndef SWAY
 glow=1.-vC.a;
 #endif

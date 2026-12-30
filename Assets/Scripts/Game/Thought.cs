@@ -19,9 +19,8 @@ namespace Ember.Game
             this.bars = bars;
             var c = new Vector2(0.5f, 0.5f);
             box = Ui.Node("thought", bars.Words, Vector2.zero, Vector2.zero, new Vector2(Size, Size));
-            var ink = new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.92f);
-            Ui.Pic("arrow", box, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(22, 20), ink).rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
-            Ui.Pic("panel", box, c, Vector2.zero, new Vector2(Size, Size), ink, 2f);
+            Ui.Pic("hud_plate", box, c, Vector2.zero, new Vector2(Size, Size), Color.white, 2.1f);
+            Ui.Pic("hud_tail", box, new Vector2(0.5f, 0), new Vector2(0, -9), new Vector2(26, 26), Color.white);
             picture = Ui.Icn("heart", box, c, new Vector2(0, 1), 46);
             box.gameObject.SetActive(false);
         }
