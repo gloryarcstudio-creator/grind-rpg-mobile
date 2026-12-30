@@ -213,8 +213,8 @@ shared[99]=solid({WATER:1},THREE.DoubleSide);Object.assign(shared[99],{transpare
 // Сначала то, что заслоняет, потом силуэты, потом бойцы и земля, как в Gfx.cs
 const order=k=>k===99?20.5:k===100?20:k===2||k===6||k>11?21:k===5?22:k===0||k===3||k===4?20:k===8||k===9?10:0;
 const geos=new Map(),objs=new Map(),rigs=new Map();
-// Герои с рисованной текстурой: вид 200 и дальше — обычный боец, 300 и дальше — стоит на месте и заслоняет других
-const skins=new Map(),grey=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);grey.needsUpdate=true;const kit={value:grey,src:null};const base=k=>k<200?k:k<300?0:10;
+// Герои с рисованной текстурой: вид 200 и дальше — обычный боец, 1000 и дальше — стоит на месте и заслоняет других
+const skins=new Map(),grey=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);grey.needsUpdate=true;const kit={value:grey,src:null};const base=k=>k<200?k:k<1000?0:10;
 const own=(m,sk)=>{const d=sk?{SKIN:1}:{},s=solid({...d,...(m.kind===1?{SWAY:1}:m.kind===11?{SWAY:1,FIRM:1}:m.kind===10?{COVER:1}:{})});if(sk){s.uniforms.uSkin=skins.get(sk)??{value:grey};s.uniforms.uKit=kit;}return s;};
 const copy=v=>{const u=v.slice();return u.buffer.byteLength===u.byteLength?u.buffer:u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)};
 const flipZ=a=>{for(let i=2;i<a.length;i+=3)a[i]=-a[i];return a;};

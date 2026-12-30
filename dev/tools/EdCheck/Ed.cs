@@ -185,12 +185,14 @@ namespace Ember.EditorTools
             }
             else if (assetPath.StartsWith("Assets/Resources/Skins/"))
             {
-                // Рисованные текстуры героев: видно их и вблизи, и с высоты, поэтому нужны уменьшенные копии
+                // Рисованные текстуры: видно их и вблизи, и с высоты, поэтому нужны уменьшенные копии. Герои и снаряжение бывают во весь экран,
+                // им сжатие обычное (на телефоне ASTC 6x6); врагов и боссов много, им хватает экономного (ASTC 8x8), так они занимают почти вдвое меньше
+                bool near = assetPath.Contains("/hero_") || assetPath.EndsWith("kit.jpg");
                 t.textureType = TextureImporterType.Default;
                 t.wrapMode = TextureWrapMode.Clamp;
                 t.mipmapEnabled = true;
                 t.anisoLevel = 2;
-                t.textureCompression = TextureImporterCompression.Compressed;
+                t.textureCompression = near ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedLQ;
             }
             else if (assetPath.StartsWith("Assets/Resources/Atlas/"))
             {
