@@ -11,27 +11,21 @@ from monsters import furcol
 import own,quads,shells
 COAL,SOOT,ASH,LAVA,HOT,SUN=0x37323A,0x231F26,0x6A6068,0xFF5A14,0xFF8A22,0xFFC24A
 # ---------- звери ----------
+# масть пса: по хребту сажа, подол и холка с тлеющими кончиками
+HOUND=[(lambda q:np.minimum(.30+.05*q.zig(6)-q.a,np.minimum(q.s-.05,1.-q.s)),0x20213A),(lambda q:np.minimum(q.a-.80-.03*q.zig(5),.5-q.on('Tail','Neck')),0x5A2E34)]
 def hound():
     """угольный пёс: волчье тело, по хребту горит огонь, на боках трещины"""
-    k=.47;g,s,p=srcw();ey=0xFFB02E;from lupine import body,snout
-    r,m,ez,G=body(s,k,0x20223A,0x3A3854,0x161828,0x5A3A44)
+    k=.47;Z=k/.43;g,s,p=srcw();ey=0xFFB02E;from lupine import body;import fauna;MAIN,LITE,DEEP=0x343654,0x4E4A68,0x1A1B2C
+    r,m,ez,G=body(s,k,MAIN,LITE,DEEP,tris=1200,cast=True);C,head=fauna.canine(r,lambda n:r.pos[r.i(n)],Z,MAIN,LITE,DEEP,muzzle=0x6A6480,tip=0xF0782A,nose=0x120E14,claws=0xE8842A,inner=0x7A3626,hot=0xFF7A1E)
     o=[];top=lambda z:m.v[(np.abs(m.v[:,2]-z)<.10*k)&(np.abs(m.v[:,0])<.14*k)][:,1].max()
     for i in range(2,15):
         u=i/14;z=(1.98-2.45*u)*k;y=top(z)+.020-.01*u;b='Neck1' if u<.18 else 'Torso3' if u<.38 else 'Torso2' if u<.55 else 'Torso' if u<.78 else 'Back';L=(.33-.10*u)*(1 if i%2 else .74);o.append(flame(r,(.018*(-1)**i,y-.04,z),(0,1,-.75-.3*u),L,.040-.010*u,b,(LAVA,HOT,SUN),(0,0,-1),.22))
-    CR=[(y*k,z*k) for y,z in((1.72,.62),(1.60,.48),(1.70,.36),(1.54,.24),(1.86,.16),(1.72,.06),(1.80,-.08),(1.62,-.18),(1.90,-.42),(1.74,-.52),(1.80,-.66),(1.60,-.74))];CR=np.array(CR+[((a[0]+b[0])/2,(a[1]+b[1])/2) for i,(a,b) in enumerate(zip(CR,CR[1:])) if i%4<3])
     m.nn=plush.soft(m) if m.nn is None else m.nn       # перед глазами шерсть не растёт, иначе закроет взгляд
-    dry=lambda q,b,u:not(b=='Head' and q[2]>ez);quads.sleek(r,m,COOL,dry);fur=quads.fleece(r,m,.33*k/.43,.066*k/.43,COOL,(.60,1.,1.26),lambda q,b,u:q[2]<ez-.02 and ((CR-[q[1]+.03,q[2]+.05])**2).sum(1).min()>.050**2,step=.145);o+=[gape(r,m,*G,fur=fur,**dict(quads.WOLFMAW,skin=0xD8481E,tongue=HOT,glow=.5)),gaze(r,m,V(.090,.967,.981)*k/.43,.036*k/.43,ey,out=38,up=6,glow=.9,lid=0x2A2226,frown=22,open_=28)]
+    fur=quads.pelt(r,m,.215*Z,.25,.17,.46,COOL,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.72,'BackUpper':.60,'FrontUpper':.76,'Back':.84,'Torso':.90},long={'Neck':1.10,'Torso2':1.08,'Torso3':1.12,'Tail':.96},ok=lambda q,b,u:q[2]<.87*Z,under=.62,n=12000,k=(.42,.98,1.34),stray=.10)
+    m,fur=quads.wear(r,m,fur,HOUND);fur=fauna.cinders(fur,.24,(0xB8341A,0xFF9A2C),lambda q:q[:,1]>.62*Z);o=[m,fur]+C+[gaze(r,head,V(.082,.966,.985)*Z,.0335*Z,ey,out=36,up=6,sink=-.15,glow=.9,lid=0x2A2226,frown=24,open_=28)]+o
     t=[r.pos[r.i(n)] for n in TAILS];tb=t[-1]+(t[-1]-t[-2])*.7
     for i,(q,b) in enumerate(((t[1],'Tail4'),((t[1]+t[2])/2,'Tail4'),(t[2],'Tail6'),((t[2]+tb)/2,'Tail6'),(tb,'Tail6'))): d=(t[-1]-t[-2]);d/=np.linalg.norm(d);o.append(flame(r,q-d*.03,d+V(0,.5,-.2),.20+.02*i,.045,b,(LAVA,HOT,SUN),(0,1,0),.18))
-    T=trimesh.Trimesh(m.v,m.f,process=False)       # трещины ложатся на шкуру: точки берутся лучом сбоку
-    for sg in(-1,1):
-        for bn,pts in(('Torso2',((1.72,.62),(1.60,.48),(1.70,.36),(1.54,.24))),('Torso',((1.86,.16),(1.72,.06),(1.80,-.08),(1.62,-.18))),('Back',((1.90,-.42),(1.74,-.52),(1.80,-.66),(1.60,-.74)))):
-            q=[]
-            for y,z in pts:
-                h,_,_=T.ray.intersects_location([[sg*2.,y*k*1.0,z*k]],[[-sg,0,0]])
-                if len(h): q.append(h[np.argmax(h[:,0]*sg)]+V(sg*.006,0,0))
-            if len(q)>2: o.append(rod(r,q,[.003]+[.013]*(len(q)-2)+[.003],HOT,bn,4,em=1))
-    o.append(snout(r,k/.43));return save('hound',r,M.join(o),clips(g,s,r,WOLF,k),1.3)
+    return save('hound',r,M.join(o),clips(g,s,r,WOLF,k),1.3)
 def ashgoat():
     def fire(r):
         o=[]

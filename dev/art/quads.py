@@ -64,15 +64,26 @@ def srcw(k=.4): g,r,p=beast('wolf');return g,r,p
 def scaled(src,k): return Rig(src.names,{n:(src.names[src.par[i]] if src.par[i]>=0 else None) for i,n in enumerate(src.names)},{n:src.pos[i]*k for i,n in enumerate(src.names)},{n:src.rot[i] for i,n in enumerate(src.names)})
 WOLFMAW=dict(teeth=((.80,.050,.011),(.93,.018,.007),(.62,.022,.008),(.45,.020,.008)),low=((.74,.036,.010),(.55,.018,.007)),line=.004)
 def wolf(n='wolf',main=0x6A6E7A,light=0xA29A91,eye=0xFFC24A,k=.43):
-    from lupine import body,snout
-    g,s,p=srcw();z=k/.43;cold=n=='snowwolf';r,m,ez,G=body(s,k,main,light,0x2A3A66 if cold else 0x3C404D)       # перед глазами шерсть не растёт, иначе закроет взгляд
-    dry=lambda q,b,u:not(b=='Head' and q[2]>ez);sleek(r,m,COOL,dry);f=fleece(r,m,.34*z,.072*z,COOL,(.66,1.,1.24) if cold else (.60,1.,1.38),lambda q,b,u:q[2]<ez-.02,step=.145)
-    m,f=wear(r,m,f,HIDE[n]);m0=m;m=gape(r,m,*G,fur=f,**WOLFMAW)
-    return save(n,r,M.join([m,snout(r,z)]+gaze(r,m0,V(.082,.962,.985)*z,.036*z,eye,out=38,up=6,glow=.6,lid=0x2A3A66 if cold else 0x33363F,frown=20,open_=30)),clips(g,s,r,WOLF,k),1.2)
-def snowwolf(): return wolf('snowwolf',0x4A66A2,0xE6EEF8,0x6FD8FF,.46)
+    """туловище гибкое, шерсть прядями; голова, уши и ноги отлиты в fauna.canine"""
+    from lupine import body
+    import fauna
+    g,s,p=srcw();z=k/.43;cold=n=='snowwolf';dark=0x2A3A66 if cold else 0x363A47;r,m,ez,G=body(s,k,main,light,dark,tris=1100,cast=True)
+    C,head=fauna.canine(r,lambda n_:r.pos[r.i(n_)],z,main,light,dark,**(dict(muzzle=0xDCE8F8,nose=0x1C2234,claws=0x3A4668,inner=0x9CB4DA) if cold else dict(muzzle=0xD9CFC0)))
+    f=pelt(r,m,.215*z,.25,.17,.46,COOL,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.72,'BackUpper':.60,'FrontUpper':.76,'Back':.84,'Torso':.90},long={'Neck':1.10,'Torso2':1.08,'Torso3':1.12,'Tail':.96},ok=lambda q,b,u:q[2]<.87*z,under=.62,n=12000,k=(.42,.98,1.28),stray=.10)
+    if os.environ.get('LOG'): print('тело',len(m.f),'шерсть',len(f.f))
+    m,f=wear(r,m,f,HIDE[n])
+    return save(n,r,M.join([m,f]+C+gaze(r,head,V(.082,.966,.985)*z,.0335*z,eye,out=36,up=6,sink=-.15,glow=.6,lid=0x22305A if cold else 0x2A2C36,frown=22,open_=30)),clips(g,s,r,WOLF,k),1.2)
+def snowwolf(): return wolf('snowwolf',0x4A66A2,0xD3DFF2,0x6FD8FF,.46)
 def deer():
-    g,s,p=beast('stag');k=.44;r=deerhead(s,k);cols={'Material.003':0x7A4A30,'Material':0xB06A3A,'Material.010':0xE9D2AE,'Material.001':0x2E211C,'Material.011':0x17151A,'horn':0xD9C3A0}
-    m=wm([(a,v*k,f,w) for a,v,f,w in p],cols);m.w=np.pad(m.w,((0,0),(0,len(r.names)-m.w.shape[1])));rng=np.random.default_rng(3);m.fc=np.clip(m.fc*(1+(rng.random((len(m.f),1))-.5)*.08),0,1);f=stagfur(r,m,k,0x5E3420,0xF4DDB8,WARM);m,f=wear(r,m,f,HIDE['deer']);return save('deer',r,M.join([dabs(r,m,FAWN,.052,0xFBE9CC)]+deerface(r,m,f,k,0x17151A,0x4A2A18,0x5E3420)),clips(g,s,r,STAG,k),2.2)
+    import fauna
+    g,s,p=beast('stag');k=.44;r=deerhead(s,k);MAIN,DK,LT=0xB4703E,0x5A3322,0xF4E4C6;m=fauna.stagbody(r,1.,MAIN,LT,DK);K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],1.,MAIN,DK,LT)
+    f=coat_(r,m,1.,WARM,k=(.80,.98,1.08));m,f=wear(r,m,f,HIDE['deer']);f=fauna.fleck(f,where(r,m),FAWN,0xFBE9CC)
+    if os.environ.get('LOG'): print('тело',len(m.f),'шерсть',len(f.f))
+    return save('deer',r,M.join([m,f]+K_+[gaze(r,head,V(.116,1.704,.820),.0375,0x5A3018,out=62,up=4,sink=-.05,lid=0x6A3E24,frown=-4,open_=42,pupil=(28,18))]),clips(g,s,r,STAG,k),2.2)
+def coat_(r,m,z,tone,**o):
+    """короткая шерсть оленя, на шее и груди длинная"""
+    import fauna
+    return pelt(r,m,.185*z,.25,.13,.50,tone,piece=fauna.lock3,skip=('FF','Head'),**{**dict(short={'BackLeg':.92,'BackUpper':.70,'FrontUpper':.74},long={'Neck':1.42,'Torso3':1.24,'Tail':1.1},ok=lambda q,b,u:True,under=.60,n=14000,k=(.46,.96,1.18),stray=.08,paint=lambda q,b,u,c:c*(1+.10*np.clip((1.05*z-q[1])/(.25*z),0,1))),**o})
 def deerhead(s,k): z=k/.44;return hinge(scaled(s,k),True,Maw=('Head',V(0,1.505,.87)*z))
 def deerface(r,m,f,k,old,iris,lid,glow=0.):
     """рот и глаза оленя. Глаза ставятся по готовой морде, а нарисованные на ней (цвет old) снимаются"""
@@ -94,22 +105,31 @@ def stagfur(r,m,k,belt,dots,tone,ok=None,**o):
     return fleece(r,m,.200*z,.056*z,tone,(.62,1.,1.26),grows,neck=(1.48,.80,7),arc=.80,step=.17,back=(),belly=((.70,.82,.15),(.52,.84,.15)),throat=.45,tail=(3,5,.75),leg=.80,lift=.13,legs=[('BackUpper',.80,.5),('BackUpper',.80,-.4),('BackUpper',.45,.2),('BackLeg',.45,.7),('FrontUpper',.45,.2)],**o)
 def boar():
     g,s,p=srcw();r=quad(s,.4,[(.78,-.5),(.80,-.2),(.86,.12),(.84,.42)],[(.80,.58),(.76,.68),(.72,.76),(.70,.86)],(.17,.60,.42),(.17,.62,-.42),foot=.05,ears=V(.13,.90,.80),tail=[(.80,-.68),(.76,-.78),(.70,-.86)]);r=hinge(r,True,Maw=('Head',V(0,.585,.94)));c=0x6E4A38;d=0x4A3129
-    ps=[ell((0,.70,-.36),(.27,.29,.36),c,'Back',k=.1),ell((0,.74,.02),(.29,.32,.38),c,'Torso',k=.12),ell((0,.80,.36),(.29,.34,.30),c,'Torso2',k=.12),ell((0,.55,.0),(.23,.17,.48),0x8A6450,'Torso',k=.08),ell((0,.76,.66),(.21,.23,.22),c,'Neck2',k=.1),cone((0,.70,.86),(0,.55,1.16),.18,.095,c,'Head',k=.08),cone((0,.56,1.12),(0,.53,1.21),.095,.088,0xC08A7A,'Head',k=.015),ell((0,.82,.88),(.15,.10,.15),d,'Head',k=.06)]
-    for sg,sd in((1,'.L'),(-1,'.R')): ps+=[cone((sg*.10,.88,.80),(sg*.19,1.03,.74),.07,.012,d,'Ear1'+sd,k=.02,flat=(1,1,.45))]
-    ps+=[cone((0,.80,-.68),(0,.68,-.80),.02,.014,c,'Tail1',k=.02),cone((0,.68,-.80),(0,.60,-.80),.025,.008,d,'Tail4',k=.01)]+legs(r,(.12,.085,.055,.075),(.17,.11,.065,.052,.075),c,0x2A2024,d)
-    b=sculpt(r,ps,.03,1700,noise=.006,nf=14);dry=lambda q,b_,u:not(b_=='Head' and q[2]>.98);sleek(r,b,WARM,dry,lambda q,b_,u,c_:c_*(1-.30*np.clip((q[1]-.80)/.25,0,1)) if b_[:4]!='Head' else c_);f=fleece(r,b,.30,.056,WARM,(.58,1.,1.16),dry,neck=(1.40,.72,6),arc=.84,step=.135,back=(),belly=((.62,.72,.15),(.46,.74,.15),(.30,.74,.15),(.14,.70,.15)),hem=.72,tail=None,leg=.75)
-    H=Hide(r,b);h=[tiers(H,[(1.42-.092*i,a,a,.5,.75+.25*np.sin(min(1,i/6)*2.4)) for i in range(14) for a in((0.,.075) if i%2 else (.04,))],.270,.036,.60,WARM,(.60,1.,1.30),seed=6,ok=lambda h:h.P[:,2]<.93,face=hexc(0x43303A),mix=.12,flow=lambda b_,q,u:V(0,.35,-1))]
+    import fauna
+    ps=[ell((0,.70,-.36),(.27,.29,.36),c,'Back',k=.1),ell((0,.74,.02),(.29,.32,.38),c,'Torso',k=.12),ell((0,.80,.36),(.29,.34,.30),c,'Torso2',k=.12),ell((0,.55,.0),(.23,.17,.48),0x8A6450,'Torso',k=.08),ell((0,.76,.62),(.21,.23,.22),c,'Neck2',k=.1),ell((0,.76,.80),(.13,.13,.10),c,'Head',k=.06)]
+    for sd,sg in(('.L',1),('.R',-1)): A,M_=(r.pos[r.i(n+sd)] for n in('FrontUpperLeg','FrontLowerLeg'));B_,U=(r.pos[r.i(n+sd)] for n in('BackLeg','BackUpperLeg'));L_=r.pos[r.i('BackLowerLeg'+sd)];ps+=[cone(A+V(0,.06,0),M_+V(0,-.02,.01),.135,.095,c,'FrontUpperLeg'+sd,k=.06),ell(B_+V(-sg*.02,-.05,-.03),(.125,.21,.19),c,'BackLeg'+sd,k=.08),cone(U+V(0,0,-.03),U+(L_-U)*.55,.125,.085,c,'BackUpperLeg'+sd,k=.06)]
+    ps+=[cone((0,.80,-.68),(0,.68,-.80),.026,.018,c,'Tail1',k=.02),cone((0,.68,-.80),(0,.58,-.81),.030,.012,d,'Tail4',k=.01)]
+    b=sculpt(r,ps,.034,1000,noise=.006,nf=14);K_,head=fauna.swine(r,lambda n:r.pos[r.i(n)],main=c,dark=0x3A2622)
+    f=pelt(r,b,.255,.21,.15,.43,WARM,piece=fauna.lock3,skip=('FF','Ear','Head','Tail'),short={'BackLeg':.80,'BackUpper':.62,'FrontUpper':.72,'Back':.92},long={'Neck':1.02},ok=lambda q,b_,u:q[2]<.86 and not(q[1]>.93 and abs(q[0])<.05),under=.62,n=12000,k=(.42,.92,1.16),stray=.09,paint=lambda q,b_,u,c_:c_*(1-.26*np.clip((q[1]-.80)/.25,0,1)))
+    # гребень: два ряда тёмной щетины торчком от темени до крестца
+    top=lambda z:b.v[(np.abs(b.v[:,2]-z)<.07)&(np.abs(b.v[:,0])<.07)][:,1].max();h=[]
+    for i in range(17):
+        u=i/16;z=.86-1.28*u;bn='Neck3' if z>.74 else 'Neck1' if z>.52 else 'Torso3' if z>.30 else 'Torso2' if z>.06 else 'Torso' if z>-.24 else 'Back';e=1.-.45*u if u>.2 else .75+1.25*u
+        for q in((-1,1) if i%2 else (0,)): P=V(q*.030,top(z)-.030,z);v_,f_,a_,n_,c_=fauna.lock3(P,V(q*.25,.45,.9),V(q*.10,.85,-.62),.255*e,.066*e,.22,hexc(0x3E2C32),WARM,(.6,1.05,1.32));h.append(M(v_,f_,a_,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
     b,f=wear(r,b,f,HIDE['boar'])
-    tusk=[rod(r,[V(q*.070,.490,1.07),V(q*.140,.490,1.13),V(q*.168,.570,1.165),V(q*.150,.665,1.160)],[.028,.030,.021,.002],[0xD9C39A,0xF1E4C8,0xFFF6DE],'Maw',6,crease=60) for q in(-1,1)]
-    m=M.join([gape(r,b,(.585,.94),-.44,fur=f,teeth=((.5,.016,.009),(.7,.016,.009)),low=((.88,.018,.010),),line=.006),h,tusk,gaze(r,b,(.122,.805,.962),.036,0xC4622E,out=40,up=4,lid=d,frown=24,open_=28)]+[rod(r,[V(sg*.035,.545,1.205),V(sg*.035,.545,1.222)],[.018,.018],0x5A2F2C,'Head',6) for sg in(-1,1)]);return save('boar',r,m,clips(g,s,r,WOLF,.32),1.15)
+    if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
+    te=[clump_(r,V(0,.60,-.81),V(0,-1,-.1),.13,.030,d,'Tail4')] if False else []
+    m=M.join([b,f]+h+K_+te+[gaze(r,head,(.128,.806,.962),.033,0xD8702E,out=42,up=4,sink=-.10,glow=.3,lid=0x2E1E1C,frown=24,open_=30)]);return save('boar',r,m,clips(g,s,r,WOLF,.32),1.15)
 def rabbit():
-    g,s,p=srcw();r=quad(s,.2,[(.34,-.2),(.36,-.08),(.36,.04),(.36,.14)],[(.40,.19),(.44,.22),(.48,.25),(.52,.28)],(.07,.26,.14),(.095,.28,-.12),foot=.03,ears=V(.05,.64,.24),tail=[(.34,-.32),(.35,-.36),(.35,-.4)]);r=hinge(r,True,Maw=('Head',V(0,.488,.345)));c=0xC79A6E;l=0xF3E4CC
-    ps=[ell((0,.32,-.12),(.17,.185,.2),c,'Back',k=.06),ell((0,.33,.06),(.135,.15,.17),c,'Torso2',k=.07),ell((0,.25,.06),(.10,.10,.17),l,'Torso2',k=.04),ell((0,.42,.18),(.09,.11,.09),c,'Neck2',k=.05),ell((0,.54,.28),(.105,.10,.125),c,'Head',k=.04),ell((0,.505,.37),(.055,.045,.055),l,'Head',k=.02),ell((0,.36,-.33),(.075,.07,.065),0xFFFFFF,'Tail1',k=.015),ell((0,.38,.215),(.06,.08,.05),l,'Neck2',k=.03)]
-    for sg,sd in((1,'.L'),(-1,'.R')): ps+=[cone((sg*.045,.61,.25),(sg*.085,.93,.15),.036,.026,c,'Ear1'+sd,k=.015,flat=(1.25,1,.55)),cone((sg*.049,.65,.262),(sg*.084,.89,.172),.02,.014,0xF0B7A4,'Ear1'+sd,k=.004,flat=(1.25,1,.55),bias=.006),ell((sg*.06,.52,.36),(.04,.036,.04),l,'Head',k=.015)]
-    ps+=legs(r,(.05,.035,.027,.042),(.105,.07,.04,.03,.045),c,l,None,.03)
-    b=sculpt(r,ps,.016,1000,crease=42);dry=lambda q,b_,u:not(b_=='Head' and (q[2]>.33 or q[1]>.60));sleek(r,b,WARM,dry,lambda q,b_,u,c_:c_*(1-.22*np.clip((q[1]-.38)/.12,0,1)) if b_[:4] in('Back','Tors') else c_);f=fleece(r,b,.105,.034,WARM,(.68,1.,1.24),dry,neck=(1.50,.86,4),arc=.86,step=.21,back=(),belly=((.60,.76,.18),(.40,.78,.18)),tail=(3,6,.80),leg=.70,lift=.18,legs=LEGS[:4]+[('FrontUpper',.45,.3)])
+    g,s,p=srcw();r=quad(s,.2,[(.34,-.2),(.36,-.08),(.36,.04),(.36,.14)],[(.40,.19),(.44,.22),(.48,.25),(.52,.28)],(.07,.26,.14),(.095,.28,-.12),foot=.03,ears=V(.05,.64,.24),tail=[(.34,-.32),(.35,-.36),(.35,-.4)]);r=hinge(r,True,Maw=('Head',V(0,.488,.345)));c=0xBE9870;l=0xF3E4CC
+    import fauna
+    ps=[ell((0,.32,-.12),(.17,.185,.2),c,'Back',k=.06),ell((0,.33,.06),(.135,.15,.17),c,'Torso2',k=.07),ell((0,.25,.06),(.10,.10,.17),l,'Torso2',k=.04),ell((0,.42,.18),(.09,.11,.09),c,'Neck2',k=.05),ell((0,.52,.25),(.06,.06,.07),c,'Head',k=.03),ell((0,.36,-.33),(.080,.075,.070),0xFFFFFF,'Tail1',k=.015),ell((0,.38,.215),(.06,.08,.05),l,'Neck2',k=.03)]
+    for sd,sg in(('.L',1),('.R',-1)): A,M_=(r.pos[r.i(n+sd)] for n in('FrontUpperLeg','FrontLowerLeg'));B_,U,L_=(r.pos[r.i(n+sd)] for n in('BackLeg','BackUpperLeg','BackLowerLeg'));ps+=[cone(A+V(0,.03,0),M_+V(0,-.01,.0),.054,.040,c,'FrontUpperLeg'+sd,k=.03),ell(B_+V(-sg*.005,-.01,-.01),(.075,.105,.105),c,'BackLeg'+sd,k=.03),cone(U,U+(L_-U)*.6,.062,.046,c,'BackUpperLeg'+sd,k=.03)]
+    b=sculpt(r,ps,.018,800,crease=42);K_,head=fauna.leporid(r,lambda n:r.pos[r.i(n)],.5,c)
+    f=pelt(r,b,.108,.27,.15,.47,WARM,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.90,'BackUpper':.70,'FrontUpper':.70},long={'Tail':.96,'Neck':1.12},ok=lambda q,b_,u:q[2]<.30,under=.62,n=9000,k=(.48,.98,1.22),stray=.12)
     b,f=wear(r,b,f,HIDE['rabbit'])
-    m=M.join([gape(r,b,(.488,.345),0,fur=f,teeth=((.95,.022,.008),),low=(),line=.0025,lip=0x5A3530),gaze(r,b,(.082,.566,.322),.030,0x6A3418,out=58,sink=.5,up=6,lid=c,frown=-6,open_=44,pupil=(26,28)),sculpt(r,[ell((0,.525,.415),(.016,.012,.012),0xC9736A,'Head',k=.001)],.006,40)]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
+    if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
+    m=M.join([b,f]+K_+[gaze(r,head,(.075,.559,.3275),.0275,0x7A3E1C,out=58,sink=-.05,up=6,lid=0x9A6E48,frown=-6,open_=44,pupil=(28,30))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
 def bear(body):
     """скелет и движения Шатуна; тело лепит body(скелет), оно в lords.py"""
     g,s,p=srcw();r=quad(s,.8,[(1.52,-1.0),(1.56,-.45),(1.66,.15),(1.62,.72)],[(1.62,.98),(1.62,1.14),(1.62,1.28),(1.62,1.44)],(.40,1.12,.72),(.40,1.14,-.86),foot=.1,ears=V(.27,1.98,1.38),tail=[(1.4,-1.42),(1.35,-1.5),(1.3,-1.55)]);r0=r;r=hinge(r,Maw=('Head',(0,1.44,1.50)),Lids=('Head',(0,1.735,1.735)))
@@ -177,11 +197,11 @@ HIDE=dict(goat=nannies(0x4A3530,0xD9C5A4)+[socks(0x3E2C28)],
     ashgoat=nannies(0x3A3036,0x8E8584,0xFF7A1A,.62,.85)+[socks(0x3A3036)],
     ram=[(lambda q:.20-q.s+.10*(q.a-.3)-.03*np.sin(q.a*15),0xE6D8BE),(lambda q:np.minimum(.085+.02*q.zig(7)-q.a,np.minimum(q.s-.02,.7-q.on('Head'))),0x4A3026),(lambda q:np.minimum(q.a-.70-.03*q.zig(5),.5-q.on('Neck','Head')),0xE6D8BE),socks(0x4A3026)],
     wolf=[(lambda q:np.minimum(np.minimum(q.a-.62-.03*q.zig(5),1.3-q.s),.5-q.on('Tail')),0x948C84),(lambda q:np.minimum(.24-q.s-.05*np.sin(q.a*13.),.5-q.on('Tail')),0x8E8882),(lambda q:np.minimum(.40+.05*q.zig(6)-q.a,np.minimum(q.s-.12,.6-q.on('Head'))),0x343A4A),(lambda q:np.minimum(np.minimum(q.s-.965,1.36-q.s),np.minimum(.72-q.a,.6-q.on('Head'))),0x737C90),(lambda q:q.on('Tail6')-.36,0x2B2E39),socks(0x948C84,.6)],
-    snowwolf=[(lambda q:np.minimum(.22+.05*q.zig(6)-q.a,np.minimum(q.s-.06,1.-q.s)),0x26407E),(lambda q:np.minimum(q.on('Neck')-.35,.6-q.on('Head')),0xE2EDFA),(lambda q:np.minimum(q.s-.98,.6-q.on('Head')),0xE2EDFA),(lambda q:q.on('Tail4','Tail6')-.5,0xE2EDFA),socks(0xD2E0F4,.6)],
+    snowwolf=[(lambda q:np.minimum(.22+.05*q.zig(6)-q.a,np.minimum(q.s-.06,1.-q.s)),0x26407E),(lambda q:np.minimum(q.on('Neck')-.35,.6-q.on('Head')),0xCBDAF0),(lambda q:np.minimum(q.s-.98,.6-q.on('Head')),0xCBDAF0),(lambda q:q.on('Tail4','Tail6')-.5,0xCBDAF0),socks(0xC4D3EA,.6)],
     boar=[(lambda q:np.minimum(.052-np.abs(q.a-.27-.02*np.sin(q.s*9)),np.minimum(q.s-.10-.05*q.zig(1),.95-q.s)),0xDDB483),(lambda q:np.minimum(.046-np.abs(q.a-.47-.02*np.sin(q.s*9+1)),np.minimum(q.s-.18,.86-q.s)),0xCFA574),(lambda q:np.minimum(.12+.02*q.zig(9)-q.a,.6-q.on('Head')),0x33242A),socks(0x33242A)],
-    rabbit=[(lambda q:np.minimum(.36+.05*q.zig(4)-q.a,np.minimum(q.s-.04,.7-q.on('Head'))),0x7A4E34),(lambda q:np.minimum(q.on('Ear')-.5,q.y-.80),0x4E3428)],
+    rabbit=[(lambda q:np.minimum(.36+.05*q.zig(4)-q.a,np.minimum(q.s-.04,.7-q.on('Head'))),0x6E523E),(lambda q:np.minimum(q.on('Ear')-.5,q.y-.80),0x4E3428)],
     deer=[(lambda q:np.minimum(.17-q.s-.05*np.sin(q.a*13.),.62-q.a),0xF4E8D2),(lambda q:np.minimum(.085+.02*q.zig(8)-q.a,np.minimum(q.s-.12,.6-q.on('Head'))),0x54301F),socks(0x54301F,.6)],
-    paledeer=[(lambda q:np.minimum(.24+.05*q.zig(7)-q.a,np.minimum(q.s-.05,.6-q.on('Head'))),0x3E5A5C),socks(0x3E5A5C,.6)])
+    paledeer=[(lambda q:np.minimum(np.minimum(.30-np.abs(q.z-.07*1.045),.155-np.abs(q.y-1.055)),np.abs(q.x)-.08)-.02*q.zig(9),0x2A3C3C),(lambda q:np.minimum(.24+.05*q.zig(7)-q.a,np.minimum(q.s-.05,.6-q.on('Head'))),0x3E5A5C),socks(0x3E5A5C,.6)])
 FAWN=[(.24+.145*i+.05*j,.17+.13*j,sg,1.-.18*j) for i in range(5) for j in(0,1) for sg in(-1,1)]
 def tuple_mix(h,k): c=np.clip(hexc(h)*k,0,1)*255;return (int(c[0])<<16)|(int(c[1])<<8)|int(c[2])
 def ram(): return goat('ram',0x8A6048,0x5A3C30,0xE2D3BA,1.,0xC2A67C,1,face=0x6A4634)

@@ -16,11 +16,12 @@ from facets import chip
 from relics import skull0,bone0,rib,horn,put
 # ---------- звери ----------
 def paledeer():
-    g,s,p=beast('stag');k=.46;r=QS.deerhead(s,k);cols={'Material.003':0x6E7672,'Material':0x98A49C,'Material.010':0xCDD4CA,'Material.001':0x2E3432,'Material.011':0x7CFF8E,'horn':0xE9DCC0}
-    m=wm([(a,v*k,f,w) for a,v,f,w in p],cols);m.w=np.pad(m.w,((0,0),(0,len(r.names)-m.w.shape[1])));rng=np.random.default_rng(3);m.fc=np.clip(m.fc*(1+(rng.random((len(m.f),1))-.5)*.10),0,1);fur=QS.stagfur(r,m,k,0x59625E,0xDDE6DC,COOL,ok=lambda q,b,u:not(-.26<q[2]<.40 and .86*k/.44<q[1]<1.16*k/.44 and abs(u[0])>.4));m,fur=QS.wear(r,m,fur,QS.HIDE['paledeer']);o=[QS.dabs(r,m,QS.FAWN,.050,GL,.9)]+QS.deerface(r,m,fur,k,0x7CFF8E,0x7CFF8E,0x59625E,.8)
-    hn=np.unique(m.f[np.abs(m.fc-hexc(0xE9DCC0)).sum(1)<.16]);hv=m.v[hn];hw=m.w[hn];top=hv[:,1].argsort()[::-1];got=[]
-    for i in top:
-        if all(np.linalg.norm(hv[i]-q)>.16 for q in got) and len(got)<8: got.append(hv[i]);b=r.names[int(hw[i].argmax())];o.append(flame(r,hv[i]-V(0,.03,0),(0,1,-.3),.15-.008*len(got),.028,b,(GL2,GL,PALE),(1,0,0),.1))
+    import fauna
+    g,s,p=beast('stag');k=.46;Z=k/.44;r=QS.deerhead(s,k);MAIN,DK,LT=0x98A49C,0x465450,0xDDE6DC;m=fauna.stagbody(r,Z,MAIN,LT,DK)
+    K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],Z,MAIN,DK,LT,nose=0x232A2A,horny=0x2A3230,inner=0x6E9A86,soot=.8,horns=fauna.antler(cols=(0x5E625A,0xC4BCA0,0xE4F4D8)))
+    gap_=lambda q,b,u:not(-.26<q[2]<.40 and .86*Z<q[1]<1.16*Z and abs(u[0])>.4)
+    fur=QS.coat_(r,m,Z,COOL,ok=gap_,k=(.40,.92,1.22),stray=.16);m,fur=QS.wear(r,m,fur,QS.HIDE['paledeer']);fur=fauna.fleck(fur,QS.where(r,m),QS.FAWN,0x9CF0A8);o=[m,fur]+K_+[gaze(r,head,V(.116,1.704,.820)*Z,.0375*Z,0x7CFF8E,out=62,up=4,sink=-.05,glow=.9,lid=0x59625E,frown=6,open_=38,pupil=(28,18))]
+    for i,q in enumerate(tips): o.append(flame(r,q-V(0,.035,0),(0,1,-.3),.15-.006*i,.026,'Head',(GL2,GL,PALE),(1,0,0),.1))
     bk=lambda y,z:r.names[int(m.w[np.argmin(((m.v-V(.12,y,z))**2).sum(1))].argmax())]
     T=trimesh.Trimesh(m.v,m.f,process=False);zs=np.linspace(-.18,.30,5)      # рёбра проступают на боках
     for sg in(-1,1):
@@ -29,7 +30,7 @@ def paledeer():
             for y in(1.18,1.08,.98,.90):
                 y*=k/.44;h,_,_=T.ray.intersects_location([V(sg*1.2,y,z+.05*(1.18-y))],[V(-sg,0,0)])
                 if len(h): pts.append(h[np.argmax(h[:,0]*sg)]+V(sg*.006,0,0))
-            if len(pts)>2: o.append(rod(r,pts,[.010]+[.020]*(len(pts)-2)+[.008],BN,bk(pts[1][1],z),4,crease=30))
+            if len(pts)>2: o.append(rod(r,pts,[.014]+[.026]*(len(pts)-2)+[.009],BN,bk(pts[1][1],z),6,crease=60))
     return save('paledeer',r,M.join(o),clips(g,s,r,STAG,k),2.35)
 # ---------- питомец ----------
 def pet_mosol():
