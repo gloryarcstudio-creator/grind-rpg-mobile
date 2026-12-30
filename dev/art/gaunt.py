@@ -118,16 +118,11 @@ def imp_archer(H):
     f.bracer(.385,.552,le,tr,.012,flare=.010,n=8,lace=tr);A=f.A['.L'];f.add(A.shell([.09,.14,.19,.225],8,le,lambda U,t:.018+.014*g2(U-.14,.05),t0=-100,t1=100,rim=.010,crease=40),spikes(A,[(.15,t) for t in(-40,0,40)],0xC9BBA8,.055,.015,.030))
     f.trunk(pt,y0=.845,y1=.95,off=.004,n=12);f.legs(pt,k=8,fold=creases(.006,1.,.3,.50,.06,1.));f.boots(0x4A2A24,0x1A1416,.38,None,straps=2,strapc=l2,buckle=ir,point=.9,toe=le);return f.done()
 def djinn(H):
-    """джинн: мускулистый торс, золотые обручи, ожерелье, пояс-платок, вместо ног песчаный вихрь"""
-    sk=0x6E44A6;sl=0x8A5CC0;GO=0xE0A93E;G2=0xA8742A;tl=0x3CF0D0;red=0xB43A34;w=0xF4EAD2;sd4=(0xC58F45,0xE8BC6C,0xF7DE9E,0xFFF0C0)
+    """джинн: мускулистый торс и руки с когтями, вместо ног песчаный вихрь; золото, кушак и лампа отлиты в wraiths.py"""
+    sk=0x7A48B8;sl=0x8A5CC0
     f=Lean(H,False,1.20,1.04,ak=1.20);T=f.T;bare(f,sk,1.05,.95,n=26);limbs_(f,sk,1.15,n=12);f.both(lambda sd,q:[palm(H,sd,sl,1.14,curl=.95),[rod(H,p,[.0095,.007,.001],0xF2D98A,'Wrist'+sd,4,crease=30) for p in claws(H,sd,1.14,.95)]])
     f.add(rod(H,[H.pos[H.i('Neck')]+V(0,-.09,-.006),H.pos[H.i('Neck')]+V(0,.0,.0),H.pos[H.i('Neck')]+V(0,.10,.008)],[.105,.082,.074],sk,'Neck',9,crease=70))
     f.add(*[T.stud(1.318,s_*41,.012,.004,0x523080,8,.024) for s_ in(-1,1)])
-    # обручи, оплечье из пластин с камнем
-    f.both(lambda sd,q:[f.A[sd].band(.232,.034,.030,GO,12,edge=G2),f.A[sd].stud(.232,70,.017,.014,tl,6,.030,1),f.A[sd].shell([.44,.475,.52,.553],10,GO,lambda U,t:.012+.012*g2(U-.44,.03)+.010*g2(U-.553,.02),rim=.010,crease=30),f.A[sd].band(.497,.014,.022,red,10)])
-    f.add(T.shell([1.395,1.42,1.455,1.482],20,lambda u,t:(GO if int(((t+180)%360)//18)%2 else 0x1F8A9A) if u<1.45 else G2,lambda U,t:.030+.014*smooth(1.46,1.395,U),rim=.010,crease=26),T.band(1.395,.014,.046,GO,20),T.stud(1.352,0,.036,.012,GO,8,.032),T.stud(1.352,0,.022,.022,tl,6,.032,1),*[T.stud(1.378,s_*t,.012,.014,red,5,.040) for s_ in(-1,1) for t in(26,52)])
-    # платок вокруг бёдер, узел и концы
-    f.add(T.shell([.985,1.02,1.055,1.085],16,red,lambda U,t:.028+.010*g2(U-1.03,.03),fold=creases(.006,1.6,.5,None,.05,2.),rim=.010,crease=50),T.band(1.090,.012,.030,GO,16),T.stud(1.03,24,.030,.026,GO,8,.032),hem(T,.62,1.02,4,red,GO,12,40,.040,.185,3,0,.010,4,lambda t:.10*np.cos(rad(t)*4)),hem(T,.74,1.02,3,rgb(red,.8),GO,30,52,.046,.180,3,.6,.010,4))
     # вместо ног песчаный смерч: souls.py
     return f.done()
 def claws(H,sd,k,curl):
@@ -139,26 +134,19 @@ def claws(H,sd,k,curl):
         D=V(np.cos(w0)*np.cos(f),np.sin(w0),np.sin(f));o.append([q(c-D*.008),q(c+D*.014),q(c+D*.040+V(0,-.010,0))])
     return o
 def mummy(H):
-    """мумия: бинты внахлёст на каждой части тела, в прорехах тёмная кожа, оплечье и набедренник фараона"""
-    w=0xB7A47C;w2=0x96825C;w3=0x7A6646;dk=0x4A3C2C;GO=0xE0A93E;G2=0xA8742A;bl=0x1F6FB0;tl=0x3CF0D0;red=0x8A3A2C
+    """мумия: бинты внахлёст на каждой части тела, в прорехах тёмная кожа, льняной набедренник; золото, пояс и платок отлиты в wraiths.py"""
+    w=0xCDB88A;w2=0xAA9268;w3=0x8A7450;dk=0x4A3C2C;GO=0xE0A93E
     f=Lean(H,False,1.12,1.00,ak=1.04,lk=1.04);T=f.T;f.add(T.shell(np.r_[.845,.95,1.05,1.15,1.25,1.34,1.40,1.45,1.49],14,dk,.0));f.sleeve(dk,off=.0,k=6);f.legs(dk,off=.0,k=6);f.hands(w2)
     C=(w,w2,w,w3,w2);rng=np.random.default_rng(11)
     f.add(wraps(T,.90,1.42,10,C,1.35,.012,14,21,.030),wraps(T,1.02,1.30,3,(w,),.7,.022,14,5,.075));f.both(lambda sd,q:[wraps(f.A[sd],.10,.56,8,C,1.25,.010,8,31+q,.014),wraps(f.L[sd],.10,.90,11,C,1.22,.011,8,41+q,.022)])
-    f.both(lambda sd,q:[f.A[sd].shell([.40,.44,.49,.525],10,GO,lambda U,t:.022+.010*g2(U-.40,.03),rim=.010,crease=30),f.A[sd].band(.462,.018,.032,bl,10),shoe(H,sd,w2,w3,k=1.0),f.L[sd].band(.115,.045,.018,w,8)])
-    # оплечье: три ряда бусин-пластин
-    f.add(*[T.shell([a,a+.022,a+.040],20,lambda u,t,i=i:((GO,bl,0x2AA39A)[(int(((t+360)%360)//18)+i)%3] if i<2 else GO),lambda U,t,o_=o_:o_,rim=.010,crease=26) for i,(a,o_) in enumerate(((1.355,.040),(1.398,.034),(1.440,.028)))],T.stud(1.30,0,.046,.010,GO,8,.032),T.stud(1.30,0,.030,.022,tl,6,.032,1),*[T.strap([(1.30,s_*10),(1.325,s_*26),(1.362,s_*40)],.020,.040,GO) for s_ in(-1,1)])
-    # набедренник: складчатый лён, полосатый передник, пояс
-    f.add(hem(T,.60,1.03,28,w,GO,22,338,.040,.100,14,0,.009,4,None,legs=f.L),hem(T,.44,1.03,4,bl,GO,-17,17,.052,.125,2,0,.003,4,lambda t:-.03*np.cos(rad(t)*5),legs=f.L));f.add(*[T.strap([(1.0,s_*7),(.92,s_*7.5),(.87,s_*8)],.018,.072,GO) for s_ in(-1,1)]);f.belt(1.035,.056,red,GO,off=.034,buckle=(.044,.036));f.add(T.stud(1.035,0,.026,.018,tl,6,.040,1));return f.done()
+    f.both(lambda sd,q:[shoe(H,sd,w2,w3,k=1.0),f.L[sd].band(.115,.045,.018,w,8)])
+    # набедренник: складчатый лён, спереди запах
+    f.add(hem(T,.60,1.03,28,w,GO,0,360,.040,.100,14,0,.009,4,None,legs=f.L));return f.done()
 def spirit(H):
-    """дух стужи: облегающий лиф с узорами инея, широкие рукава с ледяной бахромой, подол тает в туман"""
-    b1=0x9CD0F0;b2=0x3466A8;b3=0x23407A;ic=0xC9F0FF;wh=0xF0FCFF;dk=0x1F3E64
-    f=Lean(H,True,1.10,1.10,bust=.35,ak=1.0,puff=.006,cuff=.052);T=f.T;f.trunk(b2,y0=.96,off=.006,n=16,fold=pleat(.005,10,.2,1.2,1.0));f.sleeve(b2,x1=.545,n=10,k=8,fold=creases(.005,1.,.5,.31,.05,1.))
-    f.both(lambda sd,q:[f.A[sd].shell([.545,.550],10,ic,.006,rim=.020),f.A[sd].band(.520,.022,.012,ic,10),palm(H,sd,b1,1.0,curl=.9),[rod(H,p,[.0085,.006,.001],wh,'Wrist'+sd,4,em=.5,crease=30) for p in claws(H,sd,1.,.9)],[crystal(H,f.A[sd].at(.535,t,.004),V(.10*q,-1,0),.050+.030*(i%2),.013,ic,'LowerArm'+sd,4,em=.25) for i,t in enumerate(range(105,260,24))]])
-    # лиф, пояс, звезда инея
-    f.add(T.shell([1.06,1.14,1.22,1.30,1.36],12,b1,lambda U,t:.014,lit(1.0,1.36,.86,1.10),-58,58,rim=.010,crease=50),*[T.strap([(1.06,s_*57),(1.20,s_*55),(1.36,s_*56),(1.45,s_*46)],.016,.024,ic) for s_ in(-1,1)],T.lace([1.10,1.16,1.22,1.28],9,ic,0.,.006,.004,.018),T.stud(1.345,0,.034,.012,ic,6,.022),T.stud(1.345,0,.022,.020,wh,6,.022,1),*[T.strap([(1.345,0),(1.345+.052*np.cos(a),44*np.sin(a))],.012,.008,wh,.024,em=.4,taper=True) for a in np.arange(6)*np.pi/3+.5])
-    # меховой ворот из инея и сосульки на плечах
-    f.add(tuft(T,[(1.470-.012*(i%2),x) for i,x in enumerate(np.arange(16)*22.5)],(ic,b1,wh),.070,.028,.020,.7));f.both(lambda sd,q:[crystal(H,f.A[sd].at(u,t,.012),V(.45*q,1,-.12+.004*t),L,.026,ic,'Shoulder'+sd,5,em=.18) for u,t,L in((.12,0,.15),(.16,40,.10),(.16,-40,.11),(.19,0,.09))])
-    f.belt(1.045,.040,b3,ic,off=.018,n=12,edge=ic,buckle=(.026,.022))
+    """дух стужи: стан, предплечья и когти; капюшон, рукава, корсет и ворот отлиты в wraiths.py"""
+    b1=0x8CC0EA;b2=0x24468E;wh=0xF0FCFF
+    f=Lean(H,True,1.10,1.10,bust=.20,ak=.92,puff=.0,cuff=.0);T=f.T;f.trunk(b2,y0=.96,off=.0,n=16);f.sleeve(b1,x1=.565,n=10,k=8)
+    f.both(lambda sd,q:[palm(H,sd,b1,1.0,curl=.9),[rod(H,p,[.0095,.007,.001],wh,'Wrist'+sd,4,em=.5,crease=30) for p in claws(H,sd,1.,.9)]])
     # подол заменяет вьюга: souls.py
     return f.done()
 def shard(W,y,t,L,w,cols,off=.014,em=lambda x:.30*x,n=5,lift=.030):

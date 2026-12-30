@@ -160,48 +160,9 @@ def bloom(r,c,ax,k,cols,bone,n=7,seed=0):
         for i in range(n): a=(i+.5*lv)*2*np.pi/n+seed;D=np.cos(a)*x+np.sin(a)*y;T=np.cross(z,D);p=[c+z*(.0+.10*lv)*k,c+(D*.55+z*(.30+.2*lv))*k*l,c+(D*.95+z*e*.62)*k*l,c+(D*1.12+z*e*.80)*k*l];q=[.10,w,w*.80,.02];P=[[p_-T*q_*k,p_+z*(-.05)*k,p_+T*q_*k] for p_,q_ in zip(p,q)];m=net(r,P,[(cols[0],cols[1]),(cols[1],cols[1]),(cols[1],cols[2])],bone,40,None,c+z*k*2.);b=M(m.v.copy(),m.f[:,::-1],m.fc,m.w,m.em,40,None,m.cc[:,::-1]*.85);o+=[m,b]
     o.append(lump(r,c+z*.24*k,(.17*k,.17*k,.17*k),0xFFD34A,bone,5,sub=0,j=.06));return o
 def cactusman():
-    G0=0x2C6B47;G1=0x7DBB52;SP=0xFFF1CC;PK=(0xC22E72,0xF0619C,0xFFC4DA);RT=0x7A5638
-    def body(r):
-        o=[];rng=np.random.default_rng(4)
-        def soft(p): return 1-np.clip(1.35-np.hypot((p[0])/.235,(p[1]-1.03)/.265)*1.0,0,1)*np.clip((p[2]-.02)/.10,0,1) if p[2]>0 else 1.
-        PR_=((.270,.10),(.300,.190),(.36,.250),(.47,.286),(.60,.298),(.73,.296),(.83,.290),(.90,.286),(.97,.283),(1.05,.279),(1.13,.270),(1.21,.248),(1.28,.208),(1.34,.150),(1.375,.080),(1.385,.004))
-        w=[{'Body':1-q,'Head':q} for q in(np.clip((y-.68)/.17,0,1) for y,_ in PR_)];b,P=ribs(r,[(0,y,0) for y,_ in PR_],[q for _,q in PR_],13,(G0,G1),w,.105,soft)
-        # иголки пучками по рёбрам
-        for k in range(0,26,2):
-            for i in range(2,14):
-                if (i+k//2)%2: continue
-                p=P[i,k];y=PR_[i][0];dv=V(p[0],0,p[2]);dv/=np.linalg.norm(dv);dv[1]=.25+max(0,(y-1.1)*3)
-                if p[2]>.08 and abs(p[0])<.215 and .80<y<1.27: continue
-                bn='Body' if y<.76 else 'Head'
-                for g in(-.35,.35): T=np.cross(V(0,1,0),dv);o.append(bent(r,[p,p+(dv+T*g+V(0,g*.5,0))*.095*rng.uniform(.8,1.2)],[.012,.001],SP,bn,3))
-        for sd,s in(('.L',1),('.R',-1)):       # руки
-            pts=[(s*.20,.850,0),(s*.32,.822,.0),(s*.43,.800,.01),(s*.52,.805,.018),(s*.585,.850,.025),(s*.612,.930,.03),(s*.615,1.03,.035),(s*.610,1.13,.04),(s*.605,1.195,.04),(s*.603,1.225,.04),(s*.602,1.232,.04)];rd=(.085,.100,.104,.108,.110,.110,.112,.104,.078,.040,.003);A='Arm'+sd;F='Fore'+sd;m,P=ribs(r,pts,rd,8,(G0,G1),[{A:1.}]*3+[{A:.6,F:.4},{A:.2,F:.8}]+[{F:1.}]*6,.13,up=(0,.2,1));o.append(m)
-            for k in range(0,16,2):
-                for i in(2,5,7) if k%4 else (6,8): p=P[i,k];d=p-V(*pts[i]);d/=np.linalg.norm(d);o.append(bent(r,[p-d*.01,p+d*.080+V(0,.02,0)],[.011,.001],SP,A if i<4 else F,3));o.append(bent(r,[p-d*.01,p+d*.055+V(0,-.03,0)],[.009,.001],SP,A if i<4 else F,3))
-            # ноги и корни вместо ступней
-            g,_=ribs(r,[(s*.115,.37,0),(s*.135,.26,.0),(s*.150,.15,.01),(s*.155,.085,.015),(s*.156,.07,.015)],(.105,.108,.098,.100,.02),7,(G0,mix(G1,.86)),[{'Leg'+sd:1.}]*5,.10,up=(0,0,1));o.append(g);o.append(lump(r,(s*.155,.070,.025),(.105,.055,.115),RT,'Leg'+sd,31,sub=1,j=.08))
-            for a,l in((0,.17),(38,.15),(-38,.15),(105,.12),(-105,.12),(180,.12)): D=V(np.sin(np.radians(a)),0,np.cos(np.radians(a)));q=V(s*.155,.055,.025);o.append(bent(r,[q+D*.05+V(0,.02,0),q+D*(.05+l*.55)+V(0,.005,0),q+D*(.05+l)+V(D[2]*.03,-.050,0)],[.042,.030,.003],[RT,0x5E4028],'Leg'+sd,5,crease=26))
-        # плоские листья опунции с плодами: на плече и на макушке
-        def pad(c,ax,rx,ry,yaw_,bn,fr=3,sd_=0):
-            T=EU(*ax)*EU(0,yaw_,0);c=V(*c);m=sculpt(r,[ell(c+T.apply(V(0,ry*.85,0)),(rx,ry,.040),0x8CC25C,bn,T,k=.01)],.030,150,crease=44);yy=(m.v[m.f].mean(1)-c)@T.apply(V(0,1,0));m.fc=np.clip(m.fc*(.70+.42*np.clip(yy/(ry*1.8),0,1))[:,None],0,1);o.append(m)
-            for i in range(fr): a=np.radians((i-(fr-1)/2)*38);q=c+T.apply(V(np.sin(a)*rx*.95,ry*.85+np.cos(a)*ry*.98,0));u=T.apply(V(np.sin(a),np.cos(a),0));o.append(bent(r,[q-u*.01,q+u*.035,q+u*.062],[.018,.027,.016],[0xB02A4A,0xE0405A],bn,6,crease=40))
-            for i in range(7): x,y=rng.uniform(-.6,.6)*rx,rng.uniform(.35,1.4)*ry;f=1 if i%2 else -1;q=c+T.apply(V(x,y,.034*f));o.append(bent(r,[q,q+T.apply(V(x*.3,.01,f*.050))],[.008,.001],SP,bn,3))
-        pad((.225,1.16,-.07),(-8,0,-40),.095,.125,24,'Head',3);pad((.300,1.31,-.08),(-6,0,-12),.070,.092,-20,'Head',2);pad((-.235,1.12,-.08),(-12,0,46),.085,.110,-30,'Head',2);pad((-.09,1.33,-.10),(-26,0,18),.075,.105,10,'Head',3)
-        # пояс из верёвки с бусинами
-        for y,q in((.445,.300),(.475,.307),(.505,.311)): o.append(rod(r,[V(np.sin(t)*q,y+.006*np.sin(t*9),np.cos(t)*q) for t in np.linspace(0,2*np.pi,19)],[.021]*19,0xC79A58 if y!=.475 else 0xA87840,B,4,crease=40))
-        o.append(bent(r,[(0,.475,.300),(0,.475,.335)],[.052,.040],0xF1E4CB,B,7,crease=20));o.append(glow(lump(r,(0,.475,.338),(.024,.024,.014),TQ,B,3,sub=1,j=.03),.3))
-        for x,n_ in((-.10,3),(-.055,4),(.055,4),(.10,3)):
-            for i in range(n_): o.append(lump(r,(x*1.05,.425-.040*i,.293+.006*i-abs(x)*.25),(.017,.021,.017),(TQ,0xC8553A,0xF1E4CB,TQ)[i],B,40+i,sub=0,j=.03))
-        # лицо
-        lt=G1
-        o+=[gape(r,b,(.905,.140),.0,soft_=.07,teeth=((.96,.032,.016),(.78,.040,.018),(.58,.034,.016),(.40,.026,.014)),low=((.88,.030,.015),(.66,.038,.016),(.46,.026,.014)),lip=0x1A3316,skin=0x7A2438,tongue=0xD0506A,line=.012,arch=.38,ends=60,seal=14),gaze(r,b,(.106,1.078,.22),.068,0xFFD23A,out=20,up=3,sink=.34,glow=.5,lid=G0,frown=26,open_=26,pupil=(12,24))]
-        o.append(lump(r,(0,.995,.292),(.030,.036,.036),mix(lt,1.1),'Head',8,sub=1,j=.04))
-        for s in(-1,1):
-            o.append(bent(r,[(s*.022,1.128,.300),(s*.100,1.172,.290),(s*.205,1.232,.205)],[.022,.040,.016],[0x1F5236,0x357A46],'Head',6,sy=.8,crease=30))
-            for k in range(4): u=k/3;q=V(s*(.035+.145*u),1.150+.075*u,.300-.075*u);o.append(bent(r,[q,q+V(s*(.02+.035*u),.085,.030)],[.012,.001],SP,'Head',3))
-        for c,ax,k in(((.05,1.375,.02),(.1,1,.15),.125),((-.115,1.325,.075),(-.5,1,.45),.090),((.150,1.300,.060),(.7,1,.4),.075)): o+=bloom(r,c,ax,k,PK,'Head',7,k*30)
-        for sd,s in(('.L',1),('.R',-1)): o+=bloom(r,(s*.603,1.215,.04),(s*.1,1,.1),.070 if s>0 else .055,PK if s>0 else (0xD87A1E,0xFFB43A,0xFFE9A0),'Fore'+sd,5)
-        return o
+    """отлит целиком в wraiths.py: тело с рёбрами, лицо, цветы, лепёшки; иглы и глаза мягкими частями"""
+    import wraiths as WR
+    def body(r): C,o=WR.cactusman(r);return M.join([desert.relief(M.join(o))]+C)
     return desert.cactusman(body,1.55)
 def scorpion():
     """отлит в stinger.py теми же формулами, что Царь; живые глаза с веками"""

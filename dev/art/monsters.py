@@ -56,15 +56,11 @@ def imp_archer(H,S):
     AL.put(lambda:reshape(H,r,capes.quiver(H,(.03,1.27,-.235),-28,'klyk',AL.RF.QUIV['ember'])));AL.put(lambda:reshape(H,r,capes.mantle(H,0x7E2A22,0xE8862E,0x2A1214,top=1.46,bot=.86,w0=.16,w1=.27,jag=.13,wrap=.09,z1=-.22,seed=8,cord=0xE8A048,tris=1900)))
     return r,(M.join(flatl([b,e,AL.RF.cord(r,'.L')])),AL.pour()),1.8,springs(True)
 def spirit(H,S):
-    r=hum(H,1.05,1.05,1.05,1.05,1.,1.,1,.03);h=S['h'];ic=0xB4ECFF;dk=0x35648C
-    hd=reshape(H,r,h.get({'Head'},{SK:0x0E1E30,'DarkBrown':0x2A4F8A,'Black':0x0E1E30,'White':0x0E1E30,'Brown':0x0E1E30},HD,skip=('White',)));hy=r.pos[r.i('Head')]+V(0,.10,.01);fc=hy+V(0,.002,.040);r=jaw(r,fc,.86,-.066,.020);o=[hd,grim(r,fc,.86,0x8CC4EA,0x3A6EA6,0xC4E8FA,0xD8F6FF,ear=0,nose=.8,lip=0x12263E,throat=0x9FE8FF,glow=.85,tris=560,fire=1.,tooth=0xE8FAFF,teeth=((.93,.020,.008),(.74,.030,.010),(.52,.018,.008)),low=((.86,.018,.008),(.62,.026,.009),(.40,.016,.008))),rod(r,[r.pos[r.i('Neck')]+V(0,-.05,-.005),r.pos[r.i('Head')]+V(0,.02,.0)],[.062,.052],0x1F3E64,'Neck',7)]
-    hy2=hy+V(0,.1,.0)
-    for i in range(5): q=np.pi/2+(i-2)*.7;o.append(crystal(r,hy2+V(.11*np.cos(q),.03,.11*np.sin(q)-.02),V(np.cos(q)*.35,1,np.sin(q)*.3),.27-.045*abs(i-2),.034,(ic,0x7CCBF6)[i%2],'Head',6,em=.5))
-    for q,l in((-.9,.12),(.9,.12),(-2.2,.10),(2.2,.10)): o.append(crystal(r,hy2+V(.125*np.sin(q),.0,.125*np.cos(q)-.02),V(np.sin(q)*.6,1,np.cos(q)*.4),l,.020,0xDDF7FF,'Head',5,em=.4))
-    import brawn,gaunt
-    o.append(brawn.grow(H,r,gaunt.spirit(H),1.06,1.04))
-    for bn,p in dict(Cape1=(0,.86,-.02),Cape2=(0,.62,-.06),Cape3=(0,.32,-.16)).items(): i=r.i(bn);r.pos[i]=V(*p);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
-    sp={'Cape1':((0,-.24,-.04),(40,6,.5,35)),'Cape2':((0,-.3,-.1),(24,5,.6,45)),'Cape3':((0,-.3,-.06),(16,4,.6,55))};return r,M.join(o),2.0,sp
+    """дух метели: лицо изо льда в капюшоне, венец, борода из сосулек (вещи в wraiths.py)"""
+    import brawn,gaunt,wraiths as WR
+    r=hum(H,1.05,1.05,1.05,1.05,1.,1.,1,.03);p=lambda n:r.pos[r.i(n)];hy=p('Head')+V(0,.10,.014);r=jaw(r,hy,1.18,-.066,.010);o=[brawn.grow(H,r,gaunt.spirit(H),1.06,1.04),rod(r,[p('Neck')+V(0,-.05,-.005),p('Head')+V(0,.03,.0)],[.058,.050],0x5E98DA,'Neck',8)];o+=flatl(WR.spirit(r,hy,p))
+    for bn,q in dict(Cape1=(0,.86,-.02),Cape2=(0,.62,-.06),Cape3=(0,.32,-.16)).items(): i=r.i(bn);r.pos[i]=V(*q);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
+    sp={'Cape1':((0,-.24,-.04),(40,6,.5,35)),'Cape2':((0,-.3,-.1),(24,5,.6,45)),'Cape3':((0,-.3,-.06),(16,4,.6,55))};return r,(M.join(o),WR.pour()),2.24,sp
 def golem(H,S):
     r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));import colossi
     return r,(None,colossi.golem(r,lambda n:r.pos[r.i(n)],h)),3.05,{}

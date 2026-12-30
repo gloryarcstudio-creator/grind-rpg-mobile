@@ -139,7 +139,7 @@ def cactusman(body,height=1.5):
     """скелет и движения кактусника, тело(скелет) -> части строит sting.py"""
     L=[('.L',1),('.R',-1)];d=dict(Body=(None,(0,.36,0)),Head=('Body',(0,.86,0)))
     for sd,s in L: d['Arm'+sd]=('Head',(s*.26,.84,0));d['Fore'+sd]=('Arm'+sd,(s*.56,.80,.02));d['Leg'+sd]=('Body',(s*.13,.32,0))
-    r0=mkrig(d);r=hinge(r0,True,Maw=('Head',(0,.905,.140)));m=M.join(body(r))
+    r0=mkrig(d);r=hinge(r0,True,Maw=('Head',(0,.905,.140)));m=body(r)
     def walk(u,k=1.):
         a=s_(u)*30*k;return (0,.03*abs(c_(u))*k,0),dict({'Leg.L':EU(a),'Leg.R':EU(-a)},Body=EU(3*k,6*s_(u)*k,9*s_(u)*k),Head=EU(3*k,0,-7*s_(u)*k),**{'Arm.L':EU(-14*s_(u)*k,0,6*c_(2*u)),'Arm.R':EU(14*s_(u)*k,0,-6*c_(2*u))})
     def idle(u): return (0,.008*s_(u),0),dict(Body=EU(0,0,2*s_(u)),Head=EU(2*s_(u),5*s_(u),2*s_(u+.2)),**{'Arm.L':EU(0,0,4*s_(u)),'Arm.R':EU(0,0,-4*s_(u)),'Fore.L':EU(0,0,-5*s_(u+.1)),'Fore.R':EU(0,0,5*s_(u+.1))})
@@ -150,45 +150,18 @@ def cactusman(body,height=1.5):
     C=dict(Idle=author(r0,2.6,idle,True),Walk=author(r0,.72,lambda u:walk(u,.8),True,0,.62),Run=author(r0,.46,lambda u:walk(u,1.2),True,0,1.35),Attack=author(r0,1.0,att,hit=.43),Hit=author(r0,.45,hit),Death=author(r0,.95,death));return save('cactusman',r,m,C,height)
 # ---------- люди пустыни ----------
 def djinn(H,Sr):
-    r=hum(H,1.12,1.05,1.05,1.12,1.05,1.,1,.05);sk=0x6A3F9E;sl=0x8A5CC0;sand=[0xC58F45,0xD9A657,0xE8BC6C,0xF2CE84,0xE8BC6C,0xF7DE9E,0xFFF0C0];p=lambda n:r.pos[r.i(n)];c=p('Chest');o=[]
-    import brawn,gaunt
-    o.append(brawn.grow(H,r,gaunt.djinn(H),1.10,1.12));h=p('Head')+V(0,.10,.015)
-    r=jaw(r,h,1.,-.064,.022);e=lambda x,y,z:h+V(x,y,z);dk=0x3E2264;ps=[ell(h,(.115,.135,.125),sk,'Head',k=.03),ell(e(0,-.068,.048),(.086,.066,.080),sk,'Head',k=.035),ell(e(0,-.112,.082),(.036,.026,.030),sk,'Head',k=.02),cone(e(0,.030,.116),e(0,-.024,.150),.016,.024,sl,'Head',k=.016)]
-    for s in(-1,1): ps+=[cone(h+V(s*.105,.0,0),h+V(s*.20,.06,-.03),.034,.004,sl,'Head',k=.015,flat=(1,1,.5)),cone(e(s*.098,.076,.078),e(s*.014,.044,.128),.018,.017,sk,'Head',k=.016),ell(e(s*.076,-.018,.078),(.030,.020,.032),sl,'Head',k=.02),ell(e(s*.045,.016,.134),(.029,.021,.022),dk,'Head',k=.010,sub=True)]
-    fc=sculpt(r,ps,.0145,760,crease=40);o+=[gape(r,fc,(h[1]-.064,h[2]+.022),.02,teeth=((.95,.012,.009),(.80,.014,.009),(.62,.024,.009),(.46,.013,.008)),low=((.90,.011,.008),(.70,.012,.008)),lip=0x2A1636,skin=0x8A2E6A,tongue=0xD070B0,line=.004,arch=.42),gaze(r,fc,e(.045,.018,.122),.027,0xFFC93A,out=15,up=2,sink=.30,glow=.75,lid=0x5C3690,frown=16,open_=28,pupil=(11,22))]
-    for s in(-1,1): o+=[rod(r,[h+V(s*.12,-.04,.0),h+V(s*.125,-.075,.0)],[.02,.02],GOLD,'Head',6),rod(r,[e(s*.014,.046,.146),e(s*.056,.066,.136),e(s*.104,.094,.088)],[.010,.013,.002],0x1E1428,'Head',4,crease=30)]
-    # чалма, перо, борода
-    tb=[ell(h+V(.105*np.cos(q),.115+.02*np.sin(q*2),.105*np.sin(q)),(.062,.045,.062),0xF4EAD2 if i%2 else 0xE4D3AE,'Head',EU(0,-np.degrees(q)),k=.018) for i,q in enumerate(np.linspace(0,2*np.pi,11)[:-1])]+[ell(h+V(0,.165,0),(.105,.075,.105),0xF4EAD2,'Head',k=.03),ell(h+V(0,.235,-.01),(.05,.04,.05),0xE4D3AE,'Head',k=.02)];o.append(sculpt(r,tb,.018,620,crease=48));gm=rock(r,h+V(0,.14,.165),(.028,.038,.018),0x3CF0D0,'Head',5,j=.05);gm.em[:]=1;o+=[gm,rod(r,[h+V(0,.14,.145),h+V(0,.14,.158)],[.050,.046],GOLD,'Head',8),feather(r,h+V(0,.18,.14),V(0,1,-.15),V(0,0,1),.24,.045,[0x1FA39A,0x3CD0C0,GOLD],'Head',bend=-.25)]
-    o.append(sculpt(r,[cone(h+V(0,-.112,.094),h+V(0,-.270,.150),.040,.006,0x1E1428,'Maw',k=.03)],.012,150));o+=[rod(r,[h+V(s*.004,-.046,.150),h+V(s*.040,-.050,.142),h+V(s*.080,-.066,.112),h+V(s*.112,-.040,.098)],[.010,.014,.009,.001],0x1E1428,'Head',5,crease=30) for s in(-1,1)]
+    """джинн: торс из gaunt.py, лицо, чалма, золото и лампа из wraiths.py"""
+    import brawn,gaunt,wraiths as WR
+    r=hum(H,1.12,1.05,1.05,1.12,1.05,1.,1,.05);p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.10,.015);r=jaw(r,h,1.13,-.074,.022);o=[brawn.grow(H,r,gaunt.djinn(H),1.10,1.12)];o+=WR.djinn(r,h,p)
     for bn,q in dict(Cape1=(0,.80,-.01),Cape2=(0,.55,-.02),Cape3=(0,.26,-.06)).items(): i=r.i(bn);r.pos[i]=V(*q);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
-    sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,M.join(o),2.15,sp
+    sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,(M.join(o),WR.pour()),2.42,sp
 def tomb(H,Sr):
-    r=hum(H,1.16,.98,1.02,1.12,1.06,1.04,1,.05);a=Sr['a'];w=0xB7A47C;w2=0x96825C;w3=0x7A6646;tl=0x3CF0D0;p=lambda n:r.pos[r.i(n)]
-    import brawn,gaunt
-    o=[brawn.grow(H,r,gaunt.mummy(H),1.10,1.12,1.06)];h=p('Head')+V(0,.10,.015)
-    r=jaw(r,h,1.,-.066,.018);fc=sculpt(r,[ell(h,(.115,.14,.125),w,'Head',k=.03),ell(h+V(0,-.072,.050),(.088,.068,.078),w2,'Head',k=.03),ell(h+V(0,.018,.118),(.086,.032,.034),0x1A1512,'Head',k=.010,sub=True)],.015,560,crease=46)
-    o+=[gape(r,fc,(h[1]-.066,h[2]+.018),.0,teeth=((.92,.018,.010),(.70,.016,.010),(.46,.014,.009)),low=((.84,.016,.010),(.56,.015,.009)),lip=0x4A3A28,skin=0x3A2620,tongue=None,tooth=0xD8C89A,line=.004,arch=.42),eyes_at(r,h+V(.042,.018,.100),.026,tl,out=12,lid=w3,frown=6,open_=28,under=28,glow=.95,pupil=(10,10)),sculpt(r,[ell(h+V(0,.018,.074),(.078,.030,.030),0x1A1512,'Head',k=.004)],.012,90)]
-    for y,q in((-.030,8),(.068,5),(.098,-6)): o.append(rod(r,[h+EU(0,0,q).apply(V(np.cos(t)*.112,y,np.sin(t)*.125)) for t in np.linspace(0,2*np.pi,11)],[.020]*11,w2,'Head',5,crease=24,sy=.6))
-    jb=rod(r,[h+EU(0,0,-6).apply(V(np.cos(t)*.092,-.108,.030+np.sin(t)*.098)) for t in np.linspace(0,2*np.pi,11)],[.018]*11,w,'Head',5,crease=24,sy=.6);o.append(shift(r,jb,soft(h[2]+.0,h[2]+.05,jb.v[:,2])));o.append(rod(r,[h+V(.066,-.112,.092),h+V(.090,-.170,.086),h+V(.082,-.235,.100)],[.016,.013,.003],w2,'Maw',4,crease=24,sy=.5))      # хвост бинта болтается на челюсти
-    # немес: полосатый платок фараона
-    st=[]
-    for i in range(9):
-        t=i/8;q=np.pi*(-.04+1.08*t);x=np.cos(q);col=GOLD if i%2 else 0x1F6FB0
-        a0=h+V(x*.128,.05+.13*np.sin(q),.045);a1=h+V(x*.15,.05+.14*np.sin(q),-.06);a2=h+V(x*.225,-.02-.02*abs(x),-.075);a3=h+V(x*.20,-.26,.02-.09*(1-abs(x)))
-        st.append((a0,a1,a2,a3,col))
-    for i in range(8):
-        A,Bq=st[i],st[i+1];v=[];
-        for k in range(4): v+=[A[k],Bq[k]]
-        v=np.array(v);f=[[0,1,3],[0,3,2],[2,3,5],[2,5,4],[4,5,7],[4,7,6]];f+=[x[::-1] for x in f];o.append(M(v,f,np.tile(hexc(st[i][4]),(12,1))*np.r_[np.ones(6),np.full(6,.55)][:,None],wrow(r,8,'Head'),None,12))
-    o.append(rod(r,[h+V(np.cos(q)*.130,.055+.125*np.sin(q),.055) for q in np.linspace(-.1,np.pi+.1,11)],[.017]*11,GOLD,'Head',5));o.append(rod(r,[h+V(0,.16,.09),h+V(0,.21,.125),h+V(0,.265,.115),h+V(0,.285,.15)],[.02,.024,.026,.006],GOLD,'Head',6,crease=20))
-    # хопеш
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.1;q=lambda t,s=0:g+z*t+x*s;o.append(rod(r,[q(-.16),q(-.12),q(.10)],[.026,.018,.018],0x4A2E1E,bn,6));o.append(rod(r,[q(.08),q(.115)],[.040,.036],GOLD,bn,7));pts=[(.11,0),(.28,.0),(.40,.05),(.55,.115),(.72,.11),(.86,.02)];v=[];f=[];cl=[];N=V(0,1,0)
-    for i,(t,s) in enumerate(pts): wd=(.026,.026,.045,.060,.052,.004)[i];v+=[q(t,s-wd*.6),q(t,s)+N*.013,q(t,s+wd),q(t,s)-N*.013]
-    for i in range(5):
-        for k in range(4): a_=i*4+k;b_=i*4+(k+1)%4;f+=[[a_,b_,b_+4],[a_,b_+4,a_+4]];cl+=[0xF7E3A8 if k in(1,2) else 0xC9973A]*2
-    f+=[[0,3,2],[0,2,1],[20,21,22],[20,22,23]];cl+=[0xC9973A]*4;o.append(solid(r,np.array(v),f,cl,bn,0,8))
+    """страж гробницы: бинты из gaunt.py, лицо, платок, золото и меч из wraiths.py"""
+    import brawn,gaunt,wraiths as WR
+    r=hum(H,1.16,.98,1.02,1.12,1.06,1.04,1,.05);w=0xCDB88A;w2=0xAA9268;w3=0x8A7450;p=lambda n:r.pos[r.i(n)];o=[brawn.grow(H,r,gaunt.mummy(H),1.10,1.12,1.06)];h=p('Head')+V(0,.10,.015);r=jaw(r,h,1.12,-.072,.018)
+    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.1;o+=WR.tomb(r,h,(g,z,x,bn),p)
     # свободный конец бинта
-    o.append(feather(r,p('Wrist.L')+V(.02,-.04,0),V(.1,-1,-.1),V(0,0,1),.42,.034,[w,w2,w3],'Wrist.L',seg=4,tip=.3,bend=.2));return r,M.join(o),2.2,{}
+    o.append(feather(r,p('Wrist.L')+V(.02,-.04,0),V(.1,-1,-.1),V(0,0,1),.42,.034,[w,w2,w3],'Wrist.L',seg=4,tip=.3,bend=.2));return r,(M.join(flatl(o)),WR.pour()),2.30,{}
 # ---------- герои ----------
 def spear(rig):
     """копьё отлито в weapons.py, перья у втулки отдельно"""
