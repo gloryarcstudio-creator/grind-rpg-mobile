@@ -2,7 +2,7 @@
 герои Зола и Булат, базальт, обсидиан, горелые деревья, кости дракона, стены, врата и кузница. Дракон лежит в dragon.py.
 fire.py [имена] собирает только нужное."""
 from desert import *
-import garb,brawn,gaunt,coifs,crowns,weapons,smithy as FG
+import garb,brawn,gaunt,coifs,crowns,weapons,capes,smithy as FG
 from roofs import plane,deck,tiles
 from titan import flame
 from fiend import *
@@ -98,7 +98,7 @@ def zola(H,Sr):
     h=Sr['h'];dr=0x4A2A3A;rd=0xB23A22;sk=0xE6AE8C;hr=0xD8D2D6;hr2=0xA79EA8
     b=garb.zola(H);hd=coifs.head(H,'zola')
     cr=[crowns.make(H,'flames')]
-    sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=cape(H,0x5A2230,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,sign='ember',sc=(HOT,0xFFF0B0),sy=.62,sk=.125)
+    sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=capes.wear(H,'zola',0x6A2436,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,at=.80,R=.17,cord=0xF09A3A,dots=0x7E1E1A)
     fur_=TL.furs(H,(0,1.474,-.014),(.120,.098),.038,(0x6A6270,0x544C58,0x7C7482,0x5E5664),seed=6)
     st=onhead(weapons.make(H,'brazier'))      # посох: чугунная чаша, в ней огонь
     return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]),springs(True,True,.17)
@@ -113,7 +113,7 @@ def bulat(H,Sr):
         o+=TL.pauldron(H,s,sd,(.200,1.494,.008),(.126,.078,.132),rd,GOLD,tilt=20,low=[0x7E241C,rd,0x7E241C],ridge=.18,ak=1.12,u=(.165,.302))
         for k in range(3): o.append(TL.thorn(H,V(s*(.148+.055*k),1.560-.022*k,.010),V(s*(.25+.22*k),1,-.18),.150-.018*k,.028,[dk,0xA8906A,bn_,0xFFF8E6],'Shoulder'+sd,(s*.10,0,-.25)))
         o+=[rod(H,[V(s*(.42+.05*k),1.480,.014),V(s*(.41+.05*k),1.525,.0),V(s*(.385+.05*k),1.555,-.01)],[.020,.014,.001],[dk,bn_],'LowerArm'+sd,4,crease=15) for k in range(2)]
-    cp=cape(H,0xB5441E,0xFFB03A,0x5A1A16,top=1.47,bot=.26,w0=.20,w1=.40,jag=.20,seed=21,rows=11,sign='shield',sc=(0xFFB03A,0x7E241C),sy=.40,sk=.165);o.append(cp)
+    cp=capes.wear(H,'bulat',0xB83A20,0xFFB03A,0x5A1A16,top=1.47,z0=-.172,wrap=.10,bot=.26,w0=.20,w1=.40,jag=.20,seed=21,at=.95,R=.22,cord=0xFFCF5A,dots=0x8E1E18);o.append(cp)
     tr=[rod(H,[V(s*.05,1.44,-.165),V(s*.13,.90,-.275),V(s*.26,.30,-.335)],[.020,.014,.006],dk,'Cape1' if s else 'Cape1',5) for s in(-1,1)]
     ap=[feather(H,V(x,1.02,z),V(x*.8,-1,z*.4),V(0,0,1 if z>0 else -1),L_,.075,[rd,0x7E241C,GOLD],'Body',seg=4,tip=.7,prof=[1,1.05,1.1,1,.7]) for x,z,L_ in((0,.160,.46),)]
     sw=onhead(weapons.make(H,'embersword'))      # двуручный меч: чёрная сталь, по кромке жар

@@ -1,7 +1,7 @@
 """Жители старого погоста: скелет, костяной лучник, страж склепа, костяной чародей, плакальщица, мясник, некромант Морок
 и героиня Мара с косой. dead.py [имена] собирает только нужных."""
 import tailor as TL,os,sys,garb,brawn,gaunt,coifs,hats,backs
-import crowns,weapons
+import crowns,weapons,capes
 from concurrent.futures import ProcessPoolExecutor
 from cult import *
 from fiend import *
@@ -208,7 +208,7 @@ def mara(H,Sr):
     # венец-полумесяц
     cr=[crowns.make(H,'circlet')]
     hood=[sculpt(H,[ell((.135*np.cos(t),1.500+.020*np.cos(t*2),-.030+.110*np.sin(t)),(.050,.040,.046),dk,'Chest',k=.03) for i,t in enumerate(np.linspace(np.pi*.95,np.pi*2.05,9))]+[ell((0,1.47,-.165),(.110,.085,.062),dk,'Chest',k=.04)]+[cone((s*.125,1.515-.030*i,-.060-.030*i),(0,1.500-.052*i,-.222+.004*i),.012,.016,dk,'Chest',k=.012) for s in(-1,1) for i in range(3)],.014,620,crease=80,smooth=.006,jit=0.)]
-    sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=tatters(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.16,edge=.016,dz=.86,fade=0x43346A);cp=cape(H,dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.24,z1=-.35,seed=53,sign='moon',sc=(sv,so),sy=.50,sk=.155);
+    sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=tatters(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.16,edge=.016,dz=.86,fade=0x43346A);cp=capes.wear(H,'mara',dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.20,z1=-.35,seed=53,at=.86,R=.20,cord=0xC8C4DC,dots=0x6A4AC0);
     o=[]
     for sd,s in SDS:
         o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.096,.056,.100),sv,0x8E84A8,tilt=20,low=[0xB6ACCC,0x9A90B4],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*(.168+.045*k),1.522-.012*k,-.006),V(s*(.38+.14*k),1,-.38),.150-.018*k,.021,[0x8E84A8,sv,so,0xD8FFF6],'Shoulder'+sd,(s*.06,0,-.20)) for k in range(2)]

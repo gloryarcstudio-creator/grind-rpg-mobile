@@ -403,7 +403,7 @@ namespace Ember.Game
         /// <summary>Те, у кого иначе: у Искры наручи и ворот, у Лисы лук в левой руке и хвосты, у Вихря кольца на обеих руках.</summary>
         static readonly Dictionary<string, string> starOwn = new Dictionary<string, string>
         {
-            { "iskra2", "LowerArm.*" }, { "iskra4", "Chest" }, { "lisa2", "Wrist.L" }, { "lisa5", "Body" }, { "vikhr2", "Hold.*" },
+            { "iskra2", "LowerArm.*" }, { "iskra4", "Chest" }, { "lisa2", "Wrist.L" }, { "lisa3", "Cape2" }, { "lisa5", "Body" }, { "vikhr2", "Hold.*" },
         };
 
         /// <summary>Добавляет к вещам всё, что герой получил за звёзды. Венец звезды под шлем не лезет, поэтому в шлеме его нет.</summary>

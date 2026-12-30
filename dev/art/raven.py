@@ -1,5 +1,5 @@
 """Ворон: стрелок в вороньей маске и его птицы. raven.py собирает героя и снаряд shot_voron."""
-import sys,garb,crowns,weapons
+import sys,garb,crowns,weapons,capes
 from dead import *
 from dress import *
 from props import S as St,RG,B
@@ -54,13 +54,7 @@ def plumage(r):
     return o
 def cloak(H):
     """плащ и два ряда перьев поверх него"""
-    cp=cape(H,CD,BK2,0x6A4E1E,bot=.46,w0=.16,w1=.31,jag=.20,seed=61,cols=11,sign='wing',sc=(MU,BO),sy=.40,sk=.135,stitch=False);from scipy.spatial import cKDTree
-    n=len(cp.v);T=cKDTree(cp.v);o=[];rng=np.random.default_rng(9)
-    for y,L,w,cs in((.74,.27,.050,[BK,0x2C3448,BK2]),(.62,.22,.044,[SH,BK,BK2])):
-        zs=cp.v[np.abs(cp.v[:,1]-y)<.07];x1=np.abs(zs[:,0]).max()*.94
-        for i,x in enumerate(np.linspace(-x1,x1,8)):
-            c=zs[np.argmin(np.abs(zs[:,0]-x)+(zs[:,2]-zs[:,2].min())*.05)];p=V(x,y+rng.uniform(-.015,.015),c[2]-.016);m=feather(H,p,V(x*.25,-1,-.06),V(0,.1,-1),L*rng.uniform(.9,1.1),w,cs,'Cape2',seg=3,tip=.15,prof=[.6,1.05,1,.25]);m.w=cp.w[T.query(m.v)[1]];o.append(m)
-    return [cp]+o
+    capes.wear(H,'voron',CD,BK2,0x6A4E1E,bot=.46,w0=.16,w1=.31,jag=.20,seed=61,cols=11,at=.98,R=.17,cord=0xE0A83A,hem=False);onhead(capes.crest(H,'plumage',at=.66));return []
 def voron(H,Sr):
     b=garb.voron(H)
     return M.join(flatl([b,mask(H),hat(tricorn(H)),plumage(H),cloak(H),corvid(H,(.216,1.424,-.012),'Shoulder.L',1.36,yaw=20),onhead(weapons.make(H,'musket'))])),springs(True)

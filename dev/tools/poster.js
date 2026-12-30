@@ -4,8 +4,9 @@
 const S=require('./shots.js'),fs=require('fs');const E=process.env;(async()=>{const[,,name='po',lands='0']=process.argv;const all=JSON.parse(fs.readFileSync((process.env.STAGE||__dirname+'/poster.json'),'utf8'));
 {const land=lands;const c=all[land];const g=await S.start(+E.W||405,+E.H||720);const stage=async s=>{const r=await g.p.evaluate(s=>game.ex.Stage(s),s);if(r.startsWith('нет'))console.log(r);return r;};
 await g.step(60);await g.dbg('heard',99);await g.dbg('quality',2);await g.dbg('gates',9);await g.dbg('slots',5);await g.dbg('stat',0,9e8);
-for(const h of c.heroes)if(h.who!=='iskra')await g.dbg('hero:'+h.who,h.copies||9);if(c.lead)await g.dbg('hero:iskra',c.lead);for(const x of c.gear||[])await g.dbg('gear:'+x);
-await g.dbg('team:'+['iskra',...c.heroes.map(h=>h.who).filter(h=>h!=='iskra')].join(','),0);
+for(const h of c.heroes)if(h.who!=='iskra')await g.dbg('hero:'+h.who,1);for(const x of c.gear||[])await g.dbg('gear:'+x);
+await g.dbg('team:'+['iskra',...c.heroes.map(h=>h.who).filter(h=>h!=='iskra')].join(','),c.copies??20);      // копий столько, чтобы наряд был четвёртой звезды: на картине отряд во всей красе
+
 const press=async n=>{await g.p.evaluate(()=>game.ex.Draw());return g.p.evaluate(n=>game.ex.Press(n),n);};
 for(let i=0;i<14;i++){const s=await g.state();if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');await g.step(6);}
 const b=JSON.parse(await g.p.evaluate(b=>game.ex.Where(b),c.boss));await g.dbg('go',b.x+(c.from||0),b.y-(c.near||4));await g.step(c.wait||150);
