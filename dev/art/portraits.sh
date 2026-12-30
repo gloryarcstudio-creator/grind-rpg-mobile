@@ -20,8 +20,8 @@ GLAD_="miron:CheerMiron:.6 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToiv
 snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do L="$L folk_$q:3.42:1.40:1.42:.06:$3_${q%%:*}"; done; TWIST="{$4$2}" SIZE=1280x1560 node view.js $F/raw/$1 bust $L; }
 folk() { F=$(mktemp -d); mkdir -p $F/b; local k T='"Chest":[2,-5,0],"Neck":[2,3,-4]' G='"Chest":[-3,-4,0],"Neck":[-2,2,5]'; for k in talk glad; do local P=$T; [ $k = glad ] && P=$G; snap a '' $k "$P" & snap blink ',"Lids":47' $k "$P" & snap half ',"Mouth":6' $k "$P" & snap wide ',"Mouth":13' $k "$P" & wait; done
 for k in a blink half wide; do python3 portraits.py $F/raw/$k $F/f/$k 640 & done; wait; cp $F/f/a/*.png "$I/"; python3 talkface.py $F/f "$I"
-SIZE=640x640 node view.js $F/b bust folk_miron:Idle:.2:3.45:1.73:.74 folk_rada:Idle:.2:3.45:1.68:.62 folk_marta:Idle:.2:3.45:1.73:.68 folk_toivo:Idle:.2:3.45:1.71:.70 folk_zarina:Idle:.2:3.45:1.69:.63 folk_kuzma:Idle:.2:3.45:1.71:.68 folk_savva:Idle:.2:3.45:1.75:.76
-python3 portraits.py $F/b "$I" 160; }
+SIZE=640x640 node view.js $F/b bust folk_miron:Idle:.2:3.45:1.735:.68 folk_rada:Idle:.2:3.45:1.72:.52 folk_marta:Idle:.2:3.45:1.76:.57 folk_toivo:Idle:.2:3.45:1.74:.58 folk_zarina:Idle:.2:3.45:1.73:.55 folk_kuzma:Idle:.2:3.45:1.73:.56 folk_savva:Idle:.2:3.45:1.755:.66
+py/bin/python gloss.py $F/b "$I" 160 3.4 >/dev/null; }
 # звери для листков с доски заказов и разбора поражения: морда и грудь, взгляд на зрителя. имя:приближение:выше
 B_="rabbit:1.42:.16:3.70 sheep:1.10:.00:3.38 grouse:1.4:-.12 boar:1.02:-.02 deer:.86:.165:3.44 wolf:1.5:.07:3.36 hedgehog:1.45:.03 goat:.96:.10:3.44 beetle:.76:.12 turtle:.52:.24 snowwolf:1.5:.07:3.36 ram:1.12:.05 snowowl:1.0:-.05 camel:1.02:.15 varan:.88:.04:3.75 scorpion:.50:.33 sandturtle:.60:.10 sandowl:1.0:-.05 ashgoat:1.10:.05 hound:1.46:.08:3.36 salamander:.82:.03:3.75 lavabeetle:.70:.16 lavaturtle:.56:.20 ashowl:1.0:-.05 paledeer:.84:.17:3.44 gravebeetle:.76:.12 boneturtle:.56:.14 graveowl:1.0:-.05"
 # а люди лагерей и прочие двуногие по грудь, наездник и кактус целиком

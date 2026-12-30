@@ -14,7 +14,7 @@ from moves import name
 from sculpt import R
 import struct
 HUM='models/human.anim.bytes';CODE='../UnityProject/Assets/Scripts/Game/Models.cs'
-HOLD={'folk_savva':((-.30,.78,.0),(-.13,.95,.16))}     # твёрдое на поясе в этой коробке остаётся за тазом: фонарь не должен гнуться вместе с полой
+HOLD='folk_miron folk_rada folk_kuzma folk_savva'.split()     # у кого на поясе сумка, рог, молот, ключи или фонарь: мелкая вещь, что висит на тазе целиком, так на нём и остаётся и не гнётся вместе с полой
 WEAR='''bandit bonearcher bowman brute butcher chief dw_hewer dw_kid dw_wife folk_kuzma folk_marta folk_miron folk_rada folk_savva folk_toivo folk_zarina frost goblin graveguard
  hero_bulat hero_grom hero_iskra hero_klyk hero_lisa hero_mara hero_sever hero_veresk hero_vikhr hero_voron hero_yara hero_zola hunter imp imp_archer necro pyro raider robber skeleton smith stoker tomb zealot'''.split()
 LAYERS='zealot dw_hewer hero_zola hero_mara hero_vikhr frost necro folk_zarina bowman smith tomb'.split()     # у кого одежда в несколько слоёв и они почти касались: их надо развести
@@ -103,8 +103,9 @@ def finer(m,cloth,edge=.062,rounds=2):
         m.T=np.vstack(o)
     m.W0=m.W.copy();m.S=bind(m,m.W,True)
 def still(m,lab):
-    box=HOLD.get(os.path.basename(m.path)[:-6]);out=np.zeros(len(m.P),bool)
-    if box: a=((m.P>box[0])&(m.P<box[1])).all(1);out=(np.bincount(lab,a)==np.bincount(lab))[lab]
+    out=np.zeros(len(m.P),bool)
+    if os.path.basename(m.path)[:-6] in HOLD:
+        n=lab.max()+1;lo=np.full((n,3),9.);hi=-lo;np.minimum.at(lo,lab,m.P);np.maximum.at(hi,lab,m.P);w=np.bincount(lab,m.W0[:,m.n.index('Hips')],n)/np.bincount(lab,minlength=n);out=((w>.99)&(hi[:,0]-lo[:,0]<.24)&(hi[:,1]-lo[:,1]<.32)&(lo[:,1]>.66))[lab]
     return out
 def garment(m,lab):
     """точки одежды, которая висит от пояса поверх ног: юбки, полы, фартуки, пластины, ленты. Штаны, сапоги и туловище не в счёт"""

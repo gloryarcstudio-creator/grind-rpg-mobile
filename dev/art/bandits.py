@@ -6,7 +6,7 @@ from desert import *
 from fiend import *
 import rogues,brawn,gaunt,hats,backs
 import sculpt as SC
-from folk import fur,beard,sleeves,cuffs,ringy,lantern
+from folk import fur,beard,lantern
 from fire import EU,SDS,LAVA,HOT,SUN
 from facets import chip
 from titan import flame

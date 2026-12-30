@@ -46,17 +46,10 @@ def savva(H,S_):
     a=S_['a'];dk=0x31443C;sk=0xF2C09A;hr=0xC9C6BE;le=0x5A3E2C
     b=smocks.savva(H)
     hd=folk.kin.head(H,'savva')
-    n=16;q=np.arange(n)*2*np.pi/n;br=lambda y,r,w:np.c_[np.cos(q)*r,y+w*np.cos(q*2)+.010*np.sin(q*3),np.sin(q)*r*1.04]
-    hat=[loft(H,[br(1.770,.10,0),br(1.752,.262,-.022),br(1.766,.272,-.024),br(1.790,.150,-.004)],[0x1E2622,0x2C3A34,0x34443C],'Head',cap=False,crease=46),loft(H,[br(1.785,.146,0),br(1.850,.136,0),br(1.925,.122,.006),br(1.945,.090,.012),br(1.930,.012,.004)],[0x2C3A34,0x2C3A34,0x34443C,0x24302B],'Head',cap=False,crease=36),loft(H,[br(1.788,.151,0),br(1.818,.148,0)],0x8A5A8E,'Head',cap=False,crease=40)]
-    cp=cape(H,dk,0xA8925C,0x1E2824,bot=.44,w0=.17,w1=.30,jag=.10,wrap=.11,z1=-.34,seed=62)
-    scf=[rod(H,[V(np.cos(t)*.108,1.505+.012*np.sin(t*2),np.sin(t)*.100-.004) for t in np.linspace(0,2*np.pi,13)],[.036]*13,0x8A5A8E,'Chest',6),feather(H,V(-.05,1.50,.105),V(-.12,-1,.16),V(0,0,1),.30,.040,[0x8A5A8E,0x74487A],'Chest',seg=3,tip=1,prof=[1,1,1])]
-    g,z,x,bn=hand('.R');y=V(0,1,0);p=lambda a_,s=0,t=0:g+z*a_+x*s+y*t       # заступ лезвием вниз
-    sh=[rod(H,[p(.62),p(.2,.006),p(-.2,-.006),p(-.62)],[.019,.020,.020,.019],WOOD2,bn,7),rod(H,[p(.62,-.085),p(.62,.085)],[.022,.022],WOOD,bn,6),rod(H,[p(-.50),p(-.66)],[.028,.026],IRN2,bn,7)]
-    R_=[np.array([p(-t,s*w_,.012*(1-abs(s))+h) for s,h in((-1,.006),(0,.010),(1,.006),(1,-.006),(0,-.002),(-1,-.006))]) for t,w_ in((.64,.105),(.80,.110),(.92,.085),(1.00,.010))];sh.append(loft(H,R_,[0x6E757C,0x868E96,0xC2CAD2],bn,crease=12))
-    lt=folk.lantern(H,(.215,1.02,.085),'Hips',1.05,GL);kb=[sculpt(H,[ell((-.175,.93,.055),(.052,.070,.070),le,'Hips',k=.02),ell((-.186,.975,.055),(.052,.032,.074),0x4A3222,'Hips',k=.012)],.016,180)]
-    ky=[rod(H,[V(.06+.03*np.cos(t),.955+.03*np.sin(t),.182) for t in np.linspace(0,2*np.pi,9)],[.005]*9,0xC9A24A,'Hips',4)]+[rod(H,[V(.045+.018*i,.93,.186),V(.040+.022*i,.86,.190)],[.006,.009],0xC9A24A,'Hips',4) for i in range(3)]
-    return M.join(flatl([b,hd,hat,cp,scf,sh,lt,kb,ky])),springs(True)
-def folk_savva(): H,S_=load();m,s=savva(H,S_);m=headscale(H,m);return 'savva',write_model(f'{OUT}/folk_savva.bytes',H,relief(m),'human',2.0,s)
+    folk.settlers.put(folk.capes.mantle,H,dk,0xA8925C,0x1E2824,bot=.44,w0=.17,w1=.30,jag=.10,wrap=.11,z1=-.34,seed=62,cord=0xC9A24A,dots=0x8A5A8E,tris=2400)
+    folk.settlers.dress('savva',H,b)
+    return M.join([b,hd]),springs(True)
+def folk_savva(): H,S_=load();m,s=savva(H,S_);return 'savva',write_model(f'{OUT}/folk_savva.bytes',H,folk.finish(H,m),'human',2.0,s)
 # ---------- надгробия ----------
 def slabof(pts,z0,z1,c,ms,bev=.03,rot=None,off=V(0,0,0)):
     """плоский камень по контуру, спереди фаска"""
