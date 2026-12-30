@@ -20,34 +20,50 @@ def scale_all(r,m,C,k):
     return r,m,C
 # ---------- звери ----------
 def camel():
+    """верблюд кочевников: литая голова в уздечке, ноги с мягкими ступнями, попона с ромбами и кистями, горб с хохлом, борода по шее"""
+    import fauna
+    from quads import wear
     g,s,p=beast('stag');r=hinge(quad(s,.5,[(1.22,-.56),(1.26,-.20),(1.24,.15),(1.20,.42)],[(1.14,.60),(1.22,.82),(1.52,.96),(1.80,1.02)],(.19,.98,.40),(.19,1.02,-.50),foot=.07),True,Maw=('Head',V(0,1.785,1.14)));c=0xD2A25F;d=0x9A6A38;l=0xEBCB93
     ps=[ell((0,1.16,-.42),(.27,.31,.36),c,'Back',k=.12),ell((0,1.18,-.02),(.29,.32,.42),c,'Torso',k=.13),ell((0,1.18,.34),(.26,.33,.28),c,'Torso2',k=.12),ell((0,.98,.0),(.21,.16,.44),l,'Torso',k=.07),ell((0,1.55,-.08),(.17,.27,.25),c,'Torso',k=.12),ell((0,1.74,-.10),(.10,.13,.14),d,'Torso',k=.08),
-        cone((0,1.12,.52),(0,1.16,.86),.19,.13,c,'Neck1',k=.10),cone((0,1.16,.84),(0,1.76,1.0),.125,.095,c,'Neck3',k=.07),cone((0,1.06,.62),(0,1.20,.95),.10,.06,d,'Neck2',k=.06),ell((0,1.86,1.04),(.115,.115,.15),c,'Head',k=.05),cone((0,1.83,1.12),(0,1.76,1.36),.092,.075,l,'Head',k=.04),ell((0,1.95,.98),(.10,.07,.11),d,'Head',k=.05),ell((0,1.76,1.40),(.06,.05,.04),0x8C5E3C,'Head',k=.02),cone((0,1.25,-.74),(0,.86,-.84),.03,.018,c,'Back',k=.03),ell((0,.80,-.85),(.045,.09,.045),d,'Back',k=.02)]
-    for sg in(-1,1): ps+=[cone((sg*.09,1.93,.98),(sg*.19,2.01,.92),.038,.012,c,'Head',k=.02,flat=(1,1,.6))]
-    ps+=legs(r,(.12,.075,.052,.085),(.165,.10,.06,.052,.085),c,0x6B4527,d,.045)
-    cl=[]     # попона с кистями
-    a=np.linspace(-1.35,1.35,13);rows=[]
-    for z,e in((-.40,.0),(-.36,.02),(.0,.03),(.22,.02),(.26,.0)):
-        hump=.27*np.exp(-((z+.08)/.27)**2);rows.append(np.c_[np.sin(a)*(.335+e*.5),1.14+np.cos(a)*(.335+e+hump*np.clip(np.cos(a),0,1)**3),np.full(13,z)])
-    v=np.array(rows).reshape(-1,3);f=[];fc=[]
-    for i in range(4):
-        for j in range(12):
-            q=i*13+j;f+=[[q,q+1,q+14],[q,q+14,q+13]];fc+=[hexc(GOLD if i in(0,3) or j in(0,11) else 0xB43A34 if (j//2)%2 else 0x2E8C8A)]*2
-    f=np.array(f);n=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);o=v[f].mean(1)-V(0,1.1,0);bad=(n*o).sum(1)<0;f[bad]=f[bad][:,::-1];w=np.zeros((len(v),len(r.names)));t=np.clip((v[:,2]+.4)/.66,0,1);w[:,r.i('Torso')]=1-t*.5;w[:,r.i('Torso2')]=t*.5;k_=len(v);cl.append(M(np.vstack([v,v*V(.97,.985,1)]),np.vstack([f,f[:,::-1]+k_]),np.vstack([fc,np.array(fc)*.5]),np.vstack([w,w]),None,35))
-    for sg in(-1,1):
-        for z in(-.34,-.12,.10): e=V(sg*.345,1.225,z);cl.append(rod(r,[e,e+V(sg*.01,-.05,0),e+V(sg*.015,-.13,0)],[.012,.026,.018],[GOLD,0xE06A2C],'Torso',5))
-    band=[rod(r,[V(np.cos(q)*.105,1.80+.03*np.sin(q),1.19+.0*q)+V(0,np.sin(q)*.095,0) for q in np.linspace(0,2*np.pi,9)],[.012]*9,0xB43A34,'Head',4)]
-    b=sculpt(r,ps,.034,1700,noise=.006,nf=12)
-    dry=lambda q,b_,u:not(b_=='Head' and q[2]>1.10) and not(-.46<q[2]<.30 and q[1]>1.10 and q[1]<1.62 and b_[:4] in('Back','Tors'));sleek(r,b,WARM,dry,lambda q,b_,u,c_:c_*(1-.25*np.clip((q[1]-1.62)/.2,0,1)) if b_[:4]=='Tors' else c_)
-    f=fleece(r,b,.21,.056,WARM,(.62,1.,1.22),dry,neck=(1.62,.86,8),arc=.92,step=.19,back=(),belly=((.62,.78,.16),(.46,.80,.16),(.30,.80,.16)),throat=.5,tail=(3,5,.8),leg=.85,legs=LEGS[:4]+[('FrontUpper',.75,.3),('FrontUpper',.45,.3)])
-    t_=trimesh.Trimesh(b.v,b.f,process=False);ln=[]       # грива растёт прямо из загривка: место на шкуре берётся лучом изнутри шеи
-    for u in np.linspace(.06,1.,10):
-        q,d_=V(0,1.20,.84)*(1-u)+V(0,1.80,1.01)*u,V(0,.35,-1)/np.linalg.norm([.35,1]);h_,_,_=t_.ray.intersects_location([q],[d_]);ln.append((h_[((h_-q)@d_).argmin()],('Neck3','Head')[int(u>.9)],(0,.55,-1)))
-    h=crest(r,ln,.21,.20,.45,[d,0x7E5430],(-.04,0,.04),WARM);tp=crest(r,[((x,1.80,-.10+z),'Torso',(x*6,1,z*5-.3)) for x in(-.05,0,.05) for z in(-.07,0,.07)],.22,.20,.5,[d,0x7E5430],(0,),WARM);bd=crest(r,[((x,1.12-.02*abs(x),.66+.07*j),'Neck1',(x*3,-1,-.25)) for x in(-.05,0,.05) for j in range(4)],.20,.20,.3,[d,0x7E5430],(0,),WARM,up=(0,-.2,1))
+        cone((0,1.12,.52),(0,1.16,.86),.19,.13,c,'Neck1',k=.10),cone((0,1.16,.84),(0,1.76,1.0),.125,.092,c,'Neck3',k=.07),ell((0,1.84,1.02),(.080,.080,.080),c,'Head',k=.04),cone((0,1.25,-.74),(0,.90,-.84),.034,.020,c,'Back',k=.03)]
+    for sd,sg in(('.L',1),('.R',-1)): A,M_=(r.pos[r.i(n+sd)] for n in('FrontUpperLeg','FrontLowerLeg'));B_,U,L_=(r.pos[r.i(n+sd)] for n in('BackLeg','BackUpperLeg','BackLowerLeg'));ps+=[ell(A+V(-sg*.04,.10,-.02),(.10,.23,.16),c,'FrontUpperLeg'+sd,k=.09),cone(A+V(-sg*.01,-.03,0),M_+V(0,.03,0),.118,.078,c,'FrontUpperLeg'+sd,k=.06),ell(B_+V(-sg*.04,.0,.0),(.125,.26,.22),c,'BackLeg'+sd,k=.10),cone(U+V(0,.05,-.03),U+(L_-U)*.70,.150,.080,c,'BackUpperLeg'+sd,k=.07)]
+    b=sculpt(r,ps,.036,1300,noise=.006,nf=12);K_,head=fauna.camelid(r,lambda k:r.pos[r.i(k)],1.,c,d,0xEFD4A2)
+    hump=lambda z:.27*np.exp(-((z+.08)/.27)**2)
+    cl=[];na,nz=24,10;a=np.linspace(-1.42,1.42,na+1);Z=np.linspace(-.42,.28,nz+1);RED,TEAL,GO,IV=0xB43A34,0x2A7F86,0xE8B23A,0xF2E2BC     # попона: клетки с ромбами, золотая кайма, подбой
+    def at(u,z): e=.022+.012*np.cos((z+.07)/.35*np.pi/2);k=np.clip(np.cos(u),0,1)**3;return V(np.sin(u)*(.336+e),1.14+np.cos(u)*(.336+e+hump(z)*k)-.012*max(0,abs(u)-1.1),z)
+    v=[];f=[];fc=[]
+    for i in range(nz):
+        for j in range(na):
+            q=[at(a[j],Z[i]),at(a[j+1],Z[i]),at(a[j+1],Z[i+1]),at(a[j],Z[i+1])];m_=at((a[j]+a[j+1])/2,(Z[i]+Z[i+1])/2)*V(1.012,1.006,1);n=len(v);v+=q+[m_];edge=i in(0,nz-1) or j in(0,na-1);k=(j//2)%4;base=GO if edge else (RED,TEAL,RED,0x7A2A3C)[k];alt=base if edge else (GO if (i+j)%2 else base) if k in(0,2) else (IV if (i+j)%2 else base)
+            for t,(x,y) in enumerate(((0,1),(1,2),(2,3),(3,0))): f.append([n+x,n+y,n+4]);fc.append(hexc(alt if t%2 else base))
+    v=np.array(v);f=np.array(f);fc=np.array(fc);n=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);o=v[f].mean(1)-V(0,1.1,0);bad=(n*o).sum(1)<0;f[bad]=f[bad][:,::-1];n[bad]*=-1
+    vn=np.zeros_like(v);fl=np.linalg.norm(n,axis=1,keepdims=True)
     from scipy.spatial import cKDTree
-    near=cKDTree(b.v)       # грива держится за ту шкуру, что под ней: иначе она отстаёт, когда верблюд опускает голову
-    for q in(h,bd): q.w=np.repeat(b.w[near.query(q.v[::4])[1]],4,0)
-    m=M.join([gape(r,b,(1.785,1.14),-.24,fur=f,teeth=((.93,.020,.012),),low=((.93,.020,.012),(.72,.014,.010)),line=.005),h,tp,bd,cl,band,gaze(r,b,(.105,1.895,1.10),.040,0x5A3018,out=54,sink=.5,lid=d,frown=-10,open_=30,pupil=(28,18))]);return save('camel',r,m,clips(g,s,r,STAG,.33),2.1)
+    key=np.round(v/1e-4).astype(int);_,iv=np.unique(key,axis=0,return_inverse=True);iv=iv.ravel();ac=np.zeros((iv.max()+1,3));[np.add.at(ac,iv[f[:,x]],n) for x in range(3)];vn=ac[iv];vn/=np.linalg.norm(vn,axis=1,keepdims=True)
+    w=np.zeros((len(v),len(r.names)));t=np.clip((v[:,2]+.4)/.66,0,1);w[:,r.i('Torso')]=1-t*.5;w[:,r.i('Torso2')]=t*.5;lum=(.86+.14*np.clip(np.cos((v[:,0]**2+v[:,1])*40),-1,1))[:,None]
+    cl.append(M(v,f,fc,w,None,35,vn[f],fc[:,None,:]*lum[f]));inn=v*V(.96,.985,1);cl.append(M(inn,f[:,::-1],fc*0+hexc(0x5A2226),w,None,35))
+    rim=lambda us,zs:rod(r,[at(u,z)*V(1.008,1.003,1) for u,z in zip(us,zs)],[.014]*len(us),GO,'Torso',5,crease=70)
+    cl+=[rim(a[::2],[Z[0]]*(na//2+1)),rim(a[::2],[Z[-1]]*(na//2+1))]+[rim([s_]*len(Z[::2]),Z[::2]) for s_ in(a[0],a[-1])]
+    for sg in(-1,1):
+        for i in range(7): z=-.38+.62*i/6;e=at(sg*1.42,z);cl+=[rod(r,[e+V(sg*.004,.004,0),e+V(sg*.010,-.030,0),e+V(sg*.010,-.040,0),e+V(sg*.014,-.085,0),e+V(sg*.016,-.140,0)],[.012,.020,.012,.026,.022],[GO,GO,0xE06A2C,0xE06A2C,0xF7A640],'Torso',7,crease=50)]
+    cov=lambda q:-.45<q[2]<.31 and abs(np.arctan2(q[0],q[1]-1.14))<1.44
+    dry=lambda q,b_,u:not cov(q) and q[1]<1.80 and not(b_[:4]=='Neck' and q[1]>1.74)
+    f_=pelt(r,b,.215,.235,.14,.50,WARM,piece=fauna.lock3,skip=('FF','Head'),short={'BackLeg':.90,'BackUpper':.72,'FrontUpper':.80},long={'Neck':1.05},ok=dry,under=.62,n=14000,k=(.50,.97,1.18),stray=.10,paint=lambda q,b_,u,c_:c_*(1-.10*np.clip((1.15-q[1])/.3,0,1)))
+    if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f_.f))
+    near=cKDTree(b.v);h=[]       # борода по шее, грива по загривку, хохол на горбе: пряди держатся за шкуру под ними
+    def lock(P,n_,d_,L,W,lift,col,bn=None): v_,q_,a_,nn,c_=fauna.lock3(P,n_,d_,L,W,lift,hexc(col),WARM,(.50,1.,1.28));w_=np.repeat(b.w[near.query([P])[1]],len(v_),0) if bn is None else wrow(r,len(v_),bn);h.append(M(v_,q_,a_,w_,None,24,np.array(nn),np.array(c_)))
+    tm=trimesh.Trimesh(b.v,b.f,process=False)
+    def skin(q,d_): H_,_,_=tm.ray.intersects_location([q],[d_]);return H_[((H_-q)@d_).argmin()] if len(H_) else q
+    for i in range(15):
+        u=i/14;q=V(0,1.13,.62)*(1-u)**2+2*u*(1-u)*V(0,1.02,.98)+u*u*V(0,1.72,1.00);
+        for x in((-.045,.045) if i%2 else (0,)): P=skin(q,unit(V(x*6,-.9+.6*u,.55+.3*u)));lock(P-V(0,0,.01),unit(V(x*5,-.6,.8)),V(x*2,-1,.10),.27-.05*u,.066,.18,0x8A5C32)
+    for i in range(16):
+        u=i/15;q=V(0,1.20,.86)*(1-u)+V(0,1.80,1.01)*u
+        for x in((-.030,.030) if i%2 else (0,)): P=skin(q,unit(V(x*6,.35,-1)));lock(P,unit(V(x*6,.3,-1)),V(x*3,-.75,-.45),.22,.058,.24,0x8A5C32)
+    for i in range(24):
+        a_=i*2.4;R_=.135*np.sqrt((i+.5)/24);e=V(np.cos(a_),0,np.sin(a_));k=np.clip((R_-.02)/.10,0,1)*.55;P=V(e[0]*R_,1.835-2.6*R_*R_,-.10+R_*1.2*e[2]);lock(P,unit(e*(1-.75*k)+V(0,.12+k,0)),e*(.25+1.6*k)+V(0,1.-.75*k,-.25*k),.20,.062,.12,0x9A6A38,'Torso')
+    for i in range(7): a_=i/7*2*np.pi;lock(V(.018*np.cos(a_),.93,-.835+.018*np.sin(a_)),unit(V(np.cos(a_),0,np.sin(a_))),V(np.cos(a_)*.25,-1,np.sin(a_)*.25),.22,.060,.16,0x7A5028,'Back')
+    m=M.join([b,f_]+h+cl+K_+[gaze(r,head,(.106,1.896,1.100),.0380,0x5A3018,out=58,sink=-.05,lid=0xB88A50,frown=-10,open_=30,pupil=(28,18))]);return save('camel',r,m,clips(g,s,r,STAG,.33),2.1)
 # ---------- скорпионы ----------
 TP=[(0,.42,-.44),(0,.60,-.74),(0,.92,-.94),(0,1.26,-.92),(0,1.50,-.68)] # суставы хвоста скорпиона
 def scorp(n,body,k=1.,boss=False,height=1.):

@@ -26,14 +26,14 @@ def hound():
     t=[r.pos[r.i(n)] for n in TAILS];tb=t[-1]+(t[-1]-t[-2])*.7
     for i,(q,b) in enumerate(((t[1],'Tail4'),((t[1]+t[2])/2,'Tail4'),(t[2],'Tail6'),((t[2]+tb)/2,'Tail6'),(tb,'Tail6'))): d=(t[-1]-t[-2]);d/=np.linalg.norm(d);o.append(flame(r,q-d*.03,d+V(0,.5,-.2),.20+.02*i,.045,b,(LAVA,HOT,SUN),(0,1,0),.18))
     return save('hound',r,M.join(o),clips(g,s,r,WOLF,k),1.3)
-def ashgoat():
-    def fire(r):
-        o=[]
-        for i in range(8): u=i/7;o.append(flame(r,(.012*(-1)**i,1.33-.21*u,.60-.62*u),(0,1,-.7),.20-.05*u,.036,'Neck3' if u<.2 else 'Neck1' if u<.45 else 'Torso3' if u<.7 else 'Torso2',(LAVA,HOT,SUN),(0,0,-1),.2))
-        for n in('FF','FFB'):
-            for sd in('.L','.R'): e=r.pos[r.i(n+sd)];o.append(rod(r,[e+V(0,.040,-.005),e+V(0,.055,-.005)],[.050,.046],HOT,n+sd,8,em=1))
-        return o
-    return quads.goat('ashgoat',0xC2B8B4,0x5A4C50,0xC4B8B0,1.,0x3A2E34,1,fire,0x3A3036)
+def ashfire(r):
+    """огненная грива и тлеющие путы пепельного козла"""
+    o=[]
+    for i in range(8): u=i/7;o.append(flame(r,(.012*(-1)**i,1.350-.235*u,.560-.60*u),(0,1,-.7),.22-.05*u,.040,'Neck3' if u<.2 else 'Neck1' if u<.45 else 'Torso3' if u<.7 else 'Torso2',(LAVA,HOT,SUN),(0,0,-1),.2))
+    for n in('FF','FFB'):
+        for sd in('.L','.R'): e=r.pos[r.i(n+sd)];o.append(rod(r,[e+V(0,.034,-.004),e+V(0,.049,-.004)],[.046,.042],HOT,n+sd,8,em=1))
+    return o
+def ashgoat(): return quads.goat('ashgoat')
 # ---------- духи и великаны ----------
 def cinder(H,Sr):
     """огневик: живой костёр в каменной маске"""
