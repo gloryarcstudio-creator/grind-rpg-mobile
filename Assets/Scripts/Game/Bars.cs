@@ -14,7 +14,9 @@ namespace Ember.Game
             public Text Hp, Amount;
             public Image Back, Reward, RewardBack, Face, Soul;
             public Sign Lock;
-            public Image[] Chip = new Image[3], Versus = new Image[3], Mark = new Image[3];
+            /// <summary>Оружие, к которому враг слаб или стоек, и стрелка на нём. Good — действенное ли оно: такое стоит первым и крупнее.</summary>
+            public Image[] Versus = new Image[3], Mark = new Image[3];
+            public bool[] Good = new bool[3];
             public Enemy For;
             public float Shown = -1;
             public readonly Loss Loss = new Loss();
@@ -95,7 +97,10 @@ namespace Ember.Game
         }
         class Fly { public Image Icon; public RectTransform Root; public Vector3 From; public float Life; }
 
-        const float Width = 104, Inner = 98, SignStep = 34;
+        const float Width = 104, Inner = 98;
+        /// <summary>Сторона значка оружия: действенного и того, что врага почти не берёт. Плитки под ними нет, чтобы не закрывать бойцов.</summary>
+        const float GoodSign = 37, BadSign = 30;
+        static float SignOf(Bar b, int i) { return b.Good[i] ? GoodSign : BadSign; }
         readonly Canvas canvas;
         readonly Camera cam;
         readonly Transform root;
@@ -218,8 +223,8 @@ namespace Ember.Game
         static readonly Vector2 C = new Vector2(0.5f, 0.5f);
         /// <summary>Полоска врага и полоска добычи.</summary>
         static readonly Color Blood = MeshKit.Hex(0xE8424F), Wood = MeshKit.Hex(0xC98A3C);
-        /// <summary>Подложка под оружием, которое берёт врага хорошо, и под тем, которое почти не берёт.</summary>
-        static readonly Color Soft = MeshKit.Hex(0x2F8A3B), Hard = MeshKit.Hex(0x9A3742);
+        /// <summary>Цвет оружия, которое берёт врага хорошо, и того, которое почти не берёт.</summary>
+        static readonly Color Soft = MeshKit.Hex(0x9DFF78), Hard = MeshKit.Hex(0xFF8E86);
 
         static RectTransform Strip(Transform parent, Color color, float w, float h)
         {
@@ -253,9 +258,8 @@ namespace Ember.Game
             b.Lock = new Sign(b.Root, C, new Vector2(0, -6));
             for (int i = 0; i < 3; i++)
             {
-                b.Chip[i] = Ui.Pic("panel", more, new Vector2(1, 0.5f), new Vector2(19 + i * SignStep, 3), new Vector2(32, 32), Ui.Green, 4f);
-                b.Versus[i] = Ui.Icn("blow_melee", b.Chip[i].transform, C, new Vector2(-1, 1), 29);
-                b.Mark[i] = Ui.Icn("strong", b.Chip[i].transform, new Vector2(1, 0), new Vector2(-4, 3), 20);
+                b.Versus[i] = Ui.Icn("blow_melee", more, new Vector2(1, 0.5f), new Vector2(19, 3), GoodSign);
+                b.Mark[i] = Ui.Icn("strong", b.Versus[i].transform, new Vector2(1, 0), new Vector2(-5, 5), 18);
             }
             return b;
         }
@@ -299,18 +303,22 @@ namespace Ember.Game
             else { b.Reward.sprite = Ui.Icon(Ui.StatIcon(e.Gives)); b.Amount.text = Ui.Amount(e.Gives, e.Amount); }
             int n = 0;
             b.Fill.GetComponent<Image>().color = e.Def.Rooted ? Wood : Blood;
-            for (int t = 0; t < 3 && !e.Def.Rooted && (!e.Raid || e == w.RaidLead); t++) // деревья не дерутся, а в толпе знаки слились бы
+            float signs = 4;
+            for (int t = 0; t < 6 && !e.Def.Rooted && (!e.Raid || e == w.RaidLead); t++) // деревья не дерутся, а в толпе знаки слились бы; сперва то, что врага берёт
             {
-                float k = e.Def.Versus((DamageType)t);
-                if (Mathf.Approximately(k, 1f)) continue;
-                b.Chip[n].gameObject.SetActive(true);
-                b.Chip[n].color = k > 1 ? Soft : Hard;
-                b.Versus[n].sprite = Ui.Icon(Ui.BlowIcon((DamageType)t));
+                float k = e.Def.Versus((DamageType)(t % 3));
+                if (Mathf.Approximately(k, 1f) || k > 1 != t < 3) continue;
+                b.Good[n] = k > 1;
+                b.Versus[n].gameObject.SetActive(true);
+                b.Versus[n].sprite = Ui.Icon(Ui.BlowIcon((DamageType)(t % 3)));
+                b.Versus[n].color = k > 1 ? Soft : Hard;
+                b.Versus[n].rectTransform.sizeDelta = Vector2.one * SignOf(b, n);
                 b.Mark[n].sprite = Ui.Icon(Ui.EdgeIcon(k));
-                n++;
+                b.Mark[n].rectTransform.sizeDelta = Vector2.one * (k > 1 ? 20 : 16);
+                signs += SignOf(b, n++) + 1;
             }
-            b.Signs = n > 0 ? 4 + n * SignStep : 0;
-            for (; n < 3; n++) b.Chip[n].gameObject.SetActive(false);
+            b.Signs = n > 0 ? signs : 0;
+            for (; n < 3; n++) b.Versus[n].gameObject.SetActive(false);
             b.Odd = odd ? 30 : hero || gem ? 16 : 0;
             b.Flipped = false;
             b.Turn = 0;
@@ -322,11 +330,13 @@ namespace Ember.Game
         {
             bool left = b.Turn > 0.5f;
             float size = Mathf.Abs(1 - 2 * b.Turn);
-            for (int i = 0; i < b.Chip.Length; i++)
+            float edge = 3;
+            for (int i = 0; i < b.Versus.Length; i++)
             {
-                float x = 19 + i * SignStep;
-                b.Chip[i].rectTransform.anchoredPosition = new Vector2(left ? -Width - x - b.Odd : x, 3);
-                b.Chip[i].rectTransform.localScale = Vector3.one * Mathf.Max(0.01f, size);
+                float side = SignOf(b, i), x = edge + side * 0.5f;
+                edge += side + 1;
+                b.Versus[i].rectTransform.anchoredPosition = new Vector2(left ? -Width - x - b.Odd : x, 2);
+                b.Versus[i].rectTransform.localScale = Vector3.one * Mathf.Max(0.01f, size);
             }
         }
 

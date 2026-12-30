@@ -415,12 +415,37 @@ namespace Ember.Game
             return mesh;
         }
 
+        /// <summary>
+        /// Нормали силуэта. В файлах их нет, чтобы не занимать место, а нужны они и светлой черте вокруг заслонённого бойца, и тени:
+        /// Unity сдвигает её по нормали, и с пустой нормалью тень пропала бы.
+        /// </summary>
+        static Vector3[] Swell(Hide h)
+        {
+            var sum = new Vector3[h.Points.Length];
+            var same = new Dictionary<Vector3, int>(h.Points.Length);
+            var first = new int[h.Points.Length];
+            for (int i = 0; i < first.Length; i++)
+            {
+                int at;
+                if (!same.TryGetValue(h.Points[i], out at)) same[h.Points[i]] = at = i;
+                first[i] = at;
+            }
+            for (int i = 0; i < h.Triangles.Length; i += 3)
+            {
+                int a = first[h.Triangles[i]], b = first[h.Triangles[i + 1]], c = first[h.Triangles[i + 2]];
+                Vector3 n = Vector3.Cross(h.Points[b] - h.Points[a], h.Points[c] - h.Points[a]);
+                sum[a] += n; sum[b] += n; sum[c] += n;
+            }
+            for (int i = 0; i < sum.Length; i++) sum[i] = first[i] < i ? sum[first[i]] : sum[i].sqrMagnitude > 0 ? sum[i].normalized : Vector3.up;
+            return sum;
+        }
+
         public static Mesh Sew(Model m, Hide h)
         {
             var binds = new Matrix4x4[m.Bones.Length];
             for (int i = 0; i < binds.Length; i++) binds[i] = Matrix4x4.TRS(m.At[i], m.Turn[i], Vector3.one).inverse;
             var mesh = new Mesh { name = m.Name, vertices = h.Points, boneWeights = h.Skin, bindposes = binds };
-            if (h.Normals != null) { mesh.normals = h.Normals; mesh.colors32 = h.Colors; }
+            if (h.Normals != null) { mesh.normals = h.Normals; mesh.colors32 = h.Colors; } else mesh.normals = Swell(h);
             if (h.Paint != null)
             {
                 Array.Resize(ref h.Paint, h.Points.Length); // надетое пришито следом, рисунка у него нет
