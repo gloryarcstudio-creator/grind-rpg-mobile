@@ -45,7 +45,7 @@ namespace Ember.Game
             var disc = new MeshKit();
             disc.Ring(0, 1, 6, Color.white, Color.white);
             Mesh flat = disc.Build("sample"), solid = Models.Env("shot_lisa").Mesh;
-            foreach (var m in new[] { Gfx.Lit, Gfx.Solid, Gfx.Firm, Gfx.Leaves, Gfx.Embers, Gfx.Ours, Gfx.Theirs, Gfx.Bloom, Gfx.Ghost, Gfx.Blaze, Gfx.Whirl, Gfx.Shroud, Gfx.Trail, Gfx.Peril, Gfx.Fire }) Gfx.Make("solid", solid, m, samples.transform);
+            foreach (var m in new[] { Gfx.Lit, Gfx.Solid, Gfx.Firm, Gfx.Leaves, Gfx.Embers, Gfx.Ours, Gfx.Theirs, Gfx.Bloom, Gfx.Ghost, Gfx.Blaze, Gfx.Whirl, Gfx.Shroud, Gfx.Trail, Gfx.Peril, Gfx.Fire, Gfx.Slash }) Gfx.Make("solid", solid, m, samples.transform);
             foreach (var m in new[] { Gfx.Flat, Gfx.Shine }) Gfx.Make("flat", flat, m, samples.transform, false);
 
             Land(Map.ZoneOf(world.Pos));

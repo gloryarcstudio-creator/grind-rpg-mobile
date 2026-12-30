@@ -12,7 +12,10 @@ namespace Ember.Game
     public partial class Fx
     {
         enum Bloom { Thorn, Ice, Flame, Soul, Rock, Swirl, Cut, Claw, Fangs, Horn }
-        static readonly string[] bloomModels = { "hit_thorn", "hit_ice", "hit_flame", "hit_soul", "hit_rock", "hit_swirl", "hit_cut", "hit_claw", "hit_fangs", "hit_horn" };
+        static readonly string[] bloomModels = { "hit_thorn", "hit_ice", "hit_flame", "hit_soul", "hit_rock", "hit_swirl" };
+        /// <summary>Следы на том, по кому попали, рисует EmberSlash.shader на плоском листе: что именно, говорит первое число.</summary>
+        static float Drawn(Bloom kind) { return kind == Bloom.Cut ? 0 : kind == Bloom.Claw ? 0.25f : kind == Bloom.Horn ? 0.5f : 0.75f; }
+        Mesh page;
 
         /// <summary>Один расцвет: вырастает с запасом, держится и опадает.</summary>
         class Blow { public MeshFilter Filter; public MeshRenderer Look; public Transform T; public Bloom Kind; public float Life, Max, Wide, Tall, Yaw, Spin, Again; public Color Tone; public Quaternion Tilt; public Vector3 At; }
@@ -40,13 +43,17 @@ namespace Ember.Game
             tail.Tri(new Vector3(0, 0, 0.12f), new Vector3(0, -0.5f, 0), new Vector3(0, 0, -1), head, side, none);
             tailMesh = tail.Build("shot tail");
             foreach (string model in bloomModels) Models.Env(model);
+            page = new Mesh { name = "strike page" };
+            page.vertices = new[] { new Vector3(-1, -1, 0), new Vector3(-1, 1, 0), new Vector3(1, 1, 0), new Vector3(1, -1, 0) };
+            page.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            page.bounds = new Bounds(Vector3.zero, new Vector3(2, 2, 0.5f));
             for (int of = 0; of < blows.Length; of++)
             {
                 blows[of] = new List<Blow>();
                 Bloom first = of == 0 ? Bloom.Cut : of == 1 ? Bloom.Thorn : of == 2 ? Bloom.Soul : Bloom.Flame;
                 for (int i = 0; i < mostBlows[of]; i++)
                 {
-                    MeshRenderer r = Gfx.Make("blow", Models.Env(bloomModels[(int)first]).Mesh, of == 0 ? Gfx.Lit : of == 1 ? Gfx.Bloom : of == 2 ? Gfx.Ghost : Gfx.Blaze, root, of == 1);
+                    MeshRenderer r = Gfx.Make("blow", of == 0 ? page : Models.Env(bloomModels[(int)first]).Mesh, of == 0 ? Gfx.Slash : of == 1 ? Gfx.Bloom : of == 2 ? Gfx.Ghost : Gfx.Blaze, root, of == 1);
                     r.gameObject.SetActive(false);
                     blows[of].Add(new Blow { Look = r, Filter = r.GetComponent<MeshFilter>(), T = r.transform });
                 }
@@ -167,11 +174,11 @@ namespace Ember.Game
                     Chips(face, way, new Color(0.45f, 0.42f, 0.48f, 1), 3);
                     break;
                 // питомцы: у каждого удар помельче, чем у героев
-                case "cub": Trace(Bloom.Claw, face, 0.5f * k, R < 0.5f ? 40 : 140, new Color(1f, 0.80f, 0.55f, 1), 0.24f); break;
-                case "owl": Trace(Bloom.Claw, face, 0.5f * k, R < 0.5f ? 60 : 120, new Color(0.80f, 0.78f, 1f, 1), 0.24f); break;
+                case "cub": Trace(Bloom.Claw, face, 0.5f * k, R < 0.5f ? 40 : 140, new Color(1f, 0.80f, 0.55f, 1), 0.30f); break;
+                case "owl": Trace(Bloom.Claw, face, 0.5f * k, R < 0.5f ? 60 : 120, new Color(0.80f, 0.78f, 1f, 1), 0.30f); break;
                 case "pup": Bite(face, 0.5f * k, new Color(0.85f, 0.95f, 1f, 1)); break;
                 case "mosol": Bite(face, 0.5f * k, new Color(0.75f, 1f, 0.82f, 1)); break;
-                case "stone": if (!rooted) Grow(Bloom.Rock, at, girth * 0.7f, 0.6f, 0.5f, 0); Trace(Bloom.Horn, face, 0.5f * k, R * 90, new Color(1f, 0.92f, 0.75f, 1), 0.2f); break;
+                case "stone": if (!rooted) Grow(Bloom.Rock, at, girth * 0.7f, 0.6f, 0.5f, 0); Trace(Bloom.Horn, face, 0.5f * k, R * 90, new Color(1f, 0.92f, 0.75f, 1), 0.26f); break;
                 case "fawn": if (!rooted) Grow(Bloom.Swirl, at, girth * 0.7f, 0.8f, 0.42f, -520); break;
                 case "drake": case "fire": if (!rooted) Grow(Bloom.Flame, at, girth * 0.7f, 0.85f, 0.42f, 40); break;
                 case "voron": Chips(face, way, new Color(0.22f, 0.26f, 0.40f, 1), strong ? 6 : 3); break;
@@ -211,7 +218,7 @@ namespace Ember.Game
             int of = Stuff(kind);
             Blow b = blows[of][nextBlow[of]++ % blows[of].Count];
             b.Kind = kind;
-            b.Filter.sharedMesh = Models.Env(bloomModels[(int)kind]).Mesh;
+            b.Filter.sharedMesh = Stuff(kind) == 0 ? page : Models.Env(bloomModels[(int)kind]).Mesh;
             b.Life = b.Max = seconds;
             b.Again = 0;
             b.T.localScale = Vector3.one * 0.01f;
@@ -255,7 +262,7 @@ namespace Ember.Game
         }
 
         /// <summary>Росчерк клинка на враге, лицом к камере. lean — наклон в градусах.</summary>
-        void Cut(Vector3 at, float size, float lean, Color c) { Trace(Bloom.Cut, at, size, lean, c, 0.2f); }
+        void Cut(Vector3 at, float size, float lean, Color c) { Trace(Bloom.Cut, at, size, lean, c, 0.27f); }
 
         /// <summary>Плоский след лицом к камере: росчерк, когти, клыки, вспышка от рогов.</summary>
         void Trace(Bloom kind, Vector3 at, float size, float lean, Color c, float seconds)
@@ -264,7 +271,9 @@ namespace Ember.Game
             b.Wide = size; b.Tall = size; b.Spin = 0; b.Yaw = 0;
             b.Tilt = cam.transform.rotation * Quaternion.Euler(0, 0, lean);
             b.At = b.T.position = at - cam.transform.forward * 0.6f;
-            Gfx.Color(b.Look, c, Fade(c, 0.8f)); // ровный светлый цвет, тень на росчерк не ложится
+            b.Tone = new Color(c.r, c.g, c.b, 1);
+            b.Again = R; // свой узор
+            Gfx.Color(b.Look, b.Tone, new Color(Drawn(kind), b.Again, 0, 0));
         }
 
         /// <summary>Стрела остаётся в шкуре и ездит вместе с врагом, пока он жив.</summary>
@@ -328,12 +337,12 @@ namespace Ember.Game
                 b.Life -= dt;
                 if (b.Life <= 0) { b.Look.gameObject.SetActive(false); continue; }
                 float k = 1 - b.Life / b.Max;
-                if (b.Kind == Bloom.Fangs || b.Kind == Bloom.Horn) { Snap(b, k); continue; }
-                if (b.Kind == Bloom.Cut || b.Kind == Bloom.Claw)
+                if (b.Kind == Bloom.Fangs) { Snap(b, k); continue; }
+                if (Stuff(b.Kind) == 0)
                 {
-                    // вытягивается за три кадра, потом истончается
-                    float grow = Mathf.Clamp01(k * 3.2f), thin = 1 - Mathf.Clamp01((k - 0.3f) / 0.7f);
-                    b.T.localScale = new Vector3(b.Wide * (0.35f + 0.65f * grow), b.Wide * 1.15f * thin, b.Wide * thin);
+                    // как он пробегает, рвётся и тает, решает шейдер: ему нужен только возраст
+                    Gfx.Color(b.Look, b.Tone, new Color(Drawn(b.Kind), b.Again, 0, k));
+                    b.T.localScale = Vector3.one * b.Wide;
                     b.T.rotation = b.Tilt;
                     continue;
                 }

@@ -38,7 +38,7 @@ Shader "Ember/Particles"
             {
                 half3 t = tex2D(_MainTex, i.uv).rgb;
                 half worn = step(0.002, i.way.z), glows = step(i.color.a, 0.002);
-                half shape = lerp(t.r, saturate((t.r - i.way.z) * 4), worn);
+                half shape = lerp(t.r, saturate((t.r - i.way.z) * lerp(2.4, 4, glows)), worn);
                 half light = lerp(1 + dot(t.gb * 2 - 1, i.way.xy), lerp(1, 0.55 + t.r * 1.2, worn), glows);
                 return half4(i.color.rgb * light, i.color.a) * shape;
             }

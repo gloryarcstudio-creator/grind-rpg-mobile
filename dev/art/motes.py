@@ -35,21 +35,26 @@ def slope(h, k):
     nx, ny = -gx * k, gy * k; l = np.sqrt(1 + nx * nx + ny * ny)
     return nx / l * .5 + .5, ny / l * .5 + .5
 
-def puff(seed, lobes):
-    """клуб: два-три больших шара рядом и мелкие по краю, вразнобой, чтобы вышло кучевое облачко, а не цветок"""
-    rng = np.random.default_rng(seed); a = rng.uniform(0, 6.28); way = lambda a, d: (np.cos(a) * d, np.sin(a) * d)
-    balls = [(*way(a, .20), .52), (*way(a + 3.14 + rng.uniform(-.5, .5), .34), rng.uniform(.42, .48)), (*way(a + rng.uniform(1.4, 1.9), .36), rng.uniform(.38, .46))]
-    for i in range(lobes):
-        x, y, q = balls[rng.integers(0, 3)]; b = np.arctan2(y, x) + rng.uniform(-1.2, 1.2); w = rng.uniform(.17, .32)
-        x, y = x + np.cos(b) * q * .8, y + np.sin(b) * q * .8; far = np.hypot(x, y) + w; k = min(1, .93 / far); balls.append((x * k, y * k, w * min(1, k * 1.05)))
-    high = np.zeros((N, N)); edge = np.full((N, N), -1.)
-    for k, (cx, cy, q) in enumerate(balls):
-        d2 = q * q - (u - cx) ** 2 - (v - cy) ** 2; lift = .05 * (k > 2)
-        high = np.maximum(high, np.where(d2 > 0, np.sqrt(np.maximum(d2, 0)) + lift, 0)); edge = np.maximum(edge, q - np.hypot(u - cx, v - cy))
-    nx, ny = slope(blur(high, 7), 1.)
-    n = noise(seed + 9, (7, 13, 26))
-    thick = np.clip(edge / .16, 0, 1) ** .7 * (.30 + .70 * np.clip(.75 * n + .55 * np.clip(edge / .5, 0, 1), 0, 1))
-    return thick, nx, ny
+def puff(seed, lobes, M=112):
+    """клуб дыма, посчитанный объёмом: облако из круглых комков трёх размеров просвечено насквозь.
+    Красный: сколько он закрывает, у кромки сходит на нет. Зелёный и синий: насколько он светлее, когда свет справа, чем когда слева, и сверху против снизу;
+    шейдер берёт их как наклон поверхности, поэтому тень в складках мягкая и поворачивается вместе с клубом"""
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import zoom, gaussian_filter
+    rng = np.random.default_rng(seed); t = (np.arange(M) + .5) / M * 2 - 1; Z, Y, X = np.meshgrid(t, -t, t, indexing='ij'); P = np.c_[X.ravel(), Y.ravel(), Z.ravel()]
+    a = rng.uniform(0, 6.28); balls = [(0, 0, 0, .47)] + [(np.cos(b) * d, np.sin(b) * d, rng.uniform(-.2, .2), q) for b, d, q in [(a + i * 6.28 / lobes + rng.uniform(-.35, .35), rng.uniform(.30, .43), rng.uniform(.24, .37)) for i in range(lobes)]]
+    body = np.full(len(P), -9.)
+    for cx, cy, cz, q in balls: body = np.maximum(body, 1 - np.sqrt((P[:, 0] - cx) ** 2 + (P[:, 1] - cy) ** 2 + (P[:, 2] - cz) ** 2) / q)
+    warp = np.stack([gaussian_filter(rng.normal(size=(M, M, M)), 9, mode='wrap') for _ in range(3)], -1).reshape(-1, 3); warp /= warp.std(); knots = np.zeros(len(P))
+    for n, k in ((70, .46), (520, .34), (3400, .20)):      # комки: чем ближе к своей середине, тем гуще
+        d, _ = cKDTree(rng.uniform(-1.05, 1.05, (n, 3))).query(P + warp * .035, workers=4); knots += k * np.clip(1 - d * (n ** (1 / 3)) / 1.55, 0, 1)
+    knots = (knots - knots.mean()) / knots.std(); D = np.clip(body * 1.25 + .10 + knots * .36, 0, .62).reshape(M, M, M); D = gaussian_filter(D, .7); h = 2. / M
+    def lit(ax, back, k):                                # сколько света дошло вдоль оси ax
+        q = np.flip(D, ax) if back else D; c = np.cumsum(q, ax) * h * k; return np.exp(-(np.flip(c, ax) if back else c))
+    see = np.exp(-np.cumsum(D, 0) * h * 17); w = see * D; W = w.sum(0) + 1e-6; full = 1 - np.exp(-D.sum(0) * h * 4.6)
+    side = lambda ax: ((w * (lit(ax, True, 13) - lit(ax, False, 13))).sum(0) / W)
+    big = lambda q: np.clip(zoom(q, N / M, order=1, mode='nearest', grid_mode=True), -1, 1)
+    r_ = soft(1.0, .84, r); return big(full) * r_, .5 + .5 * big(side(2)), .5 - .5 * big(side(1))
 
 def haze(seed):
     """марево: большое мягкое облако без края, для бурь и тумана"""
@@ -58,14 +63,16 @@ def haze(seed):
     return k, nx, ny
 
 def flame(seed, lean):
-    """язык огня: снизу круглый, кверху острый и изогнутый; внутри толще, туда шейдер прячет жар"""
-    t = np.clip((v + .92) / 1.86, 0, 1); mid = lean * np.sin(t * 2.6) * t * .30
-    w = .60 * np.sqrt(np.clip(t / .30, 0, 1)) * np.clip((1 - t) / .74, 0, 1) ** .92 + 1e-3
-    d = 1 - np.abs(u - mid) / w; low = np.clip(t / .16, 0, 1)
-    side = (u - mid - lean * .34); t2 = np.clip((v + .55) / 1.0, 0, 1); w2 = .22 * np.sqrt(np.clip(t2 / .3, 0, 1)) * np.clip((1 - t2) / .7, 0, 1) + 1e-3   # малый язычок сбоку
-    d = np.maximum(d * low, (1 - np.abs(side - lean * t2 * .16) / w2) * (t2 > 0) * (t2 < 1) * .7)
-    n = noise(seed, (5, 11, 22))
-    return np.clip(d, 0, 1) ** .75 * (.62 + .38 * n) * (r < .99), FLAT, FLAT
+    """клок огня: несколько языков из одного корня, каждый гнётся по-своему, края рвёт тянущийся вверх шум; внутри толще, туда шейдер прячет жар"""
+    rng = np.random.default_rng(seed); n = noise(seed, (4, 8, 16)); m = noise(seed + 7, (3, 7)); t = (v + .90) / 1.80
+    x = u + (m - .5) * .34 * np.clip(t, 0, 1) + (n - .5) * .10                                  # воздух качает языки тем сильнее, чем выше
+    d = np.zeros_like(u)
+    for at, top, wide, bow in ((0, 1.0, .52, lean * .5), (-.24, .70, .33, -.22), (.23, .80, .35, .24), (.10 * np.sign(lean), .52, .36, -lean * .3)):
+        top *= rng.uniform(.93, 1.05); q = np.clip(t / top, 0, 1); mid = at * (.55 + .75 * q) + bow * q * q * .55 + .06 * np.sin(q * 6 + seed + at * 9)
+        w = wide * np.clip(q / .22, 0, 1) ** .5 * (1 - q) ** .80 + 1e-3; d = np.maximum(d, np.clip(1 - np.abs(x - mid) / w, 0, 1) * (t > 0) * (t < top * .985) * (1 - .35 * q))
+    thin = np.interp(((v * .9 + 1) % 2), np.linspace(0, 2, 9), rng.uniform(-.5, .5, 9)); streak = .5 + .5 * np.sin((x + .12 * np.sin(v * 5 + seed)) * 21 + thin * 3 + n * 5)
+    k = d ** .70 * (.70 + .30 * streak) * (.72 + .42 * n); foot = np.clip((t + .02 - .16 * n) / .20, 0, 1)      # снизу не круглый, а оборванный
+    return np.clip(k * 1.12, 0, 1) * foot * (1 - soft(.90, .99, np.maximum(np.abs(u), np.abs(v)))), FLAT, FLAT
 
 def glint():
     """блёстка: четыре острых луча, между ними короткие, в середине свечение"""

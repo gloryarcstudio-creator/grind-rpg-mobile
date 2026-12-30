@@ -76,19 +76,19 @@ namespace Ember.Game
             switch (WayOf(by.Def.Body))
             {
                 case Way.Fangs:
-                    Bite(mid, 0.80f * big, Color.Lerp(Color.white, c, 0.22f));
+                    Bite(mid, 0.80f * big, Color.Lerp(Color.white, c, 0.6f));
                     Sparks(mid, dir, c, 6);
                     break;
                 case Way.Claw:
-                    Trace(Bloom.Claw, mid, 0.74f * big, R < 0.5f ? 40 : 140, c, 0.26f);
+                    Trace(Bloom.Claw, mid, 0.74f * big, R < 0.5f ? 40 : 140, c, 0.32f);
                     Sparks(mid, dir, c, 5);
                     break;
                 case Way.Sting:
-                    Trace(Bloom.Horn, mid, 0.55f * big, R * 90, c, 0.2f);
+                    Trace(Bloom.Horn, mid, 0.55f * big, R * 90, c, 0.26f);
                     for (int i = 7; i > 0; i--) Bits.Emit(Particles.Glow, Particles.Pose.Camera, mid, Around(1f + R * 1.4f, 1.2f + R * 1.8f), 0.5f + R * 0.3f, 0.13f + R * 0.08f, 0.03f, c, Fade(c, 0.6f), false, 7, 0.6f);
                     break;
                 case Way.Fist:
-                    Trace(Bloom.Horn, mid, 0.72f * big, R * 90, c, 0.2f);
+                    Trace(Bloom.Horn, mid, 0.72f * big, R * 90, c, 0.26f);
                     Grow(Bloom.Rock, at, 0.62f * big, 0.62f * big, 0.5f, 0);
                     Dust(Gfx.W(at, 0.1f), new Color(0.75f, 0.66f, 0.55f, 1), 5, 1.4f, 0.6f);
                     break;
@@ -97,7 +97,7 @@ namespace Ember.Game
                     Sparks(mid, dir, c, 5);
                     break;
                 default:
-                    Trace(Bloom.Horn, mid, 0.70f * big, R * 90, c, 0.22f);
+                    Trace(Bloom.Horn, mid, 0.70f * big, R * 90, c, 0.28f);
                     Dust(Gfx.W(at, 0.1f), new Color(0.80f, 0.72f, 0.60f, 1), 4, 1.3f, 0.5f);
                     break;
             }
@@ -107,7 +107,7 @@ namespace Ember.Game
         void Pierce(Enemy by, Actor body, V2 at, V2 dir, Vector3 mid, float big)
         {
             Color c = ShotColor(by.Def.Id);
-            Trace(Bloom.Horn, mid, 0.5f * big, R * 90, c, 0.2f);
+            Trace(Bloom.Horn, mid, 0.5f * big, R * 90, c, 0.26f);
             switch (by.Def.Body)
             {
                 case Body.Bowman: case Body.Robber: case Body.Hunter: case Body.BoneArcher: case Body.ImpArcher: case Body.Cactus:
@@ -139,21 +139,14 @@ namespace Ember.Game
             for (int i = 0; i < n; i++) Bits.Emit(Particles.Spark, Particles.Pose.Along, at, way * (1 + R * 2) + Around(1.2f, 0.8f + R * 1.4f), 0.24f + R * 0.16f, 0.2f, 0.04f, Color.white, Fade(c, 0.6f), true, 3);
         }
 
-        /// <summary>Клыки сходятся и держат, вспышка от рогов раскрывается и тает.</summary>
+        /// <summary>Челюсти сходятся, держат и гаснут.</summary>
         void Snap(Blow b, float k)
         {
-            if (b.Kind == Bloom.Fangs)
-            {
-                // раскрыты, щёлкают, держат два кадра и схлопываются в линию
-                float shut = Mathf.Clamp01(k / 0.42f), gone = 1 - Mathf.Clamp01((k - 0.70f) / 0.30f), gap = 0.72f * (1 - shut * shut) - 0.06f;
-                b.T.rotation = b.Tilt;
-                b.T.position = b.At + b.Tilt * new Vector3(0, gap * b.Wide, 0);
-                b.T.localScale = new Vector3(b.Wide * (0.8f + 0.2f * shut), b.Wide * Mathf.Max(0.02f, gone), b.Wide);
-                return;
-            }
-            float open = Mathf.Clamp01(k * 3), thin = 1 - Mathf.Clamp01((k - 0.35f) / 0.65f);
+            float shut = Mathf.Clamp01(k / 0.42f), gap = 0.72f * (1 - shut * shut) - 0.06f;
+            Gfx.Color(b.Look, b.Tone, new Color(Drawn(b.Kind), b.Again, 0, k));
             b.T.rotation = b.Tilt;
-            b.T.localScale = Vector3.one * (b.Wide * (0.35f + 0.65f * open) * (0.25f + 0.75f * thin));
+            b.T.position = b.At + b.Tilt * new Vector3(0, gap * b.Wide, 0);
+            b.T.localScale = Vector3.one * (b.Wide * (0.85f + 0.15f * shut));
         }
     }
 }

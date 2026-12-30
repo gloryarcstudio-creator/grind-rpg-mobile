@@ -1,6 +1,7 @@
 """Удары героев: то, что вырастает там, куда пришёлся удар, и снаряды. Радиус венца 1, под врага его растягивает игра (Game/Strikes.cs).
 hit_thorn — терновник, hit_ice — ледяные друзы, hit_flame — языки огня, hit_soul — призрачные серпы, hit_rock — вставшая дыбом земля, hit_swirl — вихрь:
-как они растут и вянут, решают EmberBloom.shader и EmberGhost.shader по альфе вершин. hit_cut — росчерк клинка вдоль x; враги бьют отряд: hit_claw — следы когтей, hit_fangs — ряд клыков, hit_horn — вспышка от рогов. strikes.py [имена] собирает только нужное."""
+как они растут и вянут, решают EmberBloom.shader и EmberGhost.shader по альфе вершин.
+Следы клинка, когтей, клыков и рогов моделей не имеют: их рисует EmberSlash.shader на плоском листе. strikes.py [имена] собирает только нужное."""
 import sys
 from village import *
 from props import hx
@@ -239,39 +240,6 @@ def fire_kiln():
     s=S();rng=np.random.default_rng(2233)
     for x in(-.18,.02,.20): blaze_(s,rng,(x,.16,1.02),.56-.4*abs(x),.13,2)
     return s.save('fire_kiln',1.)
-def cut_():
-    s=S();N=9;v=[];f=[]                      # тонкий ромб в сечении: острый с концов, самый широкий у трети
-    for j in range(N): t=j/(N-1);x=-1+2*t;w=.092*np.sin(np.pi*t**.75)**1.3+.001;y=.16*(1-x*x);v+=[V(x,y+w,0),V(x,y,w*.45),V(x,y-w*.7,0),V(x,y,-w*.45)]
-    for j in range(N-1):
-        for q in range(4): a,b=j*4+q,j*4+(q+1)%4;f+=[[a,b,b+4],[a,b+4,a+4]]
-    m=solid(RG,np.array(v),f,0xFFFFFF,B,0,30);m.em[:]=1;s.mesh([m],0);return s.save('hit_cut',1.)
-def blade_(p,q,w,bow,N=8,th=.45):
-    """заострённый с обоих концов росчерк от p к q, выгнутый на bow; лежит в плоскости xy"""
-    p,q=np.array(p,float),np.array(q,float);d=(q-p)/np.linalg.norm(q-p);n=np.array([-d[1],d[0],0]);v=[];f=[];Z=V(0,0,1)
-    for j in range(N): t=j/(N-1);c=p+(q-p)*t+n*bow*4*t*(1-t);k=w*np.sin(np.pi*t**.8)**1.2+.001;v+=[c+n*k,c+Z*k*th,c-n*k*.75,c-Z*k*th]
-    for j in range(N-1):
-        for r in range(4): a,b=j*4+r,j*4+(r+1)%4;f+=[[a,b,b+4],[a,b+4,a+4]]
-    return np.array(v),f
-def flat_(bits):
-    s=S();ms=[]
-    for v,f in bits: m=solid(RG,v,f,0xFFFFFF,B,0,30);m.em[:]=1;ms.append(m)
-    s.mesh(ms,0);return s
-def claw():
-    return flat_([blade_((-.86+.10*abs(k),.40*k,0),(.86-.16*abs(k),.40*k-.06,0),.085-.012*abs(k),.13) for k in(-1,0,1)]).save('hit_claw',1.)
-def fangs():
-    """верхняя челюсть остриями вниз: дуга дёсен и четыре клыка, крайние длинные и загнуты внутрь. Нижняя — та же, повёрнутая на пол-оборота"""
-    b=[blade_((-.70,.02,0),(.70,.02,0),.036,.27,10)]
-    for x,h,w,l in((-.58,.60,.085,.16),(-.20,.30,.065,.04),(.20,.30,.065,-.04),(.58,.60,.085,-.16)):
-        y=-.04+.34*(1-(x/.80)**2)-.01;P=[V(x-w,y,0),V(x,y+.03,w*.8),V(x+w,y,0),V(x,y+.03,-w*.8)];m=V(l*.25,-h*.55,0);M=[p*V(1,1,.62)+m+V((x-p[0])*.36,0,0) for p in P]
-        v=np.array(P+M+[V(x+l,y-h,0)]);f=[]
-        for r in range(4): c=(r+1)%4;f+=[[c,r,r+4],[c,r+4,c+4],[c+4,r+4,8]]
-        b.append((v,f+[[0,1,2],[0,2,3]]))
-    return flat_(b).save('hit_fangs',1.)
-def horn():
-    rng=np.random.default_rng(2207);b=[]
-    for k in range(9):
-        a=k*2*np.pi/9+rng.uniform(-.12,.12);d=V(np.cos(a),np.sin(a),0);r=1. if k%2==0 else rng.uniform(.55,.72);b.append(blade_(d*.20,d*r,.075 if k%2==0 else .055,0,5))
-    return flat_(b).save('hit_horn',1.)
 def bud():
     """снаряд Вереска: светлое семя в спирали колючих листьев, позади лепестки"""
     s=S();rng=np.random.default_rng(2206);Z=V(0,0,1);seed=rod(RG,[-Z*.10,Z*.06,Z*.22,Z*.36],[.06,.160,.125,.004],0xFFFFFF,B,6,crease=10);ms=[lit_(grad(seed,((-.1,0x5CE070),(.15,0xB8FF90),(.36,0xF6FFE0)),lambda v:v[:,2],rng),1.)]
@@ -401,7 +369,7 @@ def sign_gold():
     v,f,tt=hose([V(np.cos(q)*.215,np.sin(q)*.29,0) for q in np.linspace(.35,2*np.pi-.35,K)+np.pi/2],.036*np.sin(np.linspace(0,1,K)*np.pi)**.5+.006,5);m=ramp(skin(v,f,30),((0,0xFFE28A),(.5,0xD08E22),(1,0xFFE28A)),tt,rng,.05);ms.append(m)
     for q in(-1,1): v,f,tt=hose([V(q*.21,-.05,0),V(q*.30,.02,0),V(q*.40,.16,0)],[.040,.036,.003],4);ms.append(ramp(skin(v,f,12),((0,0xD08E22),(1,0xFFF0B0)),tt))
     return sign('sign_gold',ms)
-ALL=dict(fire_bridge=fire_bridge,fire_pole=fire_pole,fire_forge=fire_forge,fire_kiln=fire_kiln,sign_moon=sign_moon,sign_thorn=sign_thorn,sign_aurora=sign_aurora,sign_gold=sign_gold,big_hands0=big_hands0,big_hands1=big_hands1,big_moon=big_moon,shot_moon=shot_moon,shot_hail=shot_hail,shot_pike=pike,mound0=mound,hit_thorn=thorn,hit_ice=ice,hit_flame=flame,hit_soul=soul,hit_rock=rocks,hit_swirl=swirl,hit_cut=cut_,hit_claw=claw,hit_fangs=fangs,hit_horn=horn,shot_veresk=bud,big_ring=big_ring,big_frost=big_frost,big_roots=big_roots,big_stones=big_stones,big_crag=big_crag,big_star=big_star,big_dent=big_dent,big_quake=big_quake,big_comet=big_comet,soul_wisp=soul_wisp)
+ALL=dict(fire_bridge=fire_bridge,fire_pole=fire_pole,fire_forge=fire_forge,fire_kiln=fire_kiln,sign_moon=sign_moon,sign_thorn=sign_thorn,sign_aurora=sign_aurora,sign_gold=sign_gold,big_hands0=big_hands0,big_hands1=big_hands1,big_moon=big_moon,shot_moon=shot_moon,shot_hail=shot_hail,shot_pike=pike,mound0=mound,hit_thorn=thorn,hit_ice=ice,hit_flame=flame,hit_soul=soul,hit_rock=rocks,hit_swirl=swirl,shot_veresk=bud,big_ring=big_ring,big_frost=big_frost,big_roots=big_roots,big_stones=big_stones,big_crag=big_crag,big_star=big_star,big_dent=big_dent,big_quake=big_quake,big_comet=big_comet,soul_wisp=soul_wisp)
 def one(n): return ALL[n]()
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex:
