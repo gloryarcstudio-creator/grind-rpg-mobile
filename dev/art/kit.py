@@ -39,6 +39,9 @@ def stuff(n,c,al,size,high=None):
     if n in BOSS: boss(n,k,H,S,V,al,size,plain,glow)
     if n in MOB: mob(n,k,H,S,V,al,size,plain,glow,skin,high)
     if n.startswith(('wear_','hen')): wear(n,k,H,S,V,al,size,plain,glow)
+    if n=='gear_bearhood':      # клочья лентами: у каждого свои пряди, голова под ними гладкая
+        k[plain&warm]=HAIR;k[plain&warm&(size<.21)]=TUFT;k[plain&(S<.45)&(V>.60)]=HORN;k[plain&(V<.24)]=CLOTH
+    if n=='gear_hornskull': k[plain&~((H>225)&(H<300)&(S>.3))]=HORN
     k[al==250]=METAL;return k
 def boss(n,k,H,S,V,al,size,plain,glow):
     """у боссов материал виден по краске ещё точнее"""
@@ -223,7 +226,7 @@ def group(ex,g,only=None):
         size={n:Image.open(f'{TILES}/{n}.png').size for n in N};best=0          # во сколько раз ещё можно укрупнить, чтобы всё влезло
         for k in np.arange(1.6,.5,-.01):
             if lay({n:(int(w*k)+2,int(h*k)+2) for n,(w,h) in size.items()},S): best=k;break
-        if (step or only is not None or .985<best) and (best<1.04 or d>=340. or only is not None) and sheet(g,N,S): open(keep,'w').write(str(d));print('  точек на метр',round(d));return
+        if (step or only is not None or .985<best) and (best<1.04 or d>=340. or step>1 and best>=1 or only is not None) and sheet(g,N,S): open(keep,'w').write(str(d));print('  точек на метр',round(d));return
         d=min(d*(best or .5)*(1-.01*step),340.);todo=N;only=None
     raise SystemExit(g+': не удалось разложить')
 if __name__=='__main__':

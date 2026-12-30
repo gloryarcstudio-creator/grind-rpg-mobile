@@ -85,6 +85,7 @@ SHIELDS=dict(boards=boards,slab=slab,shell=shell,mirror=mirror,scales=scales,tom
 def head(H,m,k=1.16,c=(0,1.55,.01)): m.v=np.array(c)+(m.v-np.array(c))*k;return m
 def make(H,n,sd='.R'):
     """вещь в позе привязки и её кость"""
+    if n=='bearhood': import bearskin;return bearskin.make(H),'Head'
     c=getattr(forge,'ALL',forge.WEAPONS).get(n)
     if c is not None: return c(H,sd),'Wrist'+sd if n in WEAPONS else 'Head' if n in HELMETS else SB
     if n in WEAPONS: return PL.look(M.join(WEAPONS[n](H,sd)),H,n,'gear'),'Wrist'+sd

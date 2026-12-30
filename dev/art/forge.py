@@ -194,6 +194,9 @@ def crest(f,m):
         return o+[(low_(*L),'red')]
     return s
 def nemes(f,m):
+    # полосы ровные: сверху купол одного цвета, на платке широкие ленты, край каждой чуть утоплен
+    T1,T2,T3=rgb(0x13807E),rgb(0xDCC48E),rgb(0x0C5E62);wave=lambda p:(p[1]+.030*np.cos(np.arctan2(p[0],-p[2])*2))/.165;edge=lambda p:np.abs((wave(p)%1.)-.5)*2
+    m['cloth']=Mat(lambda p:np.where((p[1]>-.17)[:,None],mix(T1,T3,sm(.2,.62,p[1])[:,None]*.35),mix(T1,T2,(np.floor(wave(p))%2)[:,None]))*(1-.30*sm(.86,1.,edge(p))*(p[1]<=-.17))[:,None],shine=.15,rise=lambda p:-.012*sm(.80,1.,edge(p))*(p[1]<=-.17))
     def s(p):
         o=[(d,n) for d,n in f(p)];d=drape(p,.625,-.20,-1.22,.16,.022,11,.02,.10,.07,22,.028);o.append((d,'cloth'))
         a=np.arctan2(p[0],-p[2]);hem=np.maximum(drape(p,.632,-.20,-1.24,.16,.022,11,.02,.10,.07,22,.034),p[1]+1.05);o.append((hem,'gold'));o.append((crystal(p,(0,-.22,-.60),(0,-.22,-.84),.13,6,.6),'sun'));return o
@@ -208,18 +211,20 @@ def nape(f,m):
     return s
 def spine(f,m):
     """череп Морока поднят надо лбом, за ним капюшон в складках и костяной хребет"""
-    m['cloth']=Mat(cloudy(0x6E3CB4,0x40207A,3),shine=.15);m['hem']=Mat(0x9A7AD8,shine=.3);u=lambda x,y,z:(x*4.3,(y-1.80)*4.3,z*4.3);U_=lambda c:tuple(v*4.3 for v in c)
+    m['cloth']=Mat(cloudy(0x6E3CB4,0x40207A,3),shine=.15);m['hem']=Mat(0x9A7AD8,shine=.3);m['horn']=Mat(lambda p:hornshade(p),shine=.45);u=lambda x,y,z:(x*4.3,(y-1.80)*4.3,z*4.3);U_=lambda c:tuple(v*4.3 for v in c)
     P=[];t=np.linspace(0,1,9);P=[u(.110+.205*np.sin(np.pi*min(1,a*.86))+.065*a,1.890+.125*np.sin(np.pi*1.45*a+.35)-.10*a,.005-.140*np.sin(np.pi*1.15*a)+.20*a*a) for a in t];R=[v*4.3 for v in(.056,.060,.058,.053,.046,.038,.029,.018,.002)]
     V_=[(1.925,-.060,1.),(1.880,-.125,1.05),(1.815,-.168,1.05),(1.745,-.188,1.),(1.675,-.200,.92),(1.608,-.212,.82)]
     def ribs(p):
         a=np.array(P);d=[];X=[np.interp(np.linspace(0,1,40),t,a[:,i]) for i in range(3)];r=np.interp(np.linspace(0,1,40),t,R);D=np.stack([np.sqrt((p[0]-X[0][i])**2+(p[1]-X[1][i])**2+(p[2]-X[2][i])**2)-r[i] for i in range(40)]);j=D.argmin(0);return .016*np.abs(np.sin(j*.80))
+    def hornshade(p):
+        a=np.array(P);X=np.stack([np.interp(np.linspace(0,1,60),t,a[:,i]) for i in range(3)]);q=np.stack([np.abs(p[0]),p[1],p[2]]);j=((q[:,None,:]-X[:,:,None])**2).sum(0).argmin(0)/59.;c=mix(rgb(0x3A2A34),rgb(0x8E6A52),sm(.0,.45,j)[:,None]);return mix(c,rgb(0xF0DDB4),sm(.42,1.,j)[:,None])*(.90+.14*np.abs(np.sin(j*59*.533)))[:,None]
     def s(p):
         x,y,z=p;q=(abs(x),y,z);E_=lambda c,r:egg(q,u(*c),U_(r))
         sk=blend(E_((0,1.812,.005),(.152,.112,.150)),E_((0,1.885,.085),(.112,.070,.100)),.12);sk=blend(sk,rod(q,u(0,1.892,.13),u(0,1.850,.268),.30,.17),.12);sk=blend(sk,E_((0,1.836,.262),(.052,.032,.040)),.06);sk=blend(sk,E_((.095,1.872,.110),(.048,.030,.064)),.08);sk=blend(sk,rod(q,u(.140,1.78,.030),u(.130,1.60,.075),.15,.06),.12)
         sk=cut(sk,low_(E_((.070,1.902,.170),(.038,.033,.050)),E_((.020,1.872,.300),(.012,.020,.030)),rod(p,u(.01,1.985,.06),u(-.012,1.955,.10),.014),rod(p,u(-.012,1.955,.10),u(.010,1.945,.13),.012)))
         teeth=low_(*[thorn(q,u(a,1.838,b),u(a,1.838-l,b+.004),r*4.3) for a,b,l,r in((.014,.292,.030,.011),(.036,.276,.040,.013),(.052,.244,.030,.011),(.060,.208,.026,.010))])
         h=horn(q,P,R,26);h=(h-ribs(q))*.9
-        dome=np.maximum(np.maximum(abs(egg(p,(0,-.05,-.02),(.73,.72,.79)))-.03,z-.06),-y-.10);hood=low_(dome,drape(p,.715,-.05,-1.22,.14,.045,9,.06,.06,.10,18,.030))
+        dome=np.maximum(np.maximum(abs(egg(p,(0,-.05,-.02),(.73,.72,.79)))-.03,z-.06),-y-.10);hood=low_(dome,drape(p,.715,-.05,-1.22,.17,.075,9,.06,.06,.10,18,.030))
         under=drape(p,.640,-.40,-1.46,.14,.05,9,.02,.06,.10,16,.026)
         sp=low_(*[low_(egg(p,u(0,a,b-.018),(.125*k,.095*k,.12*k)),thorn(p,u(0,a+.004,b-.034),u(0,a+.012*k,b-.100*k),.060*k),thorn(q,u(.012,a,b-.020),u(.088*k,a-.012,b-.004),.050*k)) for a,b,k in V_])
         gl=low_(*[crystal(p,(np.sin(a)*.86,-.98,-.02-np.cos(a)*.95),(np.sin(a)*.96,-.98,-.02-np.cos(a)*1.06),.075,4,.6) for a in np.radians((-64,-32,32,64))])
@@ -254,7 +259,7 @@ HELMETS=dict(
  cap=helmet('cap',.262,1.812,.022,(-.95,-1.0,-1.2),(.95,1.65,1.0),6400,crest,relief=('lam',)),
  bearhood=helmet('bearhood',.285,1.895,.012,(-1.0,-1.45,-.95),(1.0,1.05,1.15),8000,pelt,relief=('fur',),open_=('fur','pale'),cell=.018),
  icecrown=helmet('icecrown',.272,1.915,.018,(-1.05,-1.5,-1.05),(1.05,1.15,1.05),5200,beads),
- sandcrown=helmet('sandcrown',.272,1.868,.018,(-1.15,-1.35,-1.05),(1.15,1.1,1.05),7000,nemes,relief=('cloth',),open_=('cloth',)),
+ sandcrown=helmet('sandcrown',.272,1.868,.018,(-1.15,-1.35,-1.05),(1.15,1.1,1.05),9500,nemes,relief=('cloth',),open_=('cloth',),colour=.12),
  wyrmhelm=helmet('wyrmhelm',.315,1.885,.012,(-1.25,-1.5,-1.15),(1.25,1.5,1.15),9000,nape,relief=('red',),open_=('red',)),
  hornskull=helmet('hornskull',.27,1.84,.010,(-1.75,-1.5,-1.35),(1.75,1.45,1.55),8000,spine,skip=('void',),open_=('bone','cloth','hem'),cell=.016))
 ALL={**WEAPONS,**HELMETS,**SHIELDS}
