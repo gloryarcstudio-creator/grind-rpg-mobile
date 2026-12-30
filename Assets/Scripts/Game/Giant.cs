@@ -40,6 +40,7 @@ namespace Ember.Game
                 if (body != null) return body;
                 body = new Actor(Models.Titan, Size, stage, "Titan");
                 body.Veil(Gfx.Ours);
+                body.Ink(Gfx.InkOurs);
                 body.Go.SetActive(false);
                 return body;
             }

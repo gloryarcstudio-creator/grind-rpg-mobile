@@ -12,6 +12,8 @@ namespace Ember.Game
         /// <summary>Solid — дома, ворота, статуи и камни, которые светятся, Firm — такие же, но с тканью и ветками на ветру.
         /// Они растворяются только там, где за ними боец (Gaps.cs), остальных показывает силуэт. Ours и Theirs — силуэты своих и чужих.</summary>
         public static Material Solid, Firm, Ours, Theirs;
+        /// <summary>Контур вокруг фигуры (EmberInk): свои, враги и житель, который ждёт разговора.</summary>
+        public static Material InkOurs, InkTheirs, InkAsks;
         /// <summary>Заклинания: Bloom — терновник, лёд и земля, растут и вянут, Ghost — прозрачные серпы и ветер, Blaze — пламя (Strikes.cs), Whirl — вихрь, Shroud — саван (Souls.cs).</summary>
         public static Material Bloom, Ghost, Blaze, Whirl, Shroud, Trail, Peril, Pool;
         /// <summary>Порядок: сначала то, что заслоняет, поверх него силуэты, потом бойцы и земля. Так силуэт не проступает ни сквозь землю, ни сквозь самого бойца.</summary>
@@ -19,7 +21,7 @@ namespace Ember.Game
         static MaterialPropertyBlock block;
         static readonly int TintId = Shader.PropertyToID("_Tint"), FlashId = Shader.PropertyToID("_Flash"), HolePosId = Shader.PropertyToID("_HolePos"),
             FireId = Shader.PropertyToID("_Fire"), FireColorId = Shader.PropertyToID("_FireColor"), WindId = Shader.PropertyToID("_Wind"),
-            GapId = Shader.PropertyToID("_Gap"), GapLeanId = Shader.PropertyToID("_GapLean"), EdgeId = Shader.PropertyToID("_Edge"), OwnId = Shader.PropertyToID("_Own"), CloudId = Shader.PropertyToID("_Cloud");
+            GapId = Shader.PropertyToID("_Gap"), GapLeanId = Shader.PropertyToID("_GapLean"), EdgeId = Shader.PropertyToID("_Edge"), OwnId = Shader.PropertyToID("_Own"), CloudId = Shader.PropertyToID("_Cloud"), FloorId = Shader.PropertyToID("_Floor");
 
         public static void Init()
         {
@@ -44,6 +46,9 @@ namespace Ember.Game
             Theirs = Load("EmberVeil");
             Theirs.renderQueue = Behind;
             Theirs.SetFloat("_Foe", 1f);
+            InkOurs = Ink(1);
+            InkTheirs = Ink(2);
+            InkAsks = Ink(3);
             Bloom = Load("EmberBloom");
             Bloom.renderQueue = Open;
             Ghost = Load("EmberGhost");
@@ -114,6 +119,14 @@ namespace Ember.Game
             return thing.Paint != null && Quality.Level != Quality.Fast ? Painted(sheet, false) : Lit;
         }
 
+        static Material Ink(int who)
+        {
+            Material m = Load("EmberInk");
+            m.SetFloat("_Who", who);
+            m.renderQueue = Open + 5;
+            return m;
+        }
+
         public static Material Load(string shader) { return new Material(Resources.Load<Shader>("Shaders/" + shader)); }
 
         public static MeshRenderer Make(string name, Mesh mesh, Material mat, Transform parent, bool shadows = true)
@@ -152,6 +165,9 @@ namespace Ember.Game
 
         /// <summary>Камера у самой земли: перед ней и так растворяется всё.</summary>
         public static bool Low { get { return clear > 0; } }
+
+        /// <summary>Земля под ногами спокойнее бойцов: камни мостовой и плитку тянет к цвету дороги. calm — насколько, от 0 до 1.</summary>
+        public static void Floor(Color road, float calm) { Shader.SetGlobalVector(FloorId, new Vector4(road.r, road.g, road.b, calm)); }
 
         static float clear, kept;
         /// <summary>Тёплый свет ближайшего очага.</summary>

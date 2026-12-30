@@ -1136,7 +1136,7 @@ namespace Ember.Game
         static readonly Color[] edges = { new Color(1f, 0.90f, 0.62f, 0.85f), new Color(0.90f, 0.94f, 1f, 0.75f), new Color(0.92f, 0.97f, 1f, 0.45f), new Color(1f, 0.92f, 0.74f, 0.5f), new Color(0.84f, 0.92f, 1f, 1.3f), new Color(1f, 0.84f, 0.58f, 1.5f) };
         static readonly float[] lifts = { 0.06f, 0.05f, 0, 0, 0.24f, 0.18f };
         static readonly Color moonEdge = new Color(0.56f, 0.72f, 1f, 1.7f);
-        Color edge;
+        Color edge, road;
         float lift;
 
         /// <summary>Контровой свет, чтобы бойцы и звери не сливались с землёй.</summary>
@@ -1146,6 +1146,8 @@ namespace Ember.Game
             edge = Color.Lerp(edge, Color.Lerp(edges[land], moonEdge, night), k);
             lift = Mathf.Lerp(lift, Mathf.Max(lifts[land], night * 0.2f), k);
             Gfx.Edge(edge, edge.a * (1 - 0.7f * Fallen), lift);
+            road = Color.Lerp(road, roads[land], k);
+            Gfx.Floor(road, 1);
         }
 
         static Color Dye(Color c, float r, float g, float b, float k) { return new Color(c.r * Mathf.Lerp(1, r, k), c.g * Mathf.Lerp(1, g, k), c.b * Mathf.Lerp(1, b, k), 1); }

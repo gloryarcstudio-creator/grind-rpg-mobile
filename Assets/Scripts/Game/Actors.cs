@@ -168,7 +168,8 @@ namespace Ember.Game
             fitted = Quality.Level;
             Part part = near ? Part.Full : Look.Fit;
             look.sharedMesh = suit.Get(part, absent);
-            look.sharedMaterial = model.Inked ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
+            Material skin = model.Inked ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
+            look.sharedMaterials = ink != null && Quality.Level != Quality.Fast ? new[] { skin, ink } : new[] { skin };
             Cast(true);
         }
 
@@ -191,6 +192,16 @@ namespace Ember.Game
             if (veil == through) return;
             veil = through;
             if (!dying) Cast(true);
+        }
+
+        Material ink;
+
+        /// <summary>Контур вокруг фигуры: Gfx.InkOurs, InkTheirs, InkAsks или null, если он не нужен. На слабом телефоне контура нет.</summary>
+        public void Ink(Material line)
+        {
+            if (ink == line) return;
+            ink = line;
+            Fit();
         }
 
         /// <summary>Неподвижное: за ним самим прячутся другие.</summary>

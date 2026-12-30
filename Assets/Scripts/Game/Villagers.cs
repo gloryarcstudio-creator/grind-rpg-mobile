@@ -137,6 +137,7 @@ namespace Ember.Game
         static void Show(One f, bool mark, bool name, bool words)
         {
             Set(f.Mark, mark);
+            if (f.Body != null) f.Body.Ink(mark ? Gfx.InkAsks : Gfx.InkOurs); // кому есть что сказать, того обводит золото
             Set(f.Name, name);
             f.Words.Show(words);
         }

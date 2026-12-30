@@ -49,6 +49,12 @@ Shader "Ember/Lit"
                 float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
                 v.vertex.xyz += mul((float3x3)unity_WorldToObject, EmberSway(w, 1 - v.color.a) + EmberFlutter(w, 1 - v.color.a));
             }
+            else if (v.texcoord.x >= 2)
+            {
+                // камни мостовой и плитка лежат под ногами: их бока почти не спорят со светом, иначе бойцы теряются в ряби
+                float low = EmberLow(mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).y);
+                v.normal = normalize(lerp(normalize(v.normal), normalize(mul((float3x3)unity_WorldToObject, float3(0, 1, 0))), low * 0.55));
+            }
         }
 
         void soft (Input IN, SurfaceOutput o, inout fixed4 color) { color.rgb = EmberSoft(color.rgb); }
@@ -106,6 +112,7 @@ Shader "Ember/Lit"
             }
             #ifndef UNITY_PASS_SHADOWCASTER
             if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin);
+            if (IN.uv_Skin.x >= 2) raw = lerp(raw, _Floor.rgb * 1.1, EmberLow(IN.worldPos.y) * 0.4);
             #endif
             half3 paint = raw * _Tint.rgb;
             if (made == 250) paint = lerp(paint, EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark), 1 - 0.62 * drawn); // нарисованная сталь отражает небо слабее: блеск уже на картине

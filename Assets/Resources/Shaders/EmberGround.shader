@@ -131,7 +131,8 @@ Shader "Ember/Ground"
                 half hot = smoothstep(0.47, 0.54, melt), spill = melt * 2 * (1 - hot);
                 // Пятнами по всей горе жар поднимается к самой земле: там трещины между плитами тлеют и дышат
                 half rock = ash * (1 - smoothstep(-3, 2, land.w)), seam = smoothstep(0.58, 0.8, tex2D(_Lava, p * 0.017 + 0.37).b) * rock;
-                half live = saturate(smoothstep(0.3, 0.95, spill) * (0.45 + 0.8 * heat) + seam * (0.66 + 0.2 * sin(t * 1.1 + heat * 9))), fire = max(core, twig * smoothstep(0.3, 0.8, live) * 0.75) * live;
+                half live = saturate(smoothstep(0.3, 0.95, spill) * (0.45 + 0.8 * heat) + seam * (0.66 + 0.2 * sin(t * 1.1 + heat * 9))) * lerp(0.5, 1, smoothstep(2.5, 7, length(p - _HolePos.xz))), // у самого отряда жар тише: там дерутся
+                      fire = max(core, twig * smoothstep(0.3, 0.8, live) * 0.75) * live;
                 // Земля вдоль щели спеклась дочерна, сама щель жёлтая посередине и красная к краям, вокруг лежит только слабый отсвет
                 c *= (1 - rock * (burnt * 0.3 + core * 0.3 + twig * 0.22)) * (1 - 0.5 * smoothstep(0.3, 0.47, melt));
                 glow = (lerp(half3(0.8, 0.12, 0.02), half3(1, 0.52, 0.12), smoothstep(0.35, 0.95, fire)) * fire + half3(1, 0.3, 0.06) * (burnt * burnt * live * 0.15 + spill * spill * spill * (0.13 + 0.04 * sin(t * 1.7 + p.x)))) * (1 - hot);

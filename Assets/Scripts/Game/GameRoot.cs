@@ -1050,6 +1050,7 @@ namespace Ember.Game
                     heroes[u] = a = new Actor(Models.Hero(u.Hero.Id), Models.HeroScale, stage, u.Hero.Name) { Rests = true };
                     a.Face(u.Dir);
                     a.Veil(Gfx.Ours);
+                    a.Ink(Gfx.InkOurs);
                     a.Reborn(true);
                 }
                 bool titan = i == 0 && world.IsTitan && !(hud.Rising && riseStep < 2); // пока сцена не дошла до исполина, в огне стоит сам герой
@@ -1215,6 +1216,7 @@ namespace Ember.Game
                 pet = new Actor(Models.Pet(id), Models.Pet(id).Scale, stage, p.Def.Name) { Rests = true };
                 pet.Face(p.Dir);
                 pet.Veil(Gfx.Ours);
+                pet.Ink(Gfx.InkOurs);
                 pet.Reborn(true);
             }
             if (pet == null) return;
@@ -1325,6 +1327,7 @@ namespace Ember.Game
                 risers.Add(r = new Risen { Body = new Actor(Models.Enemy(d), 0.95f, stage, "servant") });
                 r.Body.Gild(ServantTint, ServantOver);
                 r.Body.Veil(Gfx.Ours);
+                r.Body.Ink(Gfx.InkOurs);
             }
             r.At = s.Pos;
             if (r.Id == s.Id) return r;
@@ -1375,6 +1378,7 @@ namespace Ember.Game
                     room = false;
                     enemies[e.Index] = a = new Actor(Models.Enemy(e.Def), e.Def.Scale, stage, e.Def.Name);
                     a.Face(e.Def.Rooted ? thicket.Lean(e) : e.Dir);
+                    if (!e.Def.Static) a.Ink(Gfx.InkTheirs);
                     if (e.Def.Rooted && Thicket.Of(e.Def).Topples) a.Shelter(); // валуны и кристаллы низкие, а клетка решётчатая: за ними бойца и так видно
                     if (Thicket.Takes(e.Def)) thicket.Trim(e, a);
                     if (rose) { if (e.Def.Rooted) a.Regrow(); else a.Reborn(true); }
