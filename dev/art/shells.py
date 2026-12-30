@@ -4,28 +4,17 @@ from monsters import rock,crystal
 from pets import feather
 from maw import hinge,gape,gaze
 from fur import pelt,WARM,COOL,EVEN,unit
-import sys
+import os,sys
 B='Body'
 # ---------- ёж ----------
 def hedgehog():
     r0=mkrig(dict(Body=(None,(0,.26,0)),Head=('Body',(0,.27,.24)),LegFL=('Body',(.12,.15,.15)),LegFR=('Body',(-.12,.15,.15)),LegBL=('Body',(.12,.15,-.16)),LegBR=('Body',(-.12,.15,-.16))));r=hinge(r0,True,Maw=('Head',(0,.246,.36)))
-    skin=0xC79A6C;face=0xE9CDA2;mask=0x6B4A36;dark=0x4A3528;q0=0x3B2C25;q1=0xD8C29A
-    b=sculpt(r,[ell((0,.28,-.03),(.235,.215,.29),q0,B,k=.05),ell((0,.20,.02),(.195,.13,.27),skin,B,k=.05,bias=.014),ell((0,.285,.24),(.140,.130,.13),face,'Head',k=.05),cone((0,.268,.30),(0,.262,.50),.076,.024,mask,'Head',k=.035)]
-        +[x for s in(-1,1) for x in(ell((s*.058,.325,.315),(.048,.046,.060),mask,'Head',k=.012,bias=.007),ell((s*.095,.235,.275),(.062,.058,.075),0xF6E6C8,'Head',k=.02,bias=.006),ell((s*.112,.395,.185),(.044,.048,.024),mask,'Head',k=.012),ell((s*.114,.395,.200),(.026,.030,.016),0xC98C74,'Head',k=.004,bias=.004))],.016,1500,noise=.0015,nf=30,crease=42)
-    o=[gape(r,b,(.246,.36),-.06,line=.003,lip=0x3A2620,low=((.9,.010,.006),),teeth=((.7,.010,.006),)),gaze(r,b,(.066,.328,.350),.031,0x3E2216,out=44,up=6,lid=mask,frown=-6,open_=44,pupil=(30,32))]
-    # щёки пушистые
-    o.append(pelt(r,b,.055,.32,.10,.40,EVEN,calm=0.,piece=clump_,ok=lambda q,b_,u:b_=='Head' and abs(q[0])>.085 and q[2]<.33 and q[1]<.36,k=(.66,1.,1.12),under=.84,flow=lambda b_,q,u:V(q[0]*3.,-.6,-1.)))
-    # иголки по спирали на всей спине, отогнуты назад, у каждой тёмная серединка и светлый конец; морда и живот остаются голыми
-    rng=np.random.default_rng(7);N=230
-    def quill(p,d,L,bn): o.append(rod(r,[p-d*.015,p+d*L*.42,p+d*L*.66,p+d*L],[.021,.018,.012,.002],[q0,0x5A4536,q1],bn,3,crease=20))
-    for i in range(N):
-        y=1-2*(i+.5)/N;a=i*2.39996;w=np.sqrt(1-y*y);q=V(w*np.cos(a),y,w*np.sin(a))
-        if y<-.18-.25*(q[2]<-.6) or q[2]>.62-.30*(1-max(y,0)): continue
-        p=V(q[0]*.232,.28+q[1]*.212,-.03+q[2]*.285);d=q*V(1,1,.8)+V(0,.10,-.75);d/=np.linalg.norm(d);d+=rng.normal(0,.08,3);quill(p,d,.125+.03*max(y,0)+rng.uniform(-.015,.02),B)
-    for t,n in((34,5),(14,6),(-8,7)):      # чёлка из коротких иголок заходит на лоб до самых бровей
-        for i in range(n): a=np.radians((i-(n-1)/2)*26);e=np.radians(t);u=V(np.sin(a)*np.cos(e),np.cos(a)*np.cos(e),np.sin(e));p=V(0,.285,.235)+u*V(.136,.126,.126);d=unit(u+V(0,.10,-.95));quill(p,d,.105-.0006*t,'Head')
-    o.append(sculpt(r,[ell((0,.274,.505),(.032,.027,.026),0x1C1618,'Head',k=.001)],.009,80,crease=70))
-    for n,s,z in(('LegFL',1,.15),('LegFR',-1,.15),('LegBL',1,-.16),('LegBR',-1,-.16)): o.append(sculpt(r,[cone((s*.12,.16,z),(s*.135,.045,z+.02),.05,.034,skin,n,k=.02),ell((s*.137,.03,z+.045),(.042,.028,.06),dark,n,k=.012)],.013,120,crease=45))
+    import critters
+    b=sculpt(r,[ell((0,.28,-.03),(.222,.202,.276),0x2E211C,B,k=.05),ell((0,.195,.02),(.190,.125,.262),0xD9B88C,B,k=.05,bias=.014)],.020,520,noise=0,nf=30,crease=60)
+    o,head=critters.hedgehog(r);o+=critters.spikes_of(r)+[b,critters.ruff(r,head),gaze(r,head,(.066,.330,.352),.0335,0x4A2A1A,out=44,up=6,lid=0x4A3024,frown=-8,open_=46,pupil=(32,34))]
+    # тёплый мех по краю шубы и на пузе
+    o.append(pelt(r,b,.068,.40,.12,.60,EVEN,calm=0.,piece=critters.lock3,ok=lambda q,b_,u:q[1]<.262 and u[1]>-.92 and q[2]<.22,k=(.66,1.,1.12),under=.84,flow=lambda b_,q,u:V(q[0]*.6,-.75,-.8),paint=lambda q,b_,u,c_:hexc(0xE6C89A)*(.80+.9*np.clip(q[1]-.10,0,.16))))
+    if os.environ.get('LOG'): print('части',[len(M.join([x]).f) for x in o])
     m=M.join(o)
     def gait(u,k=1.): a=s_(u)*34*k;return (0,.014*abs(c_(u))*k,0),dict(LegFL=EU(a),LegBR=EU(a),LegFR=EU(-a),LegBL=EU(-a),Body=EU(0,3*s_(u),4*s_(u)*k),Head=EU(5*s_(2*u)))
     def idle(u): sn=sm(u,.35,.42)*(1-sm(u,.62,.7));return (0,.004*s_(2*u),0),dict(Head=EU(16*sn+3*s_(6*u)*sn,20*s_(u)*(1-sn)),Body=EU(4*sn))
