@@ -35,25 +35,10 @@ def paledeer():
 # ---------- питомец ----------
 def pet_mosol():
     """Мосол: щенок-скелет. Большой череп, хвост-хребет с зелёным огоньком, лиловый шарф"""
-    g,s,p=srcw();r=quad(s,.235,[(.36,-.21),(.38,-.08),(.39,.06),(.40,.16)],[(.44,.20),(.49,.24),(.54,.27),(.59,.30)],(.09,.30,.14),(.095,.31,-.17),foot=.035,ears=V(.10,.74,.29),tail=[(.42,-.31),(.50,-.41),(.60,-.45)]);r=hinge(r,True,Maw=('Head',V(0,.590,.345)));o=[];w=BN;w2=BN2
-    ps=[ell((0,.655,.29),(.158,.140,.150),w,'Head',k=.03),cone((0,.612,.38),(0,.590,.525),.088,.060,w,'Head',k=.035),ell((0,.552,.42),(.074,.022,.100),PIT,'Head',k=.004,sub=True)]+[ell((s_*.098,.615,.34),(.050,.034,.055),w2,'Head',k=.02) for s_ in(-1,1)]
-    ps+=[ell((s_*.073,.672,.415),(.052,.050,.052),PIT,'Head',k=.006,sub=True) for s_ in(-1,1)]+[ell((0,.632,.545),(.024,.020,.024),PIT,'Head',k=.003,sub=True)]
-    for sg,sd in((1,'.L'),(-1,'.R')): ps+=[cone((sg*.095,.735,.27),(sg*(.150 if sg>0 else .185),.905 if sg>0 else .845,.235),.058,.012,w,'Ear1'+sd,k=.02,flat=(1.1,1,.5)),cone((sg*.100,.755,.296),(sg*.138,.850,.262),.034,.006,PIT,'Ear1'+sd,k=.004,flat=(1.1,1,.5),sub=True)]
-    o.append(sculpt(r,ps,.0165,1200,crease=36))
-    # челюсть отдельной косточкой, глаза горят в глазницах, веки костяные
-    o.append(sculpt(r,[cone((0,.560,.350),(0,.545,.500),.074,.044,w2,'Maw',k=.02,flat=(1,.42,1)),ell((0,.572,.43),(.050,.016,.080),PIT,'Maw',k=.004,sub=True)],.0145,200,crease=36))
-    for s_ in(-1,1): o+=orb(r,(.072,.672,.392),s_,.044,0x7CF08E,out=16,up=4,glow=1.,lid=0xCFC3A6,white=0x1F6B3C,lite=True,**{**KID,'pupil':(17,20)})
-    for s_ in(-1,1): j=r.i('LidsL' if s_>0 else 'LidsR');r.pos[j]=V(s_*.072,.672,.392);r.rot[j]=R.from_euler('yx',[s_*16,-4],degrees=True)
-    for s_ in(-1,1): o+=[rod(r,[V(s_*x,.583,z),V(s_*x*.95,.555,z)],[.012,.004],0xFBF3DE,'Head',4) for x,z in((.030,.525),(.052,.485),(.062,.44))]+[rod(r,[V(s_*x,.560,z),V(s_*x,.585,z+.002)],[.010,.003],0xFBF3DE,'Maw',4) for x,z in((.024,.492),(.046,.462))]
-    n=8       # хребет
-    for i in range(n): u=i/(n-1);z=.17-.46*u;y=.455-.035*u+.018*np.sin(u*3);b='Torso2' if u<.35 else 'Torso' if u<.65 else 'Back';o+=[rock(r,V(0,y,z),(.034,.026,.028),w if i%2 else w2,b,60+i,j=.06,sub=0),rod(r,[V(0,y+.01,z),V(0,y+.060,z-.022)],[.014,.003],w,b,4,crease=20)]
-    for i in range(4):
-        z=.125-.080*i;q=(.108,.118,.112,.094)[i];b='Torso2' if i<2 else 'Torso'
-        for s_ in(-1,1): a=np.linspace(0,1,5);o.append(rod(r,[V(s_*q*np.sin(np.pi*(.06+.80*u)),.455-.185*u-.02*np.sin(np.pi*u),z-.030*np.sin(np.pi*u)) for u in a],[.013,.017,.017,.015,.007],w if (i+(s_>0))%2 else w2,b,4,crease=40))
-    o+=[sculpt(r,[ell((0,.400,-.225),(.072,.050,.060),w,'Back',k=.02),ell((0,.395,.165),(.064,.056,.044),w,'Torso2',k=.02)],.019,150)]
-    tl=[V(0,.42,-.30),V(0,.47,-.37),V(0,.53,-.42),V(0,.60,-.45),V(0,.67,-.45)];o+=[rock(r,q,(.030-.003*i,.026-.002*i,.030-.003*i),w if i%2 else w2,('Tail1','Tail1','Tail4','Tail4','Tail6')[i],70+i,j=.06,sub=0) for i,q in enumerate(tl)]+[flame(r,tl[-1]+V(x,.02,0),(x*5,1,-.1),l,.036,'Tail6',(GL2,GL,PALE),(1,0,0),x*4) for x,l in((-.022,.13),(0,.20),(.022,.14))]
-    lg=[];lg=legs(r,(.040,.022,.018,.044),(.050,.028,.020,.018,.044),w,w2,w2,.012);o.append(sculpt(r,lg,.0145,900,crease=38));o+=[rock(r,r.pos[r.i(n_)],(.028,.028,.028),w,n_,90,j=.05,sub=0) for n_ in r.names if n_[:-2] in('FK','BK','FLo','BLo')]
-    o.append(scarf(r,(0,.505,.215),(.105,.095),'Neck1',24,1.0,cols=(0x8A56D8,0x55309A)));m=M.join(flatl(o))
+    g,s,p=srcw();r=quad(s,.235,[(.36,-.21),(.38,-.08),(.39,.06),(.40,.16)],[(.44,.20),(.49,.24),(.54,.27),(.59,.30)],(.09,.30,.14),(.095,.31,-.17),foot=.035,ears=V(.10,.74,.29),tail=[(.42,-.31),(.50,-.41),(.60,-.45)]);r=hinge(r,True,Maw=('Head',V(0,.590,.345)));import whelps;K_,head=whelps.mosol(r);o=[]
+    for s_ in(-1,1): o+=orb(r,(.073,.668,.396),s_,.044,0x7CF08E,out=16,up=4,glow=1.,lid=0xCFC3A6,white=0x1F6B3C,lite=True,**{**KID,'pupil':(24,27)})
+    for s_ in(-1,1): j=r.i('LidsL' if s_>0 else 'LidsR');r.pos[j]=V(s_*.073,.668,.396);r.rot[j]=R.from_euler('yx',[s_*16,-4],degrees=True)
+    m=M.join(K_+flatl(o)+[scarf(r,(0,.505,.215),(.105,.095),'Neck1',24,1.0,cols=(0x8A56D8,0x55309A))])
     return save('pet_mosol',r,m,clips(g,s,r,WOLF,.2),1.0)
 # ---------- житель ----------
 def savva(H,S_):

@@ -32,7 +32,7 @@ class Fins:
         s.t=thick
     def uv(s,p,i): q,d,x,y,l,w,b=s.L[i];r=[p[k]-F(q[k]) for k in range(3)];D=lambda a:sum(r[k]*F(a[k]) for k in range(3));u=D(d)/l;return u,D(y)-l*b*np.clip(u,0,1.2)**2,D(x),l,w
     def one(s,p,i):
-        u,v,x,l,w=s.uv(p,i);k=np.clip(u,0,1);W=w*np.where(u<.25,.86+.56*k,1.0*np.maximum(1-((k-.25)/.75)**1.5,0));D=np.abs(v+w*.10*np.sin(k*6))-W;h=np.minimum(np.maximum(-D,0)*.62,w*s.t)+.0035*np.cos(v/w*11)*sm(.02,.20,k)*(1-sm(.7,.95,k))
+        u,v,x,l,w=s.uv(p,i);k=np.clip(u,0,1);W=w*np.where(u<.25,.86+.56*k,1.0*np.maximum(1-np.maximum((k-.25)/.75,0)**1.5,0));D=np.abs(v+w*.10*np.sin(k*6))-W;h=np.minimum(np.maximum(-D,0)*.62,w*s.t)+.0035*np.cos(v/w*11)*sm(.02,.20,k)*(1-sm(.7,.95,k))
         return np.maximum(np.maximum((np.abs(x)-h)*.72,D*.72),np.maximum(-u*l-w*.6,(u-1)*l))
     def __call__(s,p): return low(*[s.one(p,i) for i in range(len(s.L))])
     def mat(s,hot=1.):

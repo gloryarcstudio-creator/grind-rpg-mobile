@@ -7,7 +7,7 @@ for f in "make_heroes.py iskra grom lisa veresk klyk sever" "desert.py yara vikh
 MODELS=$U node view.js $T portrait hero_iskra:Idle:.2:3.45:1.6:.05 hero_grom:Idle2:.2:3.45:1.35:.05 hero_lisa:Idle:.2:3.4:1.5:.13 hero_veresk:Idle:.2:3.4:1.3:.17 hero_klyk:Idle:.2:3.45:1.6:.06 hero_sever:Idle:.2:3.45:1.4:.08 hero_yara:Idle:.2:3.45:1.5:.07 hero_vikhr:Idle:.2:3.45:1.55:.06 hero_zola:Idle:.2:3.45:1.55:.07 hero_bulat:Idle2:.2:3.45:1.06:.055 hero_mara:Idle:.2:3.45:1.5:.07 hero_voron:Hold:.2:3.6:1.28:.10
 python3 portraits.py $T "$I"; }
 pets() { local T=$(mktemp -d); TWIST='{"Maw":6}' node view.js $T portrait titan:StandTitan:.4:3.60:.80:.13
-node view.js $T portrait pet_cub:Idle:.2:3.5:1.6:.08 pet_stone:Idle:.2:3.45:1.4:.05 pet_pup:Idle:.2:3.5:1.68:.10 pet_fawn:Idle:.2:3.5:1.62:.18 pet_owl:Idle:.1:3.4:1.5:.02 pet_fire:Idle:.2:3.6:2.1:.02 pet_drake:Idle:.2:3.55:1.6:.04 pet_mosol:Idle:.2:3.55:1.6:.08
+node view.js $T portrait pet_cub:Idle:.2:3.5:1.6:.08 pet_stone:Idle:.2:3.45:1.27:.09 pet_pup:Idle:.2:3.5:1.68:.10 pet_fawn:Idle:.2:3.5:1.62:.18 pet_owl:Idle:.1:3.4:1.42:.04 pet_fire:Idle:.2:3.6:1.85:.08 pet_drake:Idle:.2:3.55:1.5:.09 pet_mosol:Idle:.2:3.55:1.6:.08
 py/bin/python gloss.py $T "$I" 256 3; }
 # боссы: портрет для полоски здоровья наверху
 bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:1.22:.10 king:Idle:.2:3.27:.50:.02 dragon:Roar:.35:3.75:.50:.16 necro:Idle2:.2:3.45:1.15:.12

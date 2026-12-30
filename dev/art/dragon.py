@@ -5,6 +5,7 @@ from monsters import rock,crystal
 from titan import flame
 from pets import kideyes,scarf
 from maw import hinge,gape
+import whelps
 B='Body'
 TAIL=[(0,1.16,-.62),(0,1.02,-1.14),(0,.84,-1.68),(0,.66,-2.22),(0,.54,-2.76)];TIP=V(0,.50,-3.36)
 SD=(('.L',1),('.R',-1))
@@ -79,26 +80,8 @@ def pet_drake():
     """Горыныч-детёныш: большая голова, короткие крылья, летает за отрядом"""
     c=0xC8402A;d=0x7A2020;l=0xF4C070;ho=0xF3E2BC;D=dict(Body=(None,(0,.30,0)),Neck1=('Body',(0,.40,.10)),Head=('Neck1',(0,.52,.15)),TailA=('Body',(0,.27,-.15)),TailB=('TailA',(0,.23,-.34)),TailC=('TailB',(0,.22,-.53)))
     for s,b in((1,'L'),(-1,'R')): D['Wing'+b]=('Body',(s*.09,.43,-.03));D['Tip'+b]=('Wing'+b,(s*.34,.56,-.03));D['Arm'+b]=('Body',(s*.085,.27,.09));D['Leg'+b]=('Body',(s*.095,.22,-.09))
-    r0=mkrig(D);r=hinge(r0,True,Maw=('Head',(0,.533,.245)));o=[sculpt(r,[ell((0,.30,-.01),(.135,.135,.175),c,'Body',k=.05),ell((0,.275,.045),(.105,.115,.125),l,'Body',k=.03,bias=.005),cone((0,.36,.08),(0,.50,.14),.095,.080,c,'Neck1',k=.05),
-        ell((0,.60,.16),(.165,.145,.150),c,'Head',k=.05),ell((0,.545,.275),(.105,.080,.095),c,'Head',k=.05),ell((0,.515,.275),(.085,.045,.080),l,'Head',k=.02,bias=.004),ell((0,.700,.13),(.10,.055,.12),d,'Head',k=.04,bias=.006),
-        cone((0,.28,-.12),(0,.23,-.34),.100,.066,c,'TailA',k=.05),cone((0,.23,-.34),(0,.22,-.53),.066,.040,c,'TailB',k=.03),cone((0,.22,-.53),(0,.26,-.68),.040,.012,d,'TailC',k=.02)],.019,1750,noise=.0015,nf=26,crease=42)]
-    for s,b in((1,'L'),(-1,'R')):
-        o.append(sculpt(r,[cone((s*.085,.29,.09),(s*.115,.19,.12),.045,.034,c,'Arm'+b,k=.03),ell((s*.118,.175,.135),(.036,.028,.042),d,'Arm'+b,k=.02),ell((s*.105,.23,-.09),(.060,.072,.070),c,'Leg'+b,k=.03),cone((s*.11,.19,-.08),(s*.12,.12,-.07),.044,.034,c,'Leg'+b,k=.02),ell((s*.122,.105,-.050),(.042,.030,.056),d,'Leg'+b,k=.02)],.017,300,crease=42))
-        o.append(rod(r,[V(s*.070,.715,.10),V(s*.105,.800,.045),V(s*.115,.860,-.030)],[.034,.025,.003],[d,ho],'Head',6,crease=26));o.append(rod(r,[V(s*.135,.62,.09),V(s*.215,.655,.035),V(s*.260,.700,-.03)],[.032,.022,.002],[c,l],'Head',5,crease=20,sy=.6))
-        o.append(sculpt(r,[ell((s*.040,.570,.365),(.011,.009,.007),0x3A1414,'Head',k=.001)],.004,30))
-        A,E_=V(s*.09,.43,-.03),V(s*.34,.56,-.03);o.append(rod(r,[A,(A+E_)/2+V(0,.02,0),E_],[.036,.027,.022],c,'Wing'+b,6));o.append(rod(r,[E_,E_+V(s*.02,.06,.03)],[.018,.002],ho,'Tip'+b,4))
-        F=[V(s*.60,.54,-.06),V(s*.52,.40,-.18),V(s*.33,.33,-.25)];
-        for q in F: o.append(rod(r,[E_,(E_+q)/2+V(0,.02,0),q],[.016,.013,.003],c,'Tip'+b,4))
-        P=[E_]+F+[V(s*.09,.29,-.13)]       # перепонка: веер от локтя
-        v=[];w=[];fs=[];fc=[]
-        for q in range(1,4):
-            a,b_=P[q],P[q+1];mid=(a+b_)/2+(E_-(a+b_)/2)*.20;root=A if q==3 else E_;k0=len(v);v+=[E_,a,mid,b_]+([A] if q==3 else []);T=[[0,1,2],[0,2,3]]+([[0,3,4]] if q==3 else []);fs+=[[x+k0 for x in t] for t in T];fc+=[0xFF8A34,0xF0702A,0xE0602A][:len(T)]
-            for j in range(4+(q==3)): ro=np.zeros(len(r.names));tipw=1. if j in(0,1) or (j==2 and q<3) or (j==3 and q<3) else .5 if j==2 else 0;ro[r.i('Tip'+b)]=tipw;ro[r.i('Wing'+b if j!=3 or q<3 else 'Body')]+=1-tipw;w.append(ro)
-        f=np.array(fs);k=np.array([hexc(x) for x in fc]);o.append(M(np.array(v),np.vstack([f,f[:,::-1]]),np.vstack([k,k*.85]),np.array(w),None,40))
-    for (q,L,bn) in (((0,.755,.17),.075,'Head'),((0,.745,.06),.085,'Head'),((0,.665,-.01),.080,'Head'),((0,.50,.02),.080,'Neck1'),((0,.435,-.08),.085,'Body'),((0,.365,-.17),.075,'TailA'),((0,.315,-.28),.065,'TailA'),((0,.285,-.40),.055,'TailB')): q=V(*q);o.append(rod(r,[q-V(0,.02,0),q+V(0,L*.6,-L*.35),q+V(0,L,-L*.9)],[.028,.020,.002],[d,l],bn,4,crease=14))
-    o.append(rod(r,[V(0,.25,-.65),V(0,.29,-.74),V(0,.33,-.84)],[.030,.055,.002],[d,l],'TailC',4,crease=14,sy=.4))
-    skin_=o[0];o[0]=gape(r,skin_,(.533,.245),-.10,teeth=((.70,.020,.009),(.45,.013,.007)),low=((.60,.014,.008),),skin=0xA8382A,tongue=0xF0905A,line=.005,lick=.7,glow=.15)
-    o+=[kideyes(r,skin_,(.090,.620,.265),.050,0xF0A62E,0xB8382A,out=26,glow=.25,pupil=(15,34)),scarf(r,(0,.425,.095),(.108,.100),'Neck1',22,.85)];m=M.join(o)
+    r0=mkrig(D);r=hinge(r0,True,Maw=('Head',(0,.533,.245)));b=sculpt(r,[ell((0,.30,-.01),(.135,.135,.175),c,'Body',k=.05),cone((0,.36,.08),(0,.50,.14),.092,.076,c,'Neck1',k=.05),cone((0,.28,-.12),(0,.23,-.34),.100,.066,c,'TailA',k=.05),cone((0,.23,-.34),(0,.22,-.53),.066,.040,c,'TailB',k=.03)],.017,900,noise=.001,nf=26,crease=42)
+    K_,head=whelps.drake(r);m=M.join([b,whelps.drakeskin(r,b)]+K_+[kideyes(r,head,(.090,.630,.284),.0475,0xF0A62E,0xC23A28,out=24,glow=.25,pupil=(22,33),sink=.24),scarf(r,(0,.425,.095),(.112,.104),'Neck1',22,.85)])
     def fly(u,k=1.,lean=0):
         a=c_(u);rot=dict(Body=EU(lean+3*s_(u)),Neck1=EU(-lean*.5),Head=EU(-lean*.5-3*s_(u)),TailA=EU(-lean*.4+8*s_(u-.1)),TailB=EU(10*s_(u-.24)),TailC=EU(12*s_(u-.38)))
         for s,b in((1,'L'),(-1,'R')): rot['Wing'+b]=EU(0,0,s*(36*a*k+4));rot['Tip'+b]=EU(0,0,s*28*c_(u-.15)*k);rot['Arm'+b]=EU(24+lean*.6+4*s_(u));rot['Leg'+b]=EU(26+lean+5*s_(u-.2))
