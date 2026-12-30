@@ -1,7 +1,7 @@
 """Жители посёлков, отлитые по формулам: шляпы, каска, ушанка, платок, повязки, фонари, инструмент, поклажа.
 Шапки в осях головы (crowns.In: лицо в +z, макушка 1.83), инструмент в осях кулака (weapons.At: y вдоль древка, x наружу, z вверх), остальное в метрах героя.
 Новая вещь: функция под @crown или @arm, потом put(...) в наряде жителя (folk.py)."""
-import numpy as np,forge,crowns,weapons
+import os,numpy as np,forge,crowns,weapons
 from kiln import *
 from armory import LEATHER,VOID
 from crowns import In,bright,cloth,K,low,SILVER,brim,Y0
@@ -21,6 +21,7 @@ def pour():
     if not JOBS: return []
     with mp.get_context('fork').Pool(4) as P: r=P.map(_run,range(len(JOBS)),1)
     JOBS.clear();o=[]
+    if os.environ.get('LOUD'): print(' '.join(str(len(m.f)) for m,_ in r))
     for m,c in r: m.cast=True;m.calm=c;o.append(m)
     return o
 HATS={}

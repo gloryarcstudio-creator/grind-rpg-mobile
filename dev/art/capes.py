@@ -292,9 +292,10 @@ def tails(H):
     o=[]
     for s in(1,-1): m={};g=brush(m,[(.030,.040),(.110,-.110),(.240,-.250),(.300,-.400),(.275,-.530),(.350,-.640)],[.026,.056,.084,.088,.056,.004]);o.append(forge.cast(H,'Cape2',lambda p:g(At(p)),m,(np.diag([s*1.,1.,1.])*K,np.array([0,1.02,-.205])),At.P((-.03,-.67,-.13)),At.P((.45,.10,.13)),2400,.022,.03,up=(0,1,0)))      # игра вешает их на Cape2 целиком, см. Models.Stars
     return o
-def quiver(H,at,tilt,kind):
+def quiver(H,at,tilt,kind,cols=None):
     """колчан за спиной: кожа, оковка, стрелы с оперением. Начало чертежа у дна, y к устью, z от спины"""
     fox=kind=='fox';m=dict(hide=Mat(cloudy(*((0x9A5C30,0x5E3418) if fox else (0x5A3630,0x30191A)),4),shine=.4,rise=lambda p:.012*fbm(p[0]*8,p[1]*8,p[2]*8,3)),gold=GOLD if fox else BRONZE,wood=Mat(grain(0xD8B07A,0x9A6C3E,1,6.),shine=.3),f1=feather_mat(*((0xFFF4DA,0xE0C48E) if fox else (0xE84A3A,0x8E1E22))),f2=feather_mat(*((0xFF8A2E,0xC84A14) if fox else (0xE8DCC0,0xA8926A))),gem=gem(0x7CF07A if fox else 0xFF4A3A),lace=Mat(cloudy(0xE8D2A0,0xC0A060,4),shine=.3))
+    m.update(cols or {})
     AR=[((-.026,.012),(-.10,1,.06),.585),((.024,.016),(.10,1,.05),.560),((.0,-.020),(.0,1,-.08),.600),((-.004,.026),(-.02,1,.12),.540),((.030,-.012),(.14,1,-.05),.545)]
     def s(i):
         j=At((i.p[0],i.p[1],i.p[2]*1.16));r=np.hypot(j.x,j.z);w=lambda y:np.interp(y,[0,.03,.20,.40],[.044,.052,.060,.071]);bd=np.maximum(np.maximum(r-w(i.y),-(i.y)),i.y-.402)/K*.85;ho=np.maximum(r-w(i.y)+.010,.330-i.y)/K;bd=np.maximum(bd,-ho);b=lambda y,h,t:(np.hypot(np.maximum(abs(i.y-y)-h,0),r-w(i.y)-.001)-t)/K*.85

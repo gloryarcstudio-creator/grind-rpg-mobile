@@ -18,7 +18,7 @@ def bandit(H):
     # кожаная безрукавка нараспашку, заплата, рваные полы
     f.add(T.shell(np.r_[1.0,1.08,1.17,1.26,1.35,1.44],14,lambda u,t:le if abs((t+180)%360-180)<150 else l2,off=lambda U,t:.014+.007*smooth(1.06,1.0,U),shade=lit(1.0,1.34,.84,1.10),t0=22,t1=338,rim=.010,crease=46),*[T.strap([(1.0,s_*23),(1.18,s_*23),(1.34,s_*24),(1.44,s_*32)],.016,.020,rgb(le,1.35)) for s_ in(-1,1)],T.box(1.11,58,.030,.026,.005,rgb(le,1.3),.018,8))
     f.add(hem(T,.72,1.02,16,le,None,26,334,.016,.085,9,.5,.010,4,torn(9,.085),legs=f.L));sling(f,DOWN,.040,.030,l2,br)
-    f.belt(1.005,.046,l2,br,off=.030);f.belt(.968,.030,red,br,off=.028,tilt=lambda t:.016*np.sin(rad(t)))
+    f.belt(1.005,.046,l2,br,off=.030);f.belt(.972,.034,red,br,off=.042,tilt=lambda t:.016*np.sin(rad(t)))
     # закатанные рукава, обмотки
     f.sleeve(lambda u,t:li if u<.335 else sk,x1=.57,k=9,fold=lambda U,T_:.004*np.cos(rad(T_)*5+.4)*np.exp(-((U-.23)/.07)**2));f.both(lambda sd,q:[f.A[sd].band(.318,.036,.012,rgb(li,.88),9)]+[f.A[sd].band(.425+.030*i,.026,.008,0xA8946A if i%2 else 0x8A7450,8,tilt=lambda t:.006*np.sin(rad(t))) for i in range(4)]);f.hands(sk)
     f.legs(lambda u,t:0x6E5A48 if .60<u<.70 and 330<(t+20)%360 or .60<u<.70 and (t+20)%360<60 else dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(0x5E4230,0x241A16,.36,None,straps=2,strapc=l2,buckle=br,slouch=.006,toe=l2);return f.done()

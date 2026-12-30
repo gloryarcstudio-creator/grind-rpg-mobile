@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from desert import *
 from fiend import *
 import rogues,brawn,gaunt,hats,backs
+import ruffians as RF
 import sculpt as SC
 from folk import fur,beard,lantern
 from fire import EU,SDS,LAVA,HOT,SUN
@@ -103,30 +104,18 @@ def fit(H,r,ms):
 def bandit(H,Sr):
     a=Sr['a'];sk=0xD9A47A;b=rogues.bandit(H)
     hd=a.get({'Head'},{SK:sk,'Eyebrows':0x2E2018,'Hair':0x3A2A20,'Face':dict(low_=True,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)},LD);hd=tress(H,hd,(0x3A2A20,),L=.10,W=.017,gap=.046,ok=LOW)
-    pouch=[sculpt(H,[ell((-.158,.945,.060),(.045,.060,.055),0x8A5A33,'Hips',k=.02),ell((-.165,.982,.060),(.046,.028,.060),LEA,'Hips',k=.012)],.015,150)]
-    kn=[rod(H,[V(.150,1.02,.075),V(.165,.98,.080),V(.200,.84,.085)],[.016,.020,.014],[0x3A2A22,LEA],'Hips',6),rod(H,[V(.146,1.035,.074),V(.150,1.02,.075)],[.026,.026],0xC9A24A,'Hips',6)]
-    return H,M.join([b,hd,bandana(H,RED,0x8E2420),pad(H,'.R',-1,LEA,0x8A5A33),fur(H,(.0,1.475,-.006),.108,.094,'Chest',[0x5A4636,0x6E5844,0x4A3A2C],r=.042,tris=300),pouch,kn,axe(H,L=.44,k=.98)]),1.95,{}
+    RF.bandit(H,b);return H,M.join([b,hd]),1.95,{}
 def robber(H,Sr,P=(0x6A5A34,0x33302A,0x8E2E22,0x5E1E1A,0x3E1614,0xB8A070,0x8A7448,RED,0x5E4028),snow=False):
     """лучник: капюшон, маска, короткая накидка"""
     h=Sr['h'];sk=0xC99870;g,dk,hd_,tr,inn,m1,m2,fe,wd=P
     b=rogues.robber(H,(g,dk,0x7E5636 if not snow else 0x8A6A50,0x4A3020,0xB9822F,0xE8E4DC),snow);hd=h.get({'Head'},{SK:sk,'White':0x3A2A20,'Brown':0x241A16,'DarkBrown':hd_,'Black':0x241C1A,'Face':dict(low_=True,iris=0x7A8A4A if not snow else 0x5AA8D8,tilt=11,brow=1.2,lid=17)},LD)
-    hd=drop(hd,hd_);cw=hood(H,hd_,tuple_mix(hd_,.89 if not snow else .92),tr if not snow else 0xDCE8F4,inn,fur_=(0xF6F2EA,0xDCD6CA,0xC9C2B6) if snow else None,leaves=None)
-    import hoods;cw=hoods.foxhat(H) if snow else flatl([cw,hoods.leafy(H,cw)])
-    mant=cape(H,hd_,tr,inn,top=1.46,bot=.92,w0=.16,w1=.27,jag=.13,wrap=.10,z1=-.22,rows=6,seed=9)
-    ex=[fur(H,(0,1.480,-.010),.135,.110,'Chest',[0xE8E4DC,0xC9C2B6,0xF6F2EA],r=.054,tris=420,seed=17)]+[fur(H,(H.pos[H.i('LowerLeg'+sd)][0],.36,H.pos[H.i('LowerLeg'+sd)][2]),.068,.074,'LowerLeg'+sd,[0xE8E4DC,0xC9C2B6],n=8,r=.036,tris=130,seed=3) for sd,s in SDS] if snow else []
-    return H,M.join(flatl([b,hd,cw,bandana(H,m1,m2,True,False,None)[1:],mant,ex,quiver(H,at=(.03,1.26,-.24),col=LEA,feather=fe),bow(H,wd,fe)])),1.95,springs(True)
+    hd=drop(hd,hd_);(RF.hunter if snow else RF.robber)(H,b);return H,M.join([b,hd,RF.cord(H,'.L')]),1.95,springs(True,snow)
 def hunter(H,Sr): return robber(H,Sr,(0x3A4E80,0x232E4C,0x3E5C9C,0xE8EEF4,0x2E3C5E,0x9C3A34,0x64201F,0x9FE8FF,0x8A7A66),True)
 def chief(H,Sr):
     """атаман: широкий, с бородой и повязкой на глазу, меховой плащ, двойной топор"""
     r=hum(H,1.10,.98,1.03,1.05,1.12,1.06,1,.02);m=Sr['m'];a=Sr['a'];sk=0xC98F66
     b=rogues.chief(H);hd=a.get({'Head'},{SK:sk,'Eyebrows':0x241A18,'Hair':0x241A18,'Face':dict(iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.25)},LD);hd=tress(H,hd,(0x241A18,),L=.10,W=.017,gap=.046,ok=LOW);bd=beard(H,0x2E2220,0x463430,.25,.092,0x5A443C)
-    ban=hats.slouch(H)
-    patch=[eyepatch(H,1)]+[rod(H,[V(np.sin(q)*.128,1.750+.030*np.sin(q+.4),np.cos(q)*.140-.002) for q in np.linspace(-1.9,1.9,9)],[.009]*9,0x1A1618,'Head',4)]
-    er=[rod(H,[V(-.122+.018*np.sin(q),1.655+.022*np.cos(q),.012) for q in np.linspace(0,2*np.pi,9)],[.005]*9,0xFFD24A,'Head',4)]
-    cp=cape(H,0x7A1E1C,0xC9A24A,0x3E1412,bot=.34,w0=.20,w1=.36,jag=.16,seed=13,z0=-.15,sign='skull',sc=(0xE8DCC0,0x5A1614),sy=.44,sk=.135);fu=fur(H,(0,1.478,-.012),.170,.132,'Chest',[0x4A382C,0x6E5644,0x342820],r=.062,tris=560,seed=6)
-    pd=[pad(H,sd,s,0x5A5E6A,0x3E424E,1.12,0xC9A24A) for sd,s in SDS]+[spikes(H,sd,s,0xE4D6B4,3,L=.13) for sd,s in SDS]
-    ax_=axe(H,L=.66,k=1.42,two=True,wood=0x4A3026,low=-.36,inlay=0xB08A3A,nick=(.28,-.52))
-    return r,M.join(fit(H,r,flatl([b,hd,bd,ban,patch,er,cp,fu,pd,ax_]))),2.2,springs(True)
+    RF.chief(H,b);return r,M.join(fit(H,r,flatl([b,hd,bd]))),2.2,springs(True)
 # ---------- каменоломня ----------
 def brute(H,Sr):
     """громила: гора мышц в железной маске, дубина с шипами"""
@@ -136,39 +125,20 @@ def brute(H,Sr):
     ps+=[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.125,.110,sk,'Neck',k=.045)];h=p('Head')+V(0,.10,.055);ps+=[ell(h,(.128,.138,.135),sk,'Head',k=.04),ell(h+V(0,-.085,.040),(.105,.066,.100),sk,'Head',k=.04)]
     for s in(-1,1): ps.append(ell(h+V(s*.128,-.005,-.005),(.022,.036,.028),sd2,'Head',k=.015))
     o.append(sculpt(r,ps,.024,900,noise=.003,nf=13,crease=36))
-    # железная маска: лоб, нос, прорези глаз, решётка
-    n=14;an=np.arange(n)*2*np.pi/n;rg=lambda y,rx,rz,z=0:h+np.c_[np.cos(an)*rx,np.full(n,y),np.sin(an)*rz+z]
-    o.append(loft(r,[rg(.045,.142,.150),rg(.060,.150,.158),rg(.110,.138,.146,-.004),rg(.160,.090,.100,-.010),rg(.178,.012,.014,-.012)],[IRON,0x747E8E,IRON,0x747E8E],'Head',cap=False,crease=26))
-    for s in(-1,1):
-        e=sculpt(r,[ell(h+V(s*.050,.022,.130),(.024,.011,.014),0xFF8A3A,'Head',EU(0,0,s*14),k=.001)],.007,40);e.em[:]=1;o.append(e);o.append(rock(r,h+V(s*.075,-.045,.118),(.058,.040,.024),0x4A505E,'Head',5+s,EU(0,s*32,0),j=.03,sub=0))
-    o.append(rock(r,h+V(0,.0,.150),(.018,.060,.022),0x747E8E,'Head',4,j=.03,sub=0));o+=[rod(r,[h+V(x,-.050,.150-.9*x*x),h+V(x,-.125,.130-.9*x*x)],[.009,.009],0x8D95A3,'Head',5) for x in(-.045,-.015,.015,.045)]
-    o+=backs.mane(r,h);o+=backs.pelt(o[:1],r)
-    # наплечник с шипами
-    for sd,s in SDS:
-        a=p('UpperArm'+sd)
-        if s<0: o+=FG.spaulder(r,a+V(s*.03,.085,0),(.190,.135,.190),0x59616F,0x8A6A34,'Shoulder'+sd,EU(0,0,-s*18),7);o+=[FG.thorn(r,a+V(s*.045,.175,q),V(s*.24,1,q*1.6),.17,.034,[0x59616F,0xC9BA96,0xF1E6CB],'Shoulder'+sd,(s*.12,0,0)) for q in(-.095,0,.095)]
-    # дубина: ствол, окованный железом, с шипами
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.35;q=lambda a_,s_=0,y_=0:g+z*a_+x*s_+V(0,y_,0)
-    o+=FG.club(r,q,bn,[(-.27,.024),(-.22,.036),(-.05,.034),(.10,.037),(.42,.072),(.70,.110),(.86,.118),(.945,.070),(.965,.010)],[0x3A2618,0x6B4A2E,0x8C6842],0x59616F,((.46,.030),(.80,.030)))
-    for i in range(14): a_=.52+.030*i;w_=i*2.4;d=x*np.cos(w_)+V(0,1,0)*np.sin(w_);rr=.072+.10*(a_-.46);o.append(FG.thorn(r,q(a_)+d*rr*.85,d,.105,.021,[0x4E5664,0xA9B5C4,0xE2E9F1],bn,n=5))
-    return r,M.join(o),2.35,{}
+    for s in(-1,1): e=sculpt(r,[ell(h+V(s*.050,.022,.130),(.024,.011,.014),0xFF8A3A,'Head',EU(0,0,s*14),k=.001)],.007,40);e.em[:]=1;o.append(e)
+    o+=backs.mane(r,h)
+    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.35;RF.brute(r,h,g,z,x,bn,p('UpperArm.R'),o[:1]);return r,M.join(o),2.35,{}
 def bowman(H,Sr):
     """арбалетчик: стёганый доспех, шапель, арбалет"""
     a=Sr['a'];sk=0xD2A07A;b=rogues.bowman(H)
     hd=a.get({'Head'},{SK:sk,'Eyebrows':0x3A2A20,'Hair':0x4A3626,'Face':dict(low_=True,iris=0x6A5A3A,tilt=11,brow=1.4,nose=1.25,jaw=1.12,fat=.7,smile=-.4,stub=.7)},LD);hd=tress(H,hd,(0x4A3626,),L=.10,W=.017,gap=.046,ok=LOW)
-    hl=hats.kettle(H)
-    hood=fur(H,(0,1.485,-.004),.098,.090,'Chest',[0x8E2E22,0x7A241C,0xA2382A],r=.044,tris=300,seed=9)
-    bag=[loftbox(H,V(.180,.925,.030),.040,.080,.060,LEA,'Hips')]+[rod(H,[V(.180+.016*(i%2),.99,-.005+.022*i),V(.186+.016*(i%2),1.075,-.006+.022*i)],[.006,.010],[0x9A6B42,RED],'Hips',4) for i in range(4)]
-    return H,M.join([b,hd,hl,hood,bag,pad(H,'.L',1,IRON,0x3E424E,1.,0xC9A24A,2),pad(H,'.R',-1,IRON,0x3E424E,1.,0xC9A24A,1),crossbow(H)]),2.0,{}
+    RF.bowman(H,b);return H,M.join(flatl([b,hd,RF.cord(H,'.R')])),2.0,{}
 # ---------- перевал ----------
 def raider(H,Sr):
     """налётчик: рогатый шлем с полумаской, рыжая борода, шкура, топор и круглый щит"""
     r=hum(H,1.08,1.,1.02,1.03,1.08,1.05,1,.02);a=Sr['a'];m=Sr['m'];sk=0xE0B08C
     b=rogues.raider(H);hd=a.get({'Head'},{SK:sk,'Eyebrows':0xA8560F,'Hair':0xB9651B,'Face':dict(low_=True,iris=0x4A9AD0,tilt=11,brow=1.5,nose=1.2,jaw=1.06)},LD);hd=tress(H,hd,(0xB9651B,),L=.10,W=.017,gap=.046,ok=LOW);bd=beard(H,0xC46A1C,0xA8560F,.27,.086,0xE08A3A)
-    hl=hats.horned(H)
-    fu=fur(H,(0,1.480,-.010),.165,.125,'Chest',[0xC9BBA8,0xA8967E,0xE8DCC8],r=.066,tris=620,seed=12);cp=cape(H,0x8E7E6A,0xC9BBA8,0x5A4C3E,bot=.56,w0=.20,w1=.32,jag=.14,seed=15,z0=-.155)
-    lg=[fur(H,(H.pos[H.i('LowerLeg'+sd)][0],.40,H.pos[H.i('LowerLeg'+sd)][2]),.072,.078,'LowerLeg'+sd,[0xC9BBA8,0xA8967E],n=8,r=.040,tris=150,seed=3) for sd,s in SDS]
-    return r,M.join(fit(H,r,flatl([b,hd,bd,hl,fu,cp,lg,axe(H,L=.50,k=1.18,wood=0x7A5230,steel=0x8296AA,inlay=0x3E6C8F),shield(H,(0x3E6C8F,0x3E6C8F,0xD8CDBA,0xD8CDBA))]))),2.2,springs(True)
+    RF.raider(H,b);return r,M.join(fit(H,r,flatl([b,hd,bd]))),2.2,springs(True)
 # ---------- пески: гоблины ----------
 GR1=0x7FA63A;GR2=0x5E8230;GRL=0xA6C45A
 def gobhead(r,h,k=1.,cap=None,hood=None):
@@ -422,11 +392,14 @@ def one(n):
     H,Sr=load(STRUNG.get(n))
     if n=='rider': nm,rr,m,C=rider(H,Sr);a=write_model(f'{OUT}/rider.bytes',rr,m,'rider',1.75,{},.55);b=write_anims(f'{OUT}/rider.anim.bytes',rr.base,C);return n,a,b
     r,m,h,sp=globals()[n](H,Sr)
-    if r is H: m=headscale(H,m,1.08);r.rs=1.
-    return hsave(n,r,m,h,.6,sp)
+    cast=RF.pour()
+    if r is H:
+        for q in(m,*cast): headscale(H,q,1.08)
+        r.rs=1.
+    elif n!='brute': fit(H,r,cast)      # отлито на обычном скелете
+    return hsave(n,r,(m,cast),h,.6,sp)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]
-    with ProcessPoolExecutor(4) as ex:
-        for q in [ex.submit(one,n) for n in(*MEN,'rider') if not L or n in L]+[ex.submit(f,*a) for f,a in BUILD if not L or f.__name__ in L or 'env' in L]:
-            try: print(q.result())
-            except Exception as e: import traceback;print(''.join(traceback.format_exception(e))[-1300:])
+    for f,a in [(one,(n,)) for n in(*MEN,'rider') if not L or n in L]+[(f,a) for f,a in BUILD if not L or f.__name__ in L or 'env' in L]:      # по одному: каждая вещь и так отливается в своём процессе
+        try: print(f(*a),flush=True)
+        except Exception as e: import traceback;print(''.join(traceback.format_exception(e))[-1300:],flush=True)
