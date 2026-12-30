@@ -5,8 +5,8 @@ from PIL import Image,ImageFilter
 from scipy import ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__));OUT=sys.argv[1] if len(sys.argv)>1 else HERE+'/../UnityProject/Assets/Resources/Icons'
 # Кто: редкость, вырез живописи (середина x, y, сторона), вырез снимка, цвет фона, цвет контура
-WHO=dict(iskra=(0,(.49,.44,.80)),lisa=(0,(.47,.45,.86)),veresk=(1,(.5,.5,1),(.5,.45,.80),0x2A1C4A,0x7CFFD0),grom=(1,(.5,.5,1),(.51,.41,.80),0x16233A,0x7EC4FF),klyk=(2,(.5,.5,1),(.5,.40,.76),0x351019,0xFF5A5A),
- sever=(2,(.5,.5,1),(.5,.41,.78),0x0E2546,0x7CE8FF),yara=(2,(.5,.5,1),(.52,.40,.72),0x123A3A,0xFFC868),vikhr=(3,(.5,.5,1),(.50,.36,.72),0x1D2450,0x8CD4FF),zola=(3,(.52,.45,.86)),bulat=(3,(.44,.42,.82)),mara=(3,(.45,.40,.78)),voron=(3,(.5,.5,1),(.50,.36,.76),0x121C3C,0x6CB4FF))
+WHO=dict(iskra=(0,(.49,.44,.80)),lisa=(0,(.47,.45,.86)),veresk=(1,(.5,.5,1),(.5,.45,.80),0x2A1C4A,0x7CFFD0),grom=(1,(.49,.43,.84)),klyk=(2,(.49,.38,.74)),
+ sever=(2,(.5,.5,1),(.5,.41,.78),0x0E2546,0x7CE8FF),yara=(2,(.58,.40,.76)),vikhr=(3,(.43,.37,.74)),zola=(3,(.52,.45,.86)),bulat=(3,(.44,.42,.82)),mara=(3,(.45,.40,.78)),voron=(3,(.48,.41,.86)))
 rgb=lambda h:np.array([h>>16&255,h>>8&255,h&255])/255.
 def crop(im,c,N):
     W=im.width;s=c[2]*W;x=min(max(c[0]*W-s/2,0),W-s);y=min(max(c[1]*W-s/2,0),W-s);return im.crop((int(x),int(y),int(x+s),int(y+s))).resize((N,N),Image.LANCZOS)
