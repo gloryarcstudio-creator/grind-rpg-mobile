@@ -176,6 +176,16 @@ namespace Ember.Game
             if (OnHeat != null) OnHeat(gates[i].At);
         }
 
+        /// <summary>Заставка снимает костёр от самой земли: распахнутые створки ближних ворот не должны торчать перед огнём.</summary>
+        public void Aside(V2 fire, bool low)
+        {
+            foreach (var g in gates)
+            {
+                bool shown = !low || V2.Dist(g.At, fire) > 9;
+                for (int i = 0; i < 2; i++) if (g.Leaves[i].gameObject.activeSelf != shown) g.Leaves[i].gameObject.SetActive(shown);
+            }
+        }
+
         /// <summary>Насколько распахнуты створки: в конце они отскакивают от стены.</summary>
         static float Spread(float age)
         {

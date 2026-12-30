@@ -108,8 +108,10 @@ namespace Ember.Game
                 now.a = was.a;
                 colors[i] = now;
             }
-            m = new StaticModel { Height = raw.Height, Points = raw.Points, Normals = raw.Normals, Colors = colors, Triangles = raw.Triangles, Light = raw.Light, Shade = raw.Shade };
-            m.Mesh = new Mesh { name = key, vertices = m.Points, normals = m.Normals, colors32 = m.Colors, triangles = m.Triangles };
+            m = new StaticModel { Height = raw.Height, Points = raw.Points, Normals = raw.Normals, Colors = colors, Triangles = raw.Triangles, Paint = raw.Paint, Light = raw.Light, Shade = raw.Shade };
+            m.Mesh = new Mesh { name = key, vertices = m.Points, normals = m.Normals, colors32 = m.Colors };
+            if (m.Paint != null) m.Mesh.uv = m.Paint;
+            m.Mesh.triangles = m.Triangles;
             m.Mesh.RecalculateBounds();
             return coats[key] = m;
         }

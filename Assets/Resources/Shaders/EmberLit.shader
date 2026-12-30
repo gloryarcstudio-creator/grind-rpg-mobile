@@ -42,8 +42,43 @@ Shader "Ember/Lit"
             float2 uv_Skin;
         };
 
+        // Насколько точка p вне просвета: 0 — он весь здесь, 1 — ничего не закрывает. spot и deep — где она на экране и как далеко.
+        // bare — насколько рядом просвет: там видна изнанка кроны
+        half Seen (float3 p, float2 spot, float deep, out half bare)
+        {
+            float3 ray = _HolePos.xyz - _WorldSpaceCameraPos, to = p - _WorldSpaceCameraPos;
+            float reach = length(ray), ahead = dot(to, ray / reach);
+            float d = length(to - ray / reach * ahead); // расстояние от луча «камера — отряд» до точки
+            half seen = 1;
+            bare = _Hole * step(0.15, p.y) * (1 - smoothstep(_HolePos.w * 0.7, _HolePos.w * 1.5, d));
+            if (_Wind.z > 0.5 ? p.y > 0.12 && ahead < reach - _Wind.z - _Wind.w * (1 - _Cover) : _Hole > 0.5 && p.y > 0.15 && p.z < _HolePos.z)
+                seen = smoothstep(_HolePos.w * (0.5 + 0.12 * _Hole), _HolePos.w * (1 + 0.12 * _Hole), d);
+            if (_Cover > 0.5 && p.y > 0.4 - 0.25 * _Hole)
+            {
+                half gap = EmberGap(spot, deep, _Hole);
+                seen = _Hole > 0.5 ? seen * gap : min(seen, gap); // соседние просветы в кроне сливаются в один
+            }
+            bare = max(bare, _Hole * (1 - seen));
+            return seen;
+        }
+
         void vert (inout appdata_full v)
         {
+            #ifdef UNITY_PASS_SHADOWCASTER
+            if (_Hole > 0.5 && v.texcoord.x < -0.5 && unity_LightShadowBias.z == 0) // в глубине сцены просвет есть, а тень у кроны целая
+            #else
+            if (_Hole > 0.5 && v.texcoord.x < -0.5)
+            #endif
+            {
+                // Лист над отрядом съёживается в свою середину (ModelFiles.Leafage), у каждого своя очередь
+                float2 code = float2(-v.texcoord.x - 1, v.texcoord.y), high = floor(code / float2(4096, 256));
+                float3 mid = float3(high.x, high.y, code.x - high.x * 4096) / 128 - 16;
+                float late = (code.y - high.y * 256) / 255;
+                float4 at = mul(UNITY_MATRIX_VP, mul(unity_ObjectToWorld, float4(mid, 1))), on = ComputeScreenPos(at);
+                half bare, seen = Seen(mul(unity_ObjectToWorld, float4(mid, 1)).xyz, on.xy / max(on.w, 0.001), on.w, bare);
+                v.vertex.xyz = lerp(mid, v.vertex.xyz, smoothstep(0.08 + 0.5 * late, 0.42 + 0.5 * late, seen));
+                v.texcoord.xy = float2(0, -1);
+            }
             if (_Sway > 0.5)
             {
                 float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
@@ -61,28 +96,13 @@ Shader "Ember/Lit"
 
         void surf (Input IN, inout SurfaceOutput o)
         {
-            half cut = 1, veil = 1; // сколько осталось до края просвета и где начинается сам просвет
+            half cut = 1, bare = 0; // сколько осталось до края просвета и насколько он близко
             #ifndef UNITY_PASS_SHADOWCASTER
-            float3 ray = _HolePos.xyz - _WorldSpaceCameraPos, to = IN.worldPos - _WorldSpaceCameraPos;
-            float reach = length(ray), ahead = dot(to, ray / reach);
-            half seen = 1;
-            if (_Wind.z > 0.5 ? IN.worldPos.y > 0.12 && ahead < reach - _Wind.z - _Wind.w * (1 - _Cover) : _Hole > 0.5 && IN.worldPos.y > 0.15 && IN.worldPos.z < _HolePos.z)
-            {
-                // расстояние от луча «камера — отряд» до точки
-                float d = length(to - ray / reach * ahead);
-                seen = smoothstep(_HolePos.w * (0.5 + 0.12 * _Hole), _HolePos.w * (1 + 0.12 * _Hole), d);
-            }
-            float2 spot = IN.screenPos.xy / max(IN.screenPos.w, 0.001);
-            if (_Cover > 0.5 && IN.worldPos.y > 0.4 - 0.25 * _Hole)
-            {
-                half gap = EmberGap(spot, IN.screenPos.w, _Hole);
-                seen = _Hole > 0.5 ? seen * gap : min(seen, gap); // соседние просветы в кроне сливаются в один
-            }
-            veil = seen;
-            if (seen < 0.99)
+            half seen = Seen(IN.worldPos, IN.screenPos.xy / max(IN.screenPos.w, 0.001), IN.screenPos.w, bare);
+            if (seen < 0.99 && IN.uv_Skin.y > -0.5) // листья уже съёжились сами
             {
                 half chip = EmberChip(IN.worldPos, normalize(IN.worldNormal), _Hole);
-                cut = seen - (_Hole > 0.5 ? EmberVeil(chip, spot * _ScreenParams.xy) : chip);
+                cut = seen - (_Hole > 0.5 ? 0.55 + 0.45 * chip : chip); // ядро кроны и ветки уходят раньше листьев, их срез прячется под листвой
                 clip(cut);
             }
             #else
@@ -128,7 +148,7 @@ Shader "Ember/Lit"
                 c = lerp(lerp(c, c * half3(0.62, 0.84, 1.06) + half3(0.01, 0.05, 0.1), frost), half3(0.8, 0.92, 1), rime * 0.7);
             }
             c = lerp(c, c * 0.6 + half3(0.4, 0.37, 0.3), (1 - smoothstep(0.05, 0.14, cut)) * (1 - _Hole)); // светлый скол по краю просвета
-            if (_Hole > 0.5) c = lerp(c, c * 1.3 + half3(0.085, 0.1, 0.09), 1 - veil); // внутри кроны светлее: видны листья, а не тёмная изнанка
+            c *= lerp(1, clamp(0.36 / max(max(c.r, max(c.g, c.b)), 0.03), 1, 5), bare * 0.85); // внутри кроны светлее: видны листья, а не чёрная изнанка
             if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = EmberEdge(c, n, view); }
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
             o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);

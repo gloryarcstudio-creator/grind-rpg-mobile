@@ -747,7 +747,8 @@ namespace Ember.Game
             Vector3 aim = Vector3.Lerp(eye + new Vector3(0, 0.4f, 0), Gfx.W(world.Map.Hearths[world.LastHearth].Pos + new V2(0.3f * world.FolkSide, 0), 1.55f - 2 * distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * hud.HomeLift), low);
             cam.farClipPlane = distance + 30 + 10 * low;
             cam.transform.position = aim - cam.transform.forward * distance + cam.transform.rotation * jitter;
-            if (hud.FrontShown) Gfx.HoleAt(Gfx.W(world.Map.Hearths[world.LastHearth].Pos), Mathf.Lerp(1.9f, 3.1f, low), low > 0.5f ? 2.9f : 0); // ни кроны, ни ограда не заслоняют тех, кто сидит у огня
+            scenery.Gates.Aside(world.Map.Hearths[world.LastHearth].Pos, hud.FrontShown && low > 0.5f);
+            if (hud.FrontShown) Gfx.HoleAt(Gfx.W(world.Map.Hearths[world.LastHearth].Pos), low > 0.5f ? Mathf.Lerp(3.1f, 16, low * 2 - 1) : Mathf.Lerp(1.9f, 3.1f, low), low > 0.5f ? 2.9f : 0); // ни кроны, ни ограда не заслоняют тех, кто сидит у огня: у самой земли перед ним пусто во всю ширину
             else Gfx.HoleAt(hud.Far > 0 ? eye : Gfx.W(p));
             QualitySettings.shadowDistance = distance + 14;
             closing = hud.Far < farWas;

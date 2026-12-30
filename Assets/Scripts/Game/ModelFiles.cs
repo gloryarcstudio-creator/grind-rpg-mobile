@@ -634,6 +634,69 @@ namespace Ember.Game
             return set;
         }
 
+        static readonly string[] crowned = { "tree", "pine", "snowpine", "palm", "yew", "willow", "soultree", "gildtree", "deadtree", "charred" };
+        static bool Crown(string name)
+        {
+            if (name.EndsWith("_s")) return false;
+            foreach (var c in crowned) if (name.StartsWith(c)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Крона над отрядом тает листьями: каждый съёживается в свою середину (EmberLit, _Hole), поэтому у просвета нет ни точек, ни зубцов.
+        /// Здесь для каждой точки записано, где середина её листа: x — минус (1 + X * 4096 + Z), y — Y * 256 + очередь листа (0..255), место с шагом 1/128 м.
+        /// У ствола, толстых веток и ядер кроны остаётся ноль: они срезаются
+        /// </summary>
+        static Vector2[] Leafage(Hide h)
+        {
+            int n = h.Points.Length;
+            var up = new int[n];
+            var met = new Dictionary<Vector3, int>(n);
+            for (int i = 0; i < n; i++)
+            {
+                int same;
+                if (met.TryGetValue(h.Points[i], out same)) up[i] = same;
+                else { met[h.Points[i]] = i; up[i] = i; }
+            }
+            for (int i = 0; i < h.Triangles.Length; i += 3)
+            {
+                int a = Top(up, h.Triangles[i]);
+                for (int k = 1; k < 3; k++)
+                {
+                    int b = Top(up, h.Triangles[i + k]);
+                    if (a < b) up[b] = a;
+                    else { up[a] = b; a = b; }
+                }
+            }
+            var low = new Vector3[n];
+            var high = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                int t = Top(up, i);
+                Vector3 p = h.Points[i];
+                if (t == i) { low[i] = high[i] = p; continue; } // корень всегда первый в своём листе
+                low[t] = new Vector3(Mathf.Min(low[t].x, p.x), Mathf.Min(low[t].y, p.y), Mathf.Min(low[t].z, p.z));
+                high[t] = new Vector3(Mathf.Max(high[t].x, p.x), Mathf.Max(high[t].y, p.y), Mathf.Max(high[t].z, p.z));
+            }
+            var code = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                int t = Top(up, i);
+                if ((high[t] - low[t]).magnitude > 1.2f) continue;
+                Vector3 mid = (low[t] + high[t]) * 0.5f;
+                code[i] = new Vector2(-(1 + Mark(mid.x) * 4096 + Mark(mid.z)), Mark(mid.y) * 256 + (int)(MeshKit.Hash(t * 3 + 17) * 255));
+            }
+            return code;
+        }
+
+        static int Top(int[] up, int i)
+        {
+            while (up[i] != i) { up[i] = up[up[i]]; i = up[i]; }
+            return i;
+        }
+
+        static int Mark(float v) { return Mathf.Clamp(Mathf.RoundToInt((v + 16) * 128), 0, 4095); }
+
         public static StaticModel ReadStatic(string name)
         {
             var file = Load("env/" + name);
@@ -646,6 +709,7 @@ namespace Ember.Game
                 if (m.Light.Points.Length == 0) m.Light = null; // скалам и постройкам лёгкая сетка не нужна
             }
             m.Mesh = new Mesh { name = name, vertices = m.Points, normals = m.Normals, colors32 = m.Colors };
+            if (m.Paint == null && Crown(name)) m.Paint = Leafage(m);
             if (m.Paint != null) m.Mesh.uv = m.Paint;
             m.Mesh.triangles = m.Triangles;
             m.Mesh.RecalculateBounds();

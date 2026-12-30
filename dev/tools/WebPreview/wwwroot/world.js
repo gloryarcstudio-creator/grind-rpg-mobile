@@ -29,6 +29,9 @@ const VERT=`
 varying vec2 vU;
 #endif
 attribute vec4 color;varying vec4 vC;varying vec3 vN,vP;uniform vec4 uHole,uWind,uRect,uCloud,uTint,uFlash;uniform sampler2D uMap,uTread,uLava;
+#ifdef HOLE
+uniform vec4 uGap[10],uView;
+#endif
 #include <common>
 #include <skinning_pars_vertex>
 #include <shadowmap_pars_vertex>
@@ -38,12 +41,18 @@ void main(){vC=color;
 #if defined(SKIN)||defined(MATTER)
 vU=uv;
 #endif
-
 #include <skinbase_vertex>
 #include <beginnormal_vertex>
 #include <skinnormal_vertex>
 #include <begin_vertex>
 #include <skinning_vertex>
+#ifdef HOLE
+if(uv.x<-.5){vec2 code=vec2(-uv.x-1.,uv.y),high=floor(code/vec2(4096.,256.));vec3 mid=vec3(high.x,high.y,code.x-high.x*4096.)/128.-16.;mid.z=-mid.z;float late=(code.y-high.y*256.)/255.;vec4 mw=modelMatrix*vec4(mid,1.),at=projectionMatrix*viewMatrix*mw;
+float seen=1.;vec3 r=uHole.xyz-cameraPosition,t=mw.xyz-cameraPosition;float reach=length(r);r/=reach;
+if(uWind.z>.5?mw.y>.12&&dot(t,r)<reach-uWind.z:mw.y>.15&&mw.z>uHole.z)seen=smoothstep(uHole.w*.62,uHole.w*1.12,length(t-r*dot(t,r)));
+if(uView.z>0.&&mw.y>.15){vec2 spot=at.xy/max(at.w,.001)*.5+.5;float k=1.;for(int i=0;i<10;i++){vec2 to=spot-uGap[i].xy,q=to*vec2(uView.x/uView.y*1.3,1.)*uGap[i].z;k=min(k,dot(q,q)*.72+step(uGap[i].w*(1.-to.y*uView.z)-.3,at.w));}seen*=smoothstep(.55,1.,k);}
+transformed=mix(mid,transformed,smoothstep(.08+.5*late,.42+.5*late,seen));vU=vec2(0.,-1.);}
+#endif
 vec4 worldPosition=modelMatrix*vec4(transformed,1.);vN=normalize(mat3(modelMatrix)*objectNormal);
 #ifdef BLOOM
 if(color.a<=.5){float late=color.a*2.1,up=1.-clamp(uTint.a*1.7-late*.7,0.,1.),down=clamp(uFlash.a*1.5-late*.5,0.,1.);up=1.-up*up*up;worldPosition.y-=1.35*length(modelMatrix[1].xyz)*(1.-up-.12*sin(up*3.14159)+down*down);}
@@ -87,7 +96,7 @@ float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035
 #else
 #define LEAFY 0.
 #endif
-void main(){float cut=1.;
+void main(){float cut=1.,bare=0.;
 #if !defined(GROUND)&&!defined(GRASS)&&!defined(BLOOM)
 #if defined(SWAY)&&!defined(FIRM)||defined(HOLE)
 bool veils=vP.y>.15&&vP.z>uHole.z;
@@ -99,12 +108,17 @@ float kept=0.;
 #else
 float kept=uWind.w;
 #endif
-float seen=1.;{vec3 r=uHole.xyz-cameraPosition,t=vP-cameraPosition;float reach=length(r);r/=reach;
+float seen=1.;{vec3 r=uHole.xyz-cameraPosition,t=vP-cameraPosition;float reach=length(r);r/=reach;bare=LEAFY*step(.15,vP.y)*(1.-smoothstep(uHole.w*.7,uHole.w*1.5,length(t-r*dot(t,r))));
 if(uWind.z>.5?vP.y>.12&&dot(t,r)<reach-uWind.z-kept:veils)seen=smoothstep(uHole.w*mix(.5,.62,LEAFY),uHole.w*mix(1.,1.12,LEAFY),length(t-r*dot(t,r)));}
 #if defined(COVER)||defined(FIRM)||defined(HOLE)||defined(SWAY)
 if(uView.z>0.&&vP.y>mix(.4,.15,LEAFY)){vec2 at=gl_FragCoord.xy/uView.xy;float deep=1./gl_FragCoord.w,k=1.;for(int i=0;i<10;i++){vec2 to=at-uGap[i].xy,q=to*vec2(uView.x/uView.y*1.3,1.)*uGap[i].z;k=min(k,dot(q,q)*mix(1.,.72,LEAFY)+step(uGap[i].w*(1.-to.y*uView.z)-.3,deep));}k=smoothstep(.55,1.,k);seen=LEAFY>.5?seen*k:min(seen,k);}
 #endif
-if(seen<.99){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(vN);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=textureLod(uLava,(q+w.yx*.17)*(.6+.3*LEAFY),1.).rgb;cut=seen-mix(.05+s.g*.72+(1.-smoothstep(0.,.3,s.r))*.1,.24+clamp((s.b-.2)*1.7,0.,1.)*.64,LEAFY);if(LEAFY>.5){float grit=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));cut=seen-.04-.92*clamp(mix(.24+clamp((s.b-.2)*1.7,0.,1.)*.64,grit,.45),0.,1.);}if(cut<0.)discard;}
+#ifdef HOLE
+if(seen<.99&&vU.y>-.5){
+#else
+if(seen<.99){
+#endif
+vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(vN);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=textureLod(uLava,(q+w.yx*.17)*(.6+.3*LEAFY),1.).rgb;cut=seen-mix(.05+s.g*.72+(1.-smoothstep(0.,.3,s.r))*.1,.24+clamp((s.b-.2)*1.7,0.,1.)*.64,LEAFY);if(LEAFY>.5)cut=seen-.55-.45*(.24+clamp((s.b-.2)*1.7,0.,1.)*.64);if(cut<0.)discard;}
 #endif
 vec3 n=normalize(vN),c=vC.rgb,rim=vec3(0.);float glow=0.,clear=1.;
 #ifdef GROUND
@@ -143,7 +157,7 @@ float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 if(made==250.)paint=mix(paint,metal(paint,n,normalize(cameraPosition-vP),spark),1.-.62*drawn);else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
 #endif
-c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));if(LEAFY>.5)c=mix(c,c*1.3+vec3(.085,.10,.09),1.-seen);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
+c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));c*=mix(1.,clamp(.36/max(max(c.r,max(c.g,c.b)),.03),1.,5.),max(bare,LEAFY*(1.-seen))*.85);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
 #ifndef SWAY
 glow=1.-vC.a;
 #endif
