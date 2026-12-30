@@ -23,7 +23,13 @@ namespace Ember.Game
             Ui.Icn("arrow", x.targetGraphic.transform, C, Vector2.zero, 42).transform.localRotation = Quaternion.Euler(0, 0, 90);
 
             Transform card = Ui.Pic("panel", box, top, new Vector2(0, -152), new Vector2(636, 132), Ui.Card, 1.8f).transform;
-            Ui.Icn("hero_" + id, card, new Vector2(0, 0.5f), new Vector2(70, 0), 118);
+            if (Painted(h))
+            {
+                Color tone = Ui.RarityColor(h.Rarity);
+                Ui.Pic("glow", card, new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(190, 146), new Color(tone.r, tone.g, tone.b, 0.75f));
+                Ui.Icn("bust_" + id, card, new Vector2(0, 0.5f), new Vector2(64, 10), 148);
+            }
+            else Ui.Icn("hero_" + id, card, new Vector2(0, 0.5f), new Vector2(70, 0), 118);
             int have = world.CopiesOf(id), next = Content.NextStar(have);
             Ui.Label(h.Name, card, new Vector2(0, 0.5f), new Vector2(386, 30), new Vector2(480, 44), 34, Color.white, TextAnchor.MiddleLeft);
             Ui.Label(have == 0 ? Lang.T("Копий пока нет") : next == 0 ? Lang.T("Копий: ") + have + Lang.T(", все звёзды горят") : Lang.T("Копий: ") + have + Lang.T(", до звезды ещё ") + (next - have), card, new Vector2(0, 0.5f), new Vector2(386, -4), new Vector2(480, 30), 21, Ui.Gold, TextAnchor.MiddleLeft, false);

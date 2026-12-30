@@ -8,6 +8,8 @@ HERE=os.path.dirname(os.path.abspath(__file__));OUT=sys.argv[1] if len(sys.argv)
 N=384;F=np.float64
 # Насколько шире клетки портрета берём и где в этом квадрате середина лица: у всех одинаково, чтобы головы стояли вровень
 WIDE=1.30;HIGH=.47
+# У кого высокие уши, рога или пламя: вырез шире и лицо ниже, иначе верх срезает край картинки
+TALL=dict(lisa=(1.44,.535),grom=(1.40,.51),bulat=(1.46,.545),zola=(1.40,.52),veresk=(1.40,.54),sever=(1.36,.52),voron=(1.36,.50))
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def source(h):
     v=FC.WHO[h];f=f'{KA.CUT}{h}.png'
@@ -16,7 +18,7 @@ def source(h):
     im=Image.open(f'{HERE}/painted/hero_{h}.png').convert('RGBA');W=im.width;c=v[2];big=FC.shot(h,(.5,.5,1.),v[3],v[4],N=1024);a=np.asarray(im.resize((1024,1024),Image.LANCZOS),F)[...,3:]/255
     return np.concatenate([np.asarray(big.convert('RGB'),F)/255,a],-1),c[0]*1024,c[1]*1024,c[2]*1024
 def bust(h):
-    q,cx,cy,s=source(h);S=int(s*WIDE);H,W=q.shape[:2];x0=int(cx-S/2);y0=int(cy-S*HIGH);o=np.zeros((S,S,4),F)
+    q,cx,cy,s=source(h);wide,high=TALL.get(h,(WIDE,HIGH));S=int(s*wide);H,W=q.shape[:2];x0=int(cx-S/2);y0=int(cy-S*high);o=np.zeros((S,S,4),F)
     X0,X1,Y0,Y1=max(x0,0),min(x0+S,W),max(y0,0),min(y0+S,H);p=q.copy()
     # Там, где плечо обрезал край картины, вырезка тает, а не кончается ровной стеной
     x=np.arange(W);y=np.arange(H)[:,None];p[...,3]*=sm(0,W*.10,x)*sm(0,W*.10,W-1-x)*sm(0,H*.10,H-1-y)

@@ -31,6 +31,7 @@ namespace Ember.Game
         {
             flyers.Clear();
             twinkles.Clear();
+            parades.Clear();
             popped = null;
             for (int i = 0; i < packPics.Length; i++) packPics[i] = null;
             purseGem = Ui.Icn("crystal", box, new Vector2(0, 1), new Vector2(38, -44), 42).transform;
@@ -120,6 +121,7 @@ namespace Ember.Game
 
         void TickShop(float dt, float time)
         {
+            TickParades(dt);
             if (flyers.Count == 0 && twinkles.Count == 0 && purse == null) return;
             if (window == null && vipSheet == null) { flyers.Clear(); twinkles.Clear(); purse = null; popped = null; return; }
 

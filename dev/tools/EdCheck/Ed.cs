@@ -172,7 +172,9 @@ namespace Ember.EditorTools
                 t.textureType = TextureImporterType.Sprite;
                 t.mipmapEnabled = true;
                 t.alphaIsTransparency = true;
-                t.textureCompression = TextureImporterCompression.Uncompressed;
+                // Большие живописные картинки сжаты, иначе вывески лавки заняли бы в памяти вчетверо больше
+                bool art = assetPath.Contains("/bust_") || assetPath.Contains("/hall_");
+                t.textureCompression = art ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             }
             else if (assetPath.StartsWith("Assets/Resources/Models/env/"))
             {

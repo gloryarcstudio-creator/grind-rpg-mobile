@@ -131,18 +131,21 @@ namespace Ember.Game
                 bool rich = kind == Chest.Elite;
                 Color light = rich ? MeshKit.Hex(0xB48CFF) : MeshKit.Hex(0xFFC45A);
                 var card = Ui.Pic("panel", box, top, new Vector2(0, -284 - k * 398), new Vector2(628, 386), rich ? MeshKit.Hex(0x463A78) : Ui.Card, 1.4f).transform;
-                Ui.Pic("glow", card, new Vector2(0, 1), new Vector2(136, -140), new Vector2(330, 330), new Color(light.r, light.g, light.b, 0.34f));
-                pics[k] = Ui.Icn(ChestIcons[k * 2], card, new Vector2(0, 1), new Vector2(136, -138), 236);
-                Ui.Label(Lang.T(ChestNames)[k * 2], card, new Vector2(0, 1), new Vector2(358, -42), new Vector2(212, 48), 31, Color.white, TextAnchor.MiddleLeft);
-                var look = Ui.Btn("odds " + k, card, new Vector2(1, 1), new Vector2(-84, -42), new Vector2(140, 56), Ui.Blue, () => { Click(); ShowOdds(who); }).targetGraphic.transform;
+                Ui.Pic("hall_" + k, card, top, new Vector2(0, -141), new Vector2(612, 267), Color.white);
+                Line(card, kind);
+                Ui.Pic("glow", card, new Vector2(0, 1), new Vector2(120, -160), new Vector2(290, 290), new Color(light.r, light.g, light.b, 0.30f));
+                pics[k] = Ui.Icn(ChestIcons[k * 2], card, new Vector2(0, 1), new Vector2(120, -166), 204);
+                Ui.Label(Lang.T(ChestNames)[k * 2], card, new Vector2(0, 1), new Vector2(186, -40), new Vector2(320, 48), 34, Color.white, TextAnchor.MiddleLeft);
+                var look = Ui.Btn("odds " + k, card, new Vector2(1, 1), new Vector2(-88, -46), new Vector2(140, 56), Ui.Blue, () => { Click(); ShowOdds(who); }).targetGraphic.transform;
                 Ui.Icn("lens", look, left, new Vector2(26, 0), 34);
                 Ui.Label(Lang.T("Шансы"), look, C, new Vector2(16, 0), new Vector2(96, 46), 21, Color.white);
-                Faces(card, kind);
 
                 // Пока сундук закрыт, вместо кнопок видно, кто его откроет
                 var wait = Ui.Pic("panel", card, low, new Vector2(0, 58), new Vector2(604, 92), Ui.Ink, 2f).transform;
-                Ui.Icn("lock", wait, C, new Vector2(-190, 0), 52);
-                Ui.Label(Lang.T("Откроется после ") + Content.Enemy(Content.EliteBoss).Of, wait, C, new Vector2(34, 0), new Vector2(420, 60), 25, Ui.Gold);
+                string after = Lang.T("Откроется после ") + Content.Enemy(Content.EliteBoss).Of;
+                float half = Mathf.Min(230, Ui.Wide(after, 25) * 0.5f);
+                Ui.Icn("lock", wait, C, new Vector2(-half - 12, 0), 48);
+                Ui.Label(after, wait, C, new Vector2(24, 0), new Vector2(half * 2 + 16, 60), 25, Ui.Gold);
                 shut[k] = wait.gameObject;
                 Transform deals = Ui.Node("deals", card, low, new Vector2(0, 58), new Vector2(604, 92));
                 open[k] = deals.gameObject;
@@ -180,36 +183,6 @@ namespace Ember.Game
             };
         }
 
-        /// <summary>Портреты тех, кто может выйти из сундука, редкие впереди.</summary>
-        void Faces(Transform card, Chest kind)
-        {
-            const float wide = 360;
-            List<HeroDef> inside = Inside(kind);
-            int ready = inside.Count;
-            // Рядом с открытыми видно и тех, кого в этот же сундук приведёт следующий босс
-            HeroDef next = null;
-            if (kind != Chest.Elite) foreach (var h in Content.Heroes) if (next == null && !world.HeroOpen(h)) next = h;
-            if (next != null)
-            {
-                foreach (var h in Content.Heroes) if (h.Boss == next.Boss) inside.Add(h);
-                string after = Lang.T("Новые после ") + Content.Enemy(next.Boss).Of;
-                Ui.Label(after, card, new Vector2(0, 1), new Vector2(430, -252), new Vector2(380, 34), Mathf.Min(21, Mathf.FloorToInt(21 * 356 / Ui.Wide(after, 21))), Ui.Cream);
-            }
-            int n = inside.Count, row = n <= 4 ? n : (n + 1) / 2;
-            if (n == 0) return;
-            float size = Mathf.Min(n <= 4 ? 96 : 74, wide / row - 8);
-            for (int i = 0; i < n; i++)
-            {
-                int line = i / row, inLine = Mathf.Min(row, n - line * row), lines = (n + row - 1) / row;
-                var at = new Vector2(430 + (i % row - (inLine - 1) * 0.5f) * (size + 8), (next == null ? -166 : -152) + ((lines - 1) * 0.5f - line) * (size + 8));
-                bool shut = i >= ready;
-                var face = Ui.Icn("hero_" + inside[i].Id, card, new Vector2(0, 1), at, size + 5);
-                if (!shut) continue;
-                face.color = Ui.Absent;
-                Ui.Icn("lock", face.transform, new Vector2(1, 0), new Vector2(-17, 18), 34);
-            }
-        }
-
         /// <summary>Кто сейчас может выйти: редкие впереди. Если сундук ещё закрыт, показываем тех, на кого стоит надеяться.</summary>
         List<HeroDef> Inside(Chest kind)
         {
@@ -237,6 +210,8 @@ namespace Ember.Game
                 bool open = world.HeroOpen(h);
                 float chance = world.ChestChance(h, kind);
                 Transform cell = Ui.Btn("look " + h.Id, box, top, new Vector2((i % row - (inLine - 1) * 0.5f) * (w + 8), -150 - h0 * 0.5f - line * (h0 + 8)), new Vector2(w, h0), open ? Ui.Card : Spent, () => OpenHero(h.Id, () => ShowOdds(which))).targetGraphic.transform;
+                Color tone = Ui.RarityColor(h.Rarity);
+                if (open) Ui.Pic("glow", cell, top, new Vector2(0, -72), new Vector2(w, 144), new Color(tone.r, tone.g, tone.b, 0.8f));
                 Ui.Icn("hero_" + h.Id, cell, top, new Vector2(0, -66), 120).color = open ? Color.white : Ui.Absent;
                 Ui.Label(h.Name, cell, top, new Vector2(0, -140), new Vector2(w - 8, 30), 21, Color.white);
                 if (open && chance > 0) Ui.Label(Percent(Mathf.Round(chance * 1000) / 1000), cell, top, new Vector2(0, -174), new Vector2(w - 8, 40), 30, Ui.Gold);

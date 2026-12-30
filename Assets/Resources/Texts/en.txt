@@ -734,7 +734,6 @@
 "Погост" = "Graves"
 "Карта" = "Map"
 "Откроется после " = "Opens after "
-"Новые после " = "New ones after "
 "Башня боссов" = "Boss Tower"
 "Его удар" = "Its attack"
 "Слабость" = "Weak to"
