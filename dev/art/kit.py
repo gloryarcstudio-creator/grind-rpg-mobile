@@ -16,12 +16,13 @@ MOB={n:(kin,size) for kin,size,row in(('fur',512,'rabbit hedgehog'),('fur',1024,
     ('man',1024,'bandit bowman brute butcher chief goblin hunter raider robber rider courser zealot pyro smith stoker imp imp_archer tomb djinn'),('bone',1024,'skeleton bonearcher bonemage graveguard'),('soul',1024,'spirit cinder ghost'),
     ('fur',1024,'pet_cub pet_pup pet_fawn'),('bird',1024,'pet_owl pet_fire'),('rep',1024,'pet_stone pet_drake'),('bone',1024,'pet_mosol'),('folk',1024,'folk_kuzma folk_marta folk_miron folk_rada folk_savva folk_toivo folk_zarina dw_hewer dw_wife dw_kid')) for n in row.split()}          # рядовые враги, питомцы и жители: род и размер листа
 SHEET={'gear':('gear_',),'wear':('wear_','hen')}          # общие листы: снаряжение; шапки, платки, поклажа, флаги и куры
-ALONE=BOSS+tuple(MOB)          # у каждого свой лист
-where=lambda n:('env/' if n.startswith(('gear_','star_','wear_','hen')) else '')+n
+CAMP=tuple(f'hearth{i}' for i in range(7))          # костры с подстилками, лепит их hearths.py
+ALONE=BOSS+tuple(MOB)+CAMP          # у каждого свой лист
+where=lambda n:('env/' if n.startswith(('gear_','star_','wear_','hen','hearth')) else '')+n
 names=lambda:list(ALONE)+sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+'/env/gear_*.bytes')+glob.glob(RAW+'/env/star_*.bytes')+glob.glob(RAW+'/env/wear_*.bytes')+glob.glob(RAW+'/env/hen?_*.bytes'))
 # ---------- из чего вещь ----------
 FUR=('gear_bearhood','gear_cleaver','star_lisa_3','star_lisa_5');FEATHER=('star_iskra_5','star_voron_1','star_voron_3','star_voron_4','star_voron_5','star_mara_5','star_yara_1','star_yara_4','star_vikhr_4','star_grom_4');SKINNY=('star_klyk_5','star_bulat_5','gear_fang');STONE=('gear_slab','gear_tomb')
-CLOTH,GEM,METAL,HORN,WOOD,HAIR,ROCK,ICE,FIRE,MOSS,HIDE,GLASS,TUFT,SCALE,SHELL,SKIN,FEATH,WOOL,PLANT=range(19);WORDS='ткань камень металл кость дерево мех скала лёд огонь мох шкура стекло клочья чешуя панцирь кожа перо руно растение'.split()
+CLOTH,GEM,METAL,HORN,WOOD,HAIR,ROCK,ICE,FIRE,MOSS,HIDE,GLASS,TUFT,SCALE,SHELL,SKIN,FEATH,WOOL,PLANT,WEAVE,CUTS,CINDER,GRILL=range(23);WORDS='ткань камень металл кость дерево мех скала лёд огонь мох шкура стекло клочья чешуя панцирь кожа перо руно растение тканое спил зола еда'.split()
 def stuff(n,c,al,size,high=None):
     """материал точки по цвету вершины, её метке и величине куска"""
     H,S,V=hsv(c);n=n[:-2] if n.startswith('gear_') and n.endswith('_l') else n;skin=(al>175)&(al<200)&(n in MOB);glow=(al<236)&~skin;plain=~glow&(al!=250);k=np.full(len(c),CLOTH);warm=(H<46)|(H>350)
@@ -139,9 +140,15 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.):
     curl=np.sin(fbm(p,11.,2)*34);col[f]=(tint(col,np.clip(.86+.16*curl+.10*mid+.22*sm(-.2,.7,bulge-.3),0,1),(.50,.36,.34))*(1.05+.10*big)[:,None])[f]
     f=k==PLANT          # мякоть кактуса: пятна, светлые точки, загар на рёбрах
     col[f]=(col*(1+.20*big+.18*mid+.08*fine)[:,None]*mix(one,np.tile([1.30,1.16,.80],(len(p),1)),sm(.2,.8,big+.6*mid)*.55)*(1+.35*sm(.80,.90,noise(p,70.)))[:,None])[f]
-    wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
-    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where(glow,.45*d_+.55,d_);col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    f=k==CUTS           # спил: годовые кольца, трещины от середины, тёмная кромка коры
+    if f.any(): e=np.linalg.norm(rel[:,2:5]*rel[:,7:10],axis=1);rm=np.maximum(rel[:,7:10].max(1),1e-4);g=e/rm;q=np.sin(e*(420 if n=='hearth1' else 900)+3.2*fbm(p,9.,2)+1.5*mid);an=np.arctan2(rel[:,2]*rel[:,7],rel[:,4]*rel[:,9]);cr=np.abs(np.sin(an*2.5+1.3*fbm(p,7.,2)));col[f]=(col*(1.02+.17*q+.10*mid+.06*fine)[:,None]*(1-.45*sm(.05,.0,cr)*sm(.05,.5,g)*sm(1.,.7,g))[:,None]*mix(one,np.tile([.80,.66,.52],(len(p),1)),sm(.86,.97,g)))[f]
+    f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
+    fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
+    f=k==GRILL          # еда и глазурь: мягкие пятна, зажаристые места
+    col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
+    wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
+    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
@@ -174,10 +181,18 @@ def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel,L_=1.,many=1.,big=True)
     r=al==MAGMA;b=t*(.86+.30*sm(.42,.72,bulge))[:,None];c1=np.abs(fbm(warp+2,4.2,3));c2=np.abs(fbm(warp+9,8.,2));m1=sm(.34,.54,noise(p+1,3.2)-.22*(1-many));m2=sm(.50,.68,noise(p+8,4.4)-.22*(1-many));q=np.maximum(sm(.050,.010,c1)*m1,sm(.036,.006,c2)*m2);g=np.maximum(np.exp(-c1/.070)*m1,np.exp(-c2/.050)*m2);e=np.maximum(np.exp(-near_/.040)*.95*sm(1.,.60,near),np.exp(-near_/.12)*.40*sm(1.,.6,far));e=np.maximum(e,.62*np.exp(-cKDTree(marks).query(p,workers=2)[0]/.022));sc=(k==SCALE)&r;gap=np.maximum(sm(.86,.58,near),.55*sm(.98,.84,far)*sm(.95,.70,near))*sm(.36,.58,noise(p+4,2.4));q=np.where(sc,gap,q);g=np.where(sc,gap*.6,g);e=np.where(sc,0,e);hot=np.clip(np.maximum(q,np.maximum(e,.50*g)),0,1)[:,None]          # у чешуи жар виден в щелях между пластинами
     b=mix(b*(1-.35*g[:,None]),np.stack([np.full(len(p),1.),.10+.75*np.maximum(q,e*.7)**2,np.zeros(len(p))],1),hot);return np.where((core|r|tongue)[:,None],np.where(r[:,None],b,t)*2*c0,col)
 SLIM={'king':.89,'courser':.86,'stoker':.84}
+def camp(n,p,c):
+    """костры: из чего кусок, записал camp.py; ковры и шкуры уже нарисованы картинкой, она заменяет цвет вершин"""
+    import camp as Q;p=p*[-1,1,1];z=np.load(f'{RAW}/skin/camp/{n}.npz');_,i=cKDTree(z['P']).query(p,workers=1);K_=z['K'][i].astype(int);H,S,V=hsv(c);to={Q.STONE:ROCK,Q.LOG:WOOD,Q.END:CUTS,Q.IRON:METAL,Q.FOOD:GRILL,Q.ASH:CINDER,Q.PLAIN:SKIN,Q.CLAYW:HIDE,Q.LEAF:SKIN};k=np.array([WEAVE if q%100==Q.RUG else to[q] for q in K_.tolist()]);k[(k==ROCK)&(H>62)&(H<150)&(S>.26)]=MOSS;c=c.copy()
+    for j in range(int(z['n'])):
+        f=(K_==Q.RUG+100*j)
+        if not f.any(): continue
+        a=z[f'm{j}'];t=Q.Pic(nd.uniform_filter(z[f'i{j}']/255.,(3,3,1)),a[0],a[1],(a[2],a[4]),0);t.t=Q.trimesh.transformations and __import__('scipy.spatial.transform',fromlist=['Rotation']).Rotation.from_quat(a[5:9]);c[f]=t.take(p[f])
+    return k,c
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
-    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen')) else m['C']
+    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen','hearth')) else m['C']
     if n in SLIM:          # точек после развёртки больше, чем вмещает модель: убираем лишние грани там, где поверхность почти плоская
         P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
     if n=='titan': m=molten(m)
@@ -215,8 +230,9 @@ def tile(n,DENS):
         t=on[t]
         if len(on)<len(T): q=np.zeros((W,W),bool);q.ravel()[i]=True;d=nd.distance_transform_edt(~np.pad(q,1,constant_values=True))[1:-1,1:-1];gray=np.unravel_index(d.argmax(),d.shape);assert d.max()>=3,n+': нет места под серое пятно';uv[uv[:,0]<0]=((gray[1]+.5)/W,(gray[0]+.5)/W)
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
-    p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct]]
+    p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct],half[ct]]
     far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
+    if n.startswith('hearth'): k,c1=camp(n,p,c1)
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
@@ -248,7 +264,7 @@ def safe(a):
 S0=int(os.environ.get('SIZE') or 2048)
 def group(ex,g,only=None):
     """весь лист: вещи героя g или общее снаряжение (gear). Плотность подбирается так, чтобы лист был полон"""
-    if g in ALONE: z=S0 if g in BOSS else MOB[g][1];print(safe((g,-z)));sheet(g,[g],z);return
+    if g in ALONE: z=S0 if g in BOSS else 1024 if g in CAMP else MOB[g][1];print(safe((g,-z)));sheet(g,[g],z);return
     N=[n for n in names() if n.startswith(SHEET.get(g,g+'_'))];S=2048 if g in SHEET else 1024;keep=f'{TILES}/{g}.dens';d=float(open(keep).read()) if os.path.exists(keep) else 190. if g in SHEET else 250.;todo=N if only is None or not os.path.exists(keep) else only
     for step in range(5):
         for r in ex.map(safe,[(n,d) for n in todo]): print(r) if step==0 or 'ОШИБКА' in r else None

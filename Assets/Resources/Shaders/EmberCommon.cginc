@@ -62,6 +62,7 @@ half EmberBreak (float3 p, half3 n, half left)
 
 // Тень облака над этой точкой: 0 — солнце. Солнца в ней меньше, а свет неба прежний, как в тени дерева
 // Насколько точка лежит под ногами: 1 у самой земли, 0 выше голени
+bool EmberPaved (float x) { return x >= 2 && (x < 3 || x >= 6 && x < 7); } // камень и обожжённая плитка: ковры, шкуры и доски остаются яркими
 float EmberLow (float y) { return (1 - smoothstep(0.12, 0.34, y)) * _Floor.w; }
 
 half EmberCloud (float3 p)

@@ -135,7 +135,7 @@ if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture
 #ifdef MATTER
 if(vU.x>=2.&&uGrain>.5)c*=matter(vP,n,vU);
 #ifndef SWAY
-if(vU.x>=2.){float low=(1.-smoothstep(.12,.34,vP.y))*uFloor.w;c=mix(c,uFloor.rgb*1.1,low*.4);n=normalize(mix(n,vec3(0.,1.,0.),low*.55));}
+if(vU.x>=2.&&vU.x<3.||vU.x>=6.&&vU.x<7.){float low=(1.-smoothstep(.12,.34,vP.y))*uFloor.w;c=mix(c,uFloor.rgb*1.1,low*.4);n=normalize(mix(n,vec3(0.,1.,0.),low*.55));}
 #endif
 #endif
 float hot=0.;vec3 heat=vec3(0.);if(uTint.a<.999){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(n);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=texture2D(uLava,q*.62+w.yx*.11).rgb;float h=.01+s.g*.66+(1.-smoothstep(0.,.55,s.r))*.32;if(h>uTint.a)discard;hot=smoothstep(uTint.a-.13,uTint.a,h)*(1.-.8*smoothstep(.06,.34,s.r));heat=dot(uFlash.rgb,vec3(1.))>.01?uFlash.rgb:vec3(1.,.8,.4);}

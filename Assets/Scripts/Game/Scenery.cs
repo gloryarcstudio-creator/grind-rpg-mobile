@@ -979,14 +979,14 @@ namespace Ember.Game
             for (int i = 0; i < circles.Length; i++)
             {
                 Vector3 at = Gfx.W(world.Map.Hearths[i].Pos);
-                Gfx.Make("hearth", Models.Env("hearth" + Fires[i]).Mesh, Gfx.Lit, root).transform.position = at;
+                Gfx.Make("hearth", Models.Env("hearth" + Fires[i]).Mesh, Gfx.Painted("hearth" + Fires[i], false), root).transform.position = at;
                 coals[i] = Gfx.Make("coals", coalMesh, Gfx.Lit, root, false); // в холодном очаге только зола
                 coals[i].transform.position = at;
                 coals[i].gameObject.SetActive(false);
                 circles[i] = Gfx.Make("circle", zoneMesh, Gfx.Flat, root, false);
-                circles[i].transform.position = at + Vector3.up * 0.06f;
+                circles[i].transform.position = at + Vector3.up * 0.05f; // ниже подстилок (art/camp.py), чтобы свет не ложился поверх рисунка
                 glows[i] = Gfx.Make("halo", haloMesh, Gfx.Shine, root, false);
-                glows[i].transform.position = at + Vector3.up * 0.05f;
+                glows[i].transform.position = at + Vector3.up * 0.045f;
             }
         }
 

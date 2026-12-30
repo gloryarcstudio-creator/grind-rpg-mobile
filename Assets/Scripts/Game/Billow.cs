@@ -74,8 +74,8 @@ namespace Ember.Game
                 float need = Mathf.Atan2(x, y) + room / far;
                 least = Mathf.Max(least, need > angle ? angle + (need - angle) * near : need);
             }
-            // Подол ложится на землю, а не уходит под неё
-            float high = at[bone].y - ground - 0.03f * size;
+            // Подол ложится на землю, а не уходит под неё. Кто сидит у костра, у того под плащом ещё коврик или камни мостовой
+            float sat = Mathf.Clamp01((0.95f - (at[bust].y - ground) / size) / 0.2f), high = at[bone].y - ground - Mathf.Lerp(0.03f, 0.14f, sat) * size;
             if (high < length * flat * fall) least = Mathf.Max(least, Mathf.PI * 0.5f - Mathf.Atan2(Mathf.Max(0, high), length * flat * fall));
             least = Mathf.Min(least, Highest);
             float lies = Mathf.Max(angle, least), wave = Mathf.Max(angle + Mathf.Sin(beat) * waves[link] * sway * Mathf.Deg2Rad, least);
