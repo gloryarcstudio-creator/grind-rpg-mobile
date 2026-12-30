@@ -169,21 +169,22 @@ namespace Ember.Game
             Part part = near ? Part.Full : Look.Fit;
             look.sharedMesh = suit.Get(part, absent);
             Material skin = model.Inked ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
-            look.sharedMaterials = ink != null && Quality.Level != Quality.Fast ? new[] { skin, ink } : new[] { skin };
+            look.sharedMaterial = skin;
             Cast(true);
         }
 
-        /// <summary>Тень и силуэт рисует одна лёгкая сетка. on — тело ещё целое.</summary>
+        /// <summary>Тень, силуэт за деревом и контур рисует одна лёгкая сетка: полная стоила бы вдесятеро больше треугольников, а на глаз то же самое. on — тело ещё целое.</summary>
         void Cast(bool on)
         {
-            bool casts = on && !Quality.Spots, seen = on && veil != null && !dying;
-            if (casts || seen)
+            bool casts = on && !Quality.Spots, seen = on && veil != null && !dying, lined = on && ink != null && !dying && Quality.Level != Quality.Fast;
+            if (casts || seen || lined)
             {
                 shade.sharedMesh = suit.Get(Part.Shade, absent);
-                shade.sharedMaterial = seen ? veil : Gfx.Lit;
-                shade.shadowCastingMode = !seen ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : casts ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                Material first = seen ? veil : Gfx.Caster;
+                shade.sharedMaterials = lined ? new[] { first, ink } : new[] { first };
+                shade.shadowCastingMode = !casts ? UnityEngine.Rendering.ShadowCastingMode.Off : seen || lined ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
-            if (shade.gameObject.activeSelf != (casts || seen)) shade.gameObject.SetActive(casts || seen);
+            if (shade.gameObject.activeSelf != (casts || seen || lined)) shade.gameObject.SetActive(casts || seen || lined);
         }
 
         /// <summary>Каким силуэтом боец виден сквозь деревья и скалы: Gfx.Ours, Gfx.Theirs или null, если прятать его не жалко.</summary>

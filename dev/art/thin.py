@@ -36,7 +36,10 @@ def thin(n,more=1.,to=None):
     rich=dict(share=.46 if n in lean.FULL else .42,keen=1.1,cloth=b'UpperLeg.L' in h,horns=n in('goat','ram','ashgoat'))
     if n.startswith('hen') and n[3:4].isdigit(): rich.update(least=5,share=.34,slack=.05)
     rich['share']*=more;thick=dict(every=1,k=1.) if (few<6200 and not env) or n=='rider' else dict(every=2,k=1.2);W=np.c_[S,U];B=np.delete(T,np.concatenate(locks),0) if locks else T
-    l=light(P,sc,N,C,S,U,B,tall,**rich)
+    top=budget(n,env)
+    if top:       # бойцы: точный счёт, пряди берут из него не больше трети
+        top=int(top*more);every=max(1,int(np.ceil(4*len(locks)/(top*.34))));thick=dict(every=every,k=min(1.9,1+.22*(every-1)));kept=sum(min(5,len(x)) for x in locks[::every]);l=crowd(P,sc,N,C,S,U,B,tall,top-kept,.40 if n.startswith(('dw_','folk_','hero_')) else 1.)
+    else: l=light(P,sc,N,C,S,U,B,tall,**rich)
     if locks: x=lean.merge(*lean.tufts(P,sc,N,C,W,T,locks,**thick));l=tuple(np.vstack([l[i],x[i]+(len(l[0]) if i==5 else 0)]) if i!=1 else sc for i in range(6))
     p,_,nn,c,w,t=l;s,u=w[:,:-2],w[:,-2:];new,bad=mend(P,U,T,p,u,t)
     if new:
@@ -53,7 +56,7 @@ def thin(n,more=1.,to=None):
     return f'{n}: полная {len(T)}, прежняя {len(old[5])}/{len(old[0])}, новая {len(t)}/{len(p)}, через шов {bad}'
 def light(P,sc,N,C,S,U,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=False,least=24):
     """то же, что lean.light, но точка на шве развёртки остаётся двойной"""
-    K0=np.c_[S,U];w=lean.weld(P,K0,C);f=lean.first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];V=P[f]*sc;look=np.c_[K[:,:3]/255,lean.folds(S[f])] if cloth else K[:,:3]/255;T0=T;T=lean.flatless(w[T]);t=[];same=lean.weld(P,S)[f];fewer=lean.fewer
+    K0=np.c_[S,U];w=lean.weld(P,K0,C);f=lean.first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];a=C[f,3];K[:,3]=np.where((a>=249)|(K[:,3]>248.4),a,K[:,3]);V=P[f]*sc;look=np.c_[K[:,:3]/255,lean.folds(S[f])] if cloth else K[:,:3]/255;T0=T;T=lean.flatless(w[T]);t=[];same=lean.weld(P,S)[f];fewer=lean.fewer
     for i in lean.pieces(same[T],same.max()+1):
         p=T[i];size=np.ptp(V[np.unique(p)],axis=0).max()
         if size<.012*height and len(T)>600:     # бусина или заклёпка: без неё на вещи осталось бы тёмное пятно её тени
@@ -67,6 +70,32 @@ def light(P,sc,N,C,S,U,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=
     u,t=np.unique(np.vstack(t),return_inverse=True);t=t.reshape(-1,3);V=V[u]
     # нормали считаются по местам, иначе на швах развёртки пролегли бы рёбра
     _,r=np.unique(P[f][u],axis=0,return_inverse=True);r=r.ravel();VV=np.zeros((r.max()+1,3));VV[r]=V;n=lean.corner_normals(VV,r[t],np.full(len(t),46.));i=t.reshape(-1);q=P[f][u][i];N2=lean.near(P,N,T0,q,n.reshape(-1,3))
+    return lean.merge(q,sc,N2,np.round(K[u][i]).astype(int),K0[f][u][i],np.arange(len(i)).reshape(-1,3))
+GOAL=dict(crowd=6400,hero=9500,boss=12000)
+def budget(n,env=False):
+    """сколько треугольников отпущено лёгкой копии: рядовых на экране бывает по два десятка, герои видны на средней и быстрой ступени, хозяин земли один"""
+    if env: return None
+    return GOAL['hero'] if n.startswith('hero_') else GOAL['boss'] if n in('bear','golem','frost','king','dragon','necro') else 3600 if n in('rabbit','hedgehog','grouse') or n.startswith('pet_') or n=='dw_kid' else GOAL['crowd']
+def crowd(P,sc,N,C,S,U,T,height,goal,hug=1.):
+    """копия под точный счёт треугольников: заклёпки становятся крупинками, ремни и пластины остаются лентами, тело держит форму, пока хватает счёта. hug — во сколько раз строже допуск: у людей причёска лежит прямо на коже, и та не должна проглянуть"""
+    K0=np.c_[S,U];w=lean.weld(P,K0,C);f=lean.first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];a=C[f,3];K[:,3]=np.where((a>=249)|(K[:,3]>248.4),a,K[:,3]);V=P[f]*sc;look=np.c_[K[:,:3]/255,lean.folds(S[f])];T0=T;T=lean.flatless(w[T]);same=lean.weld(P,S)[f];rows=[]
+    for i in lean.pieces(same[T],same.max()+1):
+        p=T[i];size=np.ptp(V[np.unique(p)],axis=0).max();glow=(K[np.unique(p),3]<240).any()
+        if size<.009*height and not glow: continue
+        q=lean.paired(p,same,True)
+        for g in((p[q],np.delete(p,q,0)) if q is not None and len(p)>12 and len(q)<len(p)*.6 else (p,)): rows.append((g,size,lean.thin(V,g)<.013*height))
+    def cut(s):
+        t=[]
+        for g,size,flat in rows:
+            if size<.05*height: least,err=(4 if size<.028*height else 8),.35*size
+            else: least,err=(10 if flat else 16),(.011 if flat else .017)*hug*max(height/2,.6)
+            want=max(least,int(len(g)*s*(1.5 if size>.05*height and not flat else 1.)));t.append(lean.fewer(V,g,want,err,look,keen=.8) if len(g)>want else g)
+        return np.vstack(t)
+    s=.5*goal/len(T);t=cut(s)
+    for _ in range(5):
+        if .94<len(t)/goal<1.05 or len(t)<goal and s>.6: break
+        s*=(goal/len(t))**1.25;t=cut(s)
+    u,t=np.unique(t,return_inverse=True);t=t.reshape(-1,3);V=V[u];_,r=np.unique(P[f][u],axis=0,return_inverse=True);r=r.ravel();VV=np.zeros((r.max()+1,3));VV[r]=V;n=lean.corner_normals(VV,r[t],np.full(len(t),62.));i=t.reshape(-1);q=P[f][u][i];N2=lean.near(P,N,T0,q,n.reshape(-1,3))
     return lean.merge(q,sc,N2,np.round(K[u][i]).astype(int),K0[f][u][i],np.arange(len(i)).reshape(-1,3))
 def safe(n):
     try: return thin(n)

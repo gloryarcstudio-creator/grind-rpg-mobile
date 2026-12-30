@@ -1,77 +1,52 @@
-"""Ещё легче силуэты неподвижных предметов: в карту теней уходит столько треугольников, сколько нужно рисунку тени, и не больше.
-
-OUT=models python dusk.py [ИМЯ…]     без имён берёт всё, что Scenery склеивает в куски теней
-
-Смотрит на предмет с высоты солнца (46°) с четырёх сторон, упрощает прежний силуэт разными способами и берёт самый лёгкий, у которого
-очертание тени почти не изменилось, а сам предмет не затеняет собственную освещённую сторону. Запускается после lean.py и shades.py, до press.py."""
-import os,sys,glob,struct,ctypes,numpy as np
+"""тень, силуэт за препятствием и контур бойца рисует одна и та же третья сетка, до четырёх раз за кадр. Здесь она ужимается под точный счёт треугольников.
+OUT=models py/bin/python dusk.py [ИМЯ…], потом press.py с теми же именами"""
+import sys,os,glob,struct
 from concurrent.futures import ProcessPoolExecutor
-from lean import surface,weld,first,flatless,fewer,lib,U,Fl,Z
-SLOPPY=lib.meshopt_simplifySloppy;SLOPPY.restype=Z
-OUT=os.environ.get('OUT','out')+'/env';PX=44;SUN=np.radians(46)
-EDGE,OVER=.11,.02     # какой доле тени можно лечь иначе и какой доле предмета можно оказаться в ложной тени
-def bones(b,o):
-    """поверхность без нормалей и цветов: силуэт в конце файла"""
-    n,sc=struct.unpack_from('<If',b,o);o+=8;P=np.frombuffer(b,'<i2',n*3,o).reshape(-1,3).astype(int);o+=n*6;t,=struct.unpack_from('<I',b,o);o+=4;return P,sc,np.frombuffer(b,'<u2',t,o).reshape(-1,3).astype(int),o+t*2
-def sloppy(V,T,goal,err):
-    T=T.astype(np.uint32).ravel();V=V.astype(np.float32);out=np.zeros(T.size,np.uint32)
-    n=SLOPPY(out.ctypes.data_as(U),T.ctypes.data_as(U),Z(T.size),V.ctypes.data_as(Fl),Z(len(V)),Z(12),Z(goal*3),ctypes.c_float(err),None);return flatless(out[:n].reshape(-1,3).astype(int))
-def seen(V,T,box,turn):
-    """карта высот предмета, если смотреть от солнца"""
-    c,s=np.cos(turn),np.sin(turn);x=V[:,0]*c+V[:,2]*s;z=V[:,2]*c-V[:,0]*s;y=V[:,1];u=x;v=y*np.cos(SUN)-z*np.sin(SUN);d=y*np.sin(SUN)+z*np.cos(SUN)
-    n=int(box*2*PX)+2;H=np.full((n,n),-9e9,np.float32);p=np.c_[(u+box)*PX,(v+box)*PX,d][T];lo=np.maximum(np.ceil(p[:,:,:2].min(1)-.5),0).astype(int);hi=np.minimum(np.floor(p[:,:,:2].max(1)-.5),n-1).astype(int)
-    for (a,b,q),(i0,j0),(i1,j1) in zip(p,lo,hi):
-        if i1<i0 or j1<j0: continue
-        w=(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])
-        if abs(w)<1e-9: continue
-        X=np.arange(i0,i1+1)+.5-a[0];Y=(np.arange(j0,j1+1)+.5-a[1])[:,None];s1=(X*(q[1]-a[1])-Y*(q[0]-a[0]))/w;s2=((b[0]-a[0])*Y-(b[1]-a[1])*X)/w
-        h=np.where((s1>=-1e-6)&(s2>=-1e-6)&(s1+s2<=1.000001),a[2]+s1*(b[2]-a[2])+s2*(q[2]-a[2]),-9e9);S=H[j0:j1+1,i0:i1+1];np.maximum(S,h,out=S)
-    return H
-def judge(R,V,T,box,slack):
-    """насколько тень другая и сколько предмета попало под собственный силуэт"""
-    a=b=0
-    for r,turn in R:
-        H=seen(V,T,box,turn);on,was=H>-1e9,r>-1e9;area=max(was.sum(),1);a=max(a,(on^was).sum()/area);b=max(b,(on&was&(H>r+slack)).sum()/area)
-    return a,b
-def lighten(V,T,F=None,leafy=False):
-    """V,T прежний силуэт, F полная сетка предмета. Возвращает новые треугольники по тем же вершинам"""
-    full=(V,T) if F is None else F;box=float(np.linalg.norm(full[0],axis=1).max())+.05;R=[(seen(*full,box,t),t) for t in np.radians([20,110,200,290])];slack=.05
-    e=judge(R,V,T,box,slack)
-    if e[0]>.18 and F is not None: return lighten(V,T,None,leafy)     # часть предмета тени намеренно не отбрасывает: сравниваем с прежней тенью
-    A,B=max(EDGE*(1.4 if leafy else 1),e[0]*1.3+.01),max(OVER*(3 if leafy else 1),e[1]*1.25+.005);best=T
-    for k in(.1,.14,.19,.25,.32,.4,.5,.62,.75):
-        goal=max(12,int(len(T)*k))
-        if goal>=len(best): break
-        for t in(fewer(V,T,goal,1,opts=8),sloppy(V,T,goal,1)):
-            if len(t)>=len(best) or len(t)<8: continue
-            q=judge(R,V,t,box,slack)
-            if q[0]<=A and q[1]<=B: best=t
-        if len(best)<len(T): break
-    return best,e,judge(R,V,best,box,slack)
-def dusk(path):
-    b=open(path,'rb').read();name=os.path.basename(path)[:-6];h=b[:8]
-    if name.endswith('_s'):
-        P,sc,N,C,S,T,end=surface(b,8,0);S=np.zeros((len(P),0),int);w=weld(P,S);f=first(w);t=flatless(w[T])
-        if len(t)<60: return
-        t,e,q=lighten(P[f]*sc,t,None,True);u,t=np.unique(t,return_inverse=True);f=f[u];from lean import pack
-        open(path,'wb').write(h+pack(P[f],sc,N[f],C[f],S[f],t.reshape(-1,3)));return name,len(T),t.size//3,e,q
-    P,sc,N,C,S,T,o=surface(b,8,0)
-    if o>=len(b): return
-    skip=surface(b,o,0);at=skip[-1];Q,s2,t0,end=bones(b,at)
-    if len(t0)<60: return
-    t,e,q=lighten(Q*s2,t0,(P*sc,T));u,t=np.unique(t,return_inverse=True);from lean import pack
-    none=np.zeros((0,0),int);open(path,'wb').write(b[:at]+pack(Q[u],s2,None,None,np.zeros((len(u),0),int),t.reshape(-1,3)));return name,len(t0),t.size//3,e,q
-def every():
-    L=[]
-    for p in sorted(glob.glob(OUT+'/*.bytes')):
-        n=os.path.basename(p)[:-6]
-        if n.endswith('_s') and n[:-2]+'.bytes' and os.path.exists(f'{OUT}/{n[:-2]}.bytes'): L.append(p);continue
-        if n.split('_')[0] in('gear','star','wear','hat','under','hit','shot','gain','left'): continue
-        b=open(p,'rb').read()
-        if b[:4]==b'EMS1' and surface(b,8,0)[-1]<len(b): L.append(p)
-    return L
+import numpy as np,lean
+RAW=os.environ.get('OUT','models')
+GOAL=dict(crowd=2600,hero=3400,boss=5200,small=1500)
+BIG=('bear','golem','frost','king','dragon','necro','titan')
+def goal(n):
+    m=os.path.basename(n);return GOAL['boss'] if m in BIG else GOAL['hero'] if m.startswith('hero_') else GOAL['small'] if m in('rabbit','hedgehog','grouse') or m.startswith(('pet_','dw_kid','cage')) else GOAL['crowd']
+def tail(b,o,k):
+    n,sc=struct.unpack_from('<If',b,o);o+=8;P=np.frombuffer(b,'<i2',n*3,o).reshape(-1,3).astype(int);o+=n*6
+    S=np.frombuffer(b,'u1',n*8,o).reshape(2,n,4).transpose(1,0,2).reshape(n,8).astype(int) if k else np.zeros((n,0),int);o+=n*8 if k else 0
+    t,=struct.unpack_from('<I',b,o);o+=4;return P,sc,S,np.frombuffer(b,'<u2',t,o).reshape(-1,3).astype(int),o+t*2
+def slim(P,sc,S,T,goal):
+    w=lean.weld(P,S);f=lean.first(w);V=P[f]*sc;T=lean.flatless(w[T]);tall=max(np.ptp(V[:,1]),.6);rows=[];tufts=[]
+    for i in lean.pieces(T,len(f)):
+        p=T[i];q=V[np.unique(p)];size=np.linalg.norm(np.ptp(q,axis=0))
+        if size<.03*tall: continue
+        two=lean.paired(p,None,True);two=two if len(p)>12 and len(two)<len(p)*.6 else None
+        if len(p)<=18 and size<.3*tall: tufts.append((size,p));continue
+        # у ткани две стороны: упрощаем одну и кладём её оборот, иначе в тени и контуре появятся дыры
+        rows.append((p[two] if two is not None else p,size,two is not None,lean.thin(V,p)<.013*tall))
+    tufts.sort(key=lambda x:-x[0]);wool=[];body=sum(len(r[0])*(2 if r[2] else 1) for r in rows);left=max(goal*.45,goal-body)
+    for _,p in tufts:
+        if left<len(p): break
+        wool.append(p);left-=len(p)
+    room=goal-sum(map(len,wool))
+    def cut(s):
+        t=[]
+        for g,size,two,flat in rows:
+            want=max(6 if size<.12*tall else 14,int(len(g)*s*(1.4 if flat else 1.)));r=lean.fewer(V,g,want,.03 if not flat else .02) if len(g)>want else g
+            t+=[r,r[:,::-1]] if two else [r]
+        return np.vstack(t) if t else np.zeros((0,3),int)
+    s=min(1.,room/max(1,sum(len(r[0])*(2 if r[2] else 1) for r in rows)));t=cut(s)
+    for _ in range(5):
+        if .93<len(t)/room<1.05 or len(t)<room and s>=1: break
+        s=min(1.,s*(room/len(t))**1.2);t=cut(s)
+    t=np.vstack([t]+wool);u,t=np.unique(t,return_inverse=True);return np.round(V[u]/sc).astype(int),S[f][u],t.reshape(-1,3)
+def one(n):
+    try:
+        f=f'{RAW}/{n}.bytes';b=open(f,'rb').read()
+        if b[:4]!=b'EMM2': return n+' не боец'
+        h,k,*_,e=lean.parse(b)
+        if e>=len(b): return n+' без копий'
+        *_,o=lean.surface(b,e,k);P,sc,S,T,z=tail(b,o,k);assert z==len(b),(z,len(b));g=goal(n)
+        if len(T)<=g*1.06: return f'{n} {len(T)} и так'
+        Q,W,t=slim(P,sc,S,T,g);open(f,'wb').write(b[:o]+lean.pack(Q,sc,None,None,W,t));return f'{n} {len(T)}>{len(t)}'
+    except Exception: import traceback;return n+' ОШИБКА '+traceback.format_exc()[-400:]
 if __name__=='__main__':
-    L=[f'{OUT}/{n}.bytes' for n in sys.argv[1:]] or every()
-    with ProcessPoolExecutor(4) as ex: r=[x for x in ex.map(dusk,L) if x]
-    for n,a,b,e,q in r: print(f'{n:14} {a:5} > {b:4}   очертание {e[0]:.3f} > {q[0]:.3f}   ложная тень {e[1]:.3f} > {q[1]:.3f}')
-    print('всего',sum(x[1] for x in r),'>',sum(x[2] for x in r))
+    L=sys.argv[1:] or sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+'/*.bytes'))
+    with ProcessPoolExecutor(4) as ex: print(', '.join(ex.map(one,L)))

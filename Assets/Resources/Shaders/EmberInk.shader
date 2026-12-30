@@ -1,6 +1,6 @@
 // Контур бойца: тонкая тёмная черта вокруг фигуры, чтобы её было видно на пёстрой земле. У своих она синеватая, у врагов бурая,
 // у жителя, который ждёт разговора, золотая и шире.
-// Рисуется изнанка той же сетки, раздутая по нормалям, вторым материалом того же бойца: кости заново считать не нужно.
+// Рисуется изнанка лёгкой сетки (той же, что отбрасывает тень), раздутая по нормалям. Полная сетка стоила бы вдесятеро больше треугольников.
 // Изнанка отодвинута вглубь, поэтому черта идёт по краю фигуры, а не вокруг каждой пряди, и у самых ног сходит на нет.
 Shader "Ember/Ink"
 {
@@ -30,9 +30,11 @@ Shader "Ember/Ink"
 
             float4 vert (appdata v) : SV_POSITION
             {
-                float3 world = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
+                float3 outward = UnityObjectToWorldNormal(v.normal);
+                // Лёгкая сетка местами на сантиметр уже тела, поэтому сначала раздута в метрах, потом в точках экрана
+                float3 world = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz + outward * 0.015;
                 float4 at = mul(UNITY_MATRIX_VP, float4(world, 1));
-                float2 way = mul((float3x3)UNITY_MATRIX_VP, UnityObjectToWorldNormal(v.normal)).xy * _ScreenParams.xy;
+                float2 way = mul((float3x3)UNITY_MATRIX_VP, outward).xy * _ScreenParams.xy;
                 float wide = max(1.1, _ScreenParams.y * (_Who > 2.5 ? 0.0027 : 0.0016)) * step(0.999, _Tint.a) * step(_Wind.z, 0.5);
                 at.xy += way / max(length(way), 0.0001) * (2 * wide * at.w) / _ScreenParams.xy;
                 float4 back = mul(UNITY_MATRIX_VP, float4(world - normalize(_WorldSpaceCameraPos - world) * 0.3, 1));

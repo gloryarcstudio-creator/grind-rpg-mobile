@@ -249,25 +249,26 @@ void main(){vec3 objectNormal=normal,transformed=position;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
-vec3 w=(modelMatrix*vec4(transformed,1.)).xyz;vec4 at=projectionMatrix*viewMatrix*vec4(w,1.);mat4 vp=projectionMatrix*viewMatrix;vec2 way=(mat3(vp)*normalize(mat3(modelMatrix)*objectNormal)).xy*uView.xy;
+vec3 out_=normalize(mat3(modelMatrix)*objectNormal),w=(modelMatrix*vec4(transformed,1.)).xyz+out_*.015;vec4 at=projectionMatrix*viewMatrix*vec4(w,1.);mat4 vp=projectionMatrix*viewMatrix;vec2 way=(mat3(vp)*out_).xy*uView.xy;
 float wide=max(1.1,uView.y*${who>2?'.0027':'.0016'})*step(uWind.z,.5);at.xy+=way/max(length(way),.0001)*(2.*wide*at.w)/uView.xy;
 vec4 back=vp*vec4(w-normalize(cameraPosition-w)*.3,1.);at.z=back.z/back.w*at.w;gl_Position=at;}`,fragmentShader:`uniform vec4 uWind;void main(){float beat=.5+.5*sin(uWind.x*4.);gl_FragColor=${who>2?'vec4(1.,.80+.10*beat,.22+.33*beat,.96)':who>1?'vec4(.17,.035,.03,.85)':'vec4(.03,.045,.13,.85)'};}`}));
 inks[4]=veil('.55,.82,1.,.9','0.',1);inks[5]=veil('1.,.45,.36,.85','0.',1);
-function inked(m,d,k){const back=m.kind===8||m.kind===9,who=back?m.kind-4:d[k+3]>>3&3,on=who>0&&d[k+17]>.998&&m.isSkinnedMesh;if(!on){if(m.ink)m.ink.visible=false;return;}
- if(!m.ink){m.ink=new THREE.SkinnedMesh(m.geometry,inks[who]);m.ink.bind(m.skeleton,new THREE.Matrix4());m.ink.boundingSphere=m.boundingSphere;m.ink.matrixAutoUpdate=false;m.ink.renderOrder=back?order(m.kind)+.05:21;scene.add(m.ink);}
- m.ink.visible=true;m.ink.material=inks[who];m.ink.geometry=m.geometry;m.ink.matrix.copy(m.matrix);m.ink.matrixWorldNeedsUpdate=true;}
+function line(m,slot,who,at){let o=m[slot];if(!who){if(o)o.visible=false;return;}
+ if(!o){o=m[slot]=new THREE.SkinnedMesh(m.geometry,inks[who]);o.bind(m.skeleton,new THREE.Matrix4());o.boundingSphere=m.boundingSphere;o.matrixAutoUpdate=false;scene.add(o);}
+ o.visible=true;o.renderOrder=at;o.material=inks[who];o.geometry=m.geometry;o.matrix.copy(m.matrix);o.matrixWorldNeedsUpdate=true;}
+function inked(m,d,k){const live=d[k+17]>.998&&m.isSkinnedMesh;line(m,'rim',live&&(m.kind===8||m.kind===9)?m.kind-4:0,order(m.kind)+.05);line(m,'ink',live?d[k+3]>>3&3:0,21);}
 function create(d,k,id){const kind=base(d[k+2]),g=geos.get(d[k+1]),r=rigs.get(id);let m;
  if(r&&r.length===1){m=new THREE.SkinnedMesh(g,kind>100?ghost(burn(kind)):shared[0]);m.bind(objs.get(r[0]).skeleton,new THREE.Matrix4());g.boundingSphere??g.computeBoundingSphere();m.boundingSphere=g.boundingSphere.clone();m.boundingSphere.radius*=1.6;}
  else if(r){m=new THREE.SkinnedMesh(g,shared[0]);const bones=[];for(let i=0;i<r.length;i+=8){const b=new THREE.Bone();b.position.set(r[i+1],r[i+2],r[i+3]);b.quaternion.set(r[i+4],r[i+5],r[i+6],r[i+7]);(r[i]<0?m:bones[r[i]]).add(b);bones.push(b);}m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones),new THREE.Matrix4());g.boundingSphere??g.computeBoundingSphere();m.boundingSphere=g.boundingSphere.clone();m.boundingSphere.radius*=1.6;}
  else m=new THREE.Mesh(g,kind===2||kind===6?flat(kind===6):kind===100?solid({BLOOM:1}):kind===103?trail():kind===104?peril():kind===105?pool():kind===108?blaze():kind===109?slash():kind>100?ghost(burn(kind)):shared[kind]);
  m.kind=kind;if(kind===1&&!r)m.customDepthMaterial=lace;if(kind===100)m.customDepthMaterial=bloomed(m.material.uniforms);m.castShadow=!!(d[k+3]&1);m.receiveShadow=!!(d[k+3]&2);m.layers.set(d[k+3]&4?1:0);m.renderOrder=order(kind)+d[k+22]*.1;if(kind===5)m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);objs.set(id,m);return m;}
-function objects(d,n){for(let i=0;i<n;i++){const k=i*24,id=d[k];let m=objs.get(id);if(d[k+1]<0){if(m){m.visible=false;if(m.ink)m.ink.visible=false;}continue;}
+function objects(d,n){for(let i=0;i<n;i++){const k=i*24,id=d[k];let m=objs.get(id);if(d[k+1]<0){if(m){m.visible=false;if(m.ink)m.ink.visible=false;if(m.rim)m.rim.visible=false;}continue;}
  m??=create(d,k,id);m.visible=true;m.geometry=geos.get(d[k+1]);m.position.set(d[k+4],d[k+5],d[k+6]);m.quaternion.set(d[k+7],d[k+8],d[k+9],d[k+10]);m.scale.set(d[k+11],d[k+12],d[k+13]);m.updateMatrix();m.matrixWorldNeedsUpdate=true;
  if(m.kind>99){const u=m.material.uniforms;u.uTint.value.set(d[k+14],d[k+15],d[k+16],d[k+17]);u.uFlash.value.set(d[k+18],d[k+19],d[k+20],d[k+21]);}
  else if(m.kind===2||m.kind===6||m.kind>11)m.material.uniforms.uTint.value.set(d[k+14],d[k+15],d[k+16],d[k+17]);
  else if(m.kind!==base(d[k+2])||m.kind>7&&m.kind<10){m.kind=base(d[k+2]);m.own?.dispose();m.own=null;m.castShadow=!!(d[k+3]&1);m.layers.set(d[k+3]&4?1:0);m.renderOrder=order(m.kind);m.material=shared[m.kind];}
  else if(m.kind<2||m.kind>9){m.castShadow=!!(d[k+3]&1);const sk=d[k+2]>199?d[k+2]:0;if((m.sk??0)!==sk){m.sk=sk;m.own?.dispose();m.own=null;}const tinted=sk||d[k+21]!==0||d[k+17]!==1||d[k+14]<1||d[k+15]<1||d[k+16]!==1;if(tinted){m.own??=own(m,sk);m.material=m.own;m.own.uniforms.uTint.value.set(d[k+14],d[k+15],d[k+16],d[k+17]);m.own.uniforms.uFlash.value.set(d[k+18],d[k+19],d[k+20],d[k+21]);}else m.material=shared[m.kind];}
- if(m.ink||d[k+3]>7||m.kind===8||m.kind===9)inked(m,d,k);}}
+ if(m.ink||m.rim||d[k+3]>7||m.kind===8||m.kind===9)inked(m,d,k);}}
 return{gl,scene,camera,guts:{THREE,G,sun,sunDir,objs},
  mesh(id,p,n,c,t,w,ix){const g=new THREE.BufferGeometry(),pos=flipZ(new Float32Array(copy(p))),count=pos.length/3;g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   if(n.length)g.setAttribute('normal',new THREE.BufferAttribute(flipZ(new Float32Array(copy(n))),3));

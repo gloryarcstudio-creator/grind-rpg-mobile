@@ -16,6 +16,8 @@ namespace Ember.Game
         public static Material InkOurs, InkTheirs, InkAsks;
         /// <summary>Заклинания: Bloom — терновник, лёд и земля, растут и вянут, Ghost — прозрачные серпы и ветер, Blaze — пламя (Strikes.cs), Whirl — вихрь, Shroud — саван (Souls.cs).</summary>
         public static Material Bloom, Ghost, Blaze, Whirl, Shroud, Trail, Peril, Pool, Fire, Slash;
+        /// <summary>Сам ничего не рисует, только отбрасывает тень (EmberCaster).</summary>
+        public static Material Caster;
         /// <summary>Порядок: сначала то, что заслоняет, поверх него силуэты, потом бойцы и земля. Так силуэт не проступает ни сквозь землю, ни сквозь самого бойца.</summary>
         const int Cover = 2000, Behind = 2010, Open = 2020;
         static MaterialPropertyBlock block;
@@ -62,6 +64,7 @@ namespace Ember.Game
             Peril = Load("EmberPeril");
             Pool = Load("EmberPool");
             Fire = Load("EmberBlaze"); // листы живого пламени, см. Flame.cs
+            Caster = Load("EmberCaster");
             Slash = Load("EmberSlash"); // следы ударов, см. Strikes.cs
             Flat = Load("EmberFlat");
             Shine = Load("EmberFlat");

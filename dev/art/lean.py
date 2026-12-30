@@ -163,6 +163,9 @@ def lean(path,again=False,to=None,**opts):
     fluff=sum(len(x)==9 for x in hair(P,S,T));few=len(T)-4*fluff-(1500 if fluff else 0)       # пушистый клок в лёгкой копии считается за пять граней
     name=os.path.basename(path)[:-6];rich=dict(share=.46 if name in FULL else .42,keen=1.1,cloth=b'UpperLeg.L' in h,horns=name in('goat','ram','ashgoat'));rich.update(dict(least=5,share=.34,slack=.05) if name.startswith('hen') and name[3:4].isdigit() else {});rich.update(opts);thick=dict(every=1,k=1.) if (few<6200 and '/env/' not in path) or name=='rider' else dict(every=2,k=1.2)     # у мелкого зверя вся чешуя и шерсть, у больших каждая вторая прядь, зато крупнее
     tall=np.ptp(P[:,1])*sc;a=(P,sc,N,C,S,T) if again else merge(P,sc,N,C,S,T);locks=hair(P,S,T);B=np.delete(T,np.concatenate(locks),0) if locks else T;l=light(P,sc,N,C,S,B,tall,**rich);Q,W,t=silhouette(P,sc,S,B,tall)
+    if '/env/' not in path:       # третья сетка бойца рисуется до четырёх раз за кадр, поэтому у неё точный счёт
+        import dusk;g=dusk.goal(name)
+        if len(t)>g*1.06: Q,W,t=dusk.slim(Q,sc,W,t,g)
     if locks: x=merge(*tufts(P,sc,N,C,S,T,locks,**thick));l=tuple(np.vstack([l[i],x[i]+(len(l[0]) if i==5 else 0)]) if i!=1 else sc for i in range(6))
     open(to or path,'wb').write(h+pack(*a)+pack(*l)+pack(Q,sc,None,None,W,t));return os.path.basename(path)[:-6],len(P),len(a[0]),len(T),len(l[0]),len(l[5]),len(Q),len(t)
 # предметы, которые Scenery склеивает в большие куски: им нужна только копия для теней, у деревьев её делает shades.py

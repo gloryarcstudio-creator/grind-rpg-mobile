@@ -1,62 +1,57 @@
-"""Облегчает неподвижные предметы: стены, камни, склепы, свечи. Вид тот же, треугольников и точек меньше.
-
-OUT=models python trim.py [ДОЛЯ] ИМЯ…     доля — до какой части упрощать, обычно 0.5, для крон 1; силуэт для теней не меняется
-
-1. Убирает то, чего камера не увидит ни с одной стороны: грани внутри кладки, дно, спрятанное под землёй. Смотрит с 16 сторон и четырёх высот.
-2. Упрощает каждый камень и доску сами по себе. Точки остаются на своих местах, границы цветов держатся, сдвиг поверхности не больше
-   LOOSE метра и трети толщины куска.
-SOFT=1 оставляет предмету его собственный гладкий свет (скалы из canyon.py, у них нормали взяты из поля, а не из граней).
-BOTH=1 ничего не прячет, только упрощает: для ворот, которые сами отбрасывают тень (иначе в тени дыры).
-Запускается один раз после lean.py, до press.py."""
-import os,sys,struct,numpy as np
+"""предметы сцены по допуску: сетка упрощается, пока отходит от прежней не дальше сантиметра. Ставится после matter.py или kit.py и перед press.py.
+OUT=models py/bin/python trim.py ИМЯ[:допуск в мм] …"""
+import sys,os,glob,struct
 from concurrent.futures import ProcessPoolExecutor
-from lean import surface,weld,first,flatless,fewer,pieces,merge,pack,corner_normals,thin
-OUT=os.environ.get('OUT','out')+'/env';E=os.environ.get;TONE=int(E('TONE','30'));LOOSE=float(E('LOOSE','.022'));CREASE=float(E('CREASE','30'));SOFT=E('SOFT');BOTH=E('BOTH')
-def hidden(V,T,n=420):
-    """какие треугольники видно хотя бы с одной стороны"""
-    seen=V[T][:,:,1].max(1)<-.03;seen=~seen;live=np.nonzero(seen)[0];ok=np.zeros(len(T),bool);R=float(np.linalg.norm(V-V.mean(0),axis=1).max())*1.02;V=V-V.mean(0);px=n/2/R
-    W=np.array([[1/3,1/3,1/3],[.8,.1,.1],[.1,.8,.1],[.1,.1,.8],[.46,.46,.08],[.08,.46,.46],[.46,.08,.46]]);N=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
-    for up in np.radians([10,32,55,82]):
-        for k in range(16):
-            y=2*np.pi*(k+.5*(up>.7))/16;d=np.array([np.cos(y)*np.cos(up),np.sin(up),np.sin(y)*np.cos(up)]);a=np.cross([0,1.,0],d);a/=np.linalg.norm(a);b=np.cross(d,a);p=np.c_[(V@a+R)*px,(V@b+R)*px,V@d];F=live[(N[live]@d)>1e-12] if FLIP else live[(N[live]@d)<-1e-12]
-            H=np.full((n+3,n+3),-9e9,np.float32);t=p[T[F]];lo=np.maximum(np.ceil(t[:,:,:2].min(1)-.5),0).astype(int);hi=np.floor(t[:,:,:2].max(1)-.5).astype(int)
-            for (A,B,q),(i0,j0),(i1,j1) in zip(t,lo,hi):
-                if i1<i0 or j1<j0: continue
-                w=(B[0]-A[0])*(q[1]-A[1])-(B[1]-A[1])*(q[0]-A[0])
-                if abs(w)<1e-9: continue
-                X=np.arange(i0,i1+1)+.5-A[0];Y=(np.arange(j0,j1+1)+.5-A[1])[:,None];s1=(X*(q[1]-A[1])-Y*(q[0]-A[0]))/w;s2=((B[0]-A[0])*Y-(B[1]-A[1])*X)/w
-                h=np.where((s1>=0)&(s2>=0)&(s1+s2<=1),A[2]+s1*(B[2]-A[2])+s2*(q[2]-A[2]),-9e9);S=H[j0:j1+1,i0:i1+1];np.maximum(S,h,out=S)
-            low=H.copy()          # самое низкое место среди соседних точек: сомнения в пользу треугольника
-            for s in((0,1),(0,-1),(1,0),(-1,0)): low=np.minimum(low,np.roll(H,s,(0,1)))
-            G=F[~ok[F]];Q=np.einsum('sk,tkc->tsc',W,p[T[G]]);i=Q[:,:,0].astype(int).clip(0,n+2);j=Q[:,:,1].astype(int).clip(0,n+2);ok[G[(Q[:,:,2]>=low[j,i]-.004).any(1)]]=True
-    return ok
-def own(V,t,w,f,N):
-    """свет прежний: у каждого угла берётся та из старых нормалей этой точки, что ближе к новой плоскости"""
-    F=np.cross(V[t[:,1]]-V[t[:,0]],V[t[:,2]]-V[t[:,0]]);F/=np.linalg.norm(F,axis=1)[:,None]+1e-12;F=F if FLIP else -F;o=np.argsort(w,kind='stable');lo=np.searchsorted(w[o],w[f]);hi=np.searchsorted(w[o],w[f],side='right');M=N/(np.linalg.norm(N,axis=1)[:,None]+1e-9);r=np.zeros((len(t),3,3))
-    for a,(q,k) in enumerate(zip(t,F)):
-        for c,v in enumerate(q): m=M[o[lo[v]:hi[v]]];d=m@k;r[a,c]=m[d.argmax()] if d.max()>.15 else k
-    return r
-def trim(q):
-    name,share=q;path=f'{OUT}/{name}.bytes';b=open(path,'rb').read();P,sc,N,C,S,T,end=surface(b,8,0);on=np.ones(len(T),bool) if BOTH else hidden(P*sc,T);T0=T;T=T[on];soft=(C[T][:,:,3]==252).all(1);G=T[soft];w=weld(P,S,C,TONE);f=first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None]
-    if share>=1:      # кроны: только убрать листья в глубине, остальное не трогать
-        u,t=np.unique(T,return_inverse=True);open(path,'wb').write(b[:8]+pack(P[u],sc,N[u],C[u],S[u],t.reshape(-1,3))+b[end:]);return name,len(T0),len(T),len(T),len(P),len(u)
-    T=T[~soft]
-    V=P[f]*sc;t=flatless(w[T]);same=weld(P,S)[f];o=[]
-    for i in pieces(same[t],same.max()+1):
-        p=t[i];err=min(LOOSE,.33*thin(V,p));o.append(fewer(V,p,max(10,int(len(p)*share)),err,K[:,:3]/255,4) if len(p)>10 else p)
-    t=np.vstack(o);u,t=np.unique(t,return_inverse=True);t=t.reshape(-1,3);V=V[u];n=(own(V,t,w,f[u],N) if SOFT else corner_normals(V,t,np.full(len(t),CREASE))).reshape(-1,3);i=t.reshape(-1)
-    a=merge(P[f][u][i],sc,n,np.round(K[u][i]).astype(int),S[f][u][i],np.arange(len(i)).reshape(-1,3))
-    if len(G):      # мох и плющ (метка KEEP из props.py) ложатся как были
-        u,g=np.unique(G,return_inverse=True);a=[np.concatenate([x,y]) if j!=1 else x for j,(x,y) in enumerate(zip(a[:5],(P[u],0,N[u],C[u],S[u])))]+[np.vstack([a[5],g.reshape(-1,3)+len(a[0])])]
-    if len(a[0])>.9*len(P): return name,len(T0),int(on.sum()),len(T0),len(P),len(P)     # точек не убавилось: у кроны свои нормали, её не трогаем
-    open(path,'wb').write(b[:8]+pack(*a)+b[end:]);return name,len(T0),int(on.sum()),len(a[5]),len(P),len(a[0])
-def way(name):
-    """в какую сторону смотрят лицевые грани"""
-    b=open(f'{OUT}/{name}.bytes','rb').read();P,sc,N,C,S,T,_=surface(b,8,0);F=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]);return np.sign(np.einsum('ij,ij->i',F,N[T].mean(1))).mean()
-FLIP=True
+import numpy as np,lean,dusk
+RAW=os.environ.get('OUT','models')
+def drift(V,T,t,L):
+    """на сколько в среднем по площади уплыл цвет: каждая прежняя точка ищет себя на новой сетке"""
+    q=np.unique(T);A,B,D=(V[t[:,i]] for i in range(3));e,f=B-A,D-A;d=((e*e).sum(1),(e*f).sum(1),(f*f).sum(1));m=np.maximum(d[0]*d[2]-d[1]**2,1e-14);far=np.zeros(len(q));ar=np.linalg.norm(np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]),axis=1)+1e-9;W=np.zeros(len(V))
+    for i in range(3): np.add.at(W,T[:,i],ar)
+    for k in range(0,len(q),200):
+        p=q[k:k+200];g=V[p][:,None]-A[None];x=(g*e).sum(2);y=(g*f).sum(2);u=np.clip((d[2]*x-d[1]*y)/m,0,1);v=np.clip((d[0]*y-d[1]*x)/m,0,1);z=u+v;o=z>1;u=np.where(o,u/np.maximum(z,1e-9),u);v=np.where(o,v/np.maximum(z,1e-9),v)
+        c=A[None]+u[...,None]*e+v[...,None]*f;j=((c-V[p][:,None])**2).sum(2).argmin(1);r=np.arange(len(p));a,b=u[r,j][:,None],v[r,j][:,None];now=L[t[j,0]]*(1-a-b)+L[t[j,1]]*a+L[t[j,2]]*b;far[k:k+200]=np.abs(now-L[p]).max(1)
+    return float((far*W[q]).sum()/W[q].sum())
+def gentle(V,g,err,L,hue):
+    """упрощение, при котором и переходы цвета остаются на местах: если уплыли, допуск вдвое меньше"""
+    for _ in range(5):
+        r=lean.fewer(V,g,4,err,L,keen=.3,bend=.3)
+        if len(r) and drift(V,g,r,L)<hue: return r
+        err*=.45
+    return g
+def cut(P,sc,N,C,K,T,err,hue=.05):
+    w=lean.weld(P,K,C);f=lean.first(w);A=np.zeros(len(f));H=np.zeros((len(f),4));np.add.at(H,w,C);np.add.at(A,w,1);H/=A[:,None];a=C[f,3];H[:,3]=np.where((a>=249)|(H[:,3]>248.4),a,H[:,3]);V=P[f]*sc;T0=T;T=lean.flatless(w[T]);same=lean.weld(P,np.zeros((len(P),0),int))[f];t=[];all_=np.ptp(V,axis=0).max();look=np.c_[H[:,:3]/255,H[:,3]/255]
+    for i in lean.pieces(same[T],same.max()+1):
+        p=T[i];size=np.ptp(V[np.unique(p)],axis=0).max();glow=(H[np.unique(p),3]<240).any()
+        if size<err*1.6 and not glow: continue
+        if len(p)<=4: t.append(p);continue
+        q=lean.paired(p,same,True)
+        for g in((p[q],np.delete(p,q,0)) if len(p)>12 and len(q)<len(p)*.6 else (p,)): t.append(gentle(V,g,min(err,.12*size)/all_,look,hue))
+    u,t=np.unique(np.vstack(t),return_inverse=True);t=t.reshape(-1,3);V=V[u];_,r=np.unique(P[f][u],axis=0,return_inverse=True);r=r.ravel();VV=np.zeros((r.max()+1,3));VV[r]=V
+    n=lean.corner_normals(VV,r[t],np.full(len(t),50.));i=t.reshape(-1);q=P[f][u][i];N2=lean.near(P,N,T0,q,n.reshape(-1,3));return lean.merge(q,sc,N2,np.round(H[u][i]).astype(int),K[f][u][i],np.arange(len(i)).reshape(-1,3))
+def dim(P,sc,S,T,err):
+    """тень: видна только на земле, поэтому допуск втрое шире"""
+    w=lean.weld(P,S);f=lean.first(w);V=P[f]*sc;T=lean.flatless(w[T]);all_=np.ptp(V,axis=0).max();t=[]
+    for i in lean.pieces(T,len(f)):
+        p=T[i];size=np.ptp(V[np.unique(p)],axis=0).max()
+        if size<.07: continue
+        q=lean.paired(p,None,True);two=len(p)>12 and len(q)<len(p)*.6;g=p[q] if two else p;r=lean.fewer(V,g,4,min(err,.2*size)/all_) if len(g)>4 else g;t+=[r,r[:,::-1]] if two else [r]
+    if not t: return P,S,T
+    u,t=np.unique(np.vstack(t),return_inverse=True);return P[f][u],S[f][u],t.reshape(-1,3)
+def one(a):
+    n,_,e=a.partition(':');err=float(e or 10)/1000
+    try:
+        f=f'{RAW}/env/{n}.bytes';b=open(f,'rb').read();h,k,P,sc,N,C,S,T,end=lean.parse(b);mark=f'{RAW}/skin/{n}.trim'
+        if os.path.exists(mark) and open(mark).read()==str(len(P)): return n+' уже'
+        side=next((x for x in(f'{RAW}/skin/{n}.uv',f'{RAW}/skin/{n}.mat') if os.path.exists(x)),None);U=np.fromfile(side,'<u2').reshape(-1,2).astype(int) if side else np.zeros((len(P),0),int)
+        if len(U)!=len(P): return n+' ОШИБКА развёртка от другой модели'
+        # на аренах цвет лежит прямо на земле, под ногами; у раскрашенных вещей он на картинке
+        q=cut(P,sc,N,C,np.c_[S,U],T,err,.02 if n.startswith('court') else .08 if side and side.endswith('.uv') else .05);kk=S.shape[1];o=h+lean.pack(q[0],sc,q[2],q[3],q[4][:,:kk],q[5]);note=''
+        if end<len(b):
+            *L,z=lean.surface(b,end,k);o+=b[end:z];D,ds,W,t,e2=dusk.tail(b,z,k);assert e2==len(b);d=dim(D,ds,W,t,max(err*3.2,.04));o+=lean.pack(d[0],ds,None,None,d[1],d[2]);note=f' тень {len(t)}>{len(d[2])}'
+        open(f,'wb').write(o)
+        if side: q[4][:,kk:].astype('<u2').tofile(side)
+        open(mark,'w').write(str(len(q[0])));return f'{n} {len(T)}>{len(q[5])}{note}'
+    except Exception: import traceback;return n+' ОШИБКА '+traceback.format_exc()[-300:]
 if __name__=='__main__':
-    A=sys.argv[1:];share=float(A.pop(0)) if A and A[0][0] in '.01' else .5
-    FLIP=way(A[0])>0
-    with ProcessPoolExecutor(4) as ex: r=list(ex.map(trim,[(n,share) for n in A]))
-    for q in r: print('%s: %d треугольников, видно %d, осталось %d; точек %d > %d'%q)
-    print('всего',sum(q[1] for q in r),'>',sum(q[3] for q in r),'точек',sum(q[4] for q in r),'>',sum(q[5] for q in r))
+    with ProcessPoolExecutor(4) as ex: print(', '.join(ex.map(one,sys.argv[1:])))
