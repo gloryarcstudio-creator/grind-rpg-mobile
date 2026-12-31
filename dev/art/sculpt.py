@@ -59,7 +59,25 @@ def blend(D,ps):
         if ps[i].sub: h=np.clip(.5-.5*(d+e)/k,0,1);d=d*(1-h)-e*h+k*h*(1-h)
         else: h=np.clip(.5+.5*(d-e)/k,0,1);d=d*(1-h)+e*h-k*h*(1-h)
     return d
-def sculpt(rig,parts,cell=.035,tris=1500,noise=0,seed=1,tau=.05,crease=38,em=None,jit=.05,nf=6.,smooth=0.,agg=(3,)):
+def split_(v,f,sel):
+    """делит выбранные треугольники на четыре, соседей на два или три, чтобы не осталось щелей"""
+    E=np.sort(np.stack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]],1),-1);u,k=np.unique(E.reshape(-1,2),axis=0,return_inverse=True);k=k.reshape(-1,3);cut=np.zeros(len(u),bool);cut[k[sel]]=True;at=np.cumsum(cut)-1+len(v);o=[]
+    for t,e in zip(f,k):
+        m=[at[x] if cut[x] else -1 for x in e];n=sum(x>=0 for x in m)
+        if n==0: o.append(t)
+        elif n==3: o+=[[t[0],m[0],m[2]],[m[0],t[1],m[1]],[m[2],m[1],t[2]],m]
+        elif n==1: i=[x>=0 for x in m].index(True);a,b,c=t[i],t[(i+1)%3],t[(i+2)%3];o+=[[a,m[i],c],[m[i],b,c]]
+        else: i=[x<0 for x in m].index(True);a,b,c=t[i],t[(i+1)%3],t[(i+2)%3];p,q=m[(i+1)%3],m[(i+2)%3];o+=[[p,c,q],[a,b,p],[a,p,q]]
+    return np.vstack([v,v[u[cut]].mean(1)]),np.array(o,int)
+def densify(v,f,ps,boxes):
+    """сгущает сетку там, где нужна плавная форма (нос, губы), и сажает точки на саму фигуру. boxes — правила выбора по серединам треугольников"""
+    F=lambda p:blend(evalp(ps,p),ps)
+    for box in boxes:
+        s=box(v[f].mean(1));v,f=split_(v,f,s);i=np.unique(f[box(v[f].mean(1))]);p=v[i]
+        for _ in range(3): g=np.stack([F(p+d)-F(p-d) for d in np.eye(3)*.001],1)/.002;p=p-np.clip(F(p),-.004,.004)[:,None]*g/np.maximum((g*g).sum(1),.2)[:,None]
+        v[i]=p
+    return v,f
+def sculpt(rig,parts,cell=.035,tris=1500,noise=0,seed=1,tau=.05,crease=38,em=None,jit=.05,nf=6.,smooth=0.,agg=(3,),fine=()):
     ps=flatl(parts);lo=np.min([p.lo for p in ps if not p.sub],0)-3*cell;hi=np.max([p.hi for p in ps if not p.sub],0)+3*cell
     n=np.ceil((hi-lo)/cell).astype(int)+1;ax=[lo[i]+np.arange(n[i])*cell for i in range(3)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3)
     d=np.full(len(G),1e3);
@@ -74,6 +92,7 @@ def sculpt(rig,parts,cell=.035,tris=1500,noise=0,seed=1,tau=.05,crease=38,em=Non
             q=fast_simplification.simplify(v.astype(np.float32),f.astype(np.int32),target_count=tris,agg=a)
             if len(q[1])<=tris*1.12: break
         v,f=q[0].astype(float),q[1]
+    if len(fine): v,f=densify(v,f,ps,fine)
     solid=[p for p in ps if not p.sub];C=v[f].mean(1);D=evalp(solid,C)-np.array([p.bias for p in solid])[:,None];b=D.argmin(0);fc=np.array([solid[i].col for i in b])*(1+(rng.random((len(f),1))-.5)*2*jit)
     D=evalp(solid,v);W=np.exp(-(D-D.min(0))/tau);w=np.zeros((len(v),len(rig.names)))
     for i,p in enumerate(solid):

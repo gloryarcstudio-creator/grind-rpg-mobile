@@ -133,8 +133,8 @@ def horned(m):
 @crown('frost',(-.225,1.705,-.225),(.225,2.09,.235),4200)
 def frost(m):
     """широкий обруч из старого льда с мысом на лбу и семь больших кристаллов, расставленных порознь: книзу и кверху острые, самый длинный посередине"""
-    m.update(ice=ice(0x2E9CDC,0x93DDFA,0xF6FEFF),band=Mat(cloudy(0xBFE6F8,0x6FB4DC,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xF2FBFF,0xBFE4F5,6),shine=.8),gem=gem(0x3AA0FF))
-    G=[(k*.80+(0 if k==0 else .06*np.sign(k)),(.190,.128,.150,.118)[abs(k)],(.0300,.0225,.0255,.0215)[abs(k)],(.10,.22,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]
+    m.update(ice=ice(0x147CD4,0x46B8F4,0xE6FAFF),band=Mat(cloudy(0x7CC8F6,0x2E86CC,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xB4E4FE,0x58B0E8,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.36;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
+    G=[(k*.80+(0 if k==0 else .06*np.sign(k)),(.190,.128,.150,.118)[abs(k)],(.0300,.0225,.0255,.0215)[abs(k)],(.10,.22,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((.24,.066,.0150,.16),(.62,.074,.0160,.24),(1.10,.060,.0150,.26),(1.42,.082,.0165,.22),(1.98,.066,.0155,.24),(2.24,.060,.0150,.24))]
     def s(i):
         a=i.a();dip=.0190*np.exp(-(np.abs(a)/.30)**1.3);y0=1.7960-dip;Y=i.y-y0;R=np.hypot(i.x,(i.z+.004)/1.09)-.1335-.05*np.maximum(Y,0)
         w=.0030*fbm(i.p[0]*7,i.p[1]*7,i.p[2]*7,2)-.0015;box=lambda y,h,t,rn:(lambda A,B:(np.sqrt(np.maximum(A,0)**2+np.maximum(B,0)**2)+np.minimum(np.maximum(A,B),0)-rn)/K*.92)(np.abs(R)-t+rn,np.abs(y)-h+rn)
@@ -182,7 +182,7 @@ def diadem(m):
 # ================================================================ Лиса: капюшон с ушами
 @crown('foxhood',(-.24,1.44,-.27),(.24,2.03,.21),6400,cell=.0150)
 def foxhood(m):
-    m.update(fox=cloth(0xEE8630,0xC2581A,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xF6D8A0,shine=.2),pale=fur(0xFFF2DC,0xE2C49A,16,.06),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
+    m.update(fox=cloth(0xE67428,0xB84E18,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xF6D8A0,shine=.2),pale=fur(0xC08A5A,0x7E4C2C,16,.06),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
     def s(i):
         x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.735,-.004),(.170,.174,.190)),i.egg((0,1.590,-.010),(.182,.118,.156)),.22),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
         up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);q=np.hypot(x/.120,up);face=(q-1)*.120/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
@@ -196,7 +196,7 @@ def foxhood(m):
 # ================================================================ Вереск: остроконечная шляпа
 @crown('witch',(-.36,1.70,-.36),(.36,2.22,.36),6200,cell=.0165)
 def witch(m):
-    m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0x5C3480,0x442460,4.),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(cloudy(0xE8A8F6,0xB868D8,9),shine=.2),gem=gem(0x3CE88A))
+    m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0x8450AC,0x5E3A88,4.),rim=cloth(0x9A5CC0,0x7A469E,5.,.2),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(cloudy(0xE8A8F6,0xB868D8,9),shine=.2),gem=gem(0x3CE88A))
     P=[(0,1.790,0),(0,1.880,-.008),(.004,1.970,-.024),(.012,2.055,-.060),(.020,2.115,-.115),(.024,2.130,-.180),(.022,2.108,-.232)];R=[.134,.112,.086,.062,.040,.021,.004]
     def s(i):
         a=np.arctan2(i.x,i.z);r=np.hypot(i.x,i.z);t=np.clip((r-.12)/.19,0,1.2);H_=1.785+.022*np.cos(a*3+.5)*t**1.4+.020*np.cos(a)*t-.014*t*t+.016*np.sin(a*2+1.2)*t**2;R_=.304+.010*np.sin(a*4+.6)-.055*np.maximum(0,np.cos(a))**2
@@ -208,7 +208,7 @@ def witch(m):
         for k,(dx,dy,dz) in enumerate(((.052,.150,.002),(.080,.115,-.020),(.026,.120,.026))):
             c0=np.array([.112,1.815,.068]);c1=c0+np.array([dx,dy,dz]);mid=(c0+c1)/2+np.array([-.008,.010,0]);S.append(i.horn([c0,mid,c1],[.0040,.0034,.0026],7))
             for j in range(9): u=.42+.60*j/8;q=c0*(1-u)**2+2*mid*u*(1-u)+c1*u*u;ph=j*2.4+k;rr=.0125*(1-.055*j);q=q+np.array([np.cos(ph)*.0075,0,np.sin(ph)*.0075]);B.append(i.egg(q,(rr*.78,rr,rr*.78)))
-        return [(c,'felt'),(un,'under'),(low(bd,ed),'mint'),(low(bk,),'gold'),(gm,'gem'),(low(*S),'stem'),(low(*B),'bloom')]
+        return [(c,'felt'),(un,'under'),(ed,'rim'),(bd,'mint'),(low(bk,),'gold'),(gm,'gem'),(low(*S),'stem'),(low(*B),'bloom')]
     return s
 if __name__=='__main__':
     # crowns.py ПАПКА [имена]: вещи отдельно, для view.js (env/crown_ИМЯ)

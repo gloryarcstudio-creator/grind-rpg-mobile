@@ -35,11 +35,12 @@ def tilt(m,z,x,p):
 def lisa(H,S):
     h=S['h'];g=0x4F8A4C;fox=0xE77E2E
     b=garb.lisa(H)
-    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');hood=[crowns.make(H,'foxhood')]
+    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');hood=[crowns.make(H,'foxhood')]+coifs.tufts(H)
     tail=onhead(capes.tail(H))
+    cowl_=TL.scarf(H,(0,1.462,.016),(.104,.096),.050,(0x477C3C,0x264A2A),loops=2,rows=32,n=13,sag=.050,amp=.16,gap=.034,tilts=(.14,-.12),seed=14)      # мягкий зелёный ворот, как на портрете
     H2=H
     mant=capes.wear(H,'lisa',0x3E7A41,0xE0B04A,0x27492C,top=1.46,bot=1.02,w0=.17,w1=.26,jag=.09,wrap=.11,z1=-.19,rows=12,seed=8,edge=.07,tris=1900,cord=0xFFCF5A,dots=0x7CC048,bones=('Chest',))
-    return M.join([b,hd,hat(hood),tail,mant,onhead(capes.quiver(H,(.03,1.26,-.262),-28,'fox')),weapons.shooter(H,'longbow')]),springs(True)
+    return M.join([b,hd,hat(hood),tail,mant,*cowl_,onhead(capes.quiver(H,(.03,1.26,-.262),-28,'fox')),weapons.shooter(H,'longbow')]),springs(True)
 def veresk(H,S):
     h=S['h'];p=0x8450A0;gr=0x7BD88F;dk=0x4A2F5C
     b=garb.veresk(H)

@@ -109,7 +109,7 @@ def vial(f,u,t,col,cork=0x8A5A34,off=.02,em=.6,h=.030):
 def gem(T,u,t,r,col,rimc,off=0.,em=1,sy=1.3):
     c,x,y,z=T.frame(u,t,off);q=np.arange(8)*np.pi/4;d=np.cos(q)[:,None]*x+np.sin(q)[:,None]*y*sy;ms=loft(T.H,[c+d*r*1.45-z*.004,c+d*r*1.35+z*.007,c+d*r*1.0+z*.008],rimc,'Chest',crease=30);g=loft(T.H,[c+d*r*1.02+z*.004,c+d*r*.62+z*(.006+r*.42),c+d*r*.02+z*(.006+r*.46)],col,'Chest',em=em,crease=20);return T.put(M.join([ms,g]))
 def lisa(H):
-    g=0x4F8A4C;dg=0x35653A;lea=0x7A5230;lea2=0x5B3A21;dark=0x4A3A2C;gold=0xE0B04A;fox=0xE77E2E;cord=0xE8D2A0
+    g=0x447A3E;dg=0x2F5A32;lea=0x7A5230;lea2=0x5B3A21;dark=0x4A3A2C;gold=0xE0B04A;fox=0xE77E2E;cord=0xE8D2A0
     f=Fit(H,True,puff=.004,baggy=.016,tuck=.44);T=f.T;f.trunk(lambda u,t:g if u>.985 else dark,fold=creases(.0035,1.6,1.4,1.40,.06,1.))
     # кожаная безрукавка на петлях, под ней видна рубаха
     f.add(T.shell(np.r_[1.03,1.10,1.17,1.24,1.30,1.35,1.40],20,lea,off=lambda U,t:.012+.010*smooth(1.08,1.03,U),shade=lit(1.03,1.34,.84,1.08),t0=13,t1=347,rim=.010,crease=46),*[T.strap([(y,-19),(y+.004,0),(y,19)],.010,.020,cord) for y in(1.09,1.16,1.23,1.30)],*[T.stud(y,s_*20,.011,.012,gold,6,.016) for y in(1.09,1.16,1.23,1.30) for s_ in(-1,1)])

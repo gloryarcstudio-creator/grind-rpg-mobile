@@ -1,5 +1,6 @@
 """Лица людей: череп, глаза с веками, брови, нос, губы и рот. Веки и нижняя челюсть висят на своих костях Lids и Mouth, их двигает игра."""
 from sculpt import *
+FINE=(lambda c:(c[:,2]>.050)&(np.abs(c[:,0])<.074)&(c[:,1]>1.575)&(c[:,1]<1.770),lambda c:(c[:,2]>.094)&(np.abs(c[:,0])<.026)&(c[:,1]>1.636)&(c[:,1]<1.700),lambda c:(c[:,2]>.100)&(np.abs(c[:,0])<.020)&(c[:,1]>1.638)&(c[:,1]<1.668))      # где сетка гуще: лицо, нос, кончик носа
 FACE=['Lids','Mouth'];FACEPAR={'Lids':'Head','Mouth':'Head'}
 EYE=V(.0415,1.697,.0800);BALL=.0276;MOUTH=1.6185      # центр глаза, его радиус, высота линии рта
 FACEPOS={'Lids':(0,EYE[1],EYE[2]),'Mouth':(0,1.668,.012)}
@@ -19,7 +20,9 @@ def skull_(r,sk,f):
         p+=[ell((s*(.051+.004*z)*wd,1.662+f['bone'],.070),(.026,.021+.004*z,.026*ch),sk,B,k=.020),ell((s*.036,1.7245,.0890),(.029,.0110,.0180*f['ridge']),sk,B,E(0,s*14,s*(3+f['tilt']*.4)),k=.022)]
         p.append(ell((s*e[0],e[1]+.0020,e[2]+.0305),(.0290,.0200,.0225),sk,B,k=.010,sub=True))
     p+=[cone((0,1.712,.098),(0,1.664,.1130+.006*ns),.0088*br,.0105*ns*br,sk,B,k=.014),ell((0,1.6575+f['tip'],.1150+.0065*ns),(.0125*ns*br,.0102*ns,.0130),sk,B,k=.008)]
-    for s in(-1,1): p+=[ell((s*.0118*ns*br,1.6530,.1105+.003*ns),(.0074*br,.0064,.0098),sk,B,k=.0055)]
+    for s in(-1,1): p+=[ell((s*.0112*ns*br,1.6530+f['tip']*.6,.1100+.003*ns),(.0070*br,.0060,.0092),sk,B,k=.0070)]
+    if not f['low_']:      # ноздри: неглубокие ямки снизу
+        for s in(-1,1): p.append(ell((s*.0072*ns*br,1.6530+f['tip']*.8-.0072*ns,.1125+.0050*ns),(.0036*ns*br,.0030,.0052),sk,B,E(0,0,s*24),k=.0028,sub=True))
     if f['neck']: p.append(cone((0,1.590,-.010),(0,1.440,-.012),.051*f['neck'],.056*f['neck'],sk,'Neck','Chest',k=.022))
     return p
 def ears_(r,sk,f):
@@ -60,19 +63,19 @@ def weigh(r,n,k,bone='Mouth'):
 def ball(s,a,f,R_): a=np.radians(a);f=np.radians(f);return EYE*[s,1,1]+R_*np.stack([np.sin(a),np.cos(a)*np.sin(f),np.cos(a)*np.cos(f)],-1)
 def eye_(r,s,sk,f,col,lash,low=False):
     """один глаз: белок, радужка, зрачок, блик, верхнее веко на кости, нижнее на месте, ресницы. s — сторона"""
-    o=[];k=f['eyes'];R_=BALL;top=f['lid']*k;bot=f['low']*k;t=f['tilt'];N=5 if low else 7;A=np.linspace(-72,72,N);sl=f['slant'];z=np.zeros
+    o=[];k=f['eyes'];R_=BALL;top=f['lid']*k;bot=f['low']*k;t=f['tilt'];N=5 if low else 11;A=np.linspace(-72,72,N);sl=f['slant'];z=np.zeros
     up=lambda a:top+a*s*sl*.10-t*.10*(-a*s)/7.2          # злой прищур опускает веко у переносицы
     dn=lambda a:-bot+a*s*sl*.10
     F=np.array([-62,-20,22,62.]) if low else np.array([-62,-34,-10,14,38,62.]);w=np.array([.97,.96,.94]);G,Q=np.meshgrid(A,F);sh=(1-.42*soft(top-26,top+4,Q)-.16*soft(38,70,np.abs(G)))[...,None]
     o.append(sheet(r,ball(s,G,Q,R_),w*sh,weigh(r,G.size,0)))
-    d=np.radians([-1.2*s,-1.0]);n=8 if low else 12;ir=f["rad"];c=hexc(col);th=np.arange(n+1)*2*np.pi/n
+    d=np.radians([-1.2*s,-1.0]);n=8 if low else 18;ir=f["rad"];c=hexc(col);th=np.arange(n+1)*2*np.pi/n
     def cap(rs,cols,R2,at=(0.,0.),em=0.,n_=None):
         q=np.arange((n_ or n)+1)*2*np.pi/(n_ or n);P=np.array([[ball(s,at[0]+x*np.cos(u),at[1]+x*np.sin(u),R2) for u in q] for x in rs]);y=np.array([[np.sin(u) for u in q] for x in rs]);C=np.array([[np.clip(hexc(cc) if np.ndim(cc)==0 else cc,0,1)*(1-(.30*max(0,v) if not em else 0)+(.22*max(0,-v) if not em else 0)) for v in yy] for cc,yy in zip(cols,y)]);o.append(sheet(r,P,np.clip(C,0,1),weigh(r,P.shape[0]*P.shape[1],0),em=em))
-    look=(-1.5*s,-1.5);cap([.01,ir*.48,ir*.80,ir],[c*1.15+.06,c*1.15+.06,c*.92,c*.34],R_*1.010,look);cap([.01,ir*.50],[0x0B090C]*2,R_*1.020,look,n_=6 if low else 10)
-    cap([.01,ir*.24],[0xFFFFFF]*2,R_*1.034,(look[0]+ir*.36,look[1]+ir*.42),1.,5 if low else 7)
+    look=(-1.5*s,-1.5);cap([.01,ir*.48,ir*.80,ir],[c*1.15+.06,c*1.15+.06,c*.92,c*.34],R_*1.010,look);cap([.01,ir*.50],[0x0B090C]*2,R_*1.020,look,n_=6 if low else 14)
+    cap([.01,ir*.24],[0xFFFFFF]*2,R_*1.034,(look[0]+ir*.36,look[1]+ir*.42),1.,5 if low else 10)
     # веки
-    L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.03*(q>60))) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],1,'Lids')))
-    S=[0,.12,.5,1.];P=np.array([[ball(s,a,dn(a)+(-76-dn(a))*q,R_*(1.078-.036*q*q)) for a in A] for q in S]);m=sheet(r,P,np.array([[np.clip(hexc(sk)*(1.05 if q==0 else 1.),0,1) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],0))
+    L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.03*(q>60)-.055*(abs(a)/72)**5)) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],1,'Lids')))
+    S=[0,.12,.5,1.];P=np.array([[ball(s,a,dn(a)+(-76-dn(a))*q,R_*(1.078-.075*q*q-.050*(abs(a)/72)**4)) for a in A] for q in S]);m=sheet(r,P,np.array([[np.clip(hexc(sk)*(1.05 if q==0 else 1.),0,1) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],0))
     k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=k*[.45,.10,1]+[0,.10,.35];m.nn=(k/np.linalg.norm(k,axis=1)[:,None])[m.f];o.append(m)      # свет на нижнем веке как на щеке, без мешков под глазами
     lw=f['lash'];wing=f['wing'];tk=lambda a:lw*(.35+.65*np.cos(np.radians(a*1.15)))*(1+.5*(a*s>20)*(wing>0))
     P=np.array([[ball(s,a,up(a)+q*tk(a)-1.5,R_*h) for a in A] for q,h in((0,1.115),(.45,1.17),(1,1.125))])
@@ -84,7 +87,7 @@ def eye_(r,s,sk,f,col,lash,low=False):
 def skinned(sk,f,k=1.): return np.clip(hexc(sk)*mix(np.array([.80,.66,.62]),np.ones(3),k),0,1)
 def brow_(r,S,s,f,col,low=False):
     """бровь: у переносицы гуще, к виску сходит на нет"""
-    n=4 if low else 9;U=np.linspace(0,1,n);th=f['brow'];t=f['tilt'];ar=f['arch'];P=[];c=hexc(col);C=[]
+    n=4 if low else 15;U=np.linspace(0,1,n);th=f['brow'];t=f['tilt'];ar=f['arch'];P=[];c=hexc(col);C=[]
     for q,h,l in((-.5,.0006,.72),(.05,.0052*min(1.3,th+.2),1.0),(.5,.0008,.86)):
         row=[];cr=[]
         for u in U: x=.0145+.0530*u;y=1.7245+f['browy']+ar*.0075*np.sin(np.pi*min(1,u*1.05))**1.2-.0045*u**3+np.tan(np.radians(t))*(u-.35)*.050+q*.0125*th*(1-.72*u**1.6)*(.72+.5*u if u<.25 else 1.);p,nn=S.at(s*x,y);row.append(p+nn*(h+.0014));cr.append(np.clip(c*l*(1.12-.2*u),0,1))
@@ -92,7 +95,7 @@ def brow_(r,S,s,f,col,low=False):
     return sheet(r,P,C,weigh(r,3*n,0),26)
 def mouth_(r,S,sk,f,lip,low=False):
     """губы, а за ними полость и верхние зубы: видны, когда челюсть опущена"""
-    W=f['mouth']*.0265;N=5 if low else 9;U=np.linspace(-1,1,N);sm=f['smile'];y0=lambda u:MOUTH+sm*.0060*(u*u-.35)+f['smirk']*.0035*u;full=f['lips'];c=hexc(lip);o=[]
+    W=f['mouth']*.0265;N=5 if low else 15;U=np.linspace(-1,1,N);sm=f['smile'];y0=lambda u:MOUTH+sm*.0060*(u*u-.35)+f['smirk']*.0035*u;full=f['lips'];c=hexc(lip);o=[]
     end=lambda u:np.sqrt(np.clip(1-u*u,0,1));bow=lambda u:1-.28*np.exp(-(u/.20)**2)
     def row(fy,h,dark=1.):
         P=[];
@@ -113,12 +116,15 @@ def crease_(r,S,p,w,col,lift=.0008):
 BASE=dict(jaw=1.,chin=1.,cheek=1.,nose=1.,tip=0.,ridge=1.,fat=0.,old=0.,tilt=4.,arch=.6,brow=1.,browy=0.,eyes=1.,lid=23.,low=22.,rad=31.,slant=1.,lash=4.2,wing=0.,mouth=1.,smile=.35,smirk=0.,lips=.62,blush=.45,stub=0.,stubc=0x2A2024,ears=1,neck=1.,frec=0,scars=(),lashc=0x1C1418,lip=None,tris=1150,low_=False,sock=.55,long=0.,wide=1.,bridge=1.,bone=0.,paint=(),smooth=.003)
 WARMTH=.27      # доля своего света у кожи: тени на лице тёплые, а не серые
 FEM=dict(jaw=.97,chin=.92,cheek=1.02,fat=.55,nose=.80,tip=.0015,ridge=.72,tilt=1.,arch=1.05,brow=.62,browy=.0015,eyes=1.13,rad=32.,lid=25.,slant=2.2,lash=5.4,wing=1.,mouth=.90,smile=.75,lips=.92,blush=.75,neck=.90,sock=.26,tris=1700)
+def soft_nose(m):
+    """свет под носом как на щеке: снизу он не проваливается в тёмный треугольник"""
+    q=m.v[m.f];k=(bump(q.reshape(-1,3),(0,1.6495,.116),(.020,.0075,.022))+.8*bump(q.reshape(-1,3),(0,1.636,.106),(.014,.008,.02))).reshape(len(q),3,1);n=m.nn+np.clip(k,0,1)*V(0,.30,1.05);m.nn=n/np.linalg.norm(n,axis=2,keepdims=True)
 def visage(r,sk,hair=0x2A2024,iris=0x4A3426,**k):
     """лицо целиком. fem=1 — женские черты, остальное из BASE"""
     f=dict(BASE);fem=k.pop('fem',0)
     if fem: f.update(FEM)
     f.update(k);low=f['low_'];lip=f['lip'];h=hexc(sk);lip=lip if lip is not None else sum(int(255*x)<<s for x,s in zip(np.clip(h*([.92,.56,.54] if fem else [.90,.66,.61]),0,1),(16,8,0)))
-    m=sculpt(r,skull_(r,sk,f),.0080 if low else .0064,480 if low else f['tris'],crease=58,jit=0.,tau=.02,smooth=0. if low else f['smooth']);c=paint_(sk,f,m.v);m.cc=c[m.f];m.fc=m.cc.mean(1);m=hang(r,m);S=Skin(m);o=[m]+(ears_(r,sk,f) if f['ears'] else [])
+    m=sculpt(r,skull_(r,sk,f),.0080 if low else .0064,480 if low else f['tris'],crease=58,jit=0.,tau=.02,smooth=0. if low else f['smooth'],fine=() if low else FINE);soft_nose(m) if not low else None;c=paint_(sk,f,m.v);m.cc=c[m.f];m.fc=m.cc.mean(1);m=hang(r,m);S=Skin(m);o=[m]+(ears_(r,sk,f) if f['ears'] else [])
     for s in(-1,1): o+=eye_(r,s,sk,f,iris,f["lashc"],low);o.append(brow_(r,S,s,f,hair,low))
     o+=mouth_(r,S,sk,f,lip,low);dk=h*[.70,.56,.52]
     if f['old']>.3 and not low:
