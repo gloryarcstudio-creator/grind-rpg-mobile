@@ -17,7 +17,7 @@ namespace Ember.Game
         {
             int odds = oddsOf;
             oddsOf = -1;
-            float down, seen = StallRoom(out down);
+            float down, seen = StallRoom(ShopHeight, out down);
             Transform box = Open(Lang.T("Лавка"), ShopHeight, "open", down);
             Opened = "shop";
             Stall(tab, seen);

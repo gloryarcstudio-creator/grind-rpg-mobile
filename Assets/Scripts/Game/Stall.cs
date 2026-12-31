@@ -26,10 +26,11 @@ namespace Ember.Game
         float stallSeen, stallAge, waresAge, gladLeft, keeperX, keeperY;
         int stallTab = -1;
 
-        /// <summary>Сколько полога поместится над окном лавки и на сколько опустить само окно. Ноль: прилавка нет.</summary>
-        float StallRoom(out float down)
+        /// <summary>Сколько полога поместится над окном высотой tall и на сколько опустить само окно. Ноль: места нет.</summary>
+        float StallRoom(float tall, out float down)
         {
-            float high = Screen.height / canvas.scaleFactor, low = safe.anchorMin.y * high, lid = (1 - safe.anchorMax.y) * high, tall = ShopHeight + 40;
+            float high = Screen.height / canvas.scaleFactor, low = safe.anchorMin.y * high, lid = (1 - safe.anchorMax.y) * high;
+            tall += 40; // рама шире окна
             float free = high - low - lid - tall - 28, seen = Mathf.Min(free, StallMost);
             down = 0;
             if (seen < StallLeast) return 0;

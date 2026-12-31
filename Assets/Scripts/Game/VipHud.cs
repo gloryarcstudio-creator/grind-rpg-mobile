@@ -89,13 +89,16 @@ namespace Ember.Game
         /// <summary>Окно VIP. level — какую карту показать, 0 — ближайший неполученный уровень.</summary>
         void OpenVip(int level)
         {
-            Transform box = Open("", 1124);
+            float down, seen = StallRoom(VipHeight, out down);
+            Transform box = Open("", VipHeight, "open", down);
             Opened = "vip";
             flyers.Clear(); twinkles.Clear(); slides.Clear();
             purse = null; popped = null;
             Vector2 top = new Vector2(0.5f, 1), low = new Vector2(0.5f, 0), side = new Vector2(0, 0.5f);
             int last = Content.Vips.Length - 1, page = level > 0 ? level : Mathf.Min(last, world.Vip + 1), shown = 0, level0 = -1, way = 1;
             System.Action<int> turn = to => { if (to < 1 || to > last || to == page) return; way = to < page ? -1 : 1; page = to; Click(); refreshWindow(); };
+
+            Treasury(seen, page);
 
             // Вывеска
             Ui.Label("VIP", box, top, new Vector2(0, -44), new Vector2(200, 60), 46, Ui.Gold);
@@ -184,6 +187,7 @@ namespace Ember.Game
                 if (shown == page && level0 == have) return;
                 bool first = shown == 0;
                 shown = page; level0 = have;
+                Stock(page);
                 Color light = CardGlow(page);
                 light.a = 0.3f; rays.color = light;
                 light.a = 0.6f; glow.color = light;
