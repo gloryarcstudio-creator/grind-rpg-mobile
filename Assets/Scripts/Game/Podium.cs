@@ -263,7 +263,7 @@ namespace Ember.Game
         public bool Gazing { get { return gazeWant > 0 && gazeHold <= 0; } }
         float gaze, gazeWant, gazeHold;
         /// <summary>Портрет в кадре: от груди, Bust ниже макушки, и до верха шляпы, но не выше Brim над макушкой.</summary>
-        const float Bust = 0.66f, Brim = 0.4f;
+        const float Bust = 0.66f, Brim = 0.32f;
 
         /// <summary>Поворот героя пальцем, в градусах.</summary>
         public void Turn(float by) { turnWant += by; strikeIn = 5; }

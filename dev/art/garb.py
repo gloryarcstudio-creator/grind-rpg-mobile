@@ -190,9 +190,9 @@ def bell(f,col,col2,trim,x0=.350,x1=.585,wide=.046,em=0.):
         A=f.A[sd];u=np.r_[np.linspace(x0,x1-.024,5),x1-.018,x1];a=A.shell(u,16,lambda U,t:col if U<(x0+x1)/2-.02 else col2 if U<x1-.020 else trim,lambda U,t:off(U,t)+.005*(U>x1-.021),lit(x0,x1,.86,1.08),crease=60);a.em=np.where(np.abs(a.fc-hexc(trim)).max(1)<.004,em,a.em);w=A.shell(u[2:],16,dk,lambda U,t:off(U,t)-.006);w.f=w.f[:,::-1];w.cc=w.cc[:,::-1];return [a,w]
     return f.both(g)
 def zola(H):
-    dr=0x4A2A3A;rd=0xB23A22;hot=0xFFA63A;gold=0xC98A32;dk=0x2A2028;sk=0xE6AE8C
+    dr=0x3E1626;rd=0x9E2420;hot=0xFFA63A;gold=0xC98A32;dk=0x2A2028;sk=0xE6AE8C
     f=Fit(H,True,puff=.010);T=f.T;f.trunk(dr,y0=.90,fold=creases(.003,1.6,1.4,1.42,.05,1.))
-    f.add(T.shell(np.r_[1.05,1.11,1.17,1.23,1.275,1.305],20,lambda u,t:rd if abs((t+180)%360-180)<58 else 0x7E2C24,off=lambda U,t:.012+.010*smooth(1.09,1.05,U)+.0*t,shade=lit(1.03,1.28,.80,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.08,1.28,5),11,hot,0.,.0065,.017,0.,gold),T.band(1.308,.016,.018,gold,20,11,349))
+    f.add(T.shell(np.r_[1.05,1.11,1.17,1.23,1.275,1.305],20,lambda u,t:0x7C1C1E if abs((t+180)%360-180)<58 else 0x581418,off=lambda U,t:.012+.010*smooth(1.09,1.05,U)+.0*t,shade=lit(1.03,1.28,.80,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.08,1.28,5),11,hot,0.,.0065,.017,0.,gold),T.band(1.308,.016,.018,gold,20,11,349))
     f.add(*[T.strap([(1.06,s_*52),(1.13,s_*40),(1.19,s_*47),(1.25,s_*36),(1.295,s_*42)],[.012,.014,.011,.008,.004],.018,hot,em=.7) for s_ in(-1,1)],*[T.strap([(1.315,s_*12),(1.37,s_*18),(1.43,s_*30),(1.47,s_*52)],.020,.012,gold) for s_ in(-1,1)],gem(T,1.425,0,.020,0xFFD35A,gold,.014))
     f.belt(1.040,.044,dk,hot,.026,buckle=(.028,.024));f.add(vial(f,1.0,60,0xFFB347,off=.04),vial(f,1.0,76,0xE0502A,off=.04))
     f.sleeve(lambda u,t:dr if u>.31 or int((t%360)//36)%2 else rd,x1=.41,k=9,fold=lambda U,T_:.0055*np.cos(rad(T_)*5)*np.exp(-((U-.235)/.06)**2));f.both(lambda sd,q:[f.A[sd].band(.314,.020,.010,gold,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001),f.A[sd].band(.545,.016,.006,gold,14)]);bell(f,dr,rd,hot,em=.4);f.hands(sk)

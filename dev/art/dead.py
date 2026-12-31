@@ -103,7 +103,7 @@ def mara(H,Sr):
     sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=tatters(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.16,edge=.016,dz=.86,fade=0x43346A);cp=capes.wear(H,'mara',dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.20,z1=-.35,seed=53,at=.86,R=.20,cord=0xC8C4DC,dots=0x6A4AC0);
     o=[]
     for sd,s in SDS:
-        o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.096,.056,.100),sv,0x8E84A8,tilt=20,low=[0xB6ACCC,0x9A90B4],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*(.168+.045*k),1.522-.012*k,-.006),V(s*(.38+.14*k),1,-.38),.150-.018*k,.021,[0x8E84A8,sv,so,0xD8FFF6],'Shoulder'+sd,(s*.06,0,-.20)) for k in range(2)]
+        o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.098,.060,.102),0xA69CBE,0x776C92,tilt=20,low=[0x988EB0,0x80769A],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*x,y,z),V(s*q,1,-.30),L,r_,[0x1E8C80,0x34C8B0,0x5CF0D2,0xC4FFF0],'Shoulder'+sd,(s*.04,0,-.08)) for x,y,z,q,L,r_ in((.190,1.524,-.006,.42,.175,.0260),(.232,1.508,-.012,.80,.110,.0210),(.158,1.520,-.030,.05,.095,.0190))]
     return M.join(flatl([b,hd,hat(cr),hood,sk1,sk2,cp,o,onhead(weapons.make(H,'reaper'))])),springs(True,True,.15)
 def one(n):
     H,Sr=load('.L' if n=='bonearcher' else None)

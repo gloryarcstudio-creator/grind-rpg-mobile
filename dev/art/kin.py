@@ -12,14 +12,14 @@ def jaw(a,k=0.,h=0.):
 def base_(r,col,w=1.):
     """подложка под прядями бороды, чтобы не просвечивала кожа"""
     return sculpt(r,[ell((0,1.578,.058),(.066*w,.034,.044),col,'Head',k=.03)]+[ell((s*.072,1.622,.040),(.013,.044,.034),col,'Head',k=.02) for s in(-1,1)],.0095,200,crease=60,jit=0.)
-def whiskers(r,tip,cols,w=.022,n=(9,8),k=(0.,1.),out=.020,wave=0.,shape=(.55,.95,1.,.92,.74,.44,.04),span=.94,t=.55,skip=.30,m=7,seed=0):
+def whiskers(r,tip,cols,w=.022,n=(9,8),k=(0.,1.),out=.020,wave=0.,shape=(.55,.95,1.,.92,.74,.44,.04),span=.94,t=.55,skip=.30,m=7,seed=0,leaf=0.):
     """ряды прядей по челюсти: tip(a, ряд) — куда приходит конец пряди. Ряд у щёк не закрывает рот: skip — сколько места ему оставить"""
     o=[]
     for q,(num,kk) in enumerate(zip(n,k)):
         for i,a in enumerate(np.linspace(-span,span,num)):
             if q and abs(a)<skip: continue
             p=jaw(a,kk,-.004);e=V(*tip(a,q));d=unit_(p*[1,0,1]-V(0,0,.02));mid=p*.55+e*.45+d*(out+.008*q);b=p+d*(.010+.006*q)-V(0,.008,0);s=np.sin(i*2.1+q)*wave
-            o.append(lock(r,[p,b,mid+V(s,0,0),e],w*(1.-.10*q),cols,n=m,t=t,shape=shape,out=(0,1.66,-.03),seed=seed+i+20*q))
+            o.append(lock(r,[p,b,mid+V(s,0,0),e],w*(1.-.10*q),cols,n=m,t=t,shape=shape,out=(0,1.66,-.03),leaf=leaf,seed=seed+i+20*q))
     return o
 def tache(r,ends,cols,w=.0125,seed=0,z=.121,shape=(.60,1.,1.,.80,.52,.05)):
     """усы: ends — концы прядей левой половины, правая зеркальна"""
@@ -45,7 +45,7 @@ FACES_=dict(
     hewer=(0xD9A27A,dict(low_=True,hair=0x5A3820,iris=0x6A7A4A,sock=.18,smile=.8,tilt=2,brow=1.4,nose=1.2,bridge=1.1,fat=.5,jaw=1.08,cheek=1.05,blush=.8)),
     wife=(0xEDBE98,dict(low_=True,fem=1,hair=0x6A3A20,iris=0x5A8AB0,sock=.18,smile=1.2,tilt=-3,brow=.9,eyes=1.08,fat=.9,wide=1.03,chin=1.02,mouth=1.05,lips=.95,blush=1.1)),
     kid=(0xF0C09C,dict(low_=True,hair=0xA86A2C,iris=0x6A9AC8,sock=.10,smile=1.2,tilt=-4,brow=.8,jaw=.92,chin=.62,fat=1.5,wide=1.05,nose=.60,eyes=1.34,blush=1.3,ridge=.5,lips=.6)),
-    grom=(0xEBAC7E,dict(hair=0x9A4414,iris=0x3E86C8,rad=25.,lid=12.,low=14.,sock=.22,old=.35,nose=1.36,bridge=1.16,tip=.002,jaw=1.10,cheek=1.10,wide=1.05,ridge=1.1,brow=1.75,tilt=10,fat=.7,blush=1.0,smile=.5,scars=[([(.0200,1.7520),(.0265,1.7400),(.0300,1.7290)],.0022,0xC87A5A)])),
+    grom=(0xEBAC7E,dict(hair=0xB4521A,iris=0x3E86C8,rad=25.,lid=12.,low=14.,sock=.22,old=.35,nose=1.36,bridge=1.16,tip=.002,jaw=1.10,cheek=1.10,wide=1.05,ridge=1.1,brow=1.75,tilt=10,fat=.7,blush=1.0,smile=.5,scars=[([(.0200,1.7520),(.0265,1.7400),(.0300,1.7290)],.0022,0xC87A5A)])),
     klyk=(0xC08458,dict(hair=0x1E181C,iris=0xE8A02A,sock=.30,old=.30,stub=.55,nose=1.10,bridge=1.06,tip=-.003,jaw=1.02,chin=1.12,cheek=1.08,bone=.006,wide=1.02,brow=1.15,tilt=14,arch=.6,slant=3.0,eyes=1.04,rad=26.,lid=12.5,low=14.,smirk=0.,smile=.2,long=.45,fat=.1,blush=.4,scars=[([(-.0560,1.7660),(-.0530,1.7520),(-.0500,1.7400)],.0034,0x8E4636),([(-.0420,1.6640),(-.0385,1.6500),(-.0360,1.6370)],.0034,0x8E4636)])),
     sever=(0xBEDCF4,dict(hair=0xF4FAFF,iris=0x2F9FE8,sock=.18,old=.85,nose=1.20,bridge=.92,tip=-.004,jaw=.96,chin=.95,cheek=1.12,bone=.005,wide=1.02,ridge=1.05,brow=1.2,tilt=6,rad=26.,lid=15.,low=16.,long=.6,fat=0.,blush=.42,lip=0x9AA6C0,smile=.5)))
 def face(r,n):
@@ -127,18 +127,21 @@ def kid(r):
     return [face(r,'kid')]+o
 # ---------- трое героев: борода Грома, волчья грива Клыка, иней Севера ----------
 def grom(r):
-    """огненная борода: посередине толстая коса с золотым кольцом, по бокам густые пряди; закрученные усы, две косицы от висков"""
-    a,b,d=0x6E260E,0xC64A18,0xEE7E32;m=0x96380F;c=[a,b,b,d];L=lambda x,q:(x*.094*(1+.10*q),1.430+.120*abs(x)**1.5+.020*q,.146-.070*abs(x)+.006*q)
-    o=[base_(r,a,1.1)]+whiskers(r,L,c,.0265,(8,8),out=.034,t=.60,m=8)+tache(r,[(.070,1.588,.112,1.45)],[m,b,d])
-    for s in(-1,1): o.append(lock(r,[V(s*.004,1.6440,.124),V(s*.034,1.6360,.126),V(s*.074,1.6180,.116),V(s*.112,1.6230,.098),V(s*.126,1.6500,.090),V(s*.114,1.6640,.094)],.0165,[m,b,d,d],n=10,t=.70,shape=(.55,.95,1.05,1.,.85,.62,.40,.06),out=(0,1.60,.02),seed=70+s))
-    o+=braid(r,[V(0,1.560,.128),V(0,1.490,.176),V(0,1.400,.200),V(0,1.330,.198)],.0370,[b,0xD65A1E],n=6,end=0xD8A03A,tip=[b,d,d],out=(0,1.44,-.02),k=.66);o.append(bead(r,V(0,1.452,.190),V(0,1,-.18),.0330,0xF0B83A,'Head',.42))
+    """огненная борода, как на портрете: широкие листы от скул сходятся в толстую косу с двумя золотыми кольцами, пышные усы с поднятыми концами, две косы от висков"""
+    a,b,d=0x6A200A,0xB04212,0xD8662A;m=0x8E300C;c=[a,m,b,b,d];L=lambda x,q:(x*.062*(1+.10*q),1.442+.060*abs(x)+.012*q,.166-.036*abs(x)+.006*q)
+    o=[base_(r,a,1.1)]+whiskers(r,L,c,.0410,(8,8),out=.034,t=.26,m=11,shape=(.86,1.,1.05,1.06,1.05,1.,.90,.72,.44,.03),leaf=.085)
+    for x in(-1,0,1): o.append(lock(r,[V(x*.018,1.618,.112-.004*abs(x)),V(x*.030,1.590,.132-.004*abs(x)),V(x*.030,1.545,.148),V(x*.018,1.490,.172)],.0235,[m,b,b,d],n=8,t=.40,shape=(.8,1.,1.06,1.05,.95,.7,.4,.03),leaf=.05,out=(0,1.60,.02),seed=90+x))
+    for s in(-1,1):
+        o.append(lock(r,[V(s*.002,1.6450,.124),V(s*.030,1.6400,.130),V(s*.070,1.6200,.122),V(s*.108,1.6080,.106),V(s*.140,1.6200,.090),V(s*.158,1.6420,.080)],.0240,[m,b,b,d,d],n=11,t=.60,shape=(.55,.98,1.10,1.05,.90,.68,.40,.03),leaf=.045,out=(0,1.60,.02),seed=70+s))
+        o.append(lock(r,[V(s*.004,1.6380,.126),V(s*.034,1.6260,.130),V(s*.066,1.6000,.122),V(s*.082,1.5640,.118)],.0170,[m,b,d,d],n=9,t=.55,shape=(.55,1.,1.05,.95,.72,.40,.03),leaf=.04,out=(0,1.60,.02),seed=74+s))
+    o+=plait(r,[V(0,1.560,.128),V(0,1.490,.180),V(0,1.400,.206),V(0,1.310,.206),V(0,1.235,.198)],.0440,[b,0xC04E18,m],n=6,end=0xF0B83A,tip=[b,d,d],out=(0,1.44,-.02));o.append(bead(r,V(0,1.462,.192),V(0,1,-.22),.0410,0xF0B83A,'Head',.42))
     h=[cap_(r,m,58,1.625)]
     for i,(az,to,e) in enumerate(((-62,-98,34),(-40,-84,46),(-18,-40,60),(4,28,62),(26,62,54),(46,86,44),(64,98,34))):      # ото лба назад
-        s=1 if to>0 else -1;w=180-abs(to)*.62;h.append(lock(r,[on(az,e,.003),on(az+(to-az)*.25,min(80,e+18),.022),on(s*(90+w*.28),76,.028),on(s*w,54,.026),on(s*(w+4),22,.030)],.0320,[a,m,b,d],n=9,t=.55,shape=(.45,.95,1.05,1.05,1.,.9,.7,.4,.05),seed=i))
-    for i,az in enumerate((100,122,146,170,190,214,238,260)):
-        t=np.radians(az);e=1.545-.030*(i%2)+.030*abs(abs(az-180)/80);h.append(lock(r,[on(az,52,.008),on(az,16,.020),V(np.sin(t)*.112,1.655,np.cos(t)*.116-.014),V(np.sin(t)*.112,e,np.cos(t)*.128-.022)],.0330,c,n=8,t=.50,shape=(.6,1.,1.05,1.,.9,.7,.42,.05),seed=30+i))
+        s=1 if to>0 else -1;w=180-abs(to)*.62;h.append(lock(r,[on(az,e,.003),on(az+(to-az)*.25,min(80,e+18),.022),on(s*(90+w*.28),76,.028),on(s*w,54,.026),on(s*(w+4),22,.030)],.0400,[a,m,b,d],n=10,t=.28,shape=(.45,.95,1.05,1.05,1.,.9,.7,.4,.05),leaf=.11,seed=i))
+    for i,az in enumerate((100,122,146,170,190,214,238,260)):      # затылок: волны до ворота, концы наружу
+        t=np.radians(az);e=1.530-.030*(i%2)+.030*abs(abs(az-180)/80);h.append(lock(r,[on(az,52,.008),on(az,16,.024),V(np.sin(t)*.116,1.655,np.cos(t)*.120-.014),V(np.sin(t)*.124,1.585,np.cos(t)*.134-.018),V(np.sin(t)*.150,e,np.cos(t)*.165-.022)],.0400,c,n=10,t=.30,shape=(.6,1.,1.05,1.05,.98,.80,.48,.03),leaf=.11,seed=30+i))
     B=[('Head',0),('Head',.18),('Chest',.85),('Chest',1.)]
-    for s in(-1,1): h+=braid(r,[V(s*.100,1.704,.052),V(s*.112,1.640,.066),V(s*.126,1.560,.098),V(s*.124,1.470,.140),V(s*.114,1.395,.158)],.0190,[b,m],n=8,bone=B,end=0xF0B83A,tip=[b,d],out=(0,1.45,-.05))
+    for s in(-1,1): h+=plait(r,[V(s*.104,1.690,.050),V(s*.118,1.630,.070),V(s*.134,1.550,.104),V(s*.134,1.465,.146),V(s*.124,1.390,.164)],.0255,[b,m,d],n=8,bone=B,end=0xF0B83A,tip=[b,d],out=(0,1.45,-.05))
     return [face(r,'grom')]+[hang(r,x) for x in o]+h
 def klyk(r):
     """чёрная грива, как на портрете: зачёсана назад широкими плоскими прядями, концы торчат, у висков седина; баки, короткая бородка и косица с красной завязкой"""
@@ -193,7 +196,7 @@ def sever(r):
             h.append(lock(r,fall(s,pt,az,x,z,y,.013,ph+(s>0)*.9,f,.026,6,76),w,c,n=14,t=.6,shape=(.35,.8,1.,1.05,1.,1.05,1.,1.05,.98,.96,.80,.50,.04),bone=[('Head',0),('Head',.45),('Chest',.90),('Chest',1.)],seed=10+i+5*(s>0)))
     for i,(az,to) in enumerate(((-36,-142),(-14,-162),(14,162),(36,142),(0,180))): h.append(lock(r,[on(az,58,.004),on(az*1.4,80,.022),on(to,70,.026),on(to,42,.026),on(to,8,.030),V(np.sin(np.radians(to))*.10,1.62,-.142)],.0340,c,n=10,t=.45,shape=(.4,.95,1.05,1.05,1.05,1.,.9,.7,.4,.05),seed=30+i))
     return [face(r,'sever')]+[hang(r,x) for x in o]+h+mane(r,1.215,c,.0350,off=.050)
-SCULPT=dict(grom=6400,klyk=6400,sever=9400)      # у кого волосы лепные и сколько треугольников на них; у остальных пряди лентами, их видно только издали
+SCULPT=dict(grom=7600,klyk=6400,sever=9400)      # у кого волосы лепные и сколько треугольников на них; у остальных пряди лентами, их видно только издали
 def head(r,n):
     L=flatl(globals()[n](r));return M.join(hair(r,L,SCULPT[n]) if n in SCULPT else [x.flat(r) if isinstance(x,Tress) else x for x in L])
 if __name__=='__main__':
