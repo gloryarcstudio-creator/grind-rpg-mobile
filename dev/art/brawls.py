@@ -117,17 +117,17 @@ def boar(B):
         (.60,G_(dy=-.20,dz=-.10,az=.58,ay=0,pitch=-9,neck=26,head=10,FLz=.20,FRz=.12,look=-12,tilt=-10)),(.74,G_(dy=-.10,az=.46,look=14,tilt=12,pitch=-4,neck=16,FLz=.10)),(.90,G_(az=.18,ay=.06,FLy=.09,FRy=.07,BRy=.05)),(1.08,{})],.41
     return dict(Guard=stand(B,G,1.6,idle),HitGuard=flinch(B,G,1,.8,lift=90),Tusk=blow(B,G,*hook),TuskL=blow(B,G,other(hook[0]),hook[1]),Ram=blow(B,G,*ram_))
 def bear(B):
-    """медведь: переваливается с лапы на лапу; тяжёлые оплеухи справа и слева, потом обхват"""
-    G=G_(dy=-.10,dz=.0,pitch=-4,neck=30,head=-14,ear=30,FLx=.08,FLz=.10,FRx=.08,FRz=-.04,BLx=.04,BRx=.04,BRz=-.08)
-    g=stand(B,G,2.4,lambda u:dict(dx=.09*s_(u),roll=5*s_(u),yaw=3*s_(u+.2),look=14*s_(u+.1),tilt=-6*s_(u),neck=5*c_(2*u),dy=.02*c_(2*u),FLy=.05*max(0,-s_(u)),FRy=.05*max(0,s_(u)),FLt=12*max(0,-s_(u)),FRt=12*max(0,s_(u))))
-    cuff=[(0,{}),(.24,G_(dy=.02,dz=-.10,dx=.10,pitch=17,yaw=-14,roll=-7,neck=12,head=-4,look=12,s2=-6,s3=-8,ear=50,FRy=1.02,FRz=.28,FRx=.62,FRt=-10,wide=.9)),(.36,G_(dy=.04,dz=-.12,dx=.12,pitch=19,yaw=-17,roll=-8,neck=10,head=-4,look=14,s2=-7,s3=-10,ear=56,FRy=1.12,FRz=.24,FRx=.70,FRt=-14,wide=.9),'i'),
-        (.52,G_(dy=-.04,dz=.16,dx=.06,az=.10,pitch=8,yaw=13,roll=5,neck=22,head=2,look=-10,s2=7,s3=10,FRy=.66,FRz=.72,FRx=-.10,FRt=10,wide=.5)),
-        (.64,G_(dy=-.12,dz=.18,dx=.0,az=.12,pitch=0,yaw=19,roll=8,neck=28,head=0,look=-14,s2=9,s3=12,FRy=.20,FRz=.52,FRx=-.42,FRt=30)),(.84,G_(dy=-.14,dz=.08,az=.10,pitch=-5,yaw=8,neck=30,head=-10,FRz=.24,FRx=-.12)),(1.04,G_(az=.04,FRy=.08,FRz=.1,FRt=16)),(1.22,{})],.53
-    hug=[(0,{}),(.24,G_(dy=.06,dz=-.12,pitch=34,neck=4,head=10,ear=56,FLy=1.28,FLz=.16,FLx=.50,FLt=-20,FRy=1.28,FRz=.16,FRx=.50,FRt=-20,wide=1.)),(.36,G_(dy=.08,dz=-.12,pitch=38,neck=0,head=10,ear=60,FLy=1.40,FLz=.14,FLx=.54,FLt=-20,FRy=1.40,FRz=.14,FRx=.54,FRt=-20,wide=1.),'i'),
-        (.52,G_(dy=.02,dz=.16,az=.14,pitch=25,neck=34,head=22,FLy=1.02,FLz=.66,FLx=-.16,FLt=20,FRy=1.02,FRz=.66,FRx=-.16,FRt=20,wide=.8)),
-        (.68,G_(dy=.0,dz=.18,az=.16,pitch=20,neck=42,head=20,tilt=20,look=14,FLy=.86,FLz=.60,FLx=-.18,FLt=30,FRy=.86,FRz=.60,FRx=-.18,FRt=30,wide=.8)),
-        (.84,G_(dy=-.16,dz=.14,az=.14,pitch=-4,neck=34,head=0,tilt=-8,FLz=.30,FRz=.22)),(1.06,G_(dy=-.12,az=.05,FRy=.06,FRz=.1)),(1.26,{})],.53
-    return dict(Guard=g,HitGuard=flinch(B,G,1,.7,T=.5),Cuff=blow(B,G,*cuff),CuffL=blow(B,G,other(cuff[0]),cuff[1]),Hug=blow(B,G,*hug))
+    """медведь в бою встаёт на дыбы: морда смотрит на отряд сверху вниз, лапы наготове; оплеухи справа и слева, потом валится на всех обеими лапами"""
+    P=dict(az=.30,wide=.8);G=G_(dy=-.02,dz=-.10,pitch=46,neck=5,head=-19,ear=24,FLx=.62,FLy=2.20,FLz=-.12,FLt=-66,FRx=.58,FRy=2.00,FRz=-.02,FRt=-54,BLx=.10,BLz=.05,BRx=.10,BRz=-.05,**P)
+    g=stand(B,G,2.4,lambda u:dict(dx=.10*s_(u),roll=6*s_(u),yaw=5*s_(u+.2),look=12*s_(u+.1),tilt=-7*s_(u),neck=4*c_(2*u),dy=.03*c_(2*u),pitch=2*s_(2*u),FLy=.16*s_(u),FRy=-.16*s_(u),FLz=.12*s_(u+.1),FRz=-.12*s_(u+.1),FLt=-10*s_(u),FRt=10*s_(u)))
+    cuff=[(0,{}),(.24,G_(dy=.04,dz=-.16,dx=.12,pitch=54,yaw=-20,roll=-9,neck=8,head=-16,look=16,s2=-7,s3=-9,ear=50,FRy=2.52,FRz=-.42,FRx=.86,FRt=-70)),(.36,G_(dy=.05,dz=-.18,dx=.14,pitch=56,yaw=-23,roll=-10,neck=8,head=-16,look=18,s2=-8,s3=-11,ear=56,FRy=2.62,FRz=-.50,FRx=.92,FRt=-76),'i'),
+        (.52,G_(dy=-.08,dz=.10,dx=.04,az=.30,pitch=34,yaw=15,roll=6,neck=12,head=-16,look=-10,s2=8,s3=10,FRy=1.10,FRz=.66,FRx=-.06,FRt=20)),
+        (.64,G_(dy=-.12,dz=.12,dx=.0,az=.26,pitch=31,yaw=23,roll=9,neck=14,head=-18,look=-16,s2=10,s3=12,FRy=.72,FRz=.42,FRx=-.50,FRt=36)),(.84,G_(dy=-.10,dz=.02,az=.28,pitch=36,yaw=10,neck=10,FRy=.95,FRz=.30,FRx=-.10)),(1.04,G_(pitch=42,FRy=1.60,FRz=.20,FRx=.30,FRt=-20)),(1.22,{})],.53
+    hug=[(0,{}),(.24,G_(dy=.06,dz=-.18,pitch=60,neck=4,head=-22,ear=56,FLy=2.60,FLz=-.40,FLx=.66,FLt=-70,FRy=2.60,FRz=-.40,FRx=.66,FRt=-70)),(.36,G_(dy=.08,dz=-.20,pitch=64,neck=2,head=-24,ear=60,FLy=2.72,FLz=-.50,FLx=.66,FLt=-78,FRy=2.72,FRz=-.50,FRx=.66,FRt=-78),'i'),
+        (.52,G_(dy=-.10,dz=.10,az=.16,pitch=26,neck=12,head=-20,FLy=.40,FLz=.74,FLx=.02,FLt=24,FRy=.40,FRz=.74,FRx=.02,FRt=24)),
+        (.62,G_(dy=-.18,dz=.06,az=.04,pitch=15,neck=4,head=-26,tilt=10,look=8,FLy=.02,FLz=.56,FLx=.02,FLt=0,FRy=.02,FRz=.56,FRx=.02,FRt=0)),
+        (.80,G_(dy=-.16,dz=.04,az=.04,pitch=16,neck=2,head=-26,tilt=-6,look=-6,FLy=.02,FLz=.50,FLt=0,FRy=.02,FRz=.50,FRt=0,FLx=.06,FRx=.06)),(1.02,G_(dy=-.04,pitch=34,FLy=1.3,FLz=.30,FLx=.4,FLt=-30,FRy=1.1,FRz=.34,FRx=.4,FRt=-24)),(1.26,{})],.53
+    return dict(Guard=g,HitGuard=flinch(B,G,1,.7,T=.5,FLy=1.9,FRy=1.75),Cuff=blow(B,G,*cuff),CuffL=blow(B,G,other(cuff[0]),cuff[1]),Hug=blow(B,G,*hug))
 def lizardly(B,G,rider=False):
     """ящер стоит дугой, хвост взведён сбоку, брюхо у земли"""
     return stand(B,G,1.8,lambda u:dict(s1=5*s_(u),s2=6*s_(u-.05),s3=6*s_(u-.1),look=-10*s_(u-.1),dx=.08*s_(u),roll=4*s_(u),dy=.03*c_(2*u),neck=4*c_(2*u),t1=-16*s_(u-.1),t2=-20*s_(u-.15),t3=-24*s_(u-.2),**(dict(rz=-6*s_(u),rx=2*c_(2*u),hy=10*s_(u-.1),wx=4*s_(2*u),wz=-4*s_(u)) if rider else {})))

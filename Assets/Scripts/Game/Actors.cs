@@ -993,6 +993,17 @@ namespace Ember.Game
 
         // ---------- Плащи и волосы ----------
 
+        /// <summary>Конец цепи не проваливается сквозь землю, а ложится и волочится. high — высота её начала в длинах звена.</summary>
+        static Vector3 Trail(Vector3 dir, Vector3 back, float high)
+        {
+            high = Mathf.Clamp(high - 0.08f, 0, 1);
+            if (-dir.y <= high) return dir;
+            var flat = new Vector3(dir.x + back.x * 0.05f, 0, dir.z + back.z * 0.05f);
+            float far = flat.magnitude;
+            flat = (far < 0.01f ? back : flat * (1 / far)) * Mathf.Sqrt(1 - high * high);
+            return new Vector3(flat.x, -high, flat.z);
+        }
+
         void Springs(float dt)
         {
             if (springs.Length == 0) return;
@@ -1012,7 +1023,8 @@ namespace Ember.Game
 
                 Vector3 rest = world[i] * (b.Tip * size);
                 float length = rest.magnitude;
-                Vector3 goal = at[i] + rest;
+                bool hangs = b.Limit >= 180; // цепь висит отвесно, как бы ни повернулась рука
+                Vector3 goal = at[i] + (hangs ? new Vector3(0, -length, 0) : rest);
                 if (!springsReady || (tip[i] - goal).sqrMagnitude > length * length * 6) { tip[i] = goal; tipSpeed[i] = Vector3.zero; }
                 // Два коротких шага устойчивее одного длинного
                 float h = dt * 0.5f;
@@ -1024,11 +1036,12 @@ namespace Ember.Game
                 Vector3 dir = tip[i] - at[i];
                 // Ткань не проходит сквозь ноги
                 float into = -Vector3.Dot(dir, back) - 0.02f * length;
-                if (into > 0) dir = dir + back * into;
+                if (into > 0 && !hangs) dir = dir + back * into;
                 dir = dir.normalized;
+                if (hangs) dir = Trail(dir, back, (at[i].y - origin.y) / length);
                 Vector3 straight = rest * (1f / length);
                 float cos = Vector3.Dot(dir, straight), most = Mathf.Cos(b.Limit * Mathf.Deg2Rad);
-                if (cos < most)
+                if (cos < most && !hangs)
                 {
                     Vector3 side = (dir - straight * cos).normalized;
                     dir = straight * most + side * Mathf.Sqrt(1 - most * most);

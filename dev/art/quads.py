@@ -132,7 +132,10 @@ def rabbit():
     m=M.join([b,f]+K_+[gaze(r,head,(.075,.559,.3275),.0275,0x7A3E1C,out=58,sink=-.05,up=6,lid=0x9A6E48,frown=-6,open_=44,pupil=(28,30))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
 def bear(body):
     """скелет и движения Шатуна; тело лепит body(скелет), оно в lords.py"""
-    g,s,p=srcw();r=quad(s,.8,[(1.52,-1.0),(1.56,-.45),(1.66,.15),(1.62,.72)],[(1.62,.98),(1.62,1.14),(1.62,1.28),(1.62,1.44)],(.40,1.12,.72),(.40,1.14,-.86),foot=.1,ears=V(.27,1.98,1.38),tail=[(1.4,-1.42),(1.35,-1.5),(1.3,-1.55)]);r0=r;r=hinge(r,Maw=('Head',(0,1.44,1.50)),Lids=('Head',(0,1.735,1.735)))
+    g,s,p=srcw();r=quad(s,.8,[(1.52,-1.0),(1.56,-.45),(1.66,.15),(1.62,.72)],[(1.62,.98),(1.62,1.14),(1.62,1.28),(1.62,1.44)],(.40,1.12,.72),(.40,1.14,-.86),foot=.1,ears=V(.27,1.98,1.38),tail=[(1.4,-1.42),(1.35,-1.5),(1.3,-1.55)]);r0=r;import ursine
+    p_=lambda n:r0.pos[r0.i(n)];K=ursine.cuffed(p_);c_=[K+V(*c) for c in ursine.CHAIN];cc=ursine.collar()
+    r=hinge(r,Maw=('Head',(0,1.44,1.50)),Lids=('Head',(0,1.735,1.735)),ChainA=('FrontLowerLeg.L',c_[0]),ChainB=('ChainA',c_[4]),ChainC=('Neck1',cc))
+    sp=dict(ChainA=(c_[4]-c_[0],(42,2.0,0,180)),ChainB=(c_[8]-c_[4],(34,1.7,0,180)),ChainC=(V(.02,-.40,.02),(40,2.4,0,180)))     # цепи висят отвесно и болтаются: пружинные кости, предел 180 значит «висит» (Actors.Springs)
     m=body(r);C=clips(g,s,r0,WOLF,.66)
     # удар по площади: встаёт на дыбы и обрушивается
     q0,p0=C['Idle']['q'][0],C['Idle']['p'][0]
@@ -148,7 +151,7 @@ def bear(body):
         q,p=up(a,fr,hd,dz,dy);z=Pose(r0,q,p);z.turn('Neck1',R.from_euler('yz',(yaw*.6,roll),degrees=True));z.turn('Head',R.from_euler('yz',(yaw*.6,roll),degrees=True));return z.out()
     C['Roar']=dict(keys([(0,I_),(.34,side(-9,-6,24,0,0,-.06,-.10)),(.62,side(20,-16,-20,0,0,-.10,.03),'o')]+[(.62+.14*(i+1),side(20,-16,-20+4*(-1)**i,16*(-1)**i,5*(-1)**i,-.10,.03)) for i in range(5)]+[(1.75,I_)]),loop=False,hit=.62/1.75,stride=0)
     C['Dizzy']=dict(keys([(i*.4,side(3+4*np.sin(i*np.pi/2),-2,16+5*np.cos(i*np.pi/2),22*np.sin(i*np.pi/2),14*np.cos(i*np.pi/2),0,-.10)) for i in range(5)]),loop=True,hit=0,stride=0)
-    return save('bear',r,m,C,2.5)
+    return save('bear',r,m,C,2.5,springs=sp)
 def loftbox3(r,c,h,col,b): 
     v=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)])*h+c;return solid(r,v,[[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]],col,b)
 def wool(r,cs,col,seed=1):

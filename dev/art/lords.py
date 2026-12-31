@@ -35,6 +35,7 @@ def leaves(r,m,n,cols,bone_of,ok,seed=3,L=.10):
         o.append(s.mesh(r,r.names[b]))
     return o
 # ---------- Шатун ----------
+bib=lambda x,y,z:(1-step(y,1.04,1.20))*(1-step(np.abs(x),.34,.48))*step(z,-.75,-.55)*(1-step(z,1.08,1.2))*step(y,.36,.50)
 def bearbody(r):
     c=0x3E2720;d=0x221613;p=lambda n:r.pos[r.i(n)]
     ps=[ell((0,1.32,-.78),(.60,.62,.72),c,'Back',k=.2),ell((0,1.36,-.1),(.62,.62,.75),c,'Torso',k=.22),ell((0,1.55,.5),(.62,.66,.60),c,'Torso2',k=.22),ell((0,2.02,.36),(.36,.26,.44),d,'Torso2',k=.2),ell((0,.98,-.1),(.48,.34,.85),d,'Torso',k=.15),ell((0,1.55,1.05),(.46,.48,.42),c,'Neck2',k=.18),ell((0,1.64,1.36),(.31,.29,.24),c,'Head',k=.12)]
@@ -49,9 +50,10 @@ def bearbody(r):
         if b_=='Head': return lerp(0x5A3322,0x2A1812,step(y,1.72,1.92))
         if 'Leg' in b_: return lerp(0x33201A,0x5E3826,step(y,.50,1.25))
         k=lerp(0x33201A,0x7C4A2E,step(y,.70,1.40));k=lerp(k,0x4C2F22,step(y,1.66,1.98)*(1 if z<.8 else .7));hump=np.exp(-((z-.42)/.50)**2)*step(y,1.66,2.05);k=lerp(k,0xA2917F,.80*hump)
-        if z>.70 and y<1.50: a=abs(np.hypot(x*.92,y-1.62)-.50);k=lerp(k,0xEBCF98,(1-step(a,.07,.17))*step(z,.72,.92))
+        if y<1.20:      # когда встаёт на дыбы, видно брюхо: светлый полумесяц под ошейником, ниже рыжеватая шерсть
+            s=1.0-z;a=abs(np.hypot(x*.95,s+.02)-.40);d=1-step(y,1.04,1.18);k=lerp(k,0x9A6540,.75*d*step(s,.45,.70)*(1-step(abs(x),.24,.44)));k=lerp(k,0xF6DEAC,d*(1-step(a,.085,.15))*(1-step(abs(x),.40,.50)))
         return k
-    f=pelt(r,b,.42,.26,.16,.42,WARM,piece=ursine.shag,skip=('FF','Ear','Maw'),short={'Head':.62,'FrontLower':.60,'BackLower':.60,'FrontUpper':.82,'BackUpper':.82},long={'Neck':1.12,'Torso2':1.10},ok=lambda q,b_,u:b_!='Maw' and not(b_=='Head' and q[2]>1.47) and not(q[1]>1.86 and (q[0]/.40)**2+((q[2]-.36)/.56)**2<1) and not(b_[:4] in('Neck','Tors') and -.10<((q[1]-1.5)*.34+(q[2]-.90))/1.056<.27),paint=paint,under=.60,n=14000,k=(.42,.96,1.26),stray=.10)
+    f=pelt(r,b,.42,.265,.16,.435,WARM,piece=ursine.shag,skip=('FF','Ear','Maw'),short={'Head':.62,'FrontLower':.60,'BackLower':.60,'FrontUpper':.82,'BackUpper':.82},long={'Neck':1.12,'Torso2':1.10},ok=lambda q,b_,u:b_!='Maw' and not(q[1]<1.05 and abs(q[0])<.34 and .42<q[2]<1.10 and b_[:4] in('Neck','Tors')) and not(b_=='Head' and q[2]>1.47) and not(q[1]>1.86 and (q[0]/.40)**2+((q[2]-.36)/.56)**2<1) and not(b_[:4] in('Neck','Tors') and -.10<((q[1]-1.5)*.34+(q[2]-.90))/1.056<.27),paint=paint,under=.60,n=14000,k=(.42,.96,1.26),stray=.10)
     fr=Tufts();rng=np.random.default_rng(12)
     for c0,n in(((-.02,2.27,.70),7),((-.44,2.10,.52),6),((.42,2.12,.18),6)):
         for i in range(n):       # вайя: черешок дугой и по три пары листочков от него
@@ -61,7 +63,7 @@ def bearbody(r):
                 for s_ in(1,-1): fr.leaf(e-dd*.03,dd*.75+x*s_,V(0,1,0),w,w*.27,kc*(1 if s_>0 else .9),V(0,1,0))
     o=[b,f,th,eye,fr.mesh(r,'Torso2')]+leaves(r,f,13,(0xE8762A,0xD8452A,0xF2A63A),None,lambda q,b_,u:u[1]>-.1 and q[1]>1.15 and b_ in('Torso','Torso2','Back') and not(q[1]>1.9 and -.2<q[2]<.9))
     if '-v' in sys.argv or os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    return M.join([x for y in o for x in (y if isinstance(y,list) else [y])]+ursine.bear(r,p))
+    m=M.join([x for y in o for x in (y if isinstance(y,list) else [y])]+ursine.bear(r,p));x,y,z=m.v.T;m.cv=1-.8*bib(x,y,z);return m      # на брюхе тень от земли не запекается
 def bear(): return quads.bear(bearbody)
 # ---------- Огнекрыл ----------
 RED,DARK,BACK=0x8F2619,0x2A1218,0x45161E;HORN=[DARK,0x4E342E,0xA87A4C,0xF2DEB0];EMB=0xFF7A1E
