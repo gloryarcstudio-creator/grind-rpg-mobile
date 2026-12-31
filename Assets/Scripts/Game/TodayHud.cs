@@ -85,7 +85,7 @@ namespace Ember.Game
                 if (dayTold) return;
                 dayTold = quietTold[land] = true;
                 todayPulse = 1;
-                Toast("moon", Lang.T("На сегодня почти всё"), Lang.T("Новый день через ") + Hours(DayLeft) + ". " + Lang.T("Загляни в башню и к святыням"));
+                Toast("moon", Lang.T("На сегодня почти всё"), Lang.T("До нового дня ") + Hours(DayLeft) + ". " + Lang.T("Загляни в башню и к святыням"));
                 return;
             }
             if (quietTold[land]) return;
@@ -109,7 +109,7 @@ namespace Ember.Game
         }
 
         // ---------- Окно «Сегодня» ----------
-        // Сверху картинка одной земли: сколько побед в ней осталось и кнопка в путь. Под ней все шесть земель, что ещё сделать в выбранной и подарки дня.
+        // Сверху живой вид одной земли (Postcard.cs): сколько побед в ней осталось и кнопка в путь. Под ней все шесть земель, что ещё сделать в выбранной и подарки дня.
 
         /// <summary>Дела в самой земле и подарки, для которых идти никуда не надо.</summary>
         static readonly Chore[] deeds = { Chore.Bosses, Chore.Camps, Chore.Marks, Chore.Orders, Chore.Shrines, Chore.Growths }, gifts = { Chore.Kits, Chore.Soul, Chore.Chest, Chore.Tower };
@@ -147,35 +147,59 @@ namespace Ember.Game
             }
         }
 
-        static readonly Color Spent = MeshKit.Hex(0x263142), Plenty = MeshKit.Hex(0x45B04F), Dusk = new Color(0.34f, 0.38f, 0.48f, 1), Shroud = new Color(0.05f, 0.07f, 0.11f, 0.8f);
+        static readonly Color Spent = MeshKit.Hex(0x263142), Plenty = MeshKit.Hex(0x45B04F), Dusk = new Color(0.34f, 0.38f, 0.48f, 1);
 
-        /// <summary>Большая картинка земли.</summary>
-        class LandView { public Image Look, Lock; public Text Name, Bar, Now, GoText; public RectTransform Fill; public GameObject Track, Here; public Button Go; }
+        /// <summary>Большой вид земли с надписями.</summary>
+        class LandView { public Postcard Card; public Image Lock; public Text Name, Bar, Now, GoText; public RectTransform Fill; public GameObject Track, Here; public Button Go; }
         class LandThumb { public Button Root; public Image Look, Lock, Here; public RectTransform Fill; public GameObject Track; }
-        class ChoreTile { public Button Root; public Image Icon, Done; public Text Count, Name; public GameObject Gift; }
+        class ChoreTile { public Button Root; public Image Icon, Done, Glow; public Text Count, Name; public GameObject Gift, Track; public RectTransform Fill; public bool Calls; }
 
         /// <summary>Какая земля сейчас на большой картинке.</summary>
         int todayLand;
 
+        // Высоты окна: картина занимает всё, что осталось от экрана, поэтому на высоком телефоне земля видна вся, а на коротком её срез
+        const float TodayHeight = 1128, CardTop = 78, CardLeast = 377;
+        /// <summary>Подложки дел по порядку deeds и свет за их значками.</summary>
+        static readonly Color[] deedLight = { MeshKit.Hex(0xFF7A6A), MeshKit.Hex(0xFFA65A), MeshKit.Hex(0xFFDF82), MeshKit.Hex(0x8CC4FF), MeshKit.Hex(0x7CF4F0), MeshKit.Hex(0xA8F07E) };
+        static readonly Color Tired = new Color(0.50f, 0.56f, 0.70f, 1);
+
+        LandView todayView;
+        ChoreTile[] todayGifts;
+        float todayIdle, todayAge;
+
+        /// <summary>На сколько картина может вырасти: сколько экрана осталось над окном и под ним.</summary>
+        float TodayRoom()
+        {
+            float screen = Screen.height / canvas.scaleFactor, free = screen * (safe.anchorMax.y - safe.anchorMin.y) - TodayHeight - 40 - 24;
+            return Mathf.Clamp(free, 0, Postcard.Whole - 12 - CardLeast);
+        }
+
         void OpenToday()
         {
-            Transform box = Open(Lang.T("Сегодня"), 1112);
+            float more = TodayRoom();
+            float high = Screen.height / canvas.scaleFactor;
+            Transform box = Open(Lang.T("Сегодня"), TodayHeight + more, "open", more > 0 ? high * (1 - safe.anchorMax.y - safe.anchorMin.y) * 0.5f : 0);
             Opened = "today";
+            todayIdle = todayAge = 0;
             var top = new Vector2(0.5f, 1);
             var left = new Vector2(0, 0.5f);
             todayLand = Mathf.Clamp(Core.Map.ZoneOf(world.Pos), 0, Story.Lands.Length - 1);
 
-            Ui.Icn("moon", box, new Vector2(0, 1), new Vector2(42, -98), 42);
-            Text day = Ui.Label("", box, new Vector2(0, 1), new Vector2(232, -98), new Vector2(330, 40), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
-            var tent = Ui.Icn("tent", box, new Vector2(1, 1), new Vector2(-246, -98), 38);
-            Text rest = Ui.Label("", box, new Vector2(1, 1), new Vector2(-116, -98), new Vector2(222, 40), 19, Ui.Gold, TextAnchor.MiddleLeft, false);
+            LandView view = todayView = BigLand(box, top, left, CardLeast + more);
+            // Сколько осталось до нового дня и сколько двойных наград: таблички на небе
+            Transform sky = Ui.Pic("hud_pill", box, top, new Vector2(-144, -CardTop - 40), new Vector2(312, 44), Color.white, 2.2f).transform;
+            Ui.Icn("moon", sky, left, new Vector2(24, 1), 40);
+            Text day = Ui.Label("", sky, left, new Vector2(178, 0), new Vector2(264, 34), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
+            Transform tent = Ui.Pic("hud_pill", box, top, new Vector2(161, -CardTop - 40), new Vector2(276, 44), Color.white, 2.2f).transform;
+            Ui.Icn("tent", tent, left, new Vector2(25, 2), 38);
+            Text rest = Ui.Label("", tent, left, new Vector2(159, 0), new Vector2(226, 34), 21, Ui.Gold, TextAnchor.MiddleLeft, false);
 
-            LandView view = BigLand(box, top, left);
+            float y = -CardTop - CardLeast - 14 - more - 57;
             var thumbs = new LandThumb[Story.Lands.Length];
             for (int i = 0; i < thumbs.Length; i++)
             {
                 int land = i;
-                var t = thumbs[i] = new LandThumb { Root = Ui.Btn("view " + i, box, top, new Vector2((i - 2.5f) * 105.6f, -528), new Vector2(100, 90), Ui.Card, () => { Click(); todayLand = land; Refresh(); }) };
+                var t = thumbs[i] = new LandThumb { Root = Ui.Btn("view " + i, box, top, new Vector2((i - 2.5f) * 105.6f, y), new Vector2(100, 90), Ui.Card, () => { Click(); todayLand = land; Refresh(); }) };
                 Transform face = t.Root.targetGraphic.transform;
                 t.Look = Ui.Pic("mini_" + i, face, C, new Vector2(0, 8), new Vector2(90, 62), Color.white);
                 t.Track = Ui.Pic("panel", face, C, new Vector2(0, -34), new Vector2(90, 13), Ui.Ink, 6f).gameObject;
@@ -185,44 +209,56 @@ namespace Ember.Game
                 t.Here = Ui.Icn("flag", face, new Vector2(1, 1), new Vector2(-14, -8), 40);
             }
 
-            Ui.Label(Lang.T("Что ещё можно успеть"), box, top, new Vector2(0, -603), new Vector2(620, 34), 25, Ui.Gold);
+            y -= 78;
+            Ribbon(box, Lang.T("Что ещё можно успеть"), Ui.Blue, y);
+            y -= 73;
             var works = new ChoreTile[deeds.Length];
             for (int i = 0; i < works.Length; i++)
             {
                 Chore c = deeds[i];
-                var t = works[i] = new ChoreTile { Root = Ui.Btn("chore " + (int)c, box, top, new Vector2(i % 2 == 0 ? -159 : 159, -667 - i / 2 * 92), new Vector2(310, 84), Ui.Card, () => DoChore(c, todayLand)) };
+                var t = works[i] = new ChoreTile { Root = Ui.Btn("chore " + (int)c, box, top, new Vector2(i % 2 == 0 ? -159 : 159, y - i / 2 * 92), new Vector2(310, 86), Color.white, () => DoChore(c, todayLand), "kit_deed" + i, 1.7f) };
                 Transform face = t.Root.targetGraphic.transform;
-                t.Icon = Ui.Icn(ChoreIcon(c), face, left, new Vector2(46, 1), 70);
-                t.Name = Ui.Label("", face, left, new Vector2(155, 0), new Vector2(136, 60), 21, Ui.Cream, TextAnchor.MiddleLeft);
-                t.Count = Ui.Label("", face, new Vector2(1, 0.5f), new Vector2(-48, 0), new Vector2(92, 44), 28, Color.white);
-                t.Done = Ui.Icn("check", face, new Vector2(1, 0.5f), new Vector2(-48, 0), 44);
-                if (c != Chore.Bosses) continue;
+                t.Glow = Ui.Pic("glow", face, left, new Vector2(48, 1), new Vector2(104, 82), deedLight[i]);
+                t.Icon = Ui.Icn(ChoreIcon(c), face, left, new Vector2(48, 1), 76);
+                t.Name = Ui.Label("", face, left, new Vector2(161, 10), new Vector2(144, 56), 21, Ui.Cream, TextAnchor.MiddleLeft);
+                t.Count = Ui.Label("", face, new Vector2(1, 0.5f), new Vector2(-45, 0), new Vector2(84, 44), 28, Color.white);
+                t.Done = Ui.Icn("check", face, new Vector2(1, 0.5f), new Vector2(-46, 0), 46);
+                if (c != Chore.Bosses)
+                {
+                    t.Track = Ui.Pic("panel", face, left, new Vector2(154, -26), new Vector2(130, 12), new Color(0, 0, 0, 0.45f), 6f).gameObject;
+                    t.Fill = Ui.Pic("panel", t.Track.transform, left, new Vector2(2, 0), new Vector2(126, 8), deedLight[i], 8f).rectTransform;
+                    t.Fill.pivot = left;
+                    continue;
+                }
                 // Имя у босса длинное, поэтому когда он вернётся, написано под ним
-                t.Name.rectTransform.anchoredPosition = new Vector2(191, 16);
-                t.Name.rectTransform.sizeDelta = new Vector2(208, 34);
+                t.Name.rectTransform.anchoredPosition = new Vector2(195, 16);
+                t.Name.rectTransform.sizeDelta = new Vector2(204, 34);
                 t.Count.rectTransform.anchorMin = t.Count.rectTransform.anchorMax = left;
-                t.Count.rectTransform.anchoredPosition = new Vector2(191, -17);
-                t.Count.rectTransform.sizeDelta = new Vector2(208, 34);
+                t.Count.rectTransform.anchoredPosition = new Vector2(195, -17);
+                t.Count.rectTransform.sizeDelta = new Vector2(204, 34);
                 t.Count.alignment = TextAnchor.MiddleLeft;
             }
 
-            Ui.Label(Lang.T("Подарки дня"), box, top, new Vector2(0, -921), new Vector2(620, 34), 25, Ui.Gold);
-            var tiles = new ChoreTile[gifts.Length];
+            y -= 2 * 92 + 73;
+            Ribbon(box, Lang.T("Подарки дня"), MeshKit.Hex(0xE07A1E), y);
+            y -= 102;
+            var tiles = todayGifts = new ChoreTile[gifts.Length];
             for (int i = 0; i < tiles.Length; i++)
             {
                 Chore c = gifts[i];
-                var t = tiles[i] = new ChoreTile { Root = Ui.Btn("chore " + (int)c, box, top, new Vector2((i - 1.5f) * 158.6f, -1014), new Vector2(152, 146), Ui.Card, () => DoChore(c, -1)) };
+                var t = tiles[i] = new ChoreTile { Root = Ui.Btn("chore " + (int)c, box, top, new Vector2((i - 1.5f) * 158.6f, y), new Vector2(152, 146), Color.white, () => DoChore(c, -1), "kit_rich", 1.5f) };
                 Transform face = t.Root.targetGraphic.transform;
-                t.Icon = Ui.Icn(ChoreIcon(c), face, C, new Vector2(-34, 27), 74);
-                t.Count = Ui.Label("", face, C, new Vector2(37, 27), new Vector2(78, 44), 26, Color.white);
-                t.Done = Ui.Icn("check", face, C, new Vector2(38, 27), 46);
-                t.Name = Ui.Label(ChoreName(c), face, C, new Vector2(0, -40), new Vector2(144, 52), 19, Ui.Cream);
+                t.Glow = Ui.Pic("glow", face, C, new Vector2(-34, 26), new Vector2(130, 118), new Color(1, 0.95f, 0.7f, 0.6f));
+                t.Icon = Ui.Icn(ChoreIcon(c), face, C, new Vector2(-35, 27), 80);
+                t.Count = Ui.Label("", face, C, new Vector2(34, 27), new Vector2(76, 44), 26, Color.white);
+                t.Done = Ui.Icn("check", face, C, new Vector2(35, 27), 46);
+                t.Name = Ui.Label(ChoreName(c), face, C, new Vector2(0, -40), new Vector2(140, 52), 19, Ui.Cream);
                 t.Gift = Dot(face, new Vector2(1, 1), new Vector2(-8, -8), 26);
             }
 
             refreshWindow = () =>
             {
-                day.text = Lang.T("Новый день через ") + Hours(DayLeft);
+                day.text = Lang.T("До нового дня ") + Hours(DayLeft);
                 tent.gameObject.SetActive(world.Rested > 0);
                 rest.text = world.Rested > 0 ? Lang.T("Двойных наград: ") + world.Rested : "";
                 Fill(view, todayLand);
@@ -233,25 +269,51 @@ namespace Ember.Game
             refreshWindow();
         }
 
-        LandView BigLand(Transform box, Vector2 top, Vector2 left)
+        LandView BigLand(Transform box, Vector2 top, Vector2 left, float high)
         {
             var v = new LandView();
-            Transform frame = Ui.Pic("kit_well", box, top, new Vector2(0, -298), new Vector2(628, 346), Color.white, 1.6f).transform;
-            v.Look = Ui.Pic("land_" + todayLand, frame, C, Vector2.zero, new Vector2(614, 332), Color.white);
-            v.Lock = Ui.Icn("lock", frame, C, new Vector2(0, 52), 96);
-            Transform strip = Ui.Pic("panel", frame, new Vector2(0.5f, 0), new Vector2(0, 68), new Vector2(618, 126), Shroud, 6f).transform;
-            v.Name = Ui.Label("", strip, left, new Vector2(212, 37), new Vector2(392, 44), 33, Color.white, TextAnchor.MiddleLeft);
-            v.Track = Ui.Pic("kit_well", strip, left, new Vector2(212, -3), new Vector2(392, 35), Color.white, 2.8f).gameObject;
+            Transform frame = Ui.Pic("kit_well", box, top, new Vector2(0, -CardTop - (high + 14) * 0.5f), new Vector2(628, high + 14), Color.white, 1.6f).transform;
+            v.Card = new Postcard(frame, high);
+            v.Lock = Ui.Icn("lock", frame, C, new Vector2(0, 46), 104);
+            var low = new Vector2(0.5f, 0);
+            Ui.Pic("fade", frame, low, new Vector2(0, 107), new Vector2(Postcard.Wide, 200), new Color(0.05f, 0.06f, 0.12f, 0.92f));
+            Transform strip = Ui.Node("strip", frame, low, new Vector2(0, 70), new Vector2(Postcard.Wide, 126));
+            v.Name = Ui.Label("", strip, left, new Vector2(222, 40), new Vector2(412, 50), 38, Color.white, TextAnchor.MiddleLeft);
+            v.Track = Ui.Pic("kit_well", strip, left, new Vector2(212, -4), new Vector2(392, 35), Color.white, 2.8f).gameObject;
             v.Fill = Ui.Pic("panel", v.Track.transform, left, new Vector2(3, 0), new Vector2(386, 29), Plenty, 3.4f).rectTransform;
             v.Fill.pivot = left;
             v.Bar = Ui.Label("", v.Track.transform, C, Vector2.zero, new Vector2(384, 34), 21, Color.white);
-            v.Now = Ui.Label("", strip, left, new Vector2(212, -40), new Vector2(396, 30), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
+            v.Now = Ui.Label("", strip, left, new Vector2(214, -40), new Vector2(396, 30), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
             v.Go = Ui.Btn("land", strip, new Vector2(1, 0.5f), new Vector2(-100, 2), new Vector2(176, 82), Ui.Blue, () => GoTo(todayLand));
             v.GoText = Ui.Label("", v.Go.targetGraphic.transform, C, Vector2.zero, new Vector2(166, 60), 27, Color.white);
             Image flag = Ui.Icn("flag", strip, new Vector2(1, 0.5f), new Vector2(-100, 16), 62);
             Ui.Label(Lang.T("ты здесь"), flag.transform, C, new Vector2(0, -48), new Vector2(180, 32), 22, Ui.Gold);
             v.Here = flag.gameObject;
             return v;
+        }
+
+        /// <summary>Картина живёт, подарки, которые ждут, подпрыгивают по очереди.</summary>
+        void TickToday(float dt)
+        {
+            if (todayView == null) return;
+            if (window == null || Opened != "today")
+            {
+                todayIdle += dt;
+                if (todayIdle < 1) return; // окно ещё уходит с экрана
+                todayView = null;
+                todayGifts = null;
+                Postcard.Drop();
+                return;
+            }
+            todayAge += dt;
+            todayView.Card.Tick(Mathf.Min(dt, 1 / 30f));
+            for (int i = 0; i < todayGifts.Length; i++)
+            {
+                ChoreTile t = todayGifts[i];
+                float beat = (todayAge * 0.55f + 4 - i * 0.22f) % 1, hop = t.Calls && beat < 0.32f ? Mathf.Sin(beat / 0.32f * Mathf.PI) : 0, squash = t.Calls && beat >= 0.32f && beat < 0.44f ? Mathf.Sin((beat - 0.32f) / 0.12f * Mathf.PI) : 0;
+                t.Icon.rectTransform.anchoredPosition = new Vector2(-35, 27 + 11 * hop);
+                t.Icon.rectTransform.localScale = new Vector3(1 + 0.08f * squash, 1 - 0.10f * squash, 1);
+            }
         }
 
         /// <summary>Доля побед, что остались в этой земле на сегодня.</summary>
@@ -267,10 +329,10 @@ namespace Ember.Game
         {
             bool open = land <= world.OpenGates, here = Core.Map.ZoneOf(world.Pos) == land;
             LandDay d = open ? world.DayOf(land) : new LandDay();
-            v.Look.sprite = Ui.Icon("land_" + land);
-            v.Look.color = open ? Color.white : Dusk;
+            v.Card.Show(land, open);
             v.Lock.gameObject.SetActive(!open);
             v.Name.text = Story.Lands[land];
+            v.Name.fontSize = v.Name.text.Length > 15 ? 32 : 38;
             v.Track.SetActive(open);
             if (open)
             {
@@ -315,11 +377,28 @@ namespace Ember.Game
             t.Name.color = open ? Ui.Cream : MeshKit.Hex(0x8A97A6);
             t.Icon.color = open ? done ? new Color(0.7f, 0.74f, 0.8f, 0.75f) : Color.white : Dusk;
             t.Count.text = !open ? "" : back != null ? back : done ? "" : boss ? Lang.T("ждёт") : d.Ready + "/" + d.All;
-            t.Count.color = back != null ? Ui.Cream : boss ? Ui.Ember : Color.white;
+            t.Count.color = back != null ? Ui.Cream : boss ? Ui.Gold : Color.white;
             Ui.Size(t.Count, boss ? 23 : 28);
+            if (boss) t.Name.rectTransform.anchoredPosition = new Vector2(195, t.Count.text == "" ? 0 : 16);
             t.Done.color = Ui.Green;
             t.Done.gameObject.SetActive(done && back == null);
-            Ui.SetFace(t.Root, done || !open ? Spent : Ui.Card);
+            t.Glow.gameObject.SetActive(open && !done);
+            if (t.Track != null)
+            {
+                float k = open ? Mathf.Clamp01(d.Ready / (float)d.All) : 0;
+                t.Track.SetActive(open && !done);
+                t.Fill.sizeDelta = new Vector2(Mathf.Max(8, 126 * k), 8);
+                t.Name.rectTransform.anchoredPosition = new Vector2(161, open && !done ? 10 : 0);
+            }
+            Paint(t.Root, open && !done);
+        }
+
+        /// <summary>Плитка в полном цвете или погасшая.</summary>
+        static void Paint(Button b, bool lit)
+        {
+            Color c = lit ? Color.white : Tired;
+            b.targetGraphic.color = c;
+            b.GetComponent<Image>().color = MeshKit.Shade(c, 0.55f);
         }
 
         void FillGift(ChoreTile t, Chore c)
@@ -329,12 +408,15 @@ namespace Ember.Game
             t.Icon.color = d.Open ? done ? new Color(0.7f, 0.74f, 0.8f, 0.75f) : Color.white : Dusk;
             t.Count.text = !d.Open ? c == Chore.Chest ? "VIP " + Content.DailyVip : "" : done ? "" : tribute && d.Ready == 0 ? "+" + Content.TributeCrystals(world.Floor) : d.All > 1 ? d.Ready + "/" + d.All : Lang.T("ждёт");
             Ui.Size(t.Count, d.Open && d.All == 1 && d.Ready > 0 || !d.Open ? 22 : 28);
-            t.Count.color = gift ? Ui.Green : d.Open ? Color.white : Ui.Gold;
+            t.Count.color = d.Open ? Color.white : Ui.Gold;
             t.Done.sprite = Ui.Icon(d.Open ? "check" : "lock");
             t.Done.color = d.Open ? Ui.Green : Color.white;
             t.Done.gameObject.SetActive(done || !d.Open && c != Chore.Chest);
             t.Gift.SetActive(gift);
-            Ui.SetFace(t.Root, done || !d.Open ? Spent : Ui.Card);
+            t.Calls = gift;
+            t.Glow.gameObject.SetActive(gift);
+            t.Root.GetComponent<Image>().sprite = ((Image)t.Root.targetGraphic).sprite = Ui.Icon(gift ? "kit_gift" : "kit_rich");
+            Paint(t.Root, d.Open && !done);
         }
 
         /// <summary>Горящий очаг этой земли, ближний к её началу, или -1.</summary>

@@ -19,6 +19,8 @@ public static class Poster{
     // Лента за клинком живёт отдельно от бойца и на картине лежит чужим осколком
     if(a[0]=="hide"&&a[1]=="ribbon"){((GameObject)F(F(g,"fx"),"ribbonLook")).SetActive(false);return "";}
     if(a[0]=="hide"&&a[1]=="rest"){var all=(Actor[])F(g,"enemies");foreach(var e in w.Enemies)if(e.Def.Id!=a[2]&&all[e.Index]!=null)all[e.Index].Go.SetActive(false);return "";}
+    // rings:0 убирает золотые круги у костров и досок: на открытках они лишние
+    if(a[0]=="rings"){foreach(var c in (MeshRenderer[])F(F(g,"scenery"),"circles"))c.gameObject.SetActive(a[1]!="0");foreach(var p in (Array)F(F(g,"notices"),"all"))((MeshRenderer)F(p,"Ring")).gameObject.SetActive(a[1]!="0");return "";}
     if(a[0]=="hide"){var who=Find(g,w,a[1]);if(who!=null)who.Go.SetActive(false);return "";}
     // cam:поворот:наклон:дальность:x:высота:y:угол зрения:земля
     if(a[0]=="cam"){var cam=(Camera)F(g,"cam");cam.fieldOfView=N(a[7]);cam.transform.rotation=Quaternion.Euler(N(a[2]),N(a[1]),0);cam.transform.position=new Vector3(N(a[4]),N(a[5]),N(a[6]))-cam.transform.forward*N(a[3]);cam.nearClipPlane=a.Length>9?N(a[9]):1;cam.farClipPlane=N(a[3])+36;QualitySettings.shadowDistance=N(a[3])+16;

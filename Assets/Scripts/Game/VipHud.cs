@@ -251,7 +251,7 @@ namespace Ember.Game
             if (slot) Bench(tile);
             if (zone || slot)
             {
-                Transform strip = Ui.Pic("panel", tile, new Vector2(0.5f, 0), new Vector2(0, 39), new Vector2(608, 62), Shroud, 3.4f).transform;
+                Transform strip = Ui.Pic("panel", tile, new Vector2(0.5f, 0), new Vector2(0, 39), new Vector2(608, 62), new Color(0.05f, 0.07f, 0.11f, 0.8f), 3.4f).transform;
                 Ui.Label(p.Name, strip, side, new Vector2(206, 0), new Vector2(380, 46), 32, Color.white, TextAnchor.MiddleLeft);
                 Ui.Label(p.Note, strip, new Vector2(1, 0.5f), new Vector2(-158, 0), new Vector2(284, 50), 20, Ui.Cream, TextAnchor.MiddleRight, false);
             }

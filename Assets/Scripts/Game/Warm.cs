@@ -121,7 +121,7 @@ namespace Ember.Game
             level = Quality.Level;
             known = Known();
             Dwellers(of);
-            if (of >= 0 && of < Story.Lands.Length) { Picture("land_" + of); Picture("view_" + of); } // их покажут окно «Сегодня» и карта
+            if (of >= 0 && of < Story.Lands.Length) Picture("view_" + of); // его покажет карта
             if (done.Add("sheet" + of)) jobs.Enqueue(() => Atlas.Around(world.Pos.y)); // а этот снимок карта
         }
 

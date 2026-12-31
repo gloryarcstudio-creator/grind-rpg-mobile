@@ -31,11 +31,12 @@ def frame(name='chart',N=192):
     """рама листа карты: тонкая бронза и тень внутрь, середина пустая"""
     x,y=grid(N,N);d=box(x,y,N,N,9.);inn=sm(8,40,d);a=.62*(1-inn)**1.6*aa(d);c=np.broadcast_to(rgb(0x0A0A1A),(*x.shape,3)).copy()
     c,a=over(c,a,np.broadcast_to(rgb(0x0B0A12),(*x.shape,3)),aa(d)*aa(10.-d));H=rope(d,2.,8.,3.2);c,a=over(c,a,metal(H,'bronze',1.,.6),aa(d-2.)*aa(8.-d));F.save(name,c,a)
-RIGHT=(376,546,562,402,546,236)                 # где у вида правый край на land_N: дом должен попасть в правую половину
+CARDS='../UnityProject/Assets/Resources/Loading'
+SEE=((.80,.10,.58),(.95,.08,.60),(1.,.08,.60),(1.,.09,.62),(.84,.08,.60),(.82,.08,.60))       # правый край, верх и ширина куска открытки (postcards.py) в долях: дом и горы должны попасть в правую половину
 def views(W=410,H=300):
     """вид земли для карточки: слева тает, чтобы слова читались, углы круглые"""
-    for i,to in enumerate(RIGHT):
-        p=np.asarray(Image.open(f'{HOME}/land_{i}.png').convert('RGB'),float)/255;miss=max(0,W-to);p=np.pad(p[:H,max(0,to-W):to],((0,0),(miss,0),(0,0)),'edge')
-        y,x=np.mgrid[0:H,0:W]+.5;d=box(x,y,W,H,18.);a=np.clip(d+.5,0,1)*sm(max(.40,miss/W+.02),max(.80,miss/W+.34),x/W)*(1-.30*sm(.70,1.,y/H))
+    for i,(r,t,w) in enumerate(SEE):
+        im=Image.open(f'{CARDS}/card{i}.jpg').convert('RGB');x1=r*im.width;x0=x1-w*im.width;y0=t*im.height;p=np.asarray(im.resize((W,H),Image.LANCZOS,(x0,y0,x1,y0+(x1-x0)*H/W)),float)/255
+        y,x=np.mgrid[0:H,0:W]+.5;d=box(x,y,W,H,18.);a=np.clip(d+.5,0,1)*sm(.34,.78,x/W)*(1-.30*sm(.70,1.,y/H))
         Image.fromarray((np.clip(np.dstack([p,a]),0,1)*255+.5).astype(np.uint8),'RGBA').save(f'{F.OUT}/view_{i}.png')
 if __name__=='__main__': shade();plaque();rim();bed();me();frame();views()

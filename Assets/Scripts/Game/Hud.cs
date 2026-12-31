@@ -401,6 +401,7 @@ namespace Ember.Game
             TickShop(dt, time);
             TickStall(dt, time);
             TickTreasury(dt, time);
+            TickToday(dt);
             TickVip(dt, time);
             TickTree(dt, time, cam);
             TickPets(dt);

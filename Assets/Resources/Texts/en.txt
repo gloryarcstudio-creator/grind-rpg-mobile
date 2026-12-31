@@ -1306,7 +1306,7 @@
 "Здесь видно, сколько врагов осталось на сегодня и что можно забрать" = "See how many foes are left today and what is free to claim"
 "Сегодня" = "Today"
 "На сегодня почти всё" = "Almost done for today"
-"Новый день через " = "New day in "
+"До нового дня " = "New day in "
 "Загляни в башню и к святыням" = "Try the tower and the shrines"
 "Ближайший враг вернётся через " = "Next foe returns in "
 "До завтра сюда никто не вернётся" = "No one returns here until tomorrow"

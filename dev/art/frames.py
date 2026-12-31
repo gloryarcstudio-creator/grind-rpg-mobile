@@ -154,6 +154,9 @@ def kit():
     forged('kit_card','iron',(0x545174,0x35334C),w=8.6,crest=15,R=16,cut=8,wide=True)
     forged('kit_rich','gold',(0x6A55B4,0x2C2250),w=7.4,crest=17,R=16,cut=9,wide=True)
     well('kit_well')
+    # плитки дел в окне «Сегодня»: босс, лагеря, меченые звери, заказы, святыни, рубка; дальше подарок, который ждёт
+    for i,c in enumerate(((0xA03A48,0x3E1420),(0xA85A30,0x43200F),(0x8C7436,0x382B10),(0x3F74C2,0x162E5C),(0x2A9298,0x0C3A44),(0x4F9140,0x193A18))): forged(f'kit_deed{i}','bronze',c,w=6.6,crest=14,R=16,cut=9,wide=True)
+    forged('kit_gift','gold',(0xFFC25E,0xB8480C),w=7.4,crest=17,R=16,cut=9)
 def key(name,ramp,tone,w=6.4,crest=0,N=128,R=20,cut=9,gloss=.20):
     """Кнопка: выпуклая, свет сверху, снизу темнее, вокруг тонкий кант. Цвет уже внутри"""
     x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,cut);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);v=np.clip((y-w)/(N-2*w),0,1);W=np.ones_like(c);K=np.zeros_like(c)
