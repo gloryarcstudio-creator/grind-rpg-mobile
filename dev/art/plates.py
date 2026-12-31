@@ -35,13 +35,19 @@ def make(H,name):
         o.append(forge.cast(H,kw.get('bone','Shoulder')+sd,lambda p:g(Sh(p)),m,(A,np.array([s*at[0],at[1],.006])),Sh.P(lo),Sh.P(hi),tris,kw.get('cell',.0145),kw.get('colour',.03),relief=kw.get('relief',()),up=(s*np.sin(t),np.cos(t),0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')}))
     return o
 # ================================================================ Искра: синяя эмаль и три языка пламени
-@plate('iskra',(-.16,-.13,-.17),(.27,.34,.17),2700)
+def quilt(k=1.75,deep=.036):
+    """стёганая кожа: подушечки ромбами, между ними гладкие ложбинки швов. Возвращает рельеф и ту же меру от шва (0) до середины подушечки (1)"""
+    def g(p):
+        a=np.arctan2(p[2],p[0]+.10);b=np.hypot(p[0]+.10,p[2])*2.2;u=(a*1.3+b*1.5)*k*.5;v=(a*1.3-b*1.5)*k*.5;return np.sqrt(np.clip(np.abs(np.sin(u*np.pi)*np.sin(v*np.pi)),0,1))
+    return lambda p:deep*g(p),g
+RISE,SEAM=quilt()
+@plate('iskra',(-.16,-.13,-.17),(.27,.34,.17),3400,relief=('hide',))
 def iskra(m):
-    m.update(blue=enamel(0x3C68D8,0x1E3C9A),gold=GOLD,fire=fire_mat(.06,.27),dark=enamel(0x2A3E88,0x18265E))
+    m.update(hide=Mat(lambda p:mix(rgb(0x1E100C),cloudy(0x4E2C1F,0x3A2018,3)(p),sm(.05,.62,SEAM(p))[:,None]),shine=.40,rise=RISE),gold=GOLD,fire=fire_mat(.06,.27),dark=Mat(cloudy(0x4E2E24,0x321C18,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)))
     def s(i):
         D,bl,st,L,e=i.shell(.126,.082);cr=i.crest(.126,.082,w=.0085,t=.005);f=low(*[tongue(i,(-.012+.046*k,.066-.016*k,0),(.10+.42*k,1,-.10),.225-.030*k,.052-.004*k,(-1)**k,.8) for k in range(3)])
         cp=low(*[(np.sqrt((i.x-(-.012+.046*k))**2+(i.y-(.074-.018*k))**2*1.6+i.z**2)-.0275)/K*.8 for k in range(3)])
-        return [(D,'blue'),(low(bl,cr,e,cp),'gold'),(st,'blue'),(L,'dark'),(f,'fire')]
+        return [(D+.031,'hide'),(low(bl,cr,e,cp),'gold'),(st,'dark'),(L,'dark'),(f,'fire')]
     return s
 # ================================================================ Вереск: листья и месяц
 @plate('veresk',(-.16,-.13,-.18),(.24,.30,.18),2800)
@@ -65,7 +71,7 @@ def grom(m):
 # ================================================================ Клык: кожа, кость и клыки
 @plate('klyk',(-.17,-.14,-.18),(.26,.28,.18),2900,relief=('red','dark'))
 def klyk(m):
-    m.update(red=Mat(cloudy(0xB02A30,0x6A1018,3),shine=.45,rise=lambda p:.030*fbm(p[0]*5,p[1]*5,p[2]*5,3)),dark=Mat(cloudy(0x5A3A2A,0x34201A,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)),bone=BONE,iron=Mat(0x9AA2B4,metal=True,rise=hammered(),rough=.3),tusk=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:p[1],.30,1.05))
+    m.update(red=Mat(cloudy(0x6E4636,0x3E2620,3),shine=.45,rise=lambda p:.030*fbm(p[0]*5,p[1]*5,p[2]*5,3)),dark=Mat(cloudy(0x4C2E24,0x2C1A16,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)),bone=Mat(0x6E6664,metal=True,rise=hammered(1.4),rough=.4),iron=Mat(0xA8AEBC,metal=True,rise=hammered(),rough=.3),tusk=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:p[1],.30,1.05))
     def s(i):
         D,bl,st,L,e=i.shell(.128,.080,.030,.028,24,12);T=[];C=[]
         for k in range(3): x=-.022+.052*k;y=.068-.014*k;z=.022-.026*k;T.append(i.horn([(x,y,z),(x+.034+.010*k,y+.065,z-.004),(x+.046+.022*k,y+.120-.012*k,z-.018),(x+.030+.034*k,y+.180-.026*k,z-.034)],[.0250,.0230,.0140,.0014],11));C.append(low(*[i.rod((x+.006*j,y+.008+.013*j,z),(x+.006*j+.004,y+.014+.013*j,z),.0295-.0012*j) for j in range(3)]))

@@ -48,7 +48,7 @@ def klyk(H,S):
     b=garb.klyk(H)
     hd=kin.head(H,'klyk')
     st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.725+np.cos(q)*.02+dy,np.sin(q)*.122+.0] for q in[np.arange(12)*2*np.pi/12] for dy in(-.009,.009)],0x15131A,'Head',cap=False)]
-    col=TL.furs(H,(0,1.476,-.016),(.128,.104),.046,(0xD8CFC4,0xA89E94,0xECE5DC,0x857B74,0xC6BCB0),L=.100,rows=(26,32,34,32,24),W=.17,dark=.34)
+    col=TL.ruff(H,(0,1.492,-.016),(.128,.104),.056,((0xA0958C,0xCFC6BA,0xF8F3EA),(0x857A72,0xB4AA9E,0xE6DED2),(0xB4AA9E,0xE0D8CC,0xFFFFFA)),open_=.4)
     pads=[[TL.pauldron(H,s,sd,(.200,1.452,.012),(.098,.064,.102),lt,0x7A5A44,low=[0x2C2022,lt],rivets=6,ridge=.08,u=(.170,.262),off=.022),[TL.thorn(H,V(s*(.165+.052*k),1.500-.016*k,.012),V(s*(.30+.35*k),1,0),.088-.010*k,.019,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
     cp=capes.wear(H,'klyk',0x66242C,0x3A1C1E,0x2A1418,bot=.55,w0=.17,w1=.29,jag=.17,seed=11,at=.86,R=.20,cord=0xC8954A,dots=0xD8C49A)
     return M.join([b,hd,st,col,pads,cp,onhead(capes.quiver(H,(-.02,1.21,-.290),24,'claw')),weapons.shooter(H,'crossbow')]),springs(True)
@@ -58,7 +58,7 @@ def sever(H,S):
     hd=kin.head(H,'sever')
     cr=[crowns.make(H,'frost')]
     sk=robe(H,ice,lt,(0xE8FBFF,0xBDEBFA),top=1.06,bot=.14,r0=.165,r1=.33,seed=9,inner=dk,dz=.86,k=10);cp=capes.wear(H,'sever',0x2670A4,0xE8FBFF,0x16344F,bot=.2,w0=.2,w1=.36,z1=-.365,seed=12,at=.90,R=.21,cord=0xC8DCF0,dots=0x58C8FF)
-    col=TL.furs(H,(0,1.470,-.022),(.130,.106),.040,(0xF1F8FF,0xD2E6F4,0xE2F0FA,0xBFD8EA))
+    col=TL.ruff(H,(0,1.486,-.020),(.134,.110),.052,((0xB4C6DA,0xDCE8F4,0xFFFFFF),(0x9FB4CC,0xCDDDEC,0xF6FAFE)),L=.078)
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):
         for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x86D0F6,'Shoulder'+sd,5,em=.36))
