@@ -144,11 +144,11 @@ namespace Ember.Game
             lowLook = low.gameObject.AddComponent<CanvasGroup>();
             own = Ui.Node("own bar", near, Vector2.zero, Vector2.zero, new Vector2(136, 24));
             own.localScale = Vector3.one * OwnSize;
-            Ui.Pic("hud_pill", own, C, Vector2.zero, new Vector2(138, 27), Color.white, 96f / 27);
-            ownTrail = Strip(own, Color.white, 130, 19);
-            ownFill = Strip(own, Ui.Green, 130, 19);
+            Ui.Pic("hud_pill", own, C, Vector2.zero, new Vector2(138, 22), Color.white, 96f / 22);
+            ownTrail = Strip(own, Color.white, 130, OwnThick);
+            ownFill = Strip(own, Ui.Green, 130, OwnThick);
             ownFillLook = ownFill.GetComponent<Image>();
-            ownText = Ui.Label("", own, C, new Vector2(0, 0), new Vector2(150, 26), 18, Color.white);
+            ownText = Ui.Label("", own, C, new Vector2(0, 0), new Vector2(150, 26), 16, Color.white);
             // Над отрядом у костра: почему огонь сейчас не лечит
             fight = Ui.Pic("hud_pill", near, Vector2.zero, Vector2.zero, new Vector2(268, 44), Color.white, 96f / 44).rectTransform;
             Ui.Icn("nofire", fight, new Vector2(0, 0.5f), new Vector2(24, 2), 40);
@@ -199,6 +199,8 @@ namespace Ember.Game
         const float FoeSize = 1.5f, CrowdSize = 1.08f, CloseBy = 4.5f;
         /// <summary>Сколько метров от макушки ведущего до его полоски: в замахе он подпрыгивает и тянется вверх.</summary>
         const float OwnGap = 0.62f;
+        /// <summary>Полоска отряда тоньше, чем была: за ней стоят те, с кем он дерётся.</summary>
+        const float OwnThick = 14.5f;
         /// <summary>Где на экране сам ведущий, от ног до своей полоски.</summary>
         Vector4 body;
         /// <summary>
@@ -396,8 +398,8 @@ namespace Ember.Game
             }
             float hp = Mathf.Clamp01(w.Hp / w.MaxHp);
             ownLoss.Tick(hp, dt);
-            ownFill.sizeDelta = new Vector2(130 * hp, 19);
-            ownTrail.sizeDelta = new Vector2(130 * ownLoss.Edge, 19);
+            ownFill.sizeDelta = new Vector2(130 * hp, OwnThick);
+            ownTrail.sizeDelta = new Vector2(130 * ownLoss.Edge, OwnThick);
             ownFillLook.color = hp < 0.3f ? Ui.Red : hp < 0.55f ? Ui.Gold : Ui.Green;
             float ownNow = Mathf.Ceil(w.Hp); // не int: в дальних кругах здоровья больше двух миллиардов
             if (ownShown != ownNow) { ownShown = ownNow; ownText.text = Ui.Num(ownNow); }

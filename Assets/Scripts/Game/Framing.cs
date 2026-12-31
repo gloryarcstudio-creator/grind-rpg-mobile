@@ -18,12 +18,18 @@ namespace Ember.Game
 
         Beyond beyond;
         readonly System.Collections.Generic.HashSet<Enemy> framed = new System.Collections.Generic.HashSet<Enemy>();
+        /// <summary>
+        /// Верх экрана занимают карта, задание и кошелёк, а низ пустует. Враг дальше RiseFrom метров вверх уже прячется под ними,
+        /// поэтому камера поднимается, и отряд с дракой съезжают ниже. RiseMost — самый большой подъём.
+        /// </summary>
+        const float RiseFrom = 3.2f, RiseShare = 0.6f, RiseMost = 1.7f, RiseStep = 0.4f;
+        float fightUp, fightRise, fightRiseTo;
         float fightLeft, fightRight, fightRest, fightLean, fightLeanTo, fightWide;
 
         /// <summary>Насколько сдвинуться вбок и какую ширину показать, чтобы бой был в кадре. room — ширина без боя.</summary>
         void FrameFight(float dt, ref float room)
         {
-            float left = 0, right = 0;
+            float left = 0, right = 0, up = 0;
             bool any = false;
             if (!world.Dead && world.Duel == null && hud.TalkFolk < 0)
                 foreach (var e in world.Enemies)
@@ -35,10 +41,11 @@ namespace Ember.Game
                     float side = e.Pos.x - world.Pos.x, half = e.Def.Radius * e.Def.Scale + FoeRoom;
                     left = Mathf.Max(left, half - side);
                     right = Mathf.Max(right, half + side);
+                    up = Mathf.Max(up, e.Pos.y - world.Pos.y);
                 }
             else framed.Clear();
             fightRest = any ? FightRest : Mathf.Max(0, fightRest - dt);
-            if (any) { fightLeft = left; fightRight = right; }
+            if (any) { fightLeft = left; fightRight = right; fightUp = up; }
             float wide = room;
             if (fightRest > 0)
             {
@@ -52,6 +59,9 @@ namespace Ember.Game
                 if (Mathf.Abs(to - fightLeanTo) > LeanStep || fightRest < FightRest * 0.5f) fightLeanTo = to;
             }
             else fightLeanTo = 0;
+            float high = fightRest <= 0 ? 0 : Mathf.Clamp((fightUp - RiseFrom) * RiseShare, 0, RiseMost) * (world.Party[0].Moving ? 0.6f : 1);
+            if (Mathf.Abs(high - fightRiseTo) > RiseStep || fightRest < FightRest * 0.5f) fightRiseTo = high;
+            fightRise += (fightRiseTo - fightRise) * (1 - Mathf.Exp(-dt * 2.6f));
             fightLean += (fightLeanTo - fightLean) * (1 - Mathf.Exp(-dt * 3.2f));
             // Ширина тоже меняется ступенями, но назад камера подходит только после драки
             if (fightRest <= 0) fightWide = 0;

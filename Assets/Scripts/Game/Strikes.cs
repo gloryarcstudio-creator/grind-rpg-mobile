@@ -116,7 +116,7 @@ namespace Ember.Game
         {
             if (by == null) return;
             float girth = Mathf.Clamp(foe.Def.Radius * 1.45f, 0.65f, 2.1f), tall = body != null ? body.Tall : 1, k = strong ? 1.15f : 1;
-            V2 at = foe.Pos;
+            V2 at = Gfx.Stands(foe);
             Vector3 way = new Vector3(dir.x, 0, dir.y), face = Gfx.W(at - dir * (foe.Def.Radius * 0.75f), Mathf.Min(1.35f, tall * 0.55f)) - cam.transform.forward * 0.5f;
             bool rooted = foe.Def.Rooted; // вокруг дерева и руды ничего не растёт, только искры и росчерк
             switch (by)
@@ -280,7 +280,7 @@ namespace Ember.Game
         void Stick(string look, Enemy foe, Actor body, V2 dir)
         {
             if (body == null || foe.Def.Rooted || !foe.Alive) return;
-            Stick(look, foe, foe.Pos, foe.Def.Radius, body, dir, 2.4f);
+            Stick(look, foe, Gfx.Stands(foe), foe.Def.Radius, body, dir, 2.4f);
         }
 
         /// <param name="foe">Враг, в котором торчит стрела. Пусто, если она попала в героя.</param>

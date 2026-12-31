@@ -721,7 +721,7 @@ namespace Ember.Game
             // Одинокого героя видно крупно, с отрядом камера отходит, а в бою с боссом места нужно больше всего
             float room = Mathf.Lerp(Mathf.Lerp(ViewAlone, ViewFull, (world.Party.Count - 1) / 4f), ViewDuel, duelZoom);
             FrameFight(dt, ref room);
-            if (!talks) want = OnMap(p + duelShift + new V2(fightLean, -FallShift * hud.Fallen)); // павший отряд лежит выше разбора боя
+            if (!talks) want = OnMap(p + duelShift + new V2(fightLean, fightRise * (1 - hud.Fallen) - FallShift * hud.Fallen)); // павший отряд лежит выше разбора боя
             bool far = (want - focus).sqrMagnitude > 200;
             focus = dt <= 0 || far ? want : Vector3.Lerp(focus, want, 1 - Mathf.Exp(-dt * (talks || hud.Near > 0 ? 5 : 9)));
             eye = hud.Far > 0 ? Vector3.Lerp(focus, OnMap(hud.FarGoal), hud.Far) : focus;
