@@ -59,7 +59,7 @@ namespace Ember.Game
             c.FromHand = Quaternion.Inverse(model.Turn[hand]);
             c.Pinch = new Vector3(outward * -0.115f, 0, 0.02f * (c.Cross ? 0 : 1));
             c.Dart = Gfx.Make("dart", Models.Shot(c.Cross ? "klyk" : Look.File.StartsWith("hero", System.StringComparison.Ordinal) ? "lisa" : Look.File), Gfx.Lit, Go.transform).transform;
-            c.Dart.localScale = Vector3.one * DartSize;
+            c.Dart.localScale = Vector3.one * (DartSize * big[c.Bow]);
             c.Dart.gameObject.SetActive(false);
             cord = c;
         }
@@ -70,6 +70,7 @@ namespace Ember.Game
             Cord c = cord;
             if (c == null) return;
             Quaternion bow = bones[c.Bow].rotation * c.FromBow;
+            float size = this.size * big[c.Bow];
             Vector3 mid = bones[c.Bow].position + bow * (c.Mid - model.At[c.Bow]) * size, back = bow * c.Back;
             // Что происходит со стрелой: 1 лежит на тетиве, 0 улетела, между ними её несут или взводят
             float ready = 1;

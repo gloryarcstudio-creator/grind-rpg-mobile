@@ -61,8 +61,8 @@ namespace Ember.Game
         readonly Vector3[] at, tip, tipSpeed;
         readonly Quaternion[] world;
         readonly int spine, jaw, lids, lidsR, lips, maw, skull;
-        /// <summary>Кости, которые растут на голове: волосы, косы, перья. Они крупнее вместе с ней.</summary>
-        readonly bool[] crowned;
+        /// <summary>Во сколько раз крупнее вылепленной сама кость и всё, что на ней растёт: плечи и грудь шире, голова крупнее, волосы и плащ вместе с ними.</summary>
+        readonly float[] own, big;
         bool springsReady;
 
         /// <summary>near — бойца показывают крупно, как в окне героев: сетка у него всегда полная.</summary>
@@ -81,6 +81,8 @@ namespace Ember.Game
 
             int n = model.Bones.Length;
             bones = new Transform[n];
+            own = new float[n];
+            big = new float[n];
             for (int i = 0; i < n; i++)
             {
                 Bone b = model.Bones[i];
@@ -88,7 +90,9 @@ namespace Ember.Game
                 t.SetParent(b.Parent < 0 ? Go.transform : bones[b.Parent], false);
                 t.localPosition = b.At;
                 t.localRotation = b.Rest;
-                if (look.Skull != 1 && b.Name == "Head") t.localScale = Vector3.one * look.Skull;
+                own[i] = look.Swell(b.Name);
+                big[i] = (b.Parent < 0 ? 1 : big[b.Parent]) * own[i];
+                if (own[i] != 1) t.localScale = Vector3.one * own[i];
                 bones[i] = t;
             }
             suit = look.Dressed;
@@ -129,8 +133,6 @@ namespace Ember.Game
             ReadyCord();
             if (Look.Fists > 0) for (int hand = 0; hand < 2; hand++) worn[hand] = Fist(hand == 0 ? "R" : "L");
             var need = new bool[n];
-            crowned = new bool[n];
-            for (int i = 0; i < n; i++) { int up = model.Bones[i].Parent; crowned[i] = skull >= 0 && up >= 0 && (up == skull || crowned[up]); }
             int springCount = 0;
             for (int i = 0; i < n; i++) if (model.Bones[i].Spring) { springCount++; for (int k = i; k >= 0; k = model.Bones[k].Parent) need[k] = true; }
             ReadyCloak();
@@ -254,13 +256,13 @@ namespace Ember.Game
             Wear(next);
             Crest = 0;
             foreach (var w in next.Worn)
-                if (w.Fitted) { if (!w.Own) Crest = Mathf.Max(Crest, w.Model.Height * size); }
+                if (w.Fitted) { if (!w.Own) Crest = Mathf.Max(Crest, (w.Model.Height + Look.Growth) * size); }
                 else if (w.Bone == "Head")
                 {
                     int head = model.Find(w.Bone);
                     float top = 0;
                     foreach (var p in w.Model.Points) top = Mathf.Max(top, (model.Turn[head] * p).y);
-                    Crest = Mathf.Max(Crest, (model.At[head].y + top * Look.Skull) * size);
+                    Crest = Mathf.Max(Crest, (model.At[head].y + Look.Rise + top * Look.Skull) * size);
                 }
             strikes = Known(moves ?? Look.Attacks);
             hilt = tipOf = Vector3.zero;
@@ -295,7 +297,7 @@ namespace Ember.Game
         int holder;
 
         /// <summary>Точка на клинке отряда, в руке он или за спиной: 0 у рукояти, 1 на острие.</summary>
-        public Vector3 Edge(float along) { return bones[holder].position + bones[holder].rotation * Vector3.Lerp(hilt, tipOf, along) * size; }
+        public Vector3 Edge(float along) { return bones[holder].position + bones[holder].rotation * Vector3.Lerp(hilt, tipOf, along) * (size * big[holder]); }
 
         static readonly HashSet<string> cuts = new HashSet<string> { "Spin2", "Maul", "Swat", "Quake", "Crush", "Backhand", "Topple", "Rake", "Clasp", "Cleave", "Reap", "Bury",
             "Hack", "Backhack", "Clobber", "Punt", "Pendulum", "Anvil", "Stoke", "Paw", "Carve", "Yank", "Fell", "Mace",
@@ -332,7 +334,7 @@ namespace Ember.Game
             if (end.sqrMagnitude < 0.01f) return false;
             int bone = model.Find(hand == 0 ? "Wrist.R" : "Wrist.L");
             root = bones[bone].position;
-            tip = root + bones[bone].rotation * end * size;
+            tip = root + bones[bone].rotation * end * (size * big[bone]);
             return true;
         }
 
@@ -611,7 +613,7 @@ namespace Ember.Game
             else c = new Color(c.r * gildTint.r, c.g * gildTint.g, c.b * gildTint.b, 1);
             color = Color.Lerp(c, new Color(gild.r, gild.g, gild.b, 1), gild.a);
             Transform b = bones[s.Bone];
-            return b.position + b.rotation * s.At * size;
+            return b.position + b.rotation * s.At * (size * big[s.Bone]);
         }
         /// <summary>Куда ветер удара несёт куски.</summary>
         public Vector3 Blow { get { return blow; } }
@@ -745,8 +747,8 @@ namespace Ember.Game
                     int p = a * 3, q = b * 3;
                     from = from + new Vector3(Mathf.Lerp(c.Roots[p], c.Roots[q], f), Mathf.Lerp(c.Roots[p + 1], c.Roots[q + 1], f), Mathf.Lerp(c.Roots[p + 2], c.Roots[q + 2], f)) * (k * model.RootScale);
                 }
-                root = from + turn * root;
-                tip = from + turn * tip;
+                root = from + turn * (root * own[i]);
+                tip = from + turn * (tip * own[i]);
             }
             var t = Go.transform;
             root = t.position + t.rotation * (root * size);
@@ -1021,8 +1023,8 @@ namespace Ember.Game
                 int i = chain[c];
                 Bone b = model.Bones[i];
                 Vector3 local = b.Parent < 0 ? b.At + root * model.RootScale : b.At;
-                float size = crowned[i] ? this.size * Look.Skull : this.size;
-                at[i] = b.Parent < 0 ? origin + body * (local * size) : at[b.Parent] + world[b.Parent] * (local * size);
+                float size = this.size * big[i];
+                at[i] = b.Parent < 0 ? origin + body * (local * this.size) : at[b.Parent] + world[b.Parent] * (local * (this.size * big[b.Parent]));
                 Quaternion up = b.Parent < 0 ? body : world[b.Parent];
                 world[i] = up * Pose(i);
                 if (!b.Spring) continue;

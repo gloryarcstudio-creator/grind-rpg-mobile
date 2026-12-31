@@ -95,8 +95,26 @@ namespace Ember.Game
             get
             {
                 if (growth >= 0) return growth;
-                int head = Skull == 1 ? -1 : Model.Find("Head");
-                return growth = head < 0 ? 0 : Mathf.Max(0, Model.Height - Model.At[head].y) * (Skull - 1);
+                int head = Skull == 1 && Bulk == 1 ? -1 : Model.Find("Head");
+                return growth = head < 0 ? 0 : Rise + Mathf.Max(0, Model.Height - Model.At[head].y) * (Skull - 1);
+            }
+        }
+
+        float bulk;
+        /// <summary>Во сколько раз плечи, грудь и руки крупнее вылепленных: на портретах герои широкие, как в сказке. Размеры в таблице Models.bulks.</summary>
+        public float Bulk { get { return bulk > 0 ? bulk : bulk = Models.BulkOf(Of != null ? Of.File : File); } }
+        /// <summary>Корпус расширяется от пояса к плечам: часть прибавки берёт на себя поясница, чтобы на талии не было ступени.</summary>
+        float Waist { get { return 1 + (Bulk - 1) * 0.42f; } }
+        /// <summary>Во сколько раз крупнее эта кость сама по себе. У головы своя мера, от ширины плеч она не зависит, а плащ почти не растёт: иначе со спины видно только его.</summary>
+        public float Swell(string bone) { return bone == "Head" ? Skull / Bulk : bone == "Chest" ? Bulk / Waist : bone == "Torso" ? Waist : bone == "Cape1" ? (1 + (Bulk - 1) * 0.3f) / Bulk : 1; }
+        /// <summary>Насколько выше от этого сидит голова.</summary>
+        public float Rise
+        {
+            get
+            {
+                if (Bulk == 1) return 0;
+                float low = Model.At[Model.Find("Torso")].y, mid = Model.At[Model.Find("Chest")].y;
+                return (mid - low) * (Waist - 1) + (Model.At[Model.Find("Head")].y - mid) * (Bulk - 1);
             }
         }
 
@@ -158,6 +176,22 @@ namespace Ember.Game
             if (file.StartsWith("hero_", System.StringComparison.Ordinal) || file.StartsWith("folk_", System.StringComparison.Ordinal)) return OurSkull;
             float s;
             return skulls.TryGetValue(file, out s) ? s : 1;
+        }
+
+        /// <summary>Чьи плечи шире вылепленных. Мера снята с портретов: сколько в них голов от плеча до плеча.</summary>
+        static readonly Dictionary<string, float> bulks = new Dictionary<string, float>
+        {
+            { "hero_iskra", 1.12f }, { "hero_lisa", 1.09f }, { "hero_veresk", 1.07f }, { "hero_yara", 1.15f }, { "hero_zola", 1.12f }, { "hero_mara", 1.09f },
+            { "hero_grom", 1.32f }, { "hero_bulat", 1.32f }, { "hero_sever", 1.26f }, { "hero_klyk", 1.26f }, { "hero_voron", 1.20f }, { "hero_vikhr", 1.20f },
+            { "folk_miron", 1.10f }, { "folk_savva", 1.14f }, { "folk_kuzma", 1.16f }, { "folk_toivo", 1.14f }, { "folk_rada", 1.10f }, { "folk_marta", 1.06f }, { "folk_zarina", 1.06f }, { "dw_hewer", 1.16f },
+            { "bandit", 1.12f }, { "hunter", 1.12f }, { "bowman", 1.08f }, { "chief", 1.18f }, { "raider", 1.14f }, { "robber", 1.10f },
+            { "brute", 1.18f }, { "butcher", 1.14f }, { "smith", 1.18f }, { "stoker", 1.14f }, { "pyro", 1.08f }, { "zealot", 1.10f }, { "tomb", 1.12f }, { "graveguard", 1.16f },
+        };
+
+        public static float BulkOf(string file)
+        {
+            float s;
+            return bulks.TryGetValue(file, out s) ? s : 1;
         }
 
         /// <summary>Часть моделей ещё в пути: так бывает только в браузере, где игра открывается, не дождавшись дальних земель. Пока это так, впрок ничего не готовится. На телефоне модели на месте всегда.</summary>

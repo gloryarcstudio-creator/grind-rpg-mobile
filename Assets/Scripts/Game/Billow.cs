@@ -64,9 +64,9 @@ namespace Ember.Game
             float least = -Mathf.PI;
             foreach (var pad in model.Pads)
             {
-                Vector3 to = at[pad.Bone] + world[pad.Bone] * (pad.At * size) - at[bone];
+                Vector3 to = at[pad.Bone] + world[pad.Bone] * (pad.At * (size * big[pad.Bone])) - at[bone];
                 if (Mathf.Abs(Vector3.Dot(to, side)) > 0.36f * size) continue;
-                float x = Vector3.Dot(to, back), y = Vector3.Dot(to, down), far = Mathf.Sqrt(x * x + y * y), room = pad.Room * size;
+                float x = Vector3.Dot(to, back), y = Vector3.Dot(to, down), far = Mathf.Sqrt(x * x + y * y), room = pad.Room * size * big[pad.Bone];
                 if (far < room * 1.3f || far < 0.07f * size || y < -0.3f * far) continue;
                 // То, что ниже подола этой кости, начинает её отодвигать заранее, чтобы следующей не пришлось переламываться
                 float near = Mathf.Clamp01((length * 1.7f - far) / (length * 0.6f));
