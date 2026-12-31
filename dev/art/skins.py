@@ -257,12 +257,13 @@ def paint(h):
     # --- пламя: у корня светлое, к концам рыжее и алое
     f=(al>4)&(al<60)&(q[:,1]>1.74)
     if h=='zola' and f.any(): t=sm(1.79,2.03,q[:,1]+.030*fbm(p,(26,7,26),3)+.035*(bulge-.3));fire=mix(mix(np.tile([1.,.66,.16],(len(p),1)),np.tile([1.,.38,.05],(len(p),1)),sm(.10,.50,t)),np.tile([.74,.10,.02],(len(p),1)),sm(.50,1.,t));col[f]=fire[f]
+    glass=[]
     if h=='voron':          # стёкла очков: сверху темнее, снизу отсвет, блик; маска в трещинах
         H_,S_,V_=hsv(c0);f=(q[:,1]>1.60)&(H_>18)&(H_<44)&(S_>.60)&(q[:,2]>.05)&(al!=250)&(np.abs(p[:,0])<.12)&(np.abs(p[:,0])>.02)
         for sd in(-1,1):
             j=np.where(f&(p[:,0]*sd>0))[0]
             if len(j)<30: continue
-            c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0x6E4A10),(len(j),1)),np.tile(hexc(0xE0AE3E),(len(j),1)),sm(.15,.95,t));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.20,.10,np.hypot(u_[:,0]+.30,u_[:,1]-.36))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g
+            c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0xA06812),(len(j),1)),np.tile(hexc(0xFFCB58),(len(j),1)),sm(.15,.95,t));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.20,.10,np.hypot(u_[:,0]+.30,u_[:,1]-.36))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g;glass.append((j,g))
         f=(q[:,1]>1.58)&(S_<.34)&(V_>.45)&(q[:,2]>.02);cr=np.abs(fbm(p,19.,3));col[f]=(col*(1-.55*sm(.022,.0,cr)*sm(.42,.60,noise(p+9,13.)))[:,None]*(1+.10*mid+.08*fine)[:,None])[f]
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
     # --- металл: пятна, царапины, тёмная патина в углах
@@ -287,9 +288,10 @@ def paint(h):
         if h in coifs.FACES: Q=q[j]*1000;e_=sm(20,12,np.abs(Q[:,0]))*sm(1634,1640,Q[:,1])*sm(1666,1656,Q[:,1]);T_=np.clip(tone*gain,0,1)*[.74,.66,.64];col[j]=mix(col[j],np.maximum(col[j],T_),e_)
     # то, что светится, остаётся чистым: грязь и тени на нём гасят свет
     f=(al<60)&(h!='voron')&((h!='zola')|(q[:,1]<1.74));col[f]=(c0*(1+.10*mid)[:,None])[f]
+    for j,g in glass: col[j]=np.clip(g*1.08,0,1)          # янтарные стёкла светятся, тень полей на них не ложится
     if h=='bulat':          # глаз дракона: жёлтый огонь, рыжий край, узкий зрачок
-        c_=np.c_[np.sign(q[:,0])*.066,np.tile([1.788,.120],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.665,np.tile([.291,-.707],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.024,v_/.0125)
-        eye_=mix(mix(np.tile(hexc(0xFFF0A0),(len(q),1)),np.tile(hexc(0xFFB020),(len(q),1)),sm(.15,.60,r_)),np.tile(hexc(0xE85A08),(len(q),1)),sm(.60,1.05,r_));eye_=eye_*(1-.92*sm(.0042,.0026,np.abs(u_)/np.maximum(1-(v_/.0135)**2,.05)))[:,None];f=(al<60)&(np.linalg.norm(d_,axis=1)<.05);col[f]=eye_[f];print('   глаз',int(f.sum()))
+        c_=np.c_[np.sign(q[:,0])*.066,np.tile([1.788,.120],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.665,np.tile([.291,-.707],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.029,v_/.0160)
+        eye_=mix(mix(np.tile(hexc(0xFFF0A0),(len(q),1)),np.tile(hexc(0xFFB020),(len(q),1)),sm(.15,.60,r_)),np.tile(hexc(0xE85A08),(len(q),1)),sm(.60,1.05,r_));eye_=eye_*(1-.92*sm(.0042,.0026,np.abs(u_)/np.maximum(1-(v_/.0170)**2,.05)))[:,None];f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True;img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))

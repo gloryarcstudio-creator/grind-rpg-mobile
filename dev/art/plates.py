@@ -100,14 +100,14 @@ def yara(m):
         return [(D,'gold'),(bl,'cream'),(st,'rim'),(e,'rim'),(row(i,5,-.028,.070,.185,.0330,-.05,1.15),'f1'),(row(i,4,-.052,.065,.215,.0350,-.30,.90),'f2'),(row(i,5,-.078,.060,.225,.0350,-.62,1.05),'f3')]
     return s
 # ================================================================ Вихрь: завиток ветра
-@plate('vikhr',(-.16,-.13,-.17),(.25,.31,.17),2800)
+@plate('vikhr',(-.16,-.13,-.17),(.25,.22,.17),2800,relief=('cream',))
 def vikhr(m):
-    m.update(ind=enamel(0x3A56D0,0x1E2E88),gold=GOLD,wind=bright(lambda p:mix(rgb(0x3FA8F0),rgb(0xE6F8FF),sm(.25,1.05,p[1])[:,None]),.35),cream=Mat(cloudy(0xF6EAD0,0xDCC9A0,4),shine=.4),gem=gem(0x48C8FF),dark=enamel(0x24348A,0x141E54))
-    def curl(c,R,t0,turns,r,z,n=10): t=np.linspace(0,1,n);a=t0+t*turns*2*np.pi;q=R*(1-.80*t);return [(c[0]+q[k]*np.cos(a[k]),c[1]+q[k]*np.sin(a[k]),z+.010*t[k]) for k in range(n)],[r*(.70+.30*np.sin(np.pi*min(1,u*1.9+.18)*.5))*(1-.62*u) for u in t]
-    A=curl((.044,.160),.100,-2.35,-1.20,.0320,-.006);B=curl((.104,.080),.070,-2.75,-1.10,.0225,.034);C=curl((-.006,.112),.052,-1.9,-1.05,.0170,-.044)
+    """светлый стёганый наплечник в синей кайме, посередине золотой гребень с камнем"""
+    rise,seam=quilt(1.5,.024)
+    m.update(cream=Mat(lambda p:mix(cloudy(0xF0E2C2,0xCDB587,4)(p),rgb(0xA88A5C)*np.ones((len(p[0]),1),F),(.75*seam(p))[:,None]),shine=.25,rise=rise,edge=.5),ind=enamel(0x3450C8,0x1C2C86),gold=GOLD,gem=gem(0x6CCBFF),dark=enamel(0x24348A,0x141E54))
     def s(i):
-        D,bl,st,L,e=i.shell(.124,.080);cr=i.crest(.124,.080,w=.0085,t=.005,ph=.6);o,g=stud(i,(.030,.052,.082),(.25,.75,.75),.0215)
-        return [(D,'ind'),(low(bl,e,cr,o),'gold'),(low(st,g),'gem'),(L,'dark'),(low(i.horn(*A,34),i.horn(*C,26)),'wind'),(i.horn(*B,28),'cream')]
+        D,bl,st,L,e=i.shell(.126,.082,.030,.030);D=D+.018;b2=low(bl);cr=i.crest(.126,.082,w=.0165,t=.006);o,g=stud(i,(.034,.060,.070),(.25,.8,.70),.0270)
+        return [(D,'cream'),(low(b2,cr),'ind'),(low(e,o),'gold'),(low(g),'gem'),(low(st),'gold'),(L,'dark')]
     return s
 # ================================================================ Зола: чугун с трещинами жара
 @plate('zola',(-.17,-.13,-.18),(.27,.33,.18),2900)
@@ -121,14 +121,14 @@ def zola(m):
         return [(D,'iron'),(low(bl,e),'rim'),(low(ck,st),'hot'),(L,'dark'),(low(*C),'obs'),(f,'fire')]
     return s
 # ================================================================ Булат: чешуя и рога
-@plate('bulat',(-.19,-.17,-.20),(.29,.30,.21),3500,(.225,1.540),18,relief=('red',))
+@plate('bulat',(-.19,-.17,-.20),(.29,.30,.21),3500,(.225,1.540),18)
 def bulat(m):
-    m.update(red=scale_mat(0xE03A2A,0x8A1414,6.0,shine=.6,metal=True),gold=GOLD,horn=hornmat(0x2A2024,0x54403A,0xFFC850,lambda p:p[1],.30,1.05),gem=gem(0xFFB02E),dark=enamel(0xA82420,0x5E0E12))
+    """гладкий алый купол в широкой золотой кайме, из него растут три рога, как на портрете"""
+    m.update(red=enamel(0xD02A20,0x7E1012),gold=GOLD,horn=hornmat(0x4A3226,0xB08E60,0xF0DFB8,lambda p:p[1],.40,1.35),gem=gem(0xFFB02E),dark=enamel(0xA82420,0x5E0E12))
     def s(i):
-        D,bl,st,L,e=i.shell(.156,.094,.034,.034,24,16);D=np.maximum(D,(-.006-i.y)/K);cr=i.crest(.156,.094,.034,.0120,.008);H=[];C=[]
-        for k in range(3): x=-.038+.058*k;y=.086-.013*k;z=.036-.036*k;H.append(i.horn([(x,y,z),(x+.030+.012*k,y+.058,z-.004),(x+.054+.026*k,y+.112-.014*k,z-.014),(x+.052+.044*k,y+.176-.034*k,z-.030)],[.0290,.0265,.0165,.0015],11));C.append(low(i.rod((x,y-.004,z),(x+.008+.004*k,y+.018,z),.0345,.0330),i.rod((x+.007+.004*k,y+.016,z),(x+.010+.005*k,y+.023,z),.0365,.0360)))
-        o,g=stud(i,(.034,.022,.142),(.2,.45,.9),.0290)
-        return [(D,'red'),(low(bl,cr,e,o,*C),'gold'),(low(g),'gem'),(st,'dark'),(L,'dark'),(low(*H),'horn')]
+        D,bl,st,L,e=i.shell(.156,.094,.034,.034,24,16);D=np.maximum(D,(-.006-i.y)/K);cr=i.crest(.156,.094,.034,.0100,.007);H=[]
+        for k in range(3): x=-.038+.058*k;y=.082-.013*k;z=.036-.036*k;H.append(i.horn([(x,y-.012,z),(x+.022+.012*k,y+.052,z-.004),(x+.044+.026*k,y+.112-.014*k,z-.014),(x+.058+.044*k,y+.182-.034*k,z-.030)],[.0320,.0270,.0165,.0015],12))
+        return [(D,'red'),(low(bl,cr,e),'gold'),(st,'gold'),(L,'dark'),(low(*H),'horn')]
     return s
 # ================================================================ Мара: череп-страж
 @plate('mara',(-.17,-.13,-.18),(.27,.28,.19),3800)
@@ -144,11 +144,11 @@ def mara(m):
 # ================================================================ Ворон: перья и янтарь
 @plate('voron',(-.17,-.20,-.23),(.31,.17,.23),3300,(.240,1.488),32)
 def voron(m):
-    m.update(navy=enamel(0x3C5488,0x1C2850),gold=GOLD,am=gem(0xFFA826),f1=feather_mat(0x3A4E86,0x1A2448),f2=feather_mat(0x55A0D8,0x24508E),f3=feather_mat(0xF0C050,0xB87A20))
+    m.update(gold=GOLD,am=gem(0xFFA826),f1=feather_mat(0x2C3550,0x10131F),f2=feather_mat(0x44588C,0x1A2340),f3=feather_mat(0x20273C,0x0C0E18))
     def row(i,n,y,r,L,w,up,sp,z0=0.): return low(*[i.feather((r*np.cos(a)*.9,y,r*np.sin(a)),(np.cos(a),up,np.sin(a)*1.1),(.1*np.cos(a),1,.1*np.sin(a)),L*(1-.20*abs(a/sp)),w,.60) for a in np.linspace(-sp,sp,n)])
     def s(i):
-        D,bl,st,L,e=i.shell(.128,.078,.030,.028,20,14);cr=i.crest(.128,.078,w=.010,t=.006);o,g=stud(i,(.050,.058,.050),(.35,.85,.45),.0300)
-        return [(D,'navy'),(low(bl,cr,o),'gold'),(low(st,g),'am'),(row(i,5,-.028,.078,.170,.0350,-.08,1.12),'f1'),(row(i,4,-.052,.072,.200,.0370,-.34,.88),'f2'),(row(i,5,-.078,.066,.215,.0370,-.66,1.05),'f1')]
+        D=i.egg((.0,-.010,.0),(.112,.070,.112));o,g=stud(i,(-.066,.058,.066),(-.3,.8,.55),.0250)
+        return [(low(D,row(i,5,.052,.018,.150,.0340,.02,1.35)),'f3'),(o,'gold'),(g,'am'),(row(i,5,.018,.050,.170,.0370,-.16,1.25,),'f1'),(row(i,4,-.018,.070,.190,.0385,-.40,.95),'f2'),(row(i,6,-.056,.066,.215,.0385,-.72,1.25),'f1')]
     return s
 # ================================================================ Лиса: листва в три ряда
 @plate('lisa',(-.15,-.15,-.21),(.29,.17,.21),2900,(.205,1.500),20)

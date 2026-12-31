@@ -191,7 +191,7 @@ def vikhr(H,Sr):
     hd=a.get({'Head'},{SK:sk,'Eyebrows':0x1E1418,'Hair':0x241A1E,'Face':dict(iris=0x4AA8E8,tilt=8,brow=1.2,rad=26.,lid=13.,low=14.,eyes=1.05,stub=.5,ears=0,nose=.95)},HD,skip=('Hair',))
     tb=[crowns.make(H,'turban')];o=onhead(crowns.make(H,'veil'));under(scalp(H,0x241A1E))
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
-    sc=TL.scarf(H,(0,1.480,.004),(.100,.090),.040,(cr,0xB49A66),seed=7,loops=1)+TL.scarf(H,(0,1.512,.006),(.086,.080),.032,(0x4A62C4,0x26347A),seed=9,loops=1)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.235,-28)],.036,(cr,0xB49A66),hem=ind,off=.034)
+    sc=TL.scarf(H,(0,1.482,.006),(.132,.112),.043,(0xE6D6B2,0xA88E60),seed=7,loops=2,rows=32,n=13,sag=.040,gap=.030,tilts=(.14,-.10))+TL.scarf(H,(0,1.548,.010),(.082,.078),.034,(0x3E58C8,0x202E78),seed=9,loops=2,rows=30,n=12,sag=.022,gap=.026,tilts=(-.12,.10))+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.20,-27)],.046,(cr,0xB49A66),hem=ind,off=.034)
     sk_=robe(H,cr,ind,(0xDDA23A,0x3A62C8),top=1.03,bot=.50,r0=.155,r1=.27,seed=6,dz=.86,inner=0x9A8456,front=.16,k=8,wave=.8);cp=capes.wear(H,'vikhr',0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,at=.90,R=.20,cord=0xFFCF5A,dots=0x66C4FF)
     ch=onhead(*[weapons.make(H,'chakram',sd,'Hold'+sd,up=.17) for sd in('.R','.L')])
     return M.join([b,hd,hat(tb),o,tail,sc,sk_,cp,ch]),springs(True,True)

@@ -38,6 +38,7 @@ def look(m,rig,who='',kind='hero',steel=None,leather=True):
     f=m.f;c=tint(m);h,s,v=hsv(c);em=m.em.reshape(len(f),-1).max(1);dull=em<.012;A=area(m);L=parts(m);bone=np.array(rig.names)[m.w[f[:,0]].argmax(1)] if m.w.shape[1]<=len(rig.names) else np.repeat('',len(f))
     gold=dull&(h>32)&(h<53)&(s>.60)&(v>.55);cold=dull&(((s<.34)&(h>195)&(h<265))|(s<.05))&(v>.27)
     foe=kind=='foe'
+    if who=='voron' and kind=='hero': gold&=~(like(c,0xE0A92E,.045)|like(c,0xD9A02C,.03))          # жёлтый шарф и отвороты
     if who=='iskra' and kind=='hero': gold&=~like(c,0xE2AE2E,.045)           # горчичный шарф: ткань, а не золото
     if steel is None: steel=who in STEELY or kind=='gear' or foe and who not in STONE
     if foe:
