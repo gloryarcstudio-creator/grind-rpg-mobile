@@ -174,7 +174,7 @@ def diadem(m):
         bd=i.band(1.767,.0215,.1295,.0050,1.065,-.004,.06);ed=low(i.band(1.7895,.0050,.1295,.0082,1.065,-.004,.06),i.band(1.7445,.0050,.1295,.0082,1.065,-.004,.06));x,y,z=i.x,i.y-1.777,i.z-.139
         oc=np.maximum.reduce([x/.80*np.cos(t+.39)+y*np.sin(t+.39) for t in np.arange(8)*np.pi/4]);bz=np.maximum(np.maximum(oc-.0385,-(oc-.0265)),abs(z)-.0085+.30*abs(oc-.0325))/K*.8;pl=np.maximum(oc-.034,abs(z+.004)-.006)/K*.8;gm=np.maximum(oc-.0275+np.maximum(z-.004,0)*1.1,abs(z-.008)-.012)/K*.62
         lk=low(*[i.crystal((np.sin(t)*.131,1.767+.0088*np.cos(t),np.cos(t)*.1395-.004),(np.sin(t)*.1385,1.767+.0090*np.cos(t),np.cos(t)*.1475-.004),.0085,4,.8,0,0.,1.,True) for t in(.46,.80,1.14,1.48,1.82,2.4)])
-        return [(bd,'cloth'),(low(ed,bz,pl,lk),'gold'),(gm,'gem')]
+        return [(bd,'cloth'),(low(ed,bz,pl),'gold'),(gm,'gem')]
     return s
 # ================================================================ Лиса: капюшон с ушами
 @crown('foxhood',(-.24,1.44,-.27),(.24,2.03,.21),6400,cell=.0150)

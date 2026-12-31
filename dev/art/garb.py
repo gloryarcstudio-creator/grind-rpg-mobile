@@ -163,7 +163,7 @@ def sever(H):
     f.sleeve(ice,x1=.41,k=8,fold=creases(.004,1.1,.5,.31,.05,1.));f.both(lambda sd,q:[f.A[sd].band(.30,.022,.010,wh,14),f.A[sd].shell(np.linspace(.40,.57,4),8,dk,.004),f.A[sd].band(.548,.022,.010,lt,14)]);bell(f,ice,ice,wh);f.hands(0x2A4C78,glove=True)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x24638E,0x122338,.36,wh,.05,toe=dk);return f.done()
 def yara(H):
-    t_=0x159086;td=0x0F6A64;sk=0xB87A4E;gold=0xF0B63C;cr=0xF6EAD0;lea=0x9A5A34;lea2=0x5A2E22;dark=0x4A2F2A;red=0xC4452E
+    t_=0x159086;td=0x0F6A64;sk=0xA66E4C;gold=0xF0B63C;cr=0xF6EAD0;lea=0x643C28;lea2=0x44261C;dark=0x4A2F2A;red=0xC4452E
     f=Fit(H,True,1.04,baggy=.040,tuck=.42,ak=1.04);T=f.T;f.trunk(lambda u,t:t_ if u>.985 else dark,fold=creases(.003,1.6,1.4,1.42,.05,1.))
     f.add(T.shell(np.r_[1.05,1.11,1.18,1.245,1.29],20,lea,off=lambda U,t:.012+.010*smooth(1.09,1.05,U),shade=lit(1.03,1.28,.84,1.08),rim=.010,crease=44),T.band(1.292,.016,.017,gold,20),*[T.strap([(1.055,t),(1.17,t*.96),(1.285,t)],.010,.017,rgb(lea,1.4)) for t in(28,-28,76,-76,150,-150)])
     f.add(*[T.strap([(1.30,s_*20),(1.36,s_*24),(1.42,s_*36),(1.465,s_*60)],.030,.014,lea2,edge=gold) for s_ in(-1,1)],gem(T,1.175,0,.017,0x3CF0D0,gold,.016,sy=1.),*[T.strap([(1.175+.030*np.cos(rad(a)),17*np.sin(rad(a))),(1.175+.054*np.cos(rad(a)),30*np.sin(rad(a)))],.010,.020,gold,taper=False) for a in range(0,360,45)])

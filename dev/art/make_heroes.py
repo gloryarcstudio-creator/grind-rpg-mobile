@@ -27,6 +27,11 @@ def grom(H,S):
         sh.append(TL.thorn(H,V(s*.215,1.530,.012),V(s*.34,1,0),.125,.030,[0x9C6E24,0xD8A63E,0xFFE09A],'Shoulder'+sd,(s*-.25,0,0)))
     cp=capes.wear(H,'grom',0x2F6290,0xD8A33C,0x1E3549,bot=.5,w0=.21,w1=.33,seed=5,z0=-.16,at=1.0,R=.20,cord=0xFFCF5A,dots=0x46B0FF)
     return M.join([b,hd,hat(hl),sh,cp,onhead(weapons.make(H,'stormmaul'))]),springs(True)
+def tilt(m,z,x,p):
+    """наклонить вещь: z — набок, x — вперёд, градусы вокруг точки p"""
+    R=E(x,0,z).as_matrix() if hasattr(E(x,0,z),'as_matrix') else np.array(E(x,0,z));m.v=(m.v-p)@R.T+p
+    if m.nn is not None: m.nn=m.nn@R.T
+    return m
 def lisa(H,S):
     h=S['h'];g=0x4F8A4C;fox=0xE77E2E
     b=garb.lisa(H)
@@ -39,7 +44,7 @@ def veresk(H,S):
     h=S['h'];p=0x8450A0;gr=0x7BD88F;dk=0x4A2F5C
     b=garb.veresk(H)
     hd=coifs.head(H,'veresk')
-    cone_=[crowns.make(H,'witch')]
+    cone_=[tilt(crowns.make(H,'witch'),7,-8,V(0,1.79,0))]      # шляпа чуть набок и назад, как на портрете: из-под полей видно лицо
     sk=robe(H,p,gr,(0xE6B044,0xF0C860),top=1.04,bot=.2,r0=.15,r1=.31,seed=4,inner=dk,dz=.86)
     cp=capes.wear(H,'veresk',0x653F8C,gr,0x3A2350,bot=.34,w0=.17,w1=.3,z1=-.355,seed=6,at=.93,R=.20,cord=0xF5C84E,dots=0x5B3A9A)
     return M.join([b,hd,hat(cone_),sk,cp,onhead(weapons.make(H,'branch'))]),springs(True,True,.16)

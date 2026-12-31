@@ -92,12 +92,12 @@ def sever(m):
 # ================================================================ Яра: солнечная бронза и перья
 @plate('yara',(-.16,-.17,-.24),(.33,.22,.24),3300,relief=('gold',))
 def yara(m):
-    ray=lambda p:.022*np.maximum(0,np.cos(np.arctan2(p[2]/1.08,p[0])*12))*np.clip(np.hypot(p[0],p[2])*4,0,1)
+    ray=lambda p:.007*fbm(p[0]*6,p[1]*6,p[2]*6,3)      # гладкий кованый купол, как на портрете
     m.update(gold=Mat(0xFFB836,metal=True,rise=ray,rough=.2),rim=GOLD,cream=Mat(cloudy(0xF6EAD0,0xD8C49A,4),shine=.4),tq=gem(0x22D8C4),f1=feather_mat(0x2AC4B4,0x0E7A78),f2=feather_mat(0xFF9A3C,0xD8541E),f3=feather_mat(0xFBF2DC,0xDCC79A))
     def row(i,n,y,r,L,w,up,sp): return low(*[i.feather((r*np.cos(a)*.9,y,r*np.sin(a)),(np.cos(a),up,np.sin(a)*1.1),(.1*np.cos(a),1,.1*np.sin(a)),L*(1-.16*abs(a/sp)),w,.55) for a in np.linspace(-sp,sp,n)])
     def s(i):
-        D,bl,st,L,e=i.shell(.118,.076,.030,.026,20,16);o,g=stud(i,(.004,.080,0),(0,1,0),.034)
-        return [(D,'gold'),(low(bl,o),'rim'),(low(st,g),'tq'),(e,'cream'),(row(i,5,-.028,.070,.185,.0330,-.05,1.15),'f1'),(row(i,4,-.052,.065,.215,.0350,-.30,.90),'f2'),(row(i,5,-.078,.060,.225,.0350,-.62,1.05),'f3')]
+        D,bl,st,L,e=i.shell(.118,.076,.030,.026,20,8)
+        return [(D,'gold'),(bl,'cream'),(st,'rim'),(e,'rim'),(row(i,5,-.028,.070,.185,.0330,-.05,1.15),'f1'),(row(i,4,-.052,.065,.215,.0350,-.30,.90),'f2'),(row(i,5,-.078,.060,.225,.0350,-.62,1.05),'f3')]
     return s
 # ================================================================ Вихрь: завиток ветра
 @plate('vikhr',(-.16,-.13,-.17),(.25,.31,.17),2800)

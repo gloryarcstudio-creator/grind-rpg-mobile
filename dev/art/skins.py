@@ -214,6 +214,8 @@ def face(h,p,n,c):
     g=np.zeros_like(im);gw=np.zeros((H,W))
     for s_ in(6,18,50): b=nd.gaussian_filter(ok,s_);v=np.stack([nd.gaussian_filter(acc[...,i],s_) for i in range(3)],-1);k=np.clip(b*8,0,1)*(1-gw);g+=v/np.maximum(b,1e-4)[...,None]*k[...,None];gw+=k
     tone=np.median(im[ok>.98],0);g=g+tone*(1-gw)[...,None];im=im*ok[...,None]+g*(1-ok)[...,None]
+    for v in L.get('bare',()):          # место под прядью закрашивается ровным тоном кожи, а не соседями
+        m=Image.new('L',(W,H),0);ImageDraw.Draw(m).polygon([tuple(t) for t in v],fill=255);b=nd.gaussian_filter(np.asarray(m,float)/255,4)[...,None];im=im*(1-b)+tone*.97*b
     out=np.stack([nd.map_coordinates(im[...,i],[z[:,1],z[:,0]],order=1,mode='nearest') for i in range(3)],-1)
     zz=q[:,2];w=sm(.10,.42,n[:,2])*sm(L.get('low',1565),L.get('low',1565)+11,Y)*sm(108,86,np.abs(X))*sm(1812,1786,Y)*sm(15,40,zz-np.where(Y<1592,34*sm(1592,1580,Y),0));k=L.get('punch',1.12);return np.clip((out-tone)*k+tone,0,1),w,tone
 def bone(head,name):
@@ -308,7 +310,7 @@ def retone(h,C,hat=False,more=()):
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
-STRAND=dict(iskra=.55,klyk=.85)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
+STRAND=dict(iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
 AIRY=dict(iskra=.45,veresk=.75,sever=.60,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
