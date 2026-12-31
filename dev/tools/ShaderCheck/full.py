@@ -16,14 +16,15 @@ HEAD = TOOL + '''#include "HLSLSupport.cginc"
 '''
 # Поля Input: что Unity кладёт в каждое
 FILL = {'uv_Skin': 'surfIN.uv_Skin = IN.pack0.xy;', 'color': 'surfIN.color = IN.color;', 'worldPos': 'surfIN.worldPos = worldPos;', 'worldNormal': 'surfIN.worldNormal = IN.worldNormal;',
-        'viewDir': 'surfIN.viewDir = normalize(UnityWorldSpaceViewDir(worldPos));', 'screenPos': 'surfIN.screenPos = IN.screenPos;'}
+        'viewDir': 'surfIN.viewDir = normalize(UnityWorldSpaceViewDir(worldPos));', 'screenPos': 'surfIN.screenPos = IN.screenPos;', 'burns': 'surfIN.burns = IN.pack0.z;'}
 # Проходы и ключевые слова: солнце с тенью и без, дополнительный свет, карта теней
 PASSES = [('FORWARDBASE', ['DIRECTIONAL']), ('FORWARDBASE', ['DIRECTIONAL', 'SHADOWS_SCREEN', 'LIGHTPROBE_SH']), ('FORWARDBASE', ['DIRECTIONAL', 'SHADOWS_SCREEN', 'INSTANCING_ON']),
           ('FORWARDADD', ['POINT']), ('FORWARDADD', ['DIRECTIONAL', 'SHADOWS_SCREEN']), ('SHADOWCASTER', ['SHADOWS_DEPTH']), ('SHADOWCASTER', ['SHADOWS_DEPTH', 'INSTANCING_ON'])]
 
 def expand(body, model, opts, shadow):
     names = re.findall(r'(\w+)(?:\s*:\s*\w+)?;', re.search(r'struct Input\s*\{(.*?)\}', body, re.S)[1])
-    vs = 'vert(v);' if 'vertex:vert' in opts else ''
+    own = 'out Input' in body      # свои поля Input, посчитанные в вершинах, Unity передаёт сама
+    vs = 'Input custom; vert(v, custom); o.pack0.z = custom.burns;' if own else 'vert(v);' if 'vertex:vert' in opts else ''
     fill = ' '.join(FILL[n] for n in names if not (shadow and n == 'screenPos'))
     extra = '' if shadow else ' float4 screenPos : TEXCOORD2; half3 sh : TEXCOORD3; UNITY_LIGHTING_COORDS(4,5)'
     skin = 'uv_Skin' in names      # Unity сама заводит _Skin_ST и передаёт развёртку

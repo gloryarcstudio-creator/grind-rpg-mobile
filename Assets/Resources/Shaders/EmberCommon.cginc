@@ -140,6 +140,27 @@ half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, out ha
     return own * lerp(own * 0.45 + 0.02, half3(1.16, 1.16, 1.16), saturate(e * 1.02)) * (0.3 + 0.86 * e) + top * 0.3 * max(e - 0.8, 0);
 }
 
+// Язык пламени: альфа от 236 у кончика до 247 у корня и один из двух цветов огня, живого или мёртвого. Метки ставит art/flame.py, другие вещи таких пар не занимают
+bool EmberBurns(float4 c)
+{
+    float3 warm = abs(c.rgb - float3(1, 0.4588, 0.0824)), dead = abs(c.rgb - float3(0.1765, 0.7647, 0.6706));
+    return c.a > 0.9236 && c.a < 0.9706 && (max(warm.r, max(warm.g, warm.b)) < 0.012 || max(dead.r, max(dead.g, dead.b)) < 0.012);
+}
+
+// Пламя на шлемах, плечах и зверях. rise: 0 у корня языка, 1 у кончика, face: насколько поверхность повёрнута к камере, key — цвет тела огня.
+// body — толщина огня в точке: где она меньше 0.16, языка нет. Шум бежит вверх по экрану, поэтому кромка рвётся и язычки живые
+half3 EmberFlame(half3 key, half rise, float3 at, half face, out half body)
+{
+    float2 p = float2(dot(at, UNITY_MATRIX_V[0].xyz), dot(at, UNITY_MATRIX_V[1].xyz));
+    float t = _Wind.x;
+    half n = (tex2D(_Shade, p * float2(1.5, 0.7) - float2(0, t * 0.55)).b - 0.44) * 1.25 + (tex2D(_Shade, p * float2(3.4, 1.5) + float2(0.3, -t * 1.05)).b - 0.44) * 0.85;
+    body = face * (1 - 0.3 * rise) + 0.25 - 0.35 * rise + n * (0.75 + 0.7 * rise);
+    half3 deep = key * key * half3(0.92, 0.62, 0.5), core = min(sqrt(key) * 1.16 + half3(0, 0.07, 0.02), 1);
+    half3 c = lerp(deep, key, smoothstep(0.2, 0.56, body));
+    c = lerp(c, core, smoothstep(0.58, 0.94, body));
+    return lerp(c, lerp(core, 1, 0.5), smoothstep(1.04, 1.34, body));
+}
+
 // Волосы и бороды (альфа 248, метит art/skins.py): шёлковый блеск поперёк прядей. Прядь свисает вниз по телу, поэтому блик ложится кольцом вокруг головы
 // и вспыхивает на изгибах, а нарисованные волоски (lock) рвут его на тонкие нити. Два блика: резкий от солнца и мягкий со стороны зрителя
 half EmberSilk (half3 n, half3 view, half3 light, half lock)

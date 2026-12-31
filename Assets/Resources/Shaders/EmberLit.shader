@@ -1,4 +1,4 @@
-// Персонажи и предметы. Цвет берётся из вершин, альфа вершин — свечение (255 — нет) или, при _Sway, гибкость на ветру. 250 и 251 особые: металл и глянец.
+// Персонажи и предметы. Цвет берётся из вершин, альфа вершин — свечение (255 — нет) или, при _Sway, гибкость на ветру. 236–247 особые: язык пламени от кончика к корню, 248 волосы, 250 и 251 металл и глянец.
 // _Flash — вспышка при ударе, _Hole — растворяет крону, которая закрывает отряд. _Cover — крыша, вышка или скала: растворяется только там, где за ней боец (EmberGap), по краям просвета виден силуэт из EmberVeil.
 // Когда камера у самой земли (_Wind.z больше нуля), растворяется всё, что стоит между ней и героем кадра, кроме последних _Wind.z метров. У живых (_Cover = 0) запас больше.
 Shader "Ember/Lit"
@@ -40,6 +40,7 @@ Shader "Ember/Lit"
             float3 viewDir;
             float4 screenPos;
             float2 uv_Skin;
+            half burns; // 1 — точка внутри языка пламени: метка стоит на всех трёх углах треугольника
         };
 
         // Насколько точка p вне просвета: 0 — он весь здесь, 1 — ничего не закрывает. spot и deep — где она на экране и как далеко.
@@ -62,8 +63,9 @@ Shader "Ember/Lit"
             return seen;
         }
 
-        void vert (inout appdata_full v)
+        void vert (inout appdata_full v, out Input o)
         {
+            UNITY_INITIALIZE_OUTPUT(Input, o);
             #ifdef UNITY_PASS_SHADOWCASTER
             if (_Hole > 0.5 && v.texcoord.x < -0.5 && unity_LightShadowBias.z == 0) // в глубине сцены просвет есть, а тень у кроны целая
             #else
@@ -83,6 +85,14 @@ Shader "Ember/Lit"
             {
                 float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
                 v.vertex.xyz += mul((float3x3)unity_WorldToObject, EmberSway(w, 1 - v.color.a) + EmberFlutter(w, 1 - v.color.a));
+            }
+            else if (_Cover < 0.5 && _Hole < 0.5 && EmberBurns(v.color))
+            {
+                o.burns = 1;
+                // кончики языков пламени пляшут
+                float rise = (0.96863 - v.color.a) * 23.18, t = _Wind.x;
+                float3 w = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz;
+                v.vertex.xyz += mul((float3x3)unity_WorldToObject, float3(sin(t * 7.3 + w.y * 9 + w.x * 4), 0.35 * sin(t * 9.1 + w.x * 7), cos(t * 6.1 + w.z * 8)) * (rise * rise * 0.03));
             }
             else if (EmberPaved(v.texcoord.x))
             {
@@ -131,6 +141,14 @@ Shader "Ember/Lit"
                 if (made == 249) magma = lerp(half3(1, 0.2, 0.02), half3(1, 0.7, 0.22), saturate(ink.g * 1.5 - 0.35)) * (saturate((ink.r - ink.b) * 1.5 - 0.35) * (1.05 + 0.3 * sin(_Time.y * 1.9 + IN.worldPos.y * 2.6 + IN.worldPos.x * 1.7)));
             }
             #ifndef UNITY_PASS_SHADOWCASTER
+            bool fiery = IN.burns > 0.99;
+            if (fiery) // язык пламени: своего рисунка у него нет, цвет и кромку даёт бегущий шум
+            {
+                half body;
+                raw = EmberFlame(IN.color.rgb, (0.96863 - IN.color.a) * 23.18, IN.worldPos, abs(dot(n, view)), body);
+                clip(body - 0.16);
+                glow = 1;
+            }
             if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin);
             if (EmberPaved(IN.uv_Skin.x)) raw = lerp(raw, _Floor.rgb * 1.1, EmberLow(IN.worldPos.y) * 0.4);
             #endif
@@ -151,7 +169,7 @@ Shader "Ember/Lit"
             }
             c = lerp(c, c * 0.6 + half3(0.4, 0.37, 0.3), (1 - smoothstep(0.05, 0.14, cut)) * (1 - _Hole)); // светлый скол по краю просвета
             c *= lerp(1, clamp(0.36 / max(max(c.r, max(c.g, c.b)), 0.03), 1, 5), bare * 0.85); // внутри кроны светлее: видны листья, а не чёрная изнанка
-            if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = EmberEdge(c, n, view); }
+            if (_Cover < 0.5) { c = c * (1 + _Edge.w) + _Edge.rgb * (0.14 * _Edge.w); edge = IN.burns > 0.99 ? 0 : EmberEdge(c, n, view); }
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
             o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : made == 248 ? sheen * (1.12 - 1.1 * dot(c, half3(0.3, 0.55, 0.15))) * (c * 0.85 + half3(0.11, 0.09, 0.08)) * _LightColor0.rgb * 0.9 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно

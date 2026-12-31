@@ -217,29 +217,6 @@ def soul_wisp():
     s=S();rng=np.random.default_rng(2217);C=((0,0xC8F6FF),(.3,0x6FD8FF),(.7,0x2FA0F0),(1,0x2A62D8));tonguelet(s,rng,V(0,-.32,0),V(.06,1,.03),1.15,.30,0,C)
     for k in range(4): a=k*np.pi/2+rng.uniform(-.2,.2);d=V(np.cos(a),0,np.sin(a));tonguelet(s,rng,d*.17+V(0,-.30,0),V(0,1,0)+d*rng.uniform(.10,.25),rng.uniform(.50,.72),rng.uniform(.14,.18),k/4,C)
     return s.save('soul_wisp',1.)
-def blaze_(s,rng,c,h,w,n=3,wind=.0):
-    """живой огонь в чаше: большой язык и несколько малых вокруг"""
-    C=((0,0xFFD25A),(.30,0xFFA22E),(.68,0xFF6A18),(1,0xE8400E));tonguelet(s,rng,V(*c),V(.04+wind,1,.03),h,w,0,C,7,7)
-    for k in range(n): a=k*2*np.pi/n+rng.uniform(-.3,.3);d=V(np.cos(a),0,np.sin(a));tonguelet(s,rng,V(*c)+d*w*.62-V(0,h*.03,0),V(wind,1,0)+d*rng.uniform(.10,.30),h*rng.uniform(.48,.70),w*rng.uniform(.48,.62),k/n,C,6,6)
-def fire_bridge():
-    """огонь в четырёх чашах моста через лаву (scorch.py bridge)"""
-    s=S();rng=np.random.default_rng(2230)
-    for sg in(-1,1):
-        for z in(-2.72,2.72): blaze_(s,rng,(sg*1.76,.98,z),.78,.20)
-    return s.save('fire_bridge',1.)
-def fire_pole():
-    """огонь на шесте знамени огнепоклонников (bandits.py standard)"""
-    s=S();blaze_(s,np.random.default_rng(2231),(0,3.02,0),.74,.17);return s.save('fire_pole',1.)
-def fire_forge():
-    """огонь в горне кузни (fire.py forge)"""
-    s=S();rng=np.random.default_rng(2232)
-    for x in(-.16,.06,.24): blaze_(s,rng,(x,.60,.10),.42,.12,2)
-    return s.save('fire_forge',1.)
-def fire_kiln():
-    """огонь в жерле плавильни (scorch.py kiln)"""
-    s=S();rng=np.random.default_rng(2233)
-    for x in(-.18,.02,.20): blaze_(s,rng,(x,.16,1.02),.56-.4*abs(x),.13,2)
-    return s.save('fire_kiln',1.)
 def bud():
     """снаряд Вереска: светлое семя в спирали колючих листьев, позади лепестки"""
     s=S();rng=np.random.default_rng(2206);Z=V(0,0,1);seed=rod(RG,[-Z*.10,Z*.06,Z*.22,Z*.36],[.06,.160,.125,.004],0xFFFFFF,B,6,crease=10);ms=[lit_(grad(seed,((-.1,0x5CE070),(.15,0xB8FF90),(.36,0xF6FFE0)),lambda v:v[:,2],rng),1.)]
@@ -369,7 +346,7 @@ def sign_gold():
     v,f,tt=hose([V(np.cos(q)*.215,np.sin(q)*.29,0) for q in np.linspace(.35,2*np.pi-.35,K)+np.pi/2],.036*np.sin(np.linspace(0,1,K)*np.pi)**.5+.006,5);m=ramp(skin(v,f,30),((0,0xFFE28A),(.5,0xD08E22),(1,0xFFE28A)),tt,rng,.05);ms.append(m)
     for q in(-1,1): v,f,tt=hose([V(q*.21,-.05,0),V(q*.30,.02,0),V(q*.40,.16,0)],[.040,.036,.003],4);ms.append(ramp(skin(v,f,12),((0,0xD08E22),(1,0xFFF0B0)),tt))
     return sign('sign_gold',ms)
-ALL=dict(fire_bridge=fire_bridge,fire_pole=fire_pole,fire_forge=fire_forge,fire_kiln=fire_kiln,sign_moon=sign_moon,sign_thorn=sign_thorn,sign_aurora=sign_aurora,sign_gold=sign_gold,big_hands0=big_hands0,big_hands1=big_hands1,big_moon=big_moon,shot_moon=shot_moon,shot_hail=shot_hail,shot_pike=pike,mound0=mound,hit_thorn=thorn,hit_ice=ice,hit_flame=flame,hit_soul=soul,hit_rock=rocks,hit_swirl=swirl,shot_veresk=bud,big_ring=big_ring,big_frost=big_frost,big_roots=big_roots,big_stones=big_stones,big_crag=big_crag,big_star=big_star,big_dent=big_dent,big_quake=big_quake,big_comet=big_comet,soul_wisp=soul_wisp)
+ALL=dict(sign_moon=sign_moon,sign_thorn=sign_thorn,sign_aurora=sign_aurora,sign_gold=sign_gold,big_hands0=big_hands0,big_hands1=big_hands1,big_moon=big_moon,shot_moon=shot_moon,shot_hail=shot_hail,shot_pike=pike,mound0=mound,hit_thorn=thorn,hit_ice=ice,hit_flame=flame,hit_soul=soul,hit_rock=rocks,hit_swirl=swirl,shot_veresk=bud,big_ring=big_ring,big_frost=big_frost,big_roots=big_roots,big_stones=big_stones,big_crag=big_crag,big_star=big_star,big_dent=big_dent,big_quake=big_quake,big_comet=big_comet,soul_wisp=soul_wisp)
 def one(n): return ALL[n]()
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex:

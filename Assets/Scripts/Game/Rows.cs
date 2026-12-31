@@ -208,14 +208,19 @@ namespace Ember.Game
             Spots.Still(Chunk(dark, p.A), p.A, model.Radius * size * 1.25f);
         }
 
-        /// <summary>Живой огонь в горне, плавильне, чашах моста и на шесте знамени: языки рвутся и бегут вверх (EmberGhost.shader). Модели собирает art/strikes.py.</summary>
+        /// <summary>Живой огонь в горне, плавильне, чашах моста и на шесте знамени: такие же рисованные листы, как у костра (Flame.cs).</summary>
         public static void Kindle(string fire, Transform parent, Vector3 at, Quaternion turn, float size)
         {
-            MeshRenderer r = Gfx.Make(fire, Models.Env(fire).Mesh, Gfx.Blaze, parent, false);
-            r.transform.localPosition = at;
-            r.transform.localRotation = turn;
-            r.transform.localScale = Vector3.one * size;
-            Gfx.Color(r, Color.white, new Color(0.93f, 0.20f, 0.04f, 0));
+            Transform t = new GameObject(fire).transform;
+            t.SetParent(parent, false);
+            t.localPosition = at;
+            t.localRotation = turn;
+            t.localScale = Vector3.one * size;
+            float phase = MeshKit.Hash(Mathf.RoundToInt(at.x * 7 + at.z * 31)) * 0.5f;
+            if (fire == "fire_bridge") for (int i = 0; i < 4; i++) Flame.Bowl(t, new Vector3(i % 2 == 0 ? -1.76f : 1.76f, 0.96f, i < 2 ? -2.72f : 2.72f), 0.32f, 0.95f, Flame.Warm, phase + i * 0.27f);
+            else if (fire == "fire_pole") Flame.Bowl(t, new Vector3(0, 3.0f, 0), 0.30f, 0.90f, Flame.Warm, phase);
+            else if (fire == "fire_forge") Flame.Bowl(t, new Vector3(-0.04f, 0.58f, 0.10f), 0.36f, 0.52f, Flame.Warm, phase);
+            else Flame.Bowl(t, new Vector3(-0.01f, 0.14f, 1.04f), 0.36f, 0.66f, Flame.Warm, phase);
         }
     }
 }

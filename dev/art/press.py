@@ -6,7 +6,7 @@ python press.py open [КУДА]     развернуть модели игры �
 Вид не меняется: точки округлены до 1/4096 размера модели (у героя это полмиллиметра), нормали до двух градусов, цвет до трёх единиц из 255.
 Остальное за счёт порядка: точка описывается сдвигом от места, которое подсказывают соседние треугольники, нормаль отличием от нормали
 самих треугольников, лёгкая сетка берёт точки у полной. Читает это Game/Pressed.cs, правила в обоих файлах должны совпадать."""
-import sys,os,glob,struct,zlib,ctypes,numpy as np
+import sys,os,glob,struct,zlib,ctypes,numpy as np,flame
 from concurrent.futures import ProcessPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=HERE+'/models/';GAME=HERE+'/../UnityProject/Assets/Resources/Models/'
 STEP,BEND,TONE,PART,TURN,BACK,FINE=8,4,3,3,4,16,8191 # шаг точек, нормалей, цвета, веса костей, поворотов; на сколько треугольников оглядываться
@@ -82,12 +82,12 @@ def head(b):
     o=4;o+=1+b[o]+8;n=b[o];o+=1
     for _ in range(n): o+=1+b[o];o+=30+(28 if b[o+1]&2 else 0)
     return o
-def press(b,uv=None,thin=None):
+def press(b,uv=None,thin=None,name=''):
     if b[:4]==b'EMA2': return clips(b)
     kind=b[:4]==b'EMM2';o=head(b) if kind else 8;h=b[4:o];parts=[];full=None
     for i in range(3):
         if o>=len(b): break
-        *s,o=surface(b,o,kind,i<2);p,at=part(*s,full if i==1 else None,(uv,thin,None)[i]);full=full or at;parts.append(p)
+        *s,o=surface(b,o,kind,i<2);s[3]=flame.light(name,*s) if i<2 else s[3];p,at=part(*s,full if i==1 else None,(uv,thin,None)[i]);full=full or at;parts.append(p)
     assert o==len(b);return seal(1 if kind else 0,h,parts)
 def clips(b):
     o=4;n=b[o];o+=1
@@ -187,7 +187,7 @@ def one(n):
     if uv is None and '/env/' in '/'+n and os.path.exists(m):
         uv=np.fromfile(m,'<u2').reshape(-1,2)/FINE
         if struct.unpack_from('<I',b,8)[0]!=len(uv): print('порода от другой модели, запусти matter.py:',n);uv=None
-    z=press(b,uv,thin);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
+    z=press(b,uv,thin,n);f=GAME+n+'.bytes';old=open(f,'rb').read() if os.path.exists(f) else b''
     if z!=old: os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'wb').write(z)
     return len(b),len(z)
 def back(a):
