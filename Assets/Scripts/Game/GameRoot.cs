@@ -845,16 +845,16 @@ namespace Ember.Game
         /// Пока камера смотрит боссу в лицо, бойцы расступаются к краям кадра: видно и их спины, и его самого. k — насколько камера уже опустилась,
         /// yaw — откуда она смотрит. Правила об этом шаге не знают, после сцены все стоят там же, где были.
         /// </summary>
-        void MakeWay(int i, V2 from, Enemy boss, float yaw, float k, ref V2 at, ref V2 dir, ref bool moving)
+        void MakeWay(int i, V2 from, V2 boss, float yaw, float k, float shown, ref V2 at, ref V2 dir, ref bool moving)
         {
-            float a = yaw * Mathf.Deg2Rad, shown = BossShot(boss.Def.Body).y, aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5f;
-            V2 to = new V2(-Mathf.Sin(a), -Mathf.Cos(a)), wing = new V2(to.y, -to.x), off = from - boss.Pos, step = new V2(0, 0);
+            float a = yaw * Mathf.Deg2Rad, aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5f;
+            V2 to = new V2(-Mathf.Sin(a), -Mathf.Cos(a)), wing = new V2(to.y, -to.x), off = from - boss, step = new V2(0, 0);
             float ahead = off.x * to.x + off.y * to.y, aside = off.x * wing.x + off.y * wing.y, near = shown / (0.73f * Mathf.Clamp(aspect, 0.3f, 0.72f));
             float want = shown * 0.5f * Mathf.Clamp01(1 - ahead / near) * 0.86f + 0.12f * (i / 2) + 0.5f * giant.Grown;
             if (ahead > 0.6f && ahead < near && Mathf.Abs(aside) < want) step = wing * ((Mathf.Abs(aside) < 0.5f ? (i % 2 == 0 ? -1 : 1) : Mathf.Sign(aside)) * want - aside);
             at = from + step * k;
             moving = step.SqrLen > 0.12f && k > 0.03f && k < 0.96f;
-            V2 look = moving ? step * (closing ? -1 : 1) : boss.Pos - at;
+            V2 look = moving ? step * (closing ? -1 : 1) : boss - at;
             if (look.SqrLen > 0.01f) dir = look.Norm;
         }
 
@@ -1082,7 +1082,7 @@ namespace Ember.Game
                 // У огня отряд отдыхает: садится по очереди лицом к костру
                 if (hud.Rising) { if (i == 0) dir = RiseFace; else { V2 to = world.Pos - u.Pos; if (to.SqrLen > 0.01f) dir = to.Norm; StandBack(i, ref at, ref dir, ref moving); } }
                 else if (hud.Triumphing) Pose(i, u.Pos, ref at, ref dir, ref moving);
-                else if (hud.Entering != null) MakeWay(i, u.Pos, hud.Entering, hud.EnterSide, hud.Far, ref at, ref dir, ref moving);
+                else if (hud.Entering != null) MakeWay(i, u.Pos, hud.Entering.Pos, hud.EnterSide, hud.Far, BossShot(hud.Entering.Def.Body).y, ref at, ref dir, ref moving);
                 else if (hud.TalkFolk >= 0) { V2 to = world.Map.FolkAt(hud.TalkFolk) - u.Pos; if (to.SqrLen > 0.01f) dir = to.Norm; }
                 else if (front && i == 0) dir = u.Dir;
                 else if (!walks && calm > 2.5f + i * 0.35f && !moving) { rest = a.Rest; dir = (world.Map.Hearths[front ? world.LastHearth : world.AtHearth].Pos - u.Pos).Norm; }
@@ -1886,7 +1886,7 @@ namespace Ember.Game
                     tread.Press(e.From, Mathf.Max(0.5f, e.Enemy.Def.Radius * 1.3f), 0.8f);
                     fx.Dust(Gfx.W(e.From, 0.2f), DustColor(e.From), e.Enemy.Def.Boss ? 16 : 6, e.Enemy.Def.Boss ? 3.4f : 1.6f, e.Enemy.Def.Boss ? 1.6f : 0.8f);
                     fx.Rise(Gfx.W(e.From, 0.3f), new Color(1f, 0.85f, 0.5f, 1f), e.Enemy.Def.Boss ? 30 : 8, e.Enemy.Def.Radius);
-                    if (e.Enemy.Def.Boss) fx.Burst(Gfx.W(e.From, 0.8f), ColorOf(e.Enemy.Def), 24, 5f, 0.3f);
+                    if (e.Enemy.Def.Boss && enemies[e.Enemy.Index] != null) fx.Spray(enemies[e.Enemy.Index], 40);
                     if (e.Enemy.Def.Boss) CheerAll();
                     if (e.Enemy.Def.Boss) { fx.StopWarn(); fx.Ring(e.From, Ui.Gold, 6f, 0.6f); shake = 1f; slowmo = 0.9f; music.Hush(4); hud.BeginSpoils(e.Enemy.Def); Vanquish(e.Enemy); }
                     if (e.Enemy.Def.Id == Content.TowerKey && !e.Enemy.Bare && world.TimesBeaten(Content.TowerKey) == 1) hud.Toast("tower", Lang.T("Башня боссов открыта!"), Lang.T("Она стоит у первого лагеря. За каждый этаж награда"), Urge.Later);

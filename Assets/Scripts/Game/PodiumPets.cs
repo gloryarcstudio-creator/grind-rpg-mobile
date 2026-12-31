@@ -26,6 +26,9 @@ namespace Ember.Game
         readonly Beast[] beasts = new Beast[Content.Pets.Length];
         Beast star;
         bool petsOn;
+        /// <summary>Новый питомец знакомится: камера ближе, остальные звери ей не нужны.</summary>
+        bool petAlone;
+        const float AloneRoom = 2.5f, AloneWide = 2.3f;
         float treatIn;
         bool treatRaises;
 
@@ -46,6 +49,7 @@ namespace Ember.Game
             root.gameObject.SetActive(true);
             foreach (var kv in actors) kv.Value.Go.SetActive(false);
             petsOn = true;
+            petAlone = false;
             treatIn = 0;
             turn = turnWant = 12;
             Backlight(1.35f);

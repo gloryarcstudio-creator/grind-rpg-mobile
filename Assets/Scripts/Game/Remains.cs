@@ -431,15 +431,49 @@ namespace Ember.Game
             }
             Bits.Emit(Particles.Glow, Particles.Pose.Camera, mid, Vector3.zero, 0.2f, r * 3.6f, r * 1.2f, Fade(light, 0.85f), Fade(light, 0), true);
             Bits.Emit(Particles.Ring, Particles.Pose.Camera, mid, Vector3.zero, 0.24f, r * 0.7f, r * 3.4f, Fade(light, 0.7f), Fade(light, 0), true);
-            int clouds = Quality.Level == Quality.Fast ? 4 : 8;
+            bool huge = a.Tall > 2.4f;
+            int clouds = (Quality.Level == Quality.Fast ? 4 : 8) * (huge ? 2 : 1);
             for (int i = 0; i < clouds; i++)
             {
                 float w = (i + R * 0.7f) * Mathf.PI * 2 / clouds, go = r * (2.1f + R * 1.3f);
                 var way = new Vector3(Mathf.Cos(w), 0.25f + R * 0.5f, Mathf.Sin(w));
+                if (huge)
+                {
+                    // Великана одно облако не прикроет, а белый ком выглядит ватой: дым легче и поднимается со всего тела
+                    Color any;
+                    Bits.Emit(Particles.Puff, Particles.Pose.Camera, a.Shard(out any), way * (go * 0.4f) + a.Blow * 0.3f, 0.5f + R * 0.35f, r * (0.32f + R * 0.2f), r * (0.8f + R * 0.4f), Fade(smoke, 0.5f), Fade(smoke, 0), false, -0.5f, 3.5f, R * 6, (R - 0.5f) * 3);
+                    continue;
+                }
                 Bits.Emit(Particles.Puff, Particles.Pose.Camera, mid + way * (r * 0.4f) + new Vector3(0, -0.4f * r * R, 0), way * go + a.Blow * 0.5f, 0.36f + R * 0.24f, r * (0.6f + R * 0.3f), r * (1.15f + R * 0.5f), Fade(smoke, 0.95f), Fade(smoke, 0), false, -0.6f, 5f, R * 6, (R - 0.5f) * 3);
             }
             for (int i = clouds; i > 0; i--)
                 Bits.Emit(Particles.Spark, Particles.Pose.Along, mid, Around(r * (3f + R * 3f), 1.2f + R * 3f), 0.22f + R * 0.16f, 0.3f + r * 0.16f, 0.05f, new Color(1, 1, 0.92f, 1), Fade(light, 0.5f), true, 6, 2.4f);
+        }
+
+        /// <summary>Последний удар вышибает из хозяина земли то, из чего он сделан: клочья шерсти, камни, льдинки, чешую, кости.</summary>
+        public void Spray(Actor a, int count)
+        {
+            if (Quality.Level == Quality.Fast) count /= 2;
+            Ending of = a.Look.Ends;
+            for (int i = 0; i < count; i++)
+            {
+                Color c;
+                Vector3 at = a.Shard(out c), away = at - a.Go.transform.position;
+                away.y = 0;
+                float size = (0.06f + R * R * 0.1f) * Mathf.Clamp(a.Tall * 0.45f, 0.9f, 1.5f);
+                Vector3 speed = a.Blow * (0.6f + R * 2) + away * (0.9f + R * 1.5f) + Around(0.6f + R * 1.8f, 2f + R * 2.8f);
+                Vector3 half = new Vector3(size, size * 0.8f, size * 0.85f);
+                Crumb cut = Crumb.Brick;
+                switch (of)
+                {
+                    case Ending.Fur: cut = Crumb.Tuft; half = new Vector3(size * 1.4f, size * 0.55f, size * 0.8f); break;
+                    case Ending.Stone: cut = Crumb.Rock; break;
+                    case Ending.Ice: cut = Crumb.Shard; half = new Vector3(size * 1.7f, size * 0.5f, size * 0.5f); c = Color.Lerp(c, Color.white, 0.3f); break;
+                    case Ending.Embers: case Ending.Shell: cut = Crumb.Plate; half = new Vector3(size * 1.25f, size * 0.4f, size * 0.95f); break;
+                    case Ending.Bones: cut = R < 0.5f ? Crumb.Bone : Crumb.Splinter; half = new Vector3(size * 1.9f, size * 0.35f, size * 0.35f); c = Color.Lerp(c, Ivory, 0.6f); break;
+                }
+                Heap.Add(at, speed, half, Vivid(c, 0.9f + R * 0.25f), 1.1f + R * 0.8f, 1, of == Ending.Embers && R < 0.4f ? 0.6f + R * 0.4f : 0, of == Ending.Fur ? 9 : 16, cut);
+            }
         }
 
         /// <summary>Павший рассыпается на то, из чего сделан: кусочки его цвета летят туда, куда пришёлся удар, и остаются лежать горкой.</summary>

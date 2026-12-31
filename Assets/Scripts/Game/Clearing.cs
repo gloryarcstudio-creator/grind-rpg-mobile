@@ -160,17 +160,30 @@ namespace Ember.Game
             return cost;
         }
 
-        /// <summary>С какой стороны смотреть на павшего босса: за спиной отряда, но чуть сбоку, чтобы вожак его не закрывал.</summary>
-        float FallSide(V2 fell, float behind, float squad, float wide)
+        /// <summary>
+        /// С какой стороны смотреть на павшего босса: за спиной отряда, но сбоку, чтобы вожак его не закрывал, а голова павшего легла к камере.
+        /// was — куда босс смотрел в миг удара, lies — куда он повернётся, падая: чем меньше ему крутиться, тем лучше.
+        /// </summary>
+        float FallSide(V2 fell, float behind, float squad, Body body, float was, out float lies)
         {
+            Vector4 rest = Rest(body);
+            float wide = rest.z;
+            lies = was;
             Gather(fell, 0);
             float best = behind, least = float.MaxValue;
             for (int i = 0; i < 10; i++)
             {
                 // Сторону, откуда потом видно отряд, пробуем первой: камере меньше поворачиваться
                 float turn = WinAside + i / 2 * 14, s = behind + (i % 2 == 0 == squad >= behind ? turn : -turn), cost = i / 2 * 0.25f + i % 2 * 0.3f;
+                float one = Mathf.DeltaAngle(was, s + 180 + rest.x), two = rest.y > 0 ? Mathf.DeltaAngle(was, s + 180 - rest.x) : one;
+                // Отряд отходит к своему краю кадра: голове лучше лечь к другому
+                float a = s * Mathf.Deg2Rad, lean = rest.x < 90 ? -1 : 1;
+                bool right = (world.Pos.x - fell.x) * Mathf.Cos(a) - (world.Pos.y - fell.y) * Mathf.Sin(a) > 0;
+                float first = Mathf.Abs(one) / 90 + (lean > 0 == right ? 0.6f : 0), second = Mathf.Abs(two) / 90 + (lean < 0 == right ? 0.6f : 0);
+                float spin = first <= second || rest.y <= 0 ? one : two;
+                cost += Mathf.Min(first, rest.y > 0 ? second : first);
                 cost += Crowd(fell, s, Mathf.Max(0, wide * 0.5f - 1.6f), least - cost);
-                if (cost < least) { least = cost; best = s; }
+                if (cost < least) { least = cost; best = s; lies = was + spin; }
             }
             return best;
         }

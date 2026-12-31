@@ -15,7 +15,7 @@ namespace Ember.Game
         enum Way { Hidden, Air, Ground, Home }
         class Gem { public Transform T; public MeshRenderer Look, Fire; public Vector3 At, V, From; public float Size, Turn, Spin, Wait, Fly; public Way Way; public bool Soul; }
 
-        static readonly Color Ice = new Color(0.2f, 0.82f, 1f, 1), Ghost = new Color(0.72f, 1f, 0.98f, 1), Gold = new Color(1f, 0.8f, 0.34f, 1);
+        static readonly Color Ice = new Color(0.1f, 0.84f, 0.78f, 1), Ghost = new Color(0.72f, 1f, 0.98f, 1), Gold = new Color(1f, 0.8f, 0.34f, 1);
 
         readonly Fx fx;
         readonly Gem[] gems = new Gem[Most];
@@ -78,7 +78,7 @@ namespace Ember.Game
 
         static Vector3 Rim(float i, int n, float r, float y) { float a = i * Mathf.PI * 2 / n; return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r); }
 
-        static readonly Color Deep = new Color(0.03f, 0.33f, 0.66f, 1), Shine = new Color(0.88f, 1f, 1f, 1);
+        static readonly Color Deep = new Color(0.01f, 0.36f, 0.4f, 1), Shine = new Color(0.82f, 1f, 0.95f, 1);
 
         /// <summary>Лучи веером, лицом к камере: у середины яркие, к концам тают.</summary>
         static Mesh Fan()

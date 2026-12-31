@@ -37,7 +37,15 @@ namespace Ember.Game
         }
 
         /// <summary>То же с питомцем: он уже стоит на помосте.</summary>
-        public void ArrivePet() { if (star != null) { turn = 50; turnWant = 24; Darken(star.Look); } }
+        public void ArrivePet()
+        {
+            if (star == null) return;
+            petAlone = true;
+            foreach (var b in beasts) if (b != null && b != star) b.Look.Go.SetActive(false); // это его праздник
+            turn = 50;
+            turnWant = 24;
+            Darken(star.Look);
+        }
 
         void Darken(Actor a)
         {

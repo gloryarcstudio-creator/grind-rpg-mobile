@@ -413,12 +413,12 @@ namespace Ember.Game
         public void Shoot(Camera cam)
         {
             const float pitch = 7f;
-            float low = treeOn ? TreeGround - 0.1f : petsOn ? -0.55f : squadOn ? SquadLow : -0.32f; // пол помоста чуть ниже ступней
-            float tall = treeOn ? TreeRoom : petsOn ? PetRoom : squadOn ? Tight ? TightRoom : SquadRoom : now != null ? this.tall : BoxRoom;
+            float low = treeOn ? TreeGround - 0.1f : petsOn ? petAlone ? -0.42f : -0.55f : squadOn ? SquadLow : -0.32f; // пол помоста чуть ниже ступней
+            float tall = treeOn ? TreeRoom : petsOn ? petAlone ? AloneRoom : PetRoom : squadOn ? Tight ? TightRoom : SquadRoom : now != null ? this.tall : BoxRoom;
             float room = Mathf.Max(0.2f, 1 - Top - Bottom), half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Clamp(tall / (2 * half * room), 6.5f, 22);
             if (TitanShown) distance = Mathf.Max(distance, TitanWide * Screen.height / (2 * half * Screen.width)); // арка должна поместиться и в ширину
-            if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
+            if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? petAlone ? AloneWide : PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
             float face = Facing;
             float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.05f, Brim) : 0;

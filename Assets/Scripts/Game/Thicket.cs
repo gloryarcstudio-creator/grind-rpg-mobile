@@ -148,7 +148,7 @@ namespace Ember.Game
                 body.Go.SetActive(false);
             }
             fx.Chips(Gfx.W(e.Pos, 0.9f), push, k.Chip, k.Cut, 14);
-            Scatter(Gfx.W(e.Pos, 1.2f), k.Leaf, 6, 0.7f, 0.9f);
+            if (k.Holds <= 0) Scatter(Gfx.W(e.Pos, 1.2f), k.Leaf, 6, 0.7f, 0.9f);
             fx.Dust(Gfx.W(e.Pos, 0.2f), GameRoot.DustColor(e.Pos), 9, 2.2f, 1f);
             Shake = Mathf.Max(Shake, 0.32f);
             sfx.Play(k.Fall, e.Pos, k.Pitch);
@@ -290,7 +290,8 @@ namespace Ember.Game
             c.Look.sharedMaterial = body.Look.Model.Inked ? Gfx.Painted(body.Look.Model.Name, false) : Gfx.Lit;
             c.Look.gameObject.SetActive(true);
             Pose(c);
-            Scatter(c.At, k.Leaf, k.Holds > 0 ? 2 : crit ? 8 : 5, 0.35f, 0.4f);
+            if (k.Holds > 0) fx.Chips(c.At, push, k.Leaf, k.Cut, 3); // клетка колется на щепки, крошка тут похожа на камни
+            else Scatter(c.At, k.Leaf, crit ? 8 : 5, 0.35f, 0.4f);
         }
 
         void Tumble(Chunk c, float dt)

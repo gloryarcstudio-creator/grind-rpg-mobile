@@ -173,7 +173,8 @@ namespace Ember.Game
         Enemy winOf;
         const float WinAside = 30;
         V2 winFell, winStand;
-        float winYaw, winCheer;
+        float winYaw, winCheer, winWas, winLies;
+        V2 winLean;
         int winStep, winCaught;
 
         /// <summary>Босс пал. Сцену не показываем на башне, где этажи идут один за другим, и во время проверки игры.</summary>
@@ -190,10 +191,12 @@ namespace Ember.Game
             // Посреди деревни у самого боя могут стоять стог или навес: тогда отряд сбегается на ближайшее свободное место
             winStand = OpenSpot(winStand, side < 0 ? -1 : 1, out winYaw);
             // Не строго из-за спин: вожак не заслоняет босса. Сторона та, где перед камерой меньше всего, а при равных ближе к отряду
-            side = FallSide(winFell, side, winYaw, BossShot(e.Def.Body).y);
+            Actor a = enemies[e.Index];
+            winWas = a == null ? side + 180 : a.Heading;
+            side = FallSide(winFell, side, winYaw, e.Def.Body, winWas, out winLies);
+            winLean = new V2(0, 0);
             winStep = winCaught = 0;
             slowmo = whole ? 0.9f : 0.55f;
-            Actor a = enemies[e.Index];
             if (a != null) a.Lie = whole ? 0.78f : 0.2f;
             hud.BeginTriumph(e, e.Pos, side, whole);
         }
@@ -202,12 +205,21 @@ namespace Ember.Game
         {
             if (!hud.Triumphing) { if (haul != null) haul.Clear(); return; }
             float t = hud.WinAge;
+            Actor fallen = enemies[winOf.Index];
+            if (fallen != null && fallen.Dying && fallen.Go.activeSelf && t < hud.WinBursts)
+            {
+                // Падая, босс разворачивается головой к камере, а она держит в кадре его целиком
+                float spun = Mathf.Clamp01(t / 0.75f);
+                fallen.Heading = winWas + (winLies - winWas) * spun * spun * (3 - 2 * spun);
+                Vector3 head = fallen.HeadAt;
+                winLean += (new V2(head.x - winFell.x, head.z - winFell.y) * Rest(winOf.Def.Body).w - winLean) * (1 - Mathf.Exp(-dt * 7));
+            }
             if (hud.WinPace > 1) { slowmo = 0; if (enemies[winOf.Index] != null) enemies[winOf.Index].Lie = 0; }
             if (winStep == 0 && t >= hud.WinLands)
             {
                 winStep = 1;
                 shake = 1f;
-                fx.Wave(Gfx.W(winFell, 0.15f), DustColor(winFell), Mathf.Clamp(winOf.Def.Radius * winOf.Def.Scale, 1.1f, 2.4f), 3.6f);
+                fx.Wave(Gfx.W(winFell + winLean, 0.15f), DustColor(winFell), Mathf.Clamp(winOf.Def.Radius * winOf.Def.Scale, 1.1f, 2.4f), 3.6f);
                 sfx.Play("slam", winFell, 0.8f);
             }
             if (winStep == 1 && t >= hud.WinBursts)
@@ -215,9 +227,9 @@ namespace Ember.Game
                 winStep = 2;
                 if (haul == null) haul = new Haul(stage, fx) { OnCaught = Caught };
                 Color tone = hud.Trophy == null ? Ui.Gold : Ui.RarityColor(Content.GearItem(hud.Trophy).Rarity);
-                haul.Burst(winFell, winStand, Mathf.Clamp(6 + Mathf.RoundToInt(hud.TrophyStones / 18), 7, 13), Mathf.Clamp(hud.TrophySouls, 0, 5), hud.Trophy, Color.Lerp(tone, new Color(1f, 0.74f, 0.2f, 1), 0.7f));
-                fx.Ring(winFell, Ui.Gold, 4.5f, 0.6f);
-                fx.Rise(Gfx.W(winFell, 0.4f), new Color(1f, 0.85f, 0.45f, 1f), 34, 1.1f);
+                haul.Burst(winFell + winLean, winStand, Mathf.Clamp(6 + Mathf.RoundToInt(hud.TrophyStones / 18), 7, 13), Mathf.Clamp(hud.TrophySouls, 0, 5), hud.Trophy, Color.Lerp(tone, new Color(1f, 0.74f, 0.2f, 1), 0.7f));
+                fx.Ring(winFell + winLean, Ui.Gold, 4.5f, 0.6f);
+                fx.Rise(Gfx.W(winFell + winLean, 0.4f), new Color(1f, 0.85f, 0.45f, 1f), 34, 1.1f);
                 shake = Mathf.Max(shake, 0.45f);
                 sfx.Play(hud.Trophy == null ? "hoard" : "star_up");
             }
@@ -273,7 +285,7 @@ namespace Ember.Game
         {
             float run = hud.WinRun, a = winYaw * Mathf.Deg2Rad, wide = 1 + 0.45f * giant.Grown;
             moving = false;
-            if (hud.WinGone <= 0 && i < world.Party.Count) MakeWay(i, from, winOf, hud.WinSide, hud.Far, ref at, ref dir, ref moving);
+            if (hud.WinGone <= 0 && i < world.Party.Count) MakeWay(i, from, winFell + winLean, hud.WinSide, hud.Far, Rest(winOf.Def.Body).z * 1.14f, ref at, ref dir, ref moving);
             else if (run <= 0) { V2 to = winFell - from; if (to.SqrLen > 0.01f) dir = to.Norm; }
             if (run <= 0) return;
             from = hud.WinGone > 0 ? from : at;
@@ -284,6 +296,23 @@ namespace Ember.Game
             dir = moving ? step.Norm * (hud.WinGone > 0 ? -1 : 1) : WinFace;
         }
 
+        /// <summary>
+        /// Как павший лежит лучше всего: x — на сколько градусов отвёрнут от камеры, y — годится ли и зеркально,
+        /// z — сколько метров поместить по ширине, w — какая доля пути от ног к голове приходится на середину кадра.
+        /// </summary>
+        static Vector4 Rest(Body b)
+        {
+            switch (b)
+            {
+                case Body.Bear: return new Vector4(57, 0, 4.2f, 0.45f);
+                case Body.King: return new Vector4(26, 1, 6f, 0.3f);
+                case Body.Dragon: return new Vector4(52, 1, 6f, 0.35f);
+                case Body.Golem: return new Vector4(112, 1, 5f, 0.55f);
+                case Body.Necro: return new Vector4(112, 1, 5.8f, 0.6f);
+                default: return new Vector4(112, 1, 5f, 0.6f);
+            }
+        }
+
         /// <summary>Камера за спиной отряда смотрит, как падает босс, потом переходит на сам отряд: он уже лицом к ней.</summary>
         void FaceFallen(float k, float far, float aspect, Vector3 jitter)
         {
@@ -292,7 +321,8 @@ namespace Ember.Game
             cam.fieldOfView = Mathf.Lerp(View, open, k);
             Vector3 shot = BossShot(winOf.Def.Body);
             float down = Mathf.Clamp01((hud.WinAge - hud.WinLands + 0.5f) / 0.7f);
-            float nearBoss = Mathf.Clamp(shot.y / (2 * half * narrow), 9, 30) * Mathf.Lerp(1.08f, 0.94f, at), highBoss = Mathf.Lerp(shot.x, 1.25f, down * down * (3 - 2 * down));
+            float ease = down * down * (3 - 2 * down);
+            float nearBoss = Mathf.Clamp(Mathf.Lerp(shot.y, Rest(winOf.Def.Body).z, ease) / (2 * half * narrow), 9, 30) * Mathf.Lerp(1.08f, 0.94f, at), highBoss = Mathf.Lerp(shot.x, winOf.Def.Body == Body.Dragon || winOf.Def.Body == Body.King || winOf.Def.Body == Body.Bear ? 1.2f : 0.9f, ease);
             // Отряд с трофеем должен поместиться между словом «Победа!» и листом с добычей
             int n = world.Party.Count;
             float wide = Mathf.Lerp(n < 2 ? 3f : n < 3 ? 3.4f : 4.1f, 6f, giant.Grown), tall = Mathf.Lerp(haul != null && haul.HasPrize ? 4.1f : 2.7f, Giant.Height + 1.6f, giant.Grown);
@@ -301,7 +331,7 @@ namespace Ember.Game
             float near = Mathf.Lerp(nearBoss, nearSquad, turn), distance = Mathf.Lerp(far, near, k);
             float yaw = Mathf.LerpAngle(hud.WinSide + Mathf.Lerp(-7, 4, at), winYaw, turn) * k, pitch = Mathf.Lerp(shot.z, 9, turn);
             cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(LookPitch, pitch, k), yaw, 0);
-            Vector3 fell = Gfx.W(winFell, highBoss), squad = Gfx.W(winStand, tall * 0.5f - 0.1f - 2 * nearSquad * half * lift);
+            Vector3 fell = Gfx.W(winFell + winLean, highBoss), squad = Gfx.W(winStand, tall * 0.5f - 0.1f - 2 * nearSquad * half * lift);
             Vector3 aim = Vector3.Lerp(focus + new Vector3(0, 0.4f, 0), Vector3.Lerp(fell, squad, turn), k);
             cam.transform.position = aim - cam.transform.forward * distance + cam.transform.rotation * jitter * Mathf.Lerp(1, 0.45f, k);
             // Ближнее отрезано, чтобы в кадр не лезли крыши и кроны, но земля у нижнего края остаётся целой
@@ -310,7 +340,7 @@ namespace Ember.Game
             cam.farClipPlane = distance + 30 + 5 * k;
             QualitySettings.shadowDistance = distance + 14;
             // Берлога, трон или скала у края логова не должны закрыть ни павшего, ни отряд
-            if (k > 0.2f) Gfx.HoleAt(Vector3.Lerp(Gfx.W(winFell, 0.6f), Gfx.W(winStand, 0.9f), turn), Mathf.Lerp(1.9f, Mathf.Lerp(shot.y, wide * 0.8f, turn), k), Mathf.Lerp(0.6f, 1 + giant.Grown, turn), 30);
+            if (k > 0.2f) Gfx.HoleAt(Vector3.Lerp(Gfx.W(winFell + winLean, 0.6f), Gfx.W(winStand, 0.9f), turn), Mathf.Lerp(1.9f, Mathf.Lerp(shot.y, wide * 0.8f, turn), k), Mathf.Lerp(0.6f, 1 + giant.Grown, turn), 30);
             vista.Show(k, turn < 0.5f ? winFell : winStand, yaw, Mathf.Clamp(Map.ZoneOf(winFell), 0, 5), Mood.Of(world.Circle), cam);
         }
     }

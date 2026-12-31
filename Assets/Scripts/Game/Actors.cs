@@ -635,6 +635,8 @@ namespace Ember.Game
         const float SoilTime = 0.75f;
         float soilIn;
 
+        /// <summary>Куда тело смотрит сейчас, в градусах.</summary>
+        public float Heading { get { return facing; } set { facing = turn = value; } }
         public void Face(V2 dir) { facing = turn = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg; }
 
         /// <summary>Куда целиться корпусом. Ноль — смотреть туда же, куда идём.</summary>

@@ -132,7 +132,9 @@ namespace Ember.Game
             unboxDim = Ui.Pic("panel", area, C, Vector2.zero, new Vector2(1600, 3200), Color.clear, 1);
             Ui.Label(parcel.Title, area, top, new Vector2(0, -62), new Vector2(700, 70), 46, Ui.Gold);
             foreach (var f in finds) MakeCard(f, area);
-            unboxHint = Ui.Label(Lang.T("Нажми, чтобы открыть"), area, low, new Vector2(0, 90), new Vector2(600, 50), 27, Color.white).rectTransform;
+            string hint = Lang.T("Нажми, чтобы открыть");
+            unboxHint = Ui.Pic("hud_pill", area, low, new Vector2(0, 90), new Vector2(Ui.Wide(hint, 27) + 76, 62), Color.white, 96f / 62).rectTransform;
+            Ui.Label(hint, unboxHint, C, new Vector2(0, 1), new Vector2(600, 50), 27, Color.white);
 
             var end = Ui.Fill("end", area);
             unboxEnd = end.gameObject;
