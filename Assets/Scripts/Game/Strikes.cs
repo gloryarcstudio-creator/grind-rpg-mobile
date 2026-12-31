@@ -356,7 +356,7 @@ namespace Ember.Game
                 Transform t = s.In.Go.transform;
                 s.T.position = t.position + t.rotation * s.At;
                 s.T.rotation = t.rotation * s.Turn;
-                s.T.localScale = Vector3.one * (1.1f * Mathf.Clamp01(s.Life * 4));
+                s.T.localScale = Vector3.one * (0.74f * Mathf.Clamp01(s.Life * 4)); // остриё внутри, снаружи короче, чем в полёте
             }
         }
     }

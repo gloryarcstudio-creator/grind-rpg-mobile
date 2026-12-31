@@ -1,0 +1,10 @@
+// Снаряды в полёте крупно: node c343.js ИМЯ герой|- враг dx dy ПЕРВЫЙ ШАГ СКОЛЬКО (сам ждёт, пока вылетит снаряд). Герой стреляет во врага, "-" значит стреляет враг. Лента кадров /tmp/shots/ИМЯ.png. AT=x,y место, Q=0
+const S=require('./shots.js'),fs=require('fs');(async()=>{const[,,N,H,F,DX='0',DY='5',A='20',D='2',C='8']=process.argv,E=process.env;const g=await S.start(+(E.W||720),+(E.H||1280),'?test'),p=g.p;await g.step(20);const[x,y]=(E.AT||'4,14').split(',').map(Number);
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+for(let k=0;k<12;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else break;}
+await g.dbg('gates',9,99);if(H!=='-'){if(!E.SAVE||H==='mara')await g.dbg('gain:'+H,1);await g.dbg('team:'+H,1);}else await g.dbg('team:sever',1);
+for(let k=0;k<40;k++){const s=await g.state();if(s.feast)await press('feast');else if(s.unbox)await press('unbox done');else if(k>9)break;await g.step(6);}
+if(E.Q)await g.dbg('quality',+E.Q);await g.dbg('go',x,y);await g.dbg('stat',0,9e12);await g.dbg('hp',9e12);await g.dbg('hush',14);await g.dbg('day',.3);await g.step(30);
+await g.dbg('bring:'+F,+DX,+DY);await g.dbg('stout',9e15,14);await g.step(+A);await new Promise(r=>setTimeout(r,+E.WAIT||2500));
+for(let k=0;k<240;k++){if(+await p.evaluate(w=>game.ex.Where(w),H==='-'?'volley':'shots')>0)break;await g.step(1);}const L=[];for(let i=0;i<+C;i++){await g.step(+D);const d=await p.evaluate(([l,t,w,h])=>{const c=document.createElement('canvas'),s=document.getElementById('gl');game.ex.Draw();const k=s.width;c.width=k*w;c.height=s.height*h;c.getContext('2d').drawImage(s,k*l,s.height*t,c.width,c.height,0,0,c.width,c.height);return c.toDataURL('image/png');},(E.BOX||'.2,.12,.6,.42').split(',').map(Number));L.push(d.split(',')[1]);}
+L.forEach((b,i)=>fs.writeFileSync(`/tmp/shots/${N}_${i}.png`,Buffer.from(b,'base64')));await g.end();})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,600));process.exit(1)});

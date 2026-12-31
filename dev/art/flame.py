@@ -5,7 +5,7 @@ import os,re
 import numpy as np
 ROOT,TIP=247,236
 WARM,DEAD=(255,117,21),(45,195,171)          # цвета кратны трём: press.py округляет их, а шейдер узнаёт по ним огонь (EmberBurns)
-BURNS=re.compile(r'(env/)?(hat_zola|star_(iskra|zola|bulat|voron)_\d|star_mara_[234]|wear_torch|gear_sword.*|imp|imp_archer|pyro|smith|stoker|zealot|cinder|hound|ashgoat|salamander|pet_fire)$')
+BURNS=re.compile(r'(env/)?(hat_zola|star_(iskra|zola|bulat|voron)_\d|star_mara_[234]|wear_torch|gear_sword.*|imp|imp_archer|pyro|smith|stoker|zealot|cinder|hound|ashgoat|salamander|pet_fire|shot_(zola|cinder|salamander|dragon|imp_archer|bonemage|necro))$')
 def hue(C):
     c=C[:,:3]/255.;m=c.max(1);d=m-c.min(1)+1e-9;r,g,b=c.T
     h=np.where(m==r,((g-b)/d)%6,np.where(m==g,(b-r)/d+2,(r-g)/d+4))*60;return h,d/np.maximum(m,1e-9),m
@@ -18,7 +18,7 @@ def light(name,P,sc,N,C,S,I):
     use=np.zeros(len(V),bool);use[T.ravel()]=True
     for i in np.unique(c[use]):
         v=(c==i)&use;h=np.where(H[v]>300,H[v]-360,H[v])
-        if 'mara' in name:          # мёртвое пламя: у корня белое, к кончику зелёное
+        if re.search('mara|bonemage|necro',name):          # мёртвое пламя: у корня белое, к кончику зелёное
             if A[v].max()<=20 and H[v].min()>155 and H[v].max()<180 and np.ptp(Q[v])>.3 and np.ptp(V[v],axis=0).max()>.085: C[v,3]=np.round(ROOT-(ROOT-TIP)*np.clip((Q[v]-Q[v].min())/np.ptp(Q[v]),0,1)**2.5);C[v,:3]=DEAD;n+=1
             continue
         if A[v].max()>45 or np.ptp(V[v],axis=0).max()<.085 or np.ptp(h)<13 or h.max()<39 or h.min()>34 or h.max()>66: continue

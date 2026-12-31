@@ -442,7 +442,10 @@ namespace Ember.Game
                 Vector3 at = Gfx.W(s.Pos, 1.15f);
                 if (Sent(s, ref at)) { a.T.gameObject.SetActive(false); a.Tail.gameObject.SetActive(false); continue; }
                 a.T.position = at;
-                a.T.rotation = Quaternion.Euler(0, s.Look == "vikhr" ? Time.unscaledTime * 1100 : Mathf.Atan2(s.Dir.x, s.Dir.y) * Mathf.Rad2Deg, 0); // чакрам крутится в полёте
+                float yaw = Mathf.Atan2(s.Dir.x, s.Dir.y) * Mathf.Rad2Deg, born = Born(s);
+                bool disc = s.Look == "vikhr" || s.Look == "mara";
+                a.T.rotation = disc ? Quaternion.Euler(0, Time.unscaledTime * 1100, 0) : Quaternion.Euler(0, yaw, Roll(s)); // чакрам и серп крутятся плашмя, остальное вокруг пути
+                a.T.localScale = Vector3.one * (0.45f + 0.55f * born);
                 Streak(a.Tail, s, at);
                 a.Trail += dt;
                 bool magic = s.Look == "veresk" || s.Look == "sever" || s.Look == "spirit" || s.Look == "djinn" || s.Look == "mara" || s.Look == "ghost" || s.Look == "bonemage" || s.Look == "necro" || Fiery(s.Look) || s.Pet;
@@ -452,12 +455,34 @@ namespace Ember.Game
                 Vector3 back = new Vector3(s.Dir.x, 0, s.Dir.y);
                 if (magic)
                 {
+                    // отсвет бежит по земле под заклинанием
+                    if (Quality.Level != Quality.Fast) Bits.Emit(Particles.Glow, Particles.Pose.Ground, new Vector3(at.x, 0.05f, at.z), Vector3.zero, 0.16f, 1.9f * born, 1.5f, Fade(c, 0.16f), Fade(c, 0), true);
                     Bits.Emit(Particles.Glow, Particles.Pose.Camera, at - back * 0.2f, Around(0.4f, 0.2f), 0.3f, 0.62f, 0.1f, Fade(c, 0.7f), Fade(c, 0), true);
                     if (Fiery(s.Look)) Bits.Emit(Particles.Flame, Particles.Pose.Camera, at - back * 0.25f, Around(0.3f, 0.7f), 0.3f + R * 0.12f, 0.7f, 0.12f, new Color(1f, 0.7f, 0.25f, 0.7f), new Color(1f, 0.2f, 0.03f, 0.1f), true, 0, 0, R * 6, R * 3);
                     else if (R < 0.5f) Bits.Emit(Particles.Spark, Particles.Pose.Along, at, Around(1.3f, 1f) - back * 2, 0.35f, 0.16f, 0.03f, Color.white, Fade(c, 0.5f), true, 3);
                 }
                 else if (s.Look == "voron") Bits.Emit(Particles.Spark, Particles.Pose.Along, at - back * 0.6f, back * 3f, 0.13f, 0.55f, 0.1f, Fade(c, 0.8f), Fade(c, 0), true);
                 else Bits.Emit(Particles.Spark, Particles.Pose.Along, at - back * 0.5f, back * 2f, 0.16f, 0.2f, 0.06f, Fade(c, 0.5f), Fade(c, 0), true);
+            }
+        }
+
+        /// <summary>Сколько снаряд уже вырос после вылета: 0 у руки, 1 через миг. Сколько ему отпущено жить, решает World.</summary>
+        static float Born(Shot s)
+        {
+            float full = s.Hostile ? 1.3f : s.Life > 1.6f ? 1.8f : 1.6f;
+            return Mathf.Clamp01((full - s.Life) / 0.09f);
+        }
+
+        /// <summary>Поворот вокруг пути. Стрелу крутит оперение, огонь и листья вьются, череп и призрак только покачиваются: у них есть лицо.</summary>
+        static float Roll(Shot s)
+        {
+            switch (s.Look)
+            {
+                case "bonemage": case "necro": case "skull": case "ghost": return 14 * Mathf.Sin(s.Life * 11);
+                case "sever": return s.Life * 330;
+                case "voron": return 0;
+                case "lisa": case "klyk": case "bowman": case "bonearcher": case "imp_archer": return s.Life * 620;
+                default: return s.Life * 460;
             }
         }
 

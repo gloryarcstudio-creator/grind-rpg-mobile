@@ -120,8 +120,8 @@ namespace Ember.Game
             c.Dart.rotation = Quaternion.FromToRotation(new Vector3(0, 0, 1), way);
         }
 
-        static float Tail(Cord c) { return (c.Cross ? 0.31f : 0.4f) * DartSize; }
-        const float DartSize = 0.8f;
+        static float Tail(Cord c) { return (c.Cross ? 0.46f : 0.62f) * DartSize; }
+        const float DartSize = 0.62f;
 
         /// <summary>Насколько согнуть плечи, чтобы тетива прежней длины достала до руки. Обычный треугольник: корень плеча, его конец, рука.</summary>
         float Lean(Cord c, float s)
