@@ -18,10 +18,10 @@ namespace Ember.Game
 
         static readonly Dictionary<string, Air> airs = new Dictionary<string, Air>
         {
-            { "iskra", new Air(0x100E16, 0xB8481A, 0xFF9450) }, { "lisa", new Air(0x0A150D, 0x3C7E34, 0xF0DC90) }, { "veresk", new Air(0x150B24, 0x2C8E5C, 0xC4EEC0) },
-            { "grom", new Air(0x0C1322, 0x9C5422, 0x86B8FF) }, { "klyk", new Air(0x180609, 0x92161E, 0xFF5644) }, { "sever", new Air(0x08152B, 0x2A70AC, 0xA4E2FF) },
-            { "yara", new Air(0x0A1E20, 0xB88830, 0xFFD48A) }, { "vikhr", new Air(0x0A1128, 0xA47C4C, 0x78B0FF) }, { "zola", new Air(0x1A0709, 0xBC3C14, 0xFF8434) },
-            { "bulat", new Air(0x180907, 0xD86418, 0xFF9438) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x6CF4DC) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0x6CA0F0) }
+            { "iskra", new Air(0x100E16, 0xB8481A, 0xFF8A3C) }, { "lisa", new Air(0x0A150D, 0x3C7E34, 0xDCE676) }, { "veresk", new Air(0x150B24, 0x2C8E5C, 0x62F0B0) },
+            { "grom", new Air(0x0C1322, 0x9C5422, 0x6CA8FF) }, { "klyk", new Air(0x180609, 0x92161E, 0xFF3A30) }, { "sever", new Air(0x08152B, 0x2A70AC, 0x84D8FF) },
+            { "yara", new Air(0x0A1E20, 0xB88830, 0xFFC860) }, { "vikhr", new Air(0x0A1128, 0xA47C4C, 0xFFDCA0) }, { "zola", new Air(0x1A0709, 0xBC3C14, 0xFF7A26) },
+            { "bulat", new Air(0x180907, 0xD86418, 0xFF8A28) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x4CF0D2) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0x6A9CFF) }
         };
 
         /// <summary>Насколько камера сейчас в портрете: 0 — герой целиком на помосте, 1 — одно лицо.</summary>
@@ -90,14 +90,14 @@ namespace Ember.Game
                 new Vector3(side * 0.07f, 0.06f + Random.value * 0.06f, 0), 2.6f + Random.value, 0.7f, 1.5f, new Color(c.r, c.g, c.b, 0.30f * face), new Color(c.r, c.g, c.b, 0), true);
         }
 
-        /// <summary>Свет по краю: на помосте от неба за спиной, на портрете цвет самого героя.</summary>
+        /// <summary>Свет по краю сзади справа, напротив солнца: у отряда цвета земли, у героя на карточке его собственный, как на портрете.</summary>
         void Outline()
         {
-            Color c = Color.Lerp(glow, contours[land], 0.65f);
-            float power = Mathf.Lerp(0.62f, 1.5f, hush), face = Facing;
+            Color c = Color.Lerp(Color.Lerp(glow, contours[land], 0.65f), glows[land], hush);
+            float power = Mathf.Lerp(0.62f, 3.2f, hush), face = Facing;
             Air air;
-            if (face > 0 && shown != null && airs.TryGetValue(shown, out air)) { c = Color.Lerp(c, air.Rim, face); power += 0.85f * face; }
-            Gfx.Edge(c, power, 0);
+            if (now != null && shown != null && airs.TryGetValue(shown, out air)) { c = Color.Lerp(c, air.Rim, 1); power += 0.4f * face; }
+            Gfx.Edge(c, power, -hush); // меньше нуля: свет сбоку, см. EmberEdge
         }
     }
 }

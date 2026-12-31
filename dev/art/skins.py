@@ -110,6 +110,17 @@ def rescue(P,T,uv,tpu):
 def spread(img,ok):
     """за край куска рисунок продолжается: иначе на швах проступит фон"""
     i=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True);return img[i[0],i[1]]
+def crumbs(P,N,C,T,uv,t,inf,least=14,near=.012):
+    """крошки развёртки в несколько точек листа: своего рисунка на них нет, видна тёмная или пустая клетка. Берут цвет соседа по телу"""
+    ch=comps(np.arange(len(P)),T);px=np.bincount(ch[t],minlength=ch.max()+1);of=np.zeros(len(P),int);of[T.ravel()]=np.repeat(ch,3);small=px[of]<least;a=C[:,3].astype(int);uv=uv.copy();n=0
+    for m in np.unique(a[small]):
+        big=np.where(~small&(a==m))[0]
+        if not len(big): continue
+        tr=cKDTree(np.c_[P[big],N[big]*.004]);v=np.where(small&(a==m))[0];d,j=tr.query(np.c_[P[v],N[v]*.004])
+        for c in np.unique(of[v]):
+            q=np.where(of[v]==c)[0];k=q[np.argmin(d[q])]
+            if d[k]<near: uv[v[q]]=uv[big[j[k]]];n+=1
+    return uv,(*inf,'крошек',n)
 def raster(uv,T):
     n=SIZE;q=np.c_[uv*n,np.zeros(len(uv))];ray=Rays(q,T);y,x=np.mgrid[0:n,0:n]+.5;t,_,u,v=ray.first(np.c_[x.ravel(),y.ravel(),np.ones(n*n)],np.tile([0,0,-1.],(n*n,1)));ok=t>=0
     if ok.mean()<.2: t,_,u,v=ray.first(np.c_[x.ravel(),y.ravel(),-np.ones(n*n)],np.tile([0,0,1.],(n*n,1)));ok=t>=0
@@ -239,7 +250,7 @@ def paint(h):
     lock=np.zeros(len(P),bool) if h not in HAIR else HAIR[h](*hsv(C[:,:3]/255.),P,np.round(C[:,3]).astype(int),np.arange(len(P))>=na)          # точки волос: у них в шейдере свой блеск
     wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==255;z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<1)&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
     ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(lock[T].all(1),3.4,np.where(q[:,1]>1.60,1.7,1.))))
-    vm,ix,uv,inf=unwrap(P,N,T,grow);i,t,w=raster(uv,ix);tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
+    vm,ix,uv,inf=unwrap(P,N,T,grow);i,t,w=raster(uv,ix);uv,inf=crumbs(P[vm],N[vm],C[vm],ix,uv,t,inf);tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
     v=vis[t];see=(v>.02)|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
     o=np.ones((len(p),3))*c

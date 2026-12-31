@@ -358,7 +358,7 @@ namespace Ember.Game
             podium = new Podium(stage, fx);
             podium.OnPerform = (h, a, at) => { V2 from = new V2(a.Go.transform.position.x, a.Go.transform.position.z); Dance(h.Crown, a, 0.95f); fx.CrownOn(h.Crown, from, at, podium.Demo[0].Dir, HeroColor(h.Id)); sfx.Play(CrownSound(h.Crown)); };
             podium.OnLand = (h, from, to, left) => { fx.CrownHit(h.Crown, from, to, left, HeroColor(h.Id)); if (h.Crown == Crown.Quake || h.Crown == Crown.Meteor || h.Crown == Crown.Harvest) podium.Jolt(); };
-            podium.OnShow = (id, a, stars) => { HeroDef h = Content.Hero(id); attire.Trial = hud.Trying ? hud.Fitting : null; attire.PutOn(a, h, stars < 0 ? world.StarsOf(h) : stars, world.Party[0].Hero == h, false); attire.Trial = null; };
+            podium.OnShow = (id, a, stars) => { HeroDef h = Content.Hero(id); attire.Trial = hud.Trying ? hud.Fitting : null; attire.PutOn(a, h, stars < 0 ? world.StarsOf(h) : stars, world.Party[0].Hero == h && hud.Opened != "hero" && !hud.Feasting, false); attire.Trial = null; }; // на карточке и на празднике герой в своём, как на портрете
             podium.OnRipe = i => { sfx.Play("boon", 0.94f + 0.03f * world.Boons[i]); Phone.Feel(Buzz.Light); };
             podium.OnFed = i => { sfx.Play("gem_place", 0.86f + 0.07f * i); Phone.Feel(Buzz.Light); };
             hud.Podium = podium;

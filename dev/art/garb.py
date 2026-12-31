@@ -125,7 +125,7 @@ def veresk(H):
     p=0x8450A0;dk=0x4A2F5C;gr=0x7BD88F;li=0xA673C0;gold=0xF5D061;sk=0xF5BC90
     f=Fit(H,True,puff=.016);T=f.T;f.trunk(p,y0=.90,fold=creases(.003,1.6,1.4,1.42,.05,1.))
     f.add(T.shell(np.r_[1.04,1.10,1.16,1.225,1.275,1.305],20,lambda u,t:dk if abs((t+180)%360-180)<66 else 0x5B3A6E,off=lambda U,t:.012+.012*smooth(1.09,1.04,U),shade=lit(1.03,1.28,.86,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.075,1.28,5),11,gr,0.,.0065,.017,0.,gold),T.band(1.308,.014,.018,gr,20,11,349),*[T.strap([(1.05,t),(1.16,t*.95),(1.30,t*1.02)],.0065,.017,li) for t in(44,-44,92,-92)])
-    f.add(T.strap([(1.315,12),(1.37,17),(1.42,26),(1.465,48)],.020,.012,gr),T.strap([(1.315,-12),(1.37,-17),(1.42,-26),(1.465,-48)],.020,.012,gr),gem(T,1.462,0,.017,0x7BF29A,gold,.012))
+    f.add(T.strap([(1.315,12),(1.37,17),(1.42,26),(1.465,48)],.020,.012,gr),T.strap([(1.315,-12),(1.37,-17),(1.42,-26),(1.465,-48)],.020,.012,gr),gem(T,1.462,0,.017,0x7BF29A,gold,.016),collar(H,1.455,1.586,.094,.066,p,gr,3.,15.))
     f.belt(1.032,.042,0x3A2350,gold,.026,buckle=(.026,.022));f.add(T.pouch(1.0,66,.032,.034,.018,0x6B4A34,0x54382A,gold,.026),vial(f,1.0,-44,0x7BF29A,off=.03),vial(f,1.0,-62,0xE8A8F2,off=.03),T.strap([(1.03,-96),(.965,-84),(.955,-60),(.985,-30),(1.03,-14)],.008,.034,gold))
     f.sleeve(p,x1=.40,k=9,fold=lambda U,T_:.0055*np.cos(rad(T_)*6)*np.exp(-((U-.235)/.06)**2));f.both(lambda sd,q:[f.A[sd].band(.312,.020,.010,gr,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001)]);bell(f,p,p,gr);f.hands(sk)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x5B3A66,0x2A1C30,.34,None,lace=gr,toe=dk);return f.done()
@@ -149,10 +149,10 @@ def klyk(H):
     f.add(hem(T,.60,1.02,20,w,wd,30,330,.016,.110,8,.6,.014,5,lambda t:-.06*np.cos(rad(t)),legs=f.L));f.belt(1.018,.050,bk,gold,.030,buckle=(.032,.027),studs=9)
     # перевязь с болтами
     pa=[(1.45,-62),(1.37,-44),(1.28,-20),(1.19,4),(1.10,30),(1.04,52)];f.add(T.strap(pa,.044,.028,lt,edge=rgb(lt,1.5)));q=np.linspace(0,1,8);up=np.interp(q,np.linspace(0,1,6),[a for a,_ in pa]);tp=np.interp(q,np.linspace(0,1,6),[b for _,b in pa]);f.add(*[T.box(u,t,.0075,.024,.008,gold if i%2 else 0x9A7A38,.030,-38) for i,(u,t) in enumerate(zip(up,tp)) if 0<i<7])
-    # голые руки с наколкой, браслеты, перчатки без пальцев
-    zig=lambda u,t:ink if .225<u<.31 and (abs((u-.268)*900-28*((t//45)%2)-(-14))<11 or abs(u-.23)<.006 or abs(u-.305)<.006) or .36<u<.40 and int(t//36)%2 else sk
-    f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.09,.57,22),10,zig,.0,lit(.05,.25,.94,1.05)),f.A[sd].shell(np.linspace(.09,.200,4),10,w,lambda U,t:.012+.010*smooth(.12,.20,U),rim=.010),f.A[sd].band(.214,.012,.004,bone,14)])
-    f.bracer(.415,.560,lt,gold,studs=gold,lace=0x8E6A4A);f.hands(sk)
+    # рукав из тёмного сукна со складками у локтя, поверх намотан ремень, на руках кожаные перчатки
+    cl=0x4F3A34;f.sleeve(lambda u,t:cl if u<.42 else rgb(cl,.86),x0=.09,x1=.57,k=16,fold=both(creases(.0055,1.2,.4,.300,.05,1.),creases(.0045,1.0,1.1,.205,.05,2.)))
+    f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.09,.200,4),10,w,lambda U,t:.012+.010*smooth(.12,.20,U),rim=.010)])
+    f.bracer(.415,.560,lt,gold,studs=gold,lace=0x8E6A4A);f.hands(0x46302A,glove=True)
     f.legs(pt,fold=both(creases(.005,1.0,.3,.50,.06,1.),creases(.004,.9,1.,.88,.06,2.)));f.both(lambda sd,q:[f.L[sd].band(.71,.024,.010,bk,10),f.L[sd].buckle(.71,60,.013,.014,gold,.010)] if q<0 else [f.L[sd].band(.66,.020,.008,bk,10)])
     f.boots(0x2A2022,0x15100F,.43,lt,.05,straps=3,strapc=0x4A3436,buckle=gold,trim=0x4A3436);return f.done()
 def sever(H):
@@ -200,6 +200,13 @@ def zola(H):
 def neck(H,y,r,h,col,bone):
     """кольцо горжета: пластина вокруг шеи, книзу шире"""
     a=np.arange(12)*2*np.pi/12;return loft(H,[np.c_[np.sin(a)*q,np.full(12,yy),np.cos(a)*q*.96-.012] for yy,q in((y-h*.5,r*1.02),(y-h*.40,r*1.10),(y+h*.35,r),(y+h*.5,r*.90))],col,bone,cap=False,crease=30)
+def collar(H,y0,y1,r0,r1,col,trim,open0=5.,open1=24.,flare=.010,lining=None,z0=-.012):
+    """стоячий воротник: облегает шею, кверху раскрыт клином, по краю кайма"""
+    from tailor import web,rgb as hue
+    n=22;L=lining or rgb(col,.62);rows=[(y0,r0,0,col),(y0+(y1-y0)*.35,r0*.40+r1*.60,0,col),(y0+(y1-y0)*.70,r1,0,rgb(col,1.10)),(y1-.012,r1+flare*.6,0,rgb(col,1.14)),(y1-.010,r1+flare*.8,.004,trim),(y1,r1+flare,.004,trim),(y1+.001,r1+flare-.006,0,trim),(y1-.012,r1+flare*.5-.007,0,L),(y0+(y1-y0)*.5,r1-.006,0,L)];G=[];C=[]
+    for y,r,o,c in rows:
+        u=np.clip((y-y0)/(y1-y0),0,1);w=np.radians(open0+(open1-open0)*u**1.4);a=np.linspace(w,2*np.pi-w,n);dip=.012*u*np.cos(a);G.append(np.c_[np.sin(a)*(r+o),y-dip,np.cos(a)*(r+o)*.98+z0]);C.append(np.repeat(np.array(hue(c),float)[None],n,0))
+    return web(H,np.array(G),np.array(C),lambda v:table(H,np.asarray(v)[:,1],{1.48:dict(Chest=1.),1.60:dict(Chest=.55,Neck=.45)}),ref=[(0,g[:,1].mean(),z0) for g in G],cols=False)
 def bulat(H):
     rd=0x9A2C20;rd2=0x7E241C;rl=0xB23A26;dk=0x3A2A32;dk2=0x241C24;gold=0xF0B63C;bn=0xEBDCB8
     f=Fit(H,False,1.14,1.14,ak=1.12,lk=1.08);T=f.T;f.trunk(lambda u,t:dk if u>.96 else dk2);cuirass(f,1.085,1.42,rd2,gold,.022,.018)

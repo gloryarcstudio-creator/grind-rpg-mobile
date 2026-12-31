@@ -105,8 +105,9 @@ half3 EmberRim (half3 albedo, half3 n, half3 view)
 // Контровой свет для живых: загораются верхние и задние края тела, поэтому тёмный зверь виден и на тёмной земле
 half3 EmberEdge (half3 albedo, half3 n, half3 view)
 {
-    half r = 1 - saturate(dot(n, view));
-    return _Edge.rgb * (smoothstep(0.36, 0.72, r) * (0.25 + 0.75 * saturate(dot(n, half3(0, 0.55, 0.83)))) * (albedo * 0.88 + 0.12));
+    half r = 1 - saturate(dot(n, view)), stage = saturate(-_Edge.w); // на помосте свет стоит сзади сбоку, напротив солнца, как на портретах
+    half3 from = lerp(half3(0, 0.55, 0.83), half3(0.88, 0.14, 0.45), stage);
+    return _Edge.rgb * (smoothstep(0.36 - 0.08 * stage, 0.72 - 0.10 * stage, r) * (0.25 - 0.2 * stage + (0.75 + 0.2 * stage) * saturate(dot(n, from))) * (1 - stage * smoothstep(0.6, 0.9, n.y)) * (albedo * 0.88 + 0.12 + 0.10 * stage)); // земля и помост контура не ловят
 }
 
 // Золото: от своей окраски остаётся только светлое и тёмное, остальное рисует воображаемое небо, которое в нём отражается.

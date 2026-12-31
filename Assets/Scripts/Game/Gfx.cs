@@ -177,7 +177,7 @@ namespace Ember.Game
         static float clear, kept;
         /// <summary>Тёплый свет ближайшего очага.</summary>
         public static void FireAt(Vector3 p, float radius, Color color) { Shader.SetGlobalVector(FireId, new Vector4(p.x, p.y, p.z, radius)); Shader.SetGlobalVector(FireColorId, new Vector4(color.r, color.g, color.b, 1)); }
-        /// <summary>Контровой свет: обводит края бойцов, зверей и вещей из Lit, чтобы они не сливались с землёй. lift — на сколько они светлее остального.</summary>
+        /// <summary>Контровой свет: обводит края бойцов, зверей и вещей из Lit, чтобы они не сливались с землёй. lift больше нуля подсвечивает самих бойцов, меньше нуля уводит контур набок: так светят на помосте.</summary>
         public static void Edge(Color light, float power, float lift) { Shader.SetGlobalVector(EdgeId, new Vector4(light.r * power, light.g * power, light.b * power, lift)); }
         /// <summary>
         /// Живые сохраняют свои цвета: свет земли красит их только отчасти. light — весь свет вокруг, keep — какую часть его окраски снять.
