@@ -28,7 +28,7 @@ def lounge(rig,keys,fin):
     # Север: клюёт носом, вздрагивает и снова гладит бороду
     def elder(u):
         z=u/.62 if u<.62 else 0;n=z*z if u<.62 else 0;j=bump(u,.62,.70,.05);y=(1-n)*wave(u,3)*.03
-        return make(hip=low(.36+.004*wave(u,2)),lean=8+13*n-3*j,head=(6+22*n-10*j,-6-4*n,5*n),right=lay(x=-.45),left=((.05,.79-.07*n+y,.25-.01*n),(1,-1,.1),(-.75,.6-.5*n,0),(.6,.75,-.1)),**KNEEL)
+        return make(hip=low(.36+.004*wave(u,2)),lean=8+13*n-3*j,head=(6+22*n-10*j,-6-4*n,5*n),right=lay(x=-.45),left=((.06,.765-.07*n+y,.295-.01*n),(1,-1,.1),(-.75,.6-.5*n,0),(.6,.75,-.1)),**KNEEL)
     rest('Elder',6.4,elder,44)
     # Яра: подбородок на кулаке, копьё лежит под рукой
     rest('Spear',5.0,lambda u:make(hip=low(.23+.004*wave(u),-.03),lean=17+1.5*wave(u),twist=8,head=(-4,-4+16*bump(u,.55,.80),6-6*bump(u,.55,.80)),right=lay(x=-.45,z=.06),left=((.10,.745+.004*wave(u),.36),(1,-1,.2),(-.55,.75,-.1),(-.3,.2,-1)),**KNEEL_))

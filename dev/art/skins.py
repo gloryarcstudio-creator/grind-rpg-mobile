@@ -268,17 +268,17 @@ def paint(h):
     sky=.60+.62*sm(-.05,.80,ny)-.20*sm(-.05,-.75,ny)+.14*sm(-.55,-.95,ny);m_=(sky+.16*big+.14*mid)*(1-.42*pat)+.26*scr;warm=np.array([1.04,.95,.86]);col[f]=(col*m_[:,None]*mix(np.ones((len(p),3)),np.tile(warm,(len(p),1)),pat))[f]
     # --- волосы
     if hair.any():
-        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;(t1,t2,t3),tb=along(tresses(P,T,lock[T].all(1)),p[W],src[idx][W],w[idx][W],tt[W]);print('   трубок',round(float(tb.mean()),2));s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_);pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(np.where(tb,.50,.34)-np.where(tb,.20,.16)*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.24,.32));top=sm(.30,.95,s_)*.42;sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*(1-.75*sm(.35,.75,sat_))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
+        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;(t1,t2,t3),tb=along(tresses(P,T,lock[T].all(1)),p[W],src[idx][W],w[idx][W],tt[W]);print('   трубок',round(float(tb.mean()),2));s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_);pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(np.where(tb,.50,.34)-np.where(tb,.20,.16)*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.24,.32,.66) if h=='sever' else (.62,.24,.32));top=sm(.30,.95,s_)*.42;sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*(1-.75*sm(.35,.75,sat_))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
     # --- кожа
     f=k==1;col[f]=(col*(1+.06*mid+.05*fine)[:,None])[f]
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
     wear=sm(.30,.62,bulge);kk=np.isin(k,(2,3,4));col=np.where(kk[:,None],mix(col,np.clip(col*1.5+.10,0,1),wear*np.where(k==2,.75,.42)*(.55+.45*sm(-.3,.4,mid))),col);col=np.where((k==0)[:,None],mix(col,np.clip(col*1.22+.03,0,1),wear*.40),col)
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
-    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;col=tint(col,ao*ac*np.clip(light,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
     # --- лицо
     if h in LANDS:
         fc=(k==1)&(q[:,1]>1.54);j=np.where(fc)[0];pc,pw,tone=face(h,p[j],nn[j],c0[j]);base=np.median(c0[(k==1)&(near>.7)],0);gain=LANDS[h].get('gain',1.12)
-        f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
+        f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);soft=soft+(1-soft)*AIRY.get(h,0.);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
         # верх века спрятан под бровью и виден, только когда герой моргает: там чистая кожа, а не бровь с портрета
         import mien;lb=bone(a['head'],'Lids');wl=(b2w(S,src[idx][j],lb)>.5) if lb>=0 else np.zeros(len(j),bool);e_=mien.EYE*np.c_[np.sign(p[j][:,0]),np.ones((len(j),2))];r_=q[j]-e_;el=np.degrees(np.arctan2(r_[:,1],r_[:,2]));kl=sm(24,36,el)*wl;lid=np.clip(tone*gain*(.80+.10*sm(75,30,el))[:,None]*[1.,.95,.94],0,1);col[j]=mix(col[j],lid,kl);print('   веки',int((kl>.5).sum()))
         import coifs          # у героинь под носом мягкая тень, а не тёмное пятно
@@ -308,6 +308,7 @@ def retone(h,C,hat=False,more=()):
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
+AIRY=dict(veresk=.75,sever=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
     miron=((12,34,.45,.75,0,1.05,.90,'cloth'),),
@@ -329,7 +330,7 @@ TONES=dict(
     bulat=((345,372,.50,1.01,0,.98,.76,None),(372,384,.50,1.01,-9,1.,.78,'cloth')),
     mara=((220,290,-1,.32,0,1.,.70,'metal'),(235,285,.36,1.01,8,1.05,.80,'cloth')),
     voron=((195,245,.30,1.01,3,.90,.66,None),(26,50,.60,1.01,-4,.95,.78,'soft')),
-    veresk=((250,292,.30,1.01,3,.90,.66,'cloth'),(250,292,.30,1.01,3,.90,.70,'hat'),(125,165,.20,1.01,0,.60,.86,None),(28,50,.50,1.01,1,.82,1.22,'soft')),
+    veresk=((250,292,.30,1.01,-11,.95,.64,'cloth'),(250,292,.30,1.01,-6,.98,.80,'hat'),(125,165,.20,1.01,0,.60,.86,None),(28,50,.50,1.01,7,.84,1.26,'soft')),
     sever=((186,199,.45,1.01,15,.76,.74,'cloth'),(199,212,.45,1.01,6,.90,.88,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
 # где волосы и мех: по ним рисунок идёт прядями. H, S, V — цвет, p — место, al — метка, hat — это шапка
 HAIR=dict(

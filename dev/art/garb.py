@@ -160,7 +160,7 @@ def sever(H):
     f=Fit(H,False,1.06,1.06);T=f.T;f.trunk(ice,y0=.90,fold=pleat(.0025,9,.2,1.1,.95));cuirass(f,1.12,1.405,pl,wh,.018,.016,1.15,edge=lt)
     f.add(gem(T,1.30,0,.022,0x9FF4FF,wh,.036),*[T.strap([(1.285,s_*12),(1.33,s_*28),(1.36,s_*52)],.014,.030,wh,taper=True) for s_ in(-1,1)],*[T.strap([(1.26,s_*12),(1.24,s_*30),(1.25,s_*52)],.012,.028,wh,taper=True) for s_ in(-1,1)])
     f.belt(1.055,.050,dk,lt,.026,buckle=(.032,.028));f.add(T.shell([.955,1.0,1.04],6,dk,lambda U,t:.024+.02*smooth(1.04,.95,U),t0=-18,t1=18,rim=.008),T.strap([(.965,-16),(.95,0),(.965,16)],.014,.052,lt))
-    f.sleeve(ice,x1=.41,k=8,fold=creases(.004,1.1,.5,.31,.05,1.));f.both(lambda sd,q:[f.A[sd].band(.30,.022,.010,wh,14),f.A[sd].shell(np.linspace(.40,.57,4),8,dk,.004),f.A[sd].band(.548,.022,.010,lt,14)]);bell(f,ice,ice,wh);f.hands(sk)
+    f.sleeve(ice,x1=.41,k=8,fold=creases(.004,1.1,.5,.31,.05,1.));f.both(lambda sd,q:[f.A[sd].band(.30,.022,.010,wh,14),f.A[sd].shell(np.linspace(.40,.57,4),8,dk,.004),f.A[sd].band(.548,.022,.010,lt,14)]);bell(f,ice,ice,wh);f.hands(0x2A4C78,glove=True)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x24638E,0x122338,.36,wh,.05,toe=dk);return f.done()
 def yara(H):
     t_=0x159086;td=0x0F6A64;sk=0xB87A4E;gold=0xF0B63C;cr=0xF6EAD0;lea=0x9A5A34;lea2=0x5A2E22;dark=0x4A2F2A;red=0xC4452E
