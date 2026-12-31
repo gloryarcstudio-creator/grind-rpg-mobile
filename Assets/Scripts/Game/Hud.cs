@@ -269,7 +269,7 @@ namespace Ember.Game
         {
             PetDef p = world.Buddy == null ? null : world.Buddy.Def;
             petFace.sprite = Ui.Icon(p == null ? "paw" : "pet_" + p.Id);
-            petFace.rectTransform.sizeDelta = Vector2.one * (p == null ? 50 : 73);
+            petFace.rectTransform.sizeDelta = Vector2.one * (p == null ? 50 : 86);
             petFace.color = p != null || world.Pets.Count > 0 ? Color.white : new Color(1, 1, 1, 0.45f);
             petLock.gameObject.SetActive(world.Pets.Count == 0);
             petLevel.text = p == null ? "" : world.PetLevel(p.Id).ToString();

@@ -4,19 +4,28 @@ import sys, os
 from PIL import Image, ImageDraw
 src, out = sys.argv[1], sys.argv[2]
 W, H = 640, 300
-TOP = {0: 190, 1: 112, 2: 0, 3: 158, 4: 8, 5: 128, 6: 0}  # верх полосы при ширине снимка 868
+TOP = {0: 148, 1: 96, 2: 108, 3: 104, 4: 96, 5: 96}  # верх полосы при ширине снимка 868
+
+
+def shot(path):
+    """снимок без пустых полей: на слабой машине игра рисует в часть холста"""
+    im = Image.open(path).convert('RGB')
+    return im.crop((0, 0) + im.point(lambda v: 255 if v > 4 else 0).getbbox()[2:])
+
+
 for n, top in TOP.items():
     path = os.path.join(src, f'land_{n}.png')
     if not os.path.exists(path): continue
-    im = Image.open(path).convert('RGB'); k = im.width / 868
+    im = shot(path); k = im.width / 868
     im = im.crop((0, int(top * k), im.width, int(top * k) + int(im.width * H / W))).resize((W, H), Image.LANCZOS)
     im.quantize(255, Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(out, f'land_{n}.png'))
     print(n, os.path.getsize(os.path.join(out, f'land_{n}.png')) // 1024, 'КБ')
-# Золотые зоны для окна VIP: снимки делает tools/vippics.js. Левый верхний угол и ширина полосы
-for name, (x, y, w) in {'vip_zone1': (285, 0, 960), 'vip_zone2': (290, 0, 960)}.items():
-    path = os.path.join(src, name + '.png')
+# Золотые зоны для окна VIP, снимки делает lands.js: N=3 WIDE=1 DPR=2 VIP=1 AT='[[8,"",19.2,74.6],[9,"",19.2,114.9]]'. Левый верхний угол и ширина полосы в долях ширины снимка
+for shoot, name, (x, y, w) in ((8, 'vip_zone1', (.24, .075, .72)), (9, 'vip_zone2', (.27, .066, .71))):
+    path = os.path.join(src, f'land_{shoot}.png')
     if not os.path.exists(path): continue
-    im = Image.open(path).convert('RGB').crop((x, y, x + w, y + w * 276 // 640)).resize((640, 276), Image.LANCZOS)
+    im = shot(path); x, y, w = (int(v * im.width) for v in (x, y, w))
+    im = im.crop((x, y, x + w, y + w * 276 // 640)).resize((640, 276), Image.LANCZOS)
     # углы прозрачные: рамка окна скруглена
     im = im.quantize(255, Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
     hole = Image.new('L', im.size, 255); ImageDraw.Draw(hole).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 17, fill=0)

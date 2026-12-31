@@ -168,7 +168,7 @@ namespace Ember.Game
         }
 
         /// <summary>О чём болтают: картинки по ремеслу. who и lord — зверь и хозяин этой земли.</summary>
-        static readonly string[][] Themes = { new[] { "chop", "who", "fire", "moon" }, new[] { "heart", "lord", "chest", "fire" }, new[] { "lord", "paw", "star", "pet_cub" } };
+        static readonly string[][] Themes = { new[] { "chop", "who", "fire", "moon" }, new[] { "heart", "lord", "chest", "fire" }, new[] { "lord", "paw", "star", "mug_cub" } };
         static readonly string[] Beasts = { "mug_wolf", "mug_boar", "mug_snowwolf", "mug_scorpion", "mug_hound", "mug_ghost" };
 
         /// <summary>Двое остановились поболтать: говорят по очереди, рассказчик машет руками, слушатель кивает, над говорящим картинка.</summary>

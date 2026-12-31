@@ -6,9 +6,8 @@ heroes() { local T=$(mktemp -d) U=$(mktemp -d); mkdir -p $U/env; cp models/human
 for f in "make_heroes.py iskra grom lisa veresk klyk sever" "desert.py yara vikhr" "fire.py zola bulat" "dead.py mara" "raven.py"; do WHOLE=1 OUT=$U py/bin/python $f > /dev/null & done; wait
 MODELS=$U node view.js $T portrait hero_iskra:Idle:.2:3.45:1.6:.05 hero_grom:Idle2:.2:3.45:1.35:.05 hero_lisa:Idle:.2:3.4:1.5:.13 hero_veresk:Idle:.2:3.4:1.3:.17 hero_klyk:Idle:.2:3.45:1.6:.06 hero_sever:Idle:.2:3.45:1.4:.08 hero_yara:Idle:.2:3.45:1.5:.07 hero_vikhr:Idle:.2:3.45:1.55:.06 hero_zola:Idle:.2:3.45:1.55:.07 hero_bulat:Idle2:.2:3.45:1.06:.055 hero_mara:Idle:.2:3.45:1.5:.07 hero_voron:Hold:.2:3.6:1.28:.10
 python3 portraits.py $T "$I"; }
-pets() { local T=$(mktemp -d); TWIST='{"Maw":6}' node view.js $T portrait titan:StandTitan:.4:3.60:.80:.13
-node view.js $T portrait pet_cub:Idle:.2:3.5:1.6:.08 pet_stone:Idle:.2:3.45:1.27:.09 pet_pup:Idle:.2:3.5:1.68:.10 pet_fawn:Idle:.2:3.5:1.62:.18 pet_owl:Idle:.1:3.4:1.42:.04 pet_fire:Idle:.2:3.6:1.85:.08 pet_drake:Idle:.2:3.55:1.5:.09 pet_mosol:Idle:.2:3.55:1.6:.08
-py/bin/python gloss.py $T "$I" 256 3; }
+pets() { local T=$(mktemp -d); PX=1024 TWIST='{"Maw":6}' node view.js $T portrait titan:StandTitan:.4:3.60:.70:.13 & PX=1024 node view.js $T portrait pet_cub:Idle:.2:3.5:1.45:.08 pet_stone:Idle:.2:3.45:1.15:.09 pet_pup:Idle:.2:3.5:1.55:.10 pet_fawn:Idle:.2:3.5:1.45:.18 &
+PX=1024 node view.js $T portrait pet_owl:Idle:.1:3.4:1.30:.04 pet_fire:Idle:.2:3.6:1.6:.08 pet_drake:Idle:.2:3.55:1.35:.11 pet_mosol:Idle:.2:3.55:1.45:.08 & wait; py/bin/python foes.py $T "$I"; }
 # боссы: портрет для полоски здоровья наверху
 bosses() { local B=$(mktemp -d); mkdir -p $B/a $B/b; PX=1024 node view.js $B/a portrait bear:Idle:.2:3.70:.60:.10 golem:Idle:.2:3.45:.80:.05 frost:Idle2:.2:3.45:1.02:.14 & PX=1024 node view.js $B/a portrait king:Idle:.2:3.27:.42:.04 dragon:Roar:.35:3.75:.44:.14 necro:Idle2:.2:3.45:.98:.12 & wait
 for f in $B/a/*.png; do mv $f $B/b/boss_$(basename $f); done; py/bin/python foes.py $B/b "$I"; }

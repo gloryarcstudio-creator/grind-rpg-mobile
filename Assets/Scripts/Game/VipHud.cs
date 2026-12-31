@@ -141,6 +141,7 @@ namespace Ember.Game
                 b.onClick.AddListener(() => turn(m.Level));
                 m.Face = Ui.Pic("circle", m.Rim.transform, C, Vector2.zero, new Vector2(82, 82), Color.white);
                 if (m.Icon == TwoHeroes) { Ui.Icn("face_grom", m.Rim.transform, C, new Vector2(13, 6), 52); Ui.Icn("face_lisa", m.Rim.transform, C, new Vector2(-13, -5), 52); }
+                else if (m.Icon.StartsWith("mug_", System.StringComparison.Ordinal) || m.Icon.StartsWith("pack_vip_zone", System.StringComparison.Ordinal)) Ui.Icn(m.Icon, m.Rim.transform, C, Vector2.zero, 84);
                 else Ui.Icn(m.Icon, m.Rim.transform, C, new Vector2(0, 2), 68);
                 m.State = Ui.Label("", box, top, new Vector2(at.x, -998), new Vector2(102, 28), 19, Ui.Gold);
                 m.Done = Ui.Icn("check", m.Rim.transform, new Vector2(1, 0), new Vector2(-12, 14), 34).gameObject;
@@ -324,7 +325,7 @@ namespace Ember.Game
         {
             var list = new List<Mile> { new Mile { Level = Content.DailyVip, Icon = "pack_vip_daily" } };
             for (int i = 0; i < world.Map.Vips.Count; i++) list.Add(new Mile { Level = world.Map.Vips[i].Vip, Icon = ZoneIcon(i) });
-            foreach (var p in Content.Pets) if (p.Vip > 0) list.Add(new Mile { Level = p.Vip, Icon = "pet_" + p.Id });
+            foreach (var p in Content.Pets) if (p.Vip > 0) list.Add(new Mile { Level = p.Vip, Icon = "mug_" + p.Id });
             for (int i = 1; i < Content.Vips.Length; i++)
             {
                 if (Content.Vips[i].Slots > Content.Vips[i - 1].Slots) list.Add(new Mile { Level = i, Icon = "pack_vip_slot" });

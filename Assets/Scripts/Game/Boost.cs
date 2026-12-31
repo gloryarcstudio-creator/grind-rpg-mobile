@@ -52,7 +52,7 @@ namespace Ember.Game
 
         void Fill()
         {
-            bool hero = Ui.Portrait(shown.Icon);
+            bool hero = Ui.Framed(shown.Icon);
             face.sprite = Ui.Icon(shown.Icon);
             face.rectTransform.sizeDelta = Vector2.one * (hero ? 108 : 84); // у портрета рама своя
             // У портретов своя рама, у вещей клетка их редкости, у силы и питомцев кованая

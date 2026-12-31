@@ -116,7 +116,7 @@ namespace Ember.Game
                 frames[i] = Ui.Pic("panel", box, top, spot, new Vector2(86, 96), Color.white, 2.1f);
                 cells[i] = Ui.Btn("pet " + Content.Pets[i].Id, box, top, spot + new Vector2(0, 2), new Vector2(80, 88), Color.white, () => ChoosePet(k), "cell_off", 1.5f);
                 Transform face = cells[i].targetGraphic.transform;
-                faces[i] = Ui.Icn("pet_" + Content.Pets[i].Id, face, C, new Vector2(0, 3), 70);
+                faces[i] = Ui.Icn("pet_" + Content.Pets[i].Id, face, C, new Vector2(0, 1), 84); // у портрета своя рама
                 levels[i] = Ui.Label("", face, new Vector2(1, 0), new Vector2(-28, 17), new Vector2(40, 26), 20, Color.white, TextAnchor.MiddleRight);
                 locks[i] = Ui.Icn("lock", face, new Vector2(1, 0), new Vector2(-15, 17), 30).gameObject;
                 flags[i] = Ui.Icn("seal", face, corner, new Vector2(10, -10), 34).gameObject;

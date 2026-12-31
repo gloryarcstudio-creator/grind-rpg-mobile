@@ -174,6 +174,15 @@ namespace Ember.Game
         /// <summary>Портрет героя: hero_ — квадрат в раме по редкости, face_ — кружок для карты и мелких мест. Раму рисует art/faces.py, подкладка под портрет не нужна.</summary>
         public static bool Portrait(string icon) { return icon != null && icon.StartsWith("hero_", System.StringComparison.Ordinal); }
 
+        static readonly string[] framed = { "hero_", "pet_", "boss_", "who_", "folk_", "titan" };
+        /// <summary>Картинка уже в своей раме: подкладка и клетка ей не нужны. Рисуют art/faces.py, foes.py, neighbours.py.</summary>
+        public static bool Framed(string icon)
+        {
+            if (icon == null) return false;
+            for (int i = 0; i < framed.Length; i++) if (icon.StartsWith(framed[i], System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         /// <summary>С этого размера надпись набрана капителью. Ту же границу знает face() в host.js и EvenText.</summary>
         public const int Loud = 27;
         /// <summary>С этого размера надпись считается заголовком: буквы у неё объёмные.</summary>

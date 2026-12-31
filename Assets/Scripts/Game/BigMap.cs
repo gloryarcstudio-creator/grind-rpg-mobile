@@ -765,7 +765,7 @@ namespace Ember.Game
             float left = 22, right = travel || lead ? 210 : 16;
             if (c.Icon != null)
             {
-                bool hero = Ui.Portrait(c.Icon);
+                bool hero = Ui.Framed(c.Icon);
                 if (!hero) Ui.Pic("panel", cardBox, top, new Vector2(62, -62), new Vector2(92, 92), Ui.Panel, 2f);
                 Ui.Icn(c.Icon, cardBox, top, new Vector2(62, -62), hero ? 100 : 80).color = c.Tint;
                 left = 122;
