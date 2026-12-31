@@ -84,7 +84,21 @@ namespace Ember.Game
         Model model;
 
         public Model Model { get { return model ?? (model = Of != null ? Of.Model : ModelFiles.Read(File, Dyes)); } }
-        public float Height { get { return Model.Height + Lift; } }
+        public float Height { get { return Model.Height + Growth + Lift; } }
+
+        float skull, growth = -1;
+        /// <summary>Во сколько раз голова крупнее вылепленной: камера висит высоко, и лица иначе не разобрать. Размеры в таблице Models.skulls.</summary>
+        public float Skull { get { return skull > 0 ? skull : skull = Models.SkullOf(Of != null ? Of.File : File); } }
+        /// <summary>Насколько от этого выросло всё тело.</summary>
+        public float Growth
+        {
+            get
+            {
+                if (growth >= 0) return growth;
+                int head = Skull == 1 ? -1 : Model.Find("Head");
+                return growth = head < 0 ? 0 : Mathf.Max(0, Model.Height - Model.At[head].y) * (Skull - 1);
+            }
+        }
 
         Suit dressed;
         /// <summary>Модель вместе с тем, что на ней всегда надето. Одна сетка на всех таких.</summary>
@@ -123,6 +137,28 @@ namespace Ember.Game
     public static class Models
     {
         public const float HeroScale = 1.02f;
+
+        /// <summary>
+        /// Чья голова крупнее вылепленной. У гоблинов и чертей она и так большая, у духов и скелетов средняя.
+        /// Шлем, шляпа и волосы растут вместе с ней.
+        /// </summary>
+        static readonly Dictionary<string, float> skulls = new Dictionary<string, float>
+        {
+            { "goblin", 1.08f }, { "imp", 1.1f }, { "imp_archer", 1.1f },
+            { "bandit", 1.22f }, { "hunter", 1.2f }, { "bowman", 1.2f }, { "chief", 1.2f }, { "raider", 1.2f }, { "robber", 1.2f },
+            { "brute", 1.2f }, { "butcher", 1.12f }, { "smith", 1.2f }, { "stoker", 1.15f }, { "pyro", 1.15f }, { "zealot", 1.18f }, { "tomb", 1.2f },
+            { "skeleton", 1.1f }, { "graveguard", 1.12f }, { "bonemage", 1.1f }, { "bonearcher", 1.1f },
+            { "ghost", 1.2f }, { "spirit", 1.15f }, { "djinn", 1.18f }, { "cinder", 1.1f },
+            { "dw_hewer", 1.25f }, { "dw_wife", 1.22f }, { "dw_kid", 1.18f },
+        };
+        const float OurSkull = 1.25f;
+
+        public static float SkullOf(string file)
+        {
+            if (file.StartsWith("hero_", System.StringComparison.Ordinal) || file.StartsWith("folk_", System.StringComparison.Ordinal)) return OurSkull;
+            float s;
+            return skulls.TryGetValue(file, out s) ? s : 1;
+        }
 
         /// <summary>Часть моделей ещё в пути: так бывает только в браузере, где игра открывается, не дождавшись дальних земель. Пока это так, впрок ничего не готовится. На телефоне модели на месте всегда.</summary>
         public static bool Coming;

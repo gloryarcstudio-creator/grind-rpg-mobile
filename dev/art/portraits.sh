@@ -16,8 +16,8 @@ for f in $B/a/*.png; do mv $f $B/b/boss_$(basename $f); done; py/bin/python foes
 # Лицо в разговоре живое: те же снимки с закрытыми веками и открытым ртом, talkface.py вырезает из них только глаза и рот
 # и печатает строки для таблицы faces в Talk.cs. Потом лицо для таблички задания
 TALK_="miron:StandMiron:0 rada:TalkRada:.56 marta:TalkMarta:.3 toivo:TalkToivo:.2 zarina:TellZarina:.4 kuzma:TellKuzma:.65 savva:WaveSavva:1"
-GLAD_="miron:CheerMiron:.6 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToivo:.5 zarina:CheerZarina:.8 kuzma:CheerKuzma:.45 savva:TalkSavva:.3"
-snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do [ -n "$WHO" ] && [[ " $WHO " != *" ${q%%:*} "* ]] && continue; L="$L folk_$q:3.42:1.50:1.17:.05:$3_${q%%:*}"; done; TWIST="{$4$2}" SIZE=1536x1536 node view.js $F/raw/$1 bust $L; }
+GLAD_="miron:CheerMiron:.8 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToivo:.5 zarina:CheerZarina:.8 kuzma:CheerKuzma:.45 savva:TalkSavva:.3"
+snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do [ -n "$WHO" ] && [[ " $WHO " != *" ${q%%:*} "* ]] && continue; L="$L folk_$q:3.42:1.54:1.17:.05:$3_${q%%:*}"; done; SKULL=1.2 TWIST="{$4$2}" SIZE=1536x1536 node view.js $F/raw/$1 bust $L; }
 folk() { export MOOD=1; F=$(mktemp -d); mkdir -p $F/b; local k T='"Chest":[2,-5,0],"Neck":[2,3,-4]' G='"Chest":[-3,-4,0],"Neck":[-2,2,5]'; for k in talk glad; do local P=$T; [ $k = glad ] && P=$G; snap a '' $k "$P" & snap blink ',"Lids":47' $k "$P" & snap half ',"Mouth":6' $k "$P" & snap wide ',"Mouth":13' $k "$P" & wait; done
 for k in a blink half wide; do python3 portraits.py $F/raw/$k $F/f/$k 800 & done; wait; cp $F/f/a/*.png "$I/"; python3 talkface.py $F/f "$I"
 T="{$T}"; TWIST="$T" SIZE=1024x1024 node view.js $F/b bust folk_miron:Idle:.2:3.45:1.690:.68 folk_rada:Idle:.2:3.45:1.665:.60 folk_marta:Idle:.2:3.45:1.70:.62 folk_savva:Idle:.2:3.45:1.70:.68 & TWIST="$T" SIZE=1024x1024 node view.js $F/b bust folk_toivo:Idle:.2:3.45:1.685:.64 folk_zarina:Idle:.2:3.45:1.68:.62 folk_kuzma:Idle:.2:3.45:1.68:.62 & wait

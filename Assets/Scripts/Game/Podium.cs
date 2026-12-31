@@ -421,12 +421,12 @@ namespace Ember.Game
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? petAlone ? AloneWide : PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
             float face = Facing;
-            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.05f, Brim) : 0;
-            distance = Mathf.Lerp(distance, (Bust + over) / (2 * half * room), face);
+            float bust = face > 0 ? Bust * now.Look.Skull : Bust, over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.05f, Brim * now.Look.Skull) : 0;
+            distance = Mathf.Lerp(distance, (bust + over) / (2 * half * room), face);
             float view = 2 * half * distance; // высота кадра на расстоянии героя
             float mid = low + tall * Mathf.Lerp(0.5f, 0.62f, near) - (Bottom + room * 0.5f - 0.5f) * view;
             if (squadOn) mid += Mathf.Max(0, room * view - tall) * 0.3f; // на высоком экране отряд стоит ближе к окну, над ним остаётся небо
-            if (face > 0) mid = Mathf.Lerp(mid, now.Tall + (over - Bust) * 0.5f - (Bottom + room * 0.5f - 0.5f) * view, face);
+            if (face > 0) mid = Mathf.Lerp(mid, now.Tall + (over - bust) * 0.5f - (Bottom + room * 0.5f - 0.5f) * view, face);
             cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(pitch, 3, face), 0, 0);
             cam.transform.position = root.position + new Vector3(0, mid + (jolt > 0 ? Mathf.Sin(jolt * 22) * jolt * 0.09f : 0), 0) - cam.transform.forward * distance;
             cam.nearClipPlane = 1; // земля подходит к самой камере

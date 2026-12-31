@@ -25,7 +25,7 @@ namespace Ember.Game
         public Enemy Target;
         public Clip Rest { get { return (Look.Lounge != null ? model.Clips.Get(Look.Lounge) : null) ?? model.Clips.Get("Sit") ?? model.Clips.Get("Nap"); } }
         /// <summary>Рост вместе с размером на сцене.</summary>
-        public float Tall { get { return model.Height * size; } }
+        public float Tall { get { return (model.Height + Look.Growth) * size; } }
         /// <summary>Стойка на помосте.</summary>
         public Clip Stand { get { return model.Clips.Get(Look.Stand); } }
 
@@ -61,6 +61,8 @@ namespace Ember.Game
         readonly Vector3[] at, tip, tipSpeed;
         readonly Quaternion[] world;
         readonly int spine, jaw, lids, lidsR, lips, maw, skull;
+        /// <summary>Кости, которые растут на голове: волосы, косы, перья. Они крупнее вместе с ней.</summary>
+        readonly bool[] crowned;
         bool springsReady;
 
         /// <summary>near — бойца показывают крупно, как в окне героев: сетка у него всегда полная.</summary>
@@ -86,6 +88,7 @@ namespace Ember.Game
                 t.SetParent(b.Parent < 0 ? Go.transform : bones[b.Parent], false);
                 t.localPosition = b.At;
                 t.localRotation = b.Rest;
+                if (look.Skull != 1 && b.Name == "Head") t.localScale = Vector3.one * look.Skull;
                 bones[i] = t;
             }
             suit = look.Dressed;
@@ -126,6 +129,8 @@ namespace Ember.Game
             ReadyCord();
             if (Look.Fists > 0) for (int hand = 0; hand < 2; hand++) worn[hand] = Fist(hand == 0 ? "R" : "L");
             var need = new bool[n];
+            crowned = new bool[n];
+            for (int i = 0; i < n; i++) { int up = model.Bones[i].Parent; crowned[i] = skull >= 0 && up >= 0 && (up == skull || crowned[up]); }
             int springCount = 0;
             for (int i = 0; i < n; i++) if (model.Bones[i].Spring) { springCount++; for (int k = i; k >= 0; k = model.Bones[k].Parent) need[k] = true; }
             ReadyCloak();
@@ -255,7 +260,7 @@ namespace Ember.Game
                     int head = model.Find(w.Bone);
                     float top = 0;
                     foreach (var p in w.Model.Points) top = Mathf.Max(top, (model.Turn[head] * p).y);
-                    Crest = Mathf.Max(Crest, (model.At[head].y + top) * size);
+                    Crest = Mathf.Max(Crest, (model.At[head].y + top * Look.Skull) * size);
                 }
             strikes = Known(moves ?? Look.Attacks);
             hilt = tipOf = Vector3.zero;
@@ -1016,6 +1021,7 @@ namespace Ember.Game
                 int i = chain[c];
                 Bone b = model.Bones[i];
                 Vector3 local = b.Parent < 0 ? b.At + root * model.RootScale : b.At;
+                float size = crowned[i] ? this.size * Look.Skull : this.size;
                 at[i] = b.Parent < 0 ? origin + body * (local * size) : at[b.Parent] + world[b.Parent] * (local * size);
                 Quaternion up = b.Parent < 0 ? body : world[b.Parent];
                 world[i] = up * Pose(i);
