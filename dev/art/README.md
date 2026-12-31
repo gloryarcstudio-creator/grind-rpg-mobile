@@ -181,3 +181,7 @@
 ## Тень под значком, версия 309
 
 `frames.py`, функция `bare`: картинка `hud_bare.png`, мягкое тёмное пятно под кнопками без подложки. Собрать только её: `py/bin/python -c "import frames;frames.bare()"`.
+
+## Цвета под портрет, версия 312
+
+После правки `TONES` или `EVERY` в `skins.py` порядок такой: `OUT=models skins.py ГЕРОЙ`, `OUT=models kit.py star_ГЕРОЙ` (и `kit.py gear`, если менялся `EVERY`), затем `press.py hero_X env/hat_X env/star_X_1..5 env/gear_*`. Чистая копия модели лежит в `models/skin/plain`, поэтому повторный запуск не сдвигает цвет второй раз.

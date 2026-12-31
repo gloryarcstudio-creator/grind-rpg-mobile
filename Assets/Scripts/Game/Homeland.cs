@@ -11,7 +11,7 @@ namespace Ember.Game
     /// </summary>
     public partial class Podium
     {
-        class Glade { public Transform Root; public MeshRenderer Sky, Clouds, Far, Haze, Top; }
+        class Glade { public Transform Root; public MeshRenderer Sky, Clouds, Far, Haze, Top; public readonly List<MeshRenderer> Near = new List<MeshRenderer>(); public float Shaded; }
 
         /// <summary>Свет поляны. Он близок у всех земель, чтобы герои не меняли своих цветов.</summary>
         static readonly Mood[] lights =
@@ -23,6 +23,63 @@ namespace Ember.Game
             new Mood { Sun = MeshKit.Hex(0xFFDCB8), Power = 1.01f, Sky = MeshKit.Hex(0x685C81), Side = MeshKit.Hex(0x5C4460), Low = MeshKit.Hex(0x563337), Back = MeshKit.Hex(0x7E4238) },
             new Mood { Sun = MeshKit.Hex(0xF6E4E0), Power = 0.95f, Sky = MeshKit.Hex(0x636097), Side = MeshKit.Hex(0x4F4474), Low = MeshKit.Hex(0x413756), Back = MeshKit.Hex(0x7C7094) }
         };
+
+        /// <summary>
+        /// Свет портрета: спереди сбоку светит тёплое солнце, вокруг темно, край фигуры обведён сзади, и даль уходит в тень.
+        /// Число — насколько сильно: герой один в кадре целиком в этом свете, отряд и питомцы наполовину, у Древа своя ночь.
+        /// </summary>
+        float Hush { get { return treeOn ? 0 : petsOn ? 0.45f : squadOn ? 0.6f : 1; } }
+        float hush;
+        MeshRenderer veil;
+        /// <summary>Где за помостом висит тень.</summary>
+        const float Curtain = 2.75f;
+        /// <summary>Цвет тени за героем, свой у каждой земли.</summary>
+        static readonly Color[] shades = { MeshKit.Hex(0x101A26), MeshKit.Hex(0x1A1A22), MeshKit.Hex(0x0C1834), MeshKit.Hex(0x24161A), MeshKit.Hex(0x220A12), MeshKit.Hex(0x120C2A) };
+
+        static Mood Studio(int land, float k)
+        {
+            Mood m = lights[land];
+            float dim = 1 - 0.46f * k;
+            return new Mood
+            {
+                Sun = m.Sun, Power = m.Power * (1 + 0.04f * k), Back = Color.Lerp(m.Back, shades[land], 0.8f * k),
+                Sky = Dim(m.Sky, dim), Side = Dim(m.Side, dim), Low = Dim(m.Low, dim)
+            };
+        }
+        static Color Dim(Color c, float k) { return new Color(c.r * k, c.g * k, c.b * k, 1); }
+
+        /// <summary>Мягкая тень между героем и далью: за плечами светлее, к краям кадра темно. Самого героя и помост она не закрывает.</summary>
+        void Veil(Vector3 eye)
+        {
+            if (veil == null)
+            {
+                var k = new MeshKit();
+                const int sides = 40;
+                float[] far = { 0, 1.1f, 2.2f, 3.6f, 30 }, dense = { 0.22f, 0.34f, 0.62f, 0.80f, 0.80f };
+                for (int j = 0; j + 1 < far.Length; j++)
+                    for (int i = 0; i < sides; i++)
+                    {
+                        Vector3 a = Spoke(i * Mathf.PI * 2 / sides), b = Spoke((i + 1) * Mathf.PI * 2 / sides);
+                        Color c0 = new Color(1, 1, 1, dense[j]), c1 = new Color(1, 1, 1, dense[j + 1]);
+                        k.Tri(a * far[j], b * far[j + 1], a * far[j + 1], c0, c1, c1);
+                        if (j > 0) k.Tri(a * far[j], b * far[j], b * far[j + 1], c0, c0, c1);
+                    }
+                veil = Hang("veil", k.Build("podium veil"), Gfx.Flat, 0, 1, root, 1);
+            }
+            veil.gameObject.SetActive(hush > 0);
+            // Земля и цветы перед тенью темнеют сами: иначе снег и трава у ног светлее героя
+            Glade g = glades[land];
+            if (g != null && g.Shaded != hush)
+            {
+                g.Shaded = hush;
+                Color low = shades[land];
+                for (int i = 0; i < g.Near.Count; i++) Gfx.Color(g.Near[i], Color.white, new Color(low.r, low.g, low.b, (i > 1 ? 0.3f : land == 2 ? 0.8f : 0.66f) * hush));
+            }
+            if (hush <= 0) return;
+            veil.transform.localPosition = new Vector3(0, shine + 0.35f, Curtain);
+            Color c = shades[land];
+            Gfx.Color(veil, new Color(c.r, c.g, c.b, hush), Color.clear);
+        }
 
         /// <summary>
         /// Что стоит на поляне: имя, место x и z от середины помоста, поворот и размер. Волна перед именем значит, что вещь
@@ -107,13 +164,14 @@ namespace Ember.Game
             var g = new Glade { Root = new GameObject("Glade").transform };
             g.Root.SetParent(root, false);
             // Земля с тропой и всё, что неподвижно, едет одной моделью, трава и цветы второй: им нужен ветер
-            Put("glade" + of, new Vector3(0, Ground, 0), 0, 1, g.Root);
-            Put("glade" + of + "_g", new Vector3(0, Ground, 0), 0, 1, g.Root, Gfx.Firm);
+            g.Near.Add(Put("glade" + of, new Vector3(0, Ground, 0), 0, 1, g.Root).GetComponent<MeshRenderer>());
+            g.Near.Add(Put("glade" + of + "_g", new Vector3(0, Ground, 0), 0, 1, g.Root, Gfx.Firm).GetComponent<MeshRenderer>());
             foreach (string thing in things[of].Split(','))
             {
                 string[] p = thing.Split(' ');
                 bool limber = p[0][0] == '~';
-                Put(limber ? p[0].Substring(1) : p[0], new Vector3(Num(p[1]), Ground, Num(p[2])), Num(p[3]), Num(p[4]), g.Root, limber ? Gfx.Firm : null);
+                Transform t = Put(limber ? p[0].Substring(1) : p[0], new Vector3(Num(p[1]), Ground, Num(p[2])), Num(p[3]), Num(p[4]), g.Root, limber ? Gfx.Firm : null);
+                if (Num(p[2]) < Curtain) g.Near.Add(t.GetComponent<MeshRenderer>());
             }
             Distance(g, Afar(of));
             return g;

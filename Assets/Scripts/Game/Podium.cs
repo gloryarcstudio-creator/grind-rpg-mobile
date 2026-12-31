@@ -325,8 +325,9 @@ namespace Ember.Game
         {
             lamp = sun;
             lens = cam;
-            (treeOn ? night : lights[land]).Apply(sun, cam);
-            sun.transform.rotation = Quaternion.Euler(38, 28, 0);
+            hush = Hush;
+            (treeOn ? night : Studio(land, hush)).Apply(sun, cam);
+            sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(38, 34, hush), Mathf.Lerp(28, 44, hush), 0);
         }
 
         Light lamp;
@@ -336,6 +337,7 @@ namespace Ember.Game
         public void Tick(float dt, float time, bool party)
         {
             if (!Shown) return;
+            if (hush != Hush && lamp != null) Light(lamp, lens); // на помосте сменился хозяин: герой, отряд, питомцы или Древо
             if (now != null)
             {
                 tall = TitanShown ? TitanRoom : Mathf.Lerp(tall, Room(now), 1 - Mathf.Exp(-dt * 9)); // камера плавно отходит, когда выросли крылья
@@ -369,7 +371,7 @@ namespace Ember.Game
             Gfx.Color(raysLook, ray, Color.clear);
             Gfx.Color(crossLook, ray, Color.clear);
             Gfx.Color(haloLook, new Color(glow.r, glow.g, glow.b, Mathf.Min(1, bright * 0.5f + blow * 0.5f) * veil), Color.clear);
-            Gfx.Edge(Color.Lerp(glow, contours[land], 0.65f), 0.62f, 0); // за спиной небо и лучи, они и обводят героя
+            Gfx.Edge(Color.Lerp(glow, contours[land], 0.65f), Mathf.Lerp(0.62f, 1.5f, hush), 0); // за спиной небо и лучи, они и обводят героя
             if (treeOn) { Gfx.FireAt(root.position + new Vector3(0, 1f, -1.6f), 5.5f, treeAwake ? new Color(0.16f, 0.42f, 0.5f, 1) : new Color(0, 0, 0, 1)); return; }
             float heat = 0.92f + Mathf.Sin(time * 9) * 0.06f;
             Gfx.FireAt(root.position + new Vector3(-1.9f, 1.5f, 0.9f), 5.5f, new Color(0.85f * heat, 0.45f * heat, 0.17f * heat, 1));
@@ -415,7 +417,8 @@ namespace Ember.Game
                 arbor.localScale = Vector3.one * (1 - near);
             }
             QualitySettings.shadowDistance = distance + 10;
-            Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1);
+            Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1 - 0.3f * hush);
+            Veil(cam.transform.position);
             Behind(cam.transform.position);
         }
     }
