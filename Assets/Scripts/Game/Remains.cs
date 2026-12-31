@@ -372,7 +372,8 @@ namespace Ember.Game
             {
                 Vector3 n = f.Normals[t];
                 n = (x * (n.x * sx) + y * (n.y * sy) + z * (n.z * sz)).normalized;
-                if (f.Soft) n = (n * 0.6f + new Vector3(0, 0.5f, 0)).normalized; // у шерсти и ткани нет острых граней
+                // У шерсти и ткани нет острых граней, а у остальных кусков низ не должен проваливаться в черноту
+                n = (f.Soft ? n * 0.6f + new Vector3(0, 0.5f, 0) : n * 0.8f + new Vector3(0, 0.34f, 0)).normalized;
                 bool inner = f.Broken[t];
                 for (int k = 0; k < 3; k++, i++, o++)
                 {
@@ -380,7 +381,7 @@ namespace Ember.Game
                     float a = v.x, thin = a > 0 ? p.Taper : 1, b = v.y * thin, d = v.z * thin;
                     points[o] = new Vector3(at.x + hx.x * a + hy.x * b + hz.x * d, at.y + hx.y * a + hy.y * b + hz.y * d, at.z + hx.z * a + hy.z * b + hz.z * d);
                     normals[o] = n;
-                    colors[o] = inner ? Toned(core, heat > 0.05f ? 0.2f + 0.8f * f.Shade[i] : f.Shade[i] * 0.86f, bright) : Toned(crust, f.Shade[i], dark);
+                    colors[o] = inner ? Toned(core, heat > 0.05f ? 0.2f + 0.8f * f.Shade[i] : 0.24f + f.Shade[i] * 0.66f, bright) : Toned(crust, f.Shade[i], dark);
                 }
             }
             return o;
@@ -404,11 +405,49 @@ namespace Ember.Game
         }
         static readonly Color Ivory = new Color(0.93f, 0.88f, 0.76f, 1), Linen = new Color(0.86f, 0.76f, 0.55f, 1);
 
+        /// <summary>Цвет куска: тёмная кожа и железо на мелком обломке читаются как грязь, поэтому он светлее и сочнее тела.</summary>
+        static Color Vivid(Color c, float k)
+        {
+            float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), grey = (c.r + c.g + c.b) / 3;
+            if (top < 0.02f) return new Color(0.4f * k, 0.39f * k, 0.42f * k, 1);
+            float up = (0.44f + 0.56f * top) / top * k;
+            return new Color(Mathf.Clamp01((grey + (c.r - grey) * 1.12f) * up), Mathf.Clamp01((grey + (c.g - grey) * 1.12f) * up), Mathf.Clamp01((grey + (c.b - grey) * 1.12f) * up), 1);
+        }
+
+        /// <summary>Хлопок на месте тела: вспышка, кольцо и клубы, из которых вылетают куски. Призрак тает своим туманом.</summary>
+        void Poof(Actor a, Ending of)
+        {
+            if (of == Ending.Wisps) return;
+            float r;
+            Vector3 mid = a.Middle(out r);
+            r = Mathf.Clamp(r * 0.72f, 0.34f, 1.6f);
+            Color smoke = new Color(1f, 0.95f, 0.85f, 1), light = new Color(1f, 0.93f, 0.72f, 1);
+            switch (of)
+            {
+                case Ending.Embers: smoke = new Color(0.62f, 0.45f, 0.38f, 1); light = new Color(1f, 0.62f, 0.22f, 1); break;
+                case Ending.Ice: smoke = new Color(0.84f, 0.95f, 1f, 1); light = new Color(0.7f, 0.93f, 1f, 1); break;
+                case Ending.Bones: smoke = new Color(0.86f, 0.9f, 0.8f, 1); light = new Color(0.62f, 1f, 0.78f, 1); break;
+                case Ending.Stone: case Ending.Sand: case Ending.Wood: smoke = new Color(0.9f, 0.82f, 0.68f, 1); break;
+            }
+            Bits.Emit(Particles.Glow, Particles.Pose.Camera, mid, Vector3.zero, 0.2f, r * 3.6f, r * 1.2f, Fade(light, 0.85f), Fade(light, 0), true);
+            Bits.Emit(Particles.Ring, Particles.Pose.Camera, mid, Vector3.zero, 0.24f, r * 0.7f, r * 3.4f, Fade(light, 0.7f), Fade(light, 0), true);
+            int clouds = Quality.Level == Quality.Fast ? 4 : 8;
+            for (int i = 0; i < clouds; i++)
+            {
+                float w = (i + R * 0.7f) * Mathf.PI * 2 / clouds, go = r * (2.1f + R * 1.3f);
+                var way = new Vector3(Mathf.Cos(w), 0.25f + R * 0.5f, Mathf.Sin(w));
+                Bits.Emit(Particles.Puff, Particles.Pose.Camera, mid + way * (r * 0.4f) + new Vector3(0, -0.4f * r * R, 0), way * go + a.Blow * 0.5f, 0.36f + R * 0.24f, r * (0.6f + R * 0.3f), r * (1.15f + R * 0.5f), Fade(smoke, 0.95f), Fade(smoke, 0), false, -0.6f, 5f, R * 6, (R - 0.5f) * 3);
+            }
+            for (int i = clouds; i > 0; i--)
+                Bits.Emit(Particles.Spark, Particles.Pose.Along, mid, Around(r * (3f + R * 3f), 1.2f + R * 3f), 0.22f + R * 0.16f, 0.3f + r * 0.16f, 0.05f, new Color(1, 1, 0.92f, 1), Fade(light, 0.5f), true, 6, 2.4f);
+        }
+
         /// <summary>Павший рассыпается на то, из чего сделан: кусочки его цвета летят туда, куда пришёлся удар, и остаются лежать горкой.</summary>
         public void Crumble(Actor a, float dt)
         {
             Ending of = a.Look.Ends;
-            float much = Quality.Level == Quality.Fast ? 0.5f : 1;
+            if (a.Burst()) Poof(a, of);
+            float much = Quality.Level == Quality.Fast ? 0.35f : 0.62f;
             if (of == Ending.Stone || of == Ending.Wisps) much *= 0.7f;
             for (int n = a.Shed(dt, much); n > 0; n--)
             {
@@ -416,8 +455,8 @@ namespace Ember.Game
                 Vector3 at = a.Shard(out c), away = at - a.Go.transform.position;
                 float up = away.y;
                 away.y = 0;
-                float big = R, size = (0.045f + big * big * 0.075f) * Mathf.Min(2.2f, 0.5f + a.Tall * 0.42f), stay = 1.5f + R * 0.9f + (a.Tall > 2.4f ? 0.9f : 0);
-                c = Fade(MeshKit.Shade(c, 0.88f + R * 0.4f), 1);
+                float big = R, size = (0.045f + big * big * 0.075f) * Mathf.Min(1.7f, 0.55f + a.Tall * 0.32f), stay = 0.75f + R * 0.6f + (a.Tall > 2.4f ? 0.7f : 0);
+                c = Vivid(c, 0.9f + R * 0.2f);
                 Vector3 speed = a.Blow * (0.8f + R * 3f) + away * (1.4f + R * 1.8f) + Around(0.2f + R * 0.7f, 1f + R * 2.6f + up * 0.5f);
                 switch (of)
                 {
@@ -466,9 +505,8 @@ namespace Ember.Game
                         else Bits.Emit(Particles.Puff, Particles.Pose.Camera, at, speed * 0.5f, 0.5f + R * 0.5f, size * 3f, size * 6f, Fade(Color.Lerp(c, Color.white, 0.35f), 0.55f), Fade(Color.Lerp(c, Color.white, 0.5f), 0), false, 0.2f, 2.6f, R * 6, (R - 0.5f) * 3, 0.8f); // пух
                         break;
                     case Ending.Rags:
-                        if (R < 0.45f) Heap.Add(at, speed * 0.85f, new Vector3(size * 1.5f, size * 0.12f, size * 1.15f), c, stay, 1, 0, 6, Crumb.Rag);
-                        else Heap.Add(at, speed, new Vector3(size, size * 0.75f, size * 0.9f), c, stay);
-                        if (R < 0.1f) Dust(at, Color.Lerp(c, Color.white, 0.3f), 1, 0.9f, 0.5f);
+                        if (R < 0.2f) Heap.Add(at, speed * 0.85f, new Vector3(size * 1.3f, size * 0.16f, size * 0.8f), c, stay, 1, 0, 7, Crumb.Rag);
+                        else Heap.Add(at, speed, new Vector3(size, size * 0.85f, size * 0.95f), c, stay, 0.8f, 0, 15, R < 0.35f ? Crumb.Brick : Crumb.Rock);
                         break;
                     case Ending.Shell:
                         Heap.Add(at, speed, new Vector3(size * 1.35f, size * 0.5f, size * 1.0f), c, stay, 1, 0, 19, Crumb.Plate);

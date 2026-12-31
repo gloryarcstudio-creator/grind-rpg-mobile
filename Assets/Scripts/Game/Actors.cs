@@ -522,7 +522,7 @@ namespace Ember.Game
         Vector3 slide;
         float slideIn;
 
-        public void Die() { if (dying) return; dying = true; deadFor = 0; act = null; Prepared = false; Cast(true); }
+        public void Die() { if (dying) return; dying = true; popped = false; deadFor = 0; act = null; Prepared = false; Cast(true); }
 
         /// <summary>Гибель врага: вспыхивает, отлетает по удару и тут же рассыпается. stately — хозяин земли: тот сначала падает целиком.</summary>
         public void Die(V2 push, bool stately = false)
@@ -562,7 +562,7 @@ namespace Ember.Game
         float MeltFrom { get { return (bursts ? (Tall > 2.4f ? 0.17f : 0.1f) : topples ? 1.05f : Tall > 2.4f ? 0.55f : 0.34f) + Lie; } }
         /// <summary>Сколько ещё павший лежит целым: в сцене победы его успевают разглядеть.</summary>
         public float Lie;
-        float MeltTime { get { return bursts ? (Look.Ends == Ending.Wisps ? 0.75f : Tall > 2.4f ? 0.44f : 0.3f) : Tall > 2.4f ? 1.05f : 0.55f; } }
+        float MeltTime { get { return bursts ? (Look.Ends == Ending.Wisps ? 0.75f : Tall > 2.4f ? 0.34f : 0.2f) : Tall > 2.4f ? 1.05f : 0.55f; } }
         /// <summary>Сколько тела уже рассыпалось, от 0 до 1.</summary>
         float Melted { get { return melts ? Mathf.Clamp01((deadFor - MeltFrom) / MeltTime) : 0; } }
 
@@ -575,6 +575,23 @@ namespace Ember.Game
             int n = (int)shed;
             shed -= n;
             return n;
+        }
+
+        /// <summary>Тело только что начало рассыпаться. Говорит об этом один раз.</summary>
+        public bool Burst()
+        {
+            if (popped || Melted <= 0) return false;
+            return popped = true;
+        }
+        bool popped;
+        /// <summary>Середина тела, как оно сейчас лежит или летит, и сколько места занимает.</summary>
+        public Vector3 Middle(out float wide)
+        {
+            Vector3 low = Vector3.one * 1e6f, high = low * -1;
+            Color c;
+            for (int i = 0; i < 14; i++) { Vector3 p = Shard(out c); low = Vector3.Min(low, p); high = Vector3.Max(high, p); }
+            wide = (high - low).magnitude * 0.5f;
+            return (low + high) * 0.5f;
         }
 
         static readonly Color[] Coin = { new Color(0.82f, 0.45f, 0.1f, 1), new Color(1f, 0.84f, 0.36f, 1) };
