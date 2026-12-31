@@ -90,7 +90,7 @@ namespace Ember.Game
                 {
                     bool ok = world.BuySouls(k);
                     if (OnSound != null) OnSound(ok ? "buy" : "no");
-                    if (ok) { Pop(pic); Shower("soul", box, card, pic, new Vector2(-260, -130), Mathf.Min(14, p.Souls + 2), 52); }
+                    if (ok) { Thank(); Pop(pic); Shower("soul", box, card, pic, new Vector2(-260, -130), Mathf.Min(14, p.Souls + 2), 52); }
                     Refresh();
                 });
                 Transform f = pay[i].targetGraphic.transform;

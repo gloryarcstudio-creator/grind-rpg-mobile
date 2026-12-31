@@ -1,0 +1,6 @@
+// прилавок лавки в движении: LIVE=1 SAVE=saves/necro.txt node c347.js ИМЯ; кадры открытия, покупки и смены вкладки. W, H, Q
+const S=require('./shots.js');(async()=>{const N=process.argv[2]||'c347',E=process.env,g=await S.start(+(E.W||720),+(E.H||1558),E.SAVE?'?test':'?test&fresh'),p=g.p;
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());const r=await p.evaluate(n=>game.ex.Press(n),n);if(!r)console.log('нет кнопки',n);};
+const clear=async()=>{for(let k=0;k<14;k++){const s=await g.state();if(s.window==='welcome'){await g.step(40);await press('fight');await g.step(20);}else if(s.feast)await press('feast');else if(s.talk>=0)await press('skip');else if(s.scene)await press('tour');else if(s.window)await press('close');else return;await g.step(6);}};
+await g.step(30);await clear();if(E.Q)await g.dbg('quality',+E.Q);await g.dbg('go',3,2);await g.dbg('hush',40);await g.step(30);await clear();let i=0;const shot=async f=>{for(const k of f){await g.step(k);await g.shot(`${N}_${i++}`);}};
+await press('shop');await shot([4,3,3,3,3,4]);await g.step(40);await press('kit Hp 1');await shot([5,6,9,14,50]);await press('tab 1');await shot([3,4,5,20]);await g.end();process.exit(0)})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,900));process.exit(1)});

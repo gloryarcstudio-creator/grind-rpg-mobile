@@ -97,6 +97,7 @@ namespace Ember.Game
         public void Bought(PackDef pack)
         {
             Refresh();
+            Thank();
             int n = System.Array.IndexOf(Content.Packs, pack);
             if (purse == null || n < 0 || packPics[n] == null) return;
             Transform pic = packPics[n], card = pic.parent;

@@ -271,6 +271,7 @@ namespace Ember.Game
             unbox = null;
             casket = null;
             Stage(false, 0, 0);
+            Thank(); // под листом лавка: Зарина рада покупке
             // Новые герои и звёзды ждали, пока закроется сундук
             if (feasts.Count > 0) OpenFeast(feasts[0].Key, feasts[0].Value); else Return();
         }

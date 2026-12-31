@@ -399,6 +399,7 @@ namespace Ember.Game
             TickSettings(dt);
             TickGear(dt);
             TickShop(dt, time);
+            TickStall(dt, time);
             TickVip(dt, time);
             TickTree(dt, time, cam);
             TickPets(dt);
@@ -473,7 +474,7 @@ namespace Ember.Game
             Ui.Label(Lang.T("Войти в портал"), go.targetGraphic.transform, C, new Vector2(28, 0), new Vector2(360, 60), 32, Color.white);
         }
 
-        Transform Open(string title, float height, string sound = "open")
+        Transform Open(string title, float height, string sound = "open", float down = 0)
         {
             Close();
             if (OnSound != null) OnSound(sound);
@@ -483,7 +484,7 @@ namespace Ember.Game
             Stretch(shade.rectTransform);
             window = shade.gameObject;
             Image rim;
-            Transform box = Ui.Window(shade.transform, C, Vector2.zero, new Vector2(660, height), out rim);
+            Transform box = Ui.Window(shade.transform, C, new Vector2(0, -down), new Vector2(660, height), out rim);
             Ui.Label(title, box, new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(480, 56), 40, Ui.Gold);
             var x = Ui.Btn("close", box, new Vector2(1, 1), new Vector2(-46, -44), new Vector2(64, 64), Ui.Red, () => { Click(); Close(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 42);

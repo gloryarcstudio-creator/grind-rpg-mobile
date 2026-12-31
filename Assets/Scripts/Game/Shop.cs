@@ -17,8 +17,10 @@ namespace Ember.Game
         {
             int odds = oddsOf;
             oddsOf = -1;
-            Transform box = Open(Lang.T("Лавка"), ShopHeight);
+            float down, seen = StallRoom(out down);
+            Transform box = Open(Lang.T("Лавка"), ShopHeight, "open", down);
             Opened = "shop";
+            Stall(tab, seen);
             SetPurse(box);
 
             System.Action page = tab == ShopPower ? PowerTab(box) : tab == ShopHeroes ? odds >= 0 ? OddsTab(box, odds) : HeroTab(box) : tab == ShopSouls ? SoulTab(box) : CrystalTab(box);
@@ -73,7 +75,7 @@ namespace Ember.Game
                         string gain = Ui.Amount(s, world.KitAmount(s, size));
                         bool ok = world.BuyKit(s, size);
                         if (OnSound != null) OnSound(ok ? "buy" : "no");
-                        if (ok) Praise(pic, gain, GlowOf(s));
+                        if (ok) { Praise(pic, gain, GlowOf(s)); Thank(); }
                         Refresh();
                     });
                     var gem = Ui.Icn("crystal", buy.targetGraphic.transform, C, new Vector2(-30, 0), 32).gameObject;
