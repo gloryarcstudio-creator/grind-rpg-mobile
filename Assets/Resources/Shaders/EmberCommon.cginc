@@ -81,7 +81,9 @@ half EmberGust (float2 p)
 
 half4 LightingEmber (SurfaceOutput s, half3 lightDir, half atten)
 {
-    half d = smoothstep(-0.12, 0.62, dot(s.Normal, lightDir)) * atten * (1 - s.Gloss); // в Gloss лежит тень облака
+    half side = dot(s.Normal, lightDir);
+    atten = lerp(atten, 1, s.Specular * (1 - smoothstep(0, 0.26, side))); // у бойцов (Specular = 1) там, где свет скользит вдоль лица, своя тень рвётся ступенями: её заменяет плавная граница света
+    half d = smoothstep(-0.12, 0.62, side) * atten * (1 - s.Gloss); // в Gloss лежит тень облака
     return half4(s.Albedo * _LightColor0.rgb * d, s.Alpha);
 }
 
@@ -136,6 +138,16 @@ half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, out ha
     half top = max(own.r, max(own.g, own.b)), low = min(own.r, min(own.g, own.b));
     own *= 1 + 0.42 * (1 - low / max(top, 0.02)) * (1 - top * 0.6);
     return own * lerp(own * 0.45 + 0.02, half3(1.16, 1.16, 1.16), saturate(e * 1.02)) * (0.3 + 0.86 * e) + top * 0.3 * max(e - 0.8, 0);
+}
+
+// Волосы и бороды (альфа 248, метит art/skins.py): шёлковый блеск поперёк прядей. Прядь свисает вниз по телу, поэтому блик ложится кольцом вокруг головы
+// и вспыхивает на изгибах, а нарисованные волоски (lock) рвут его на тонкие нити. Два блика: резкий от солнца и мягкий со стороны зрителя
+half EmberSilk (half3 n, half3 view, half3 light, half lock)
+{
+    half3 t = normalize(half3(0.001, -1, 0) + n * (n.y + 0.0001));
+    half w = (lock - 0.5) * 0.5;
+    half x = dot(normalize(t + n * (w + 0.1)), normalize(light + view)), y = dot(normalize(t + n * (w - 0.16)), normalize(view + half3(0, 0.55, 0)));
+    return (pow(max(1 - x * x, 0.001), 46) * 0.75 + pow(max(1 - y * y, 0.001), 26) * 0.34) * clamp(lock * 1.9 - 0.35, 0, 1.4) * saturate(dot(n, view) * 1.6);
 }
 
 // Глянец кожи, рога, камней и глаз (альфа 251): только блик, своя окраска остаётся

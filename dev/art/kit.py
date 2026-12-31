@@ -104,7 +104,7 @@ def mob(n,k,H,S,V,al,size,plain,glow,skin,high):
     if n=='spirit': k[plain&(S<.30)&(V>.34)]=TUFT;k[plain&(S>=.30)&blue]=CLOTH
     if n=='cinder': k[~glow&(al!=250)&(k!=HORN)&(k!=GEM)]=ROCK
     k[skin]=SKIN
-def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.):
+def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     """цвет точек: рисунок по материалам, потом свет, тень в углах и протёртые кромки"""
     p0=p;p=p/u;col=c0.copy();big=fbm(p,6.,3);mid=fbm(p,27.,3);fine=fbm(p,120.,2);one=np.ones((len(p),3));up=nn[:,1]*.5+.5;H,S,V=hsv(c0)
     f=k==CLOTH;fold=fbm(p,(19,3.,19),3);weave=fbm(p,(420,90,420),1);col[f]=(col*(1+.30*fold+.14*big+.10*weave+.08*mid)[:,None])[f]
@@ -124,7 +124,9 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.):
     e=rel[:,2:5];g_=.62+.62*sm(.55,-.75,e[:,1]+.18*big);spec=np.exp(-((e[:,0]-.34)**2+(e[:,1]-.42)**2)*22);col[f]=np.clip(col*g_[:,None]+.55*spec[:,None],0,1)[f]
     f=k==HIDE;ve=np.abs(fbm(p,24.,3));plate=(.74+.46*np.clip(rel[:,1],0,1) if n in('gear_wyrmhelm','gear_scales') else 1.)*np.ones(len(p));q=.55 if n in MOB and MOB[n][0] in('man','bone','folk') else 1.;col[f]=(col*plate[:,None]*(1+.26*q*big+.24*q*mid+.12*fine)[:,None]*(1-.34*q*sm(.045,.0,ve))[:,None]*mix(one,np.tile([1.10,.86,.66],(len(p),1)),sm(.15,.75,big+.5*mid)*.8*q))[f]          # q: выделанная кожа одежды ровнее шкуры
     if (k==HAIR).any():
-        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.34 if n.startswith('pet_') else .62 if n in MOB and MOB[n][0]!='folk' else 1);pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(.40-.18*pale)*s_)[:,None];l_=np.clip(1+(.4-.2*pale)*s_,0,1);b_=np.where((S[W]<.32)[:,None],tint(b_,l_,(.36,.44,.62)),tint(b_,l_,(.62,.26,.30))) if n in MOB else tint(b_,l_,(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
+        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.34 if n.startswith('pet_') else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
+        if tube is not None: (t1,t2,t3),tb=K.along(tube[0],p0[W],src[W],w[W],tube[1][W]);s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_)          # волосы жителей такими же прядями, как у героев
+        pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(np.where(tb,.50,.40)-np.where(tb,.20,.18)*pale)*s_)[:,None];l_=np.clip(1+(.4-.2*pale)*s_,0,1);b_=np.where((S[W]<.32)[:,None],tint(b_,l_,(.36,.44,.62)),tint(b_,l_,(.62,.26,.30))) if n in MOB else tint(b_,l_,(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
     t=np.clip(rel[:,1],0,1);own=rel[:,5]*2-1;side=np.clip(np.abs(rel[:,6]),0,1)
     f=k==TUFT           # клок шерсти: у корня тёмный, к кончику светлее, волоски вдоль, каждый чуть своего цвета
     if f.any(): g=np.zeros(len(p));g[f]=lock(p[f],ax[f]);b_=col*(1+.42*g+.13*own+.10*big)[:,None]*(.70+.50*t)[:,None];lit=np.clip(.72+.5*t+.3*g,0,1);b_=np.where((S<.32)[:,None],tint(b_,lit,(.36,.44,.62)),tint(b_,lit,(.60,.28,.32)));col[f]=mix(b_,np.clip(col*1.45+np.array([.12,.08,.04]),0,1),sm(.45,1.,g*.6+t*.6)*.38)[f]
@@ -240,14 +242,17 @@ def tile(n,DENS):
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct],half[ct]]
     far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
     if n in CAMP: k,c1=camp(n,p,c1)
-    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
+    lock=np.zeros(cnt,bool);tube=None
+    if n.startswith('folk_') and (k==HAIR).any():          # куски, которые почти целиком волосы: им достаётся метка LOCK и шёлковый блеск
+        al_=np.round(C[:,3]);cv=sh;pl=al_==255;lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
+    o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
     if n.startswith('folk_'): o[s]=visage(n[5:],p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
     ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))
     if gray: y,x=gray;img[max(y-2,0):y+3,max(x-2,0):x+3]=.5
     wd=min(W,int(np.ceil(uv[:,0].max()*W))+2);hg=min(W,int(np.ceil(uv[:,1].max()*W))+2)
-    os.makedirs(TILES,exist_ok=True);Image.fromarray((img[:hg,:wd]*255+.5).astype(np.uint8)).save(f'{TILES}/{n}.png');np.savez_compressed(f'{TILES}/{n}.npz',uv=(uv*W).astype(F),ix=ix,vm=vm,mark=hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest());return f"{n} {wd}x{hg} "+' '.join(f'{WORDS[j]}:{int(100*(k==j).mean())}' for j in np.unique(k) if (k==j).mean()>.01)+f' точек на метр {round(DENS)}'+(f' спасено {lost}' if lost else '')
+    os.makedirs(TILES,exist_ok=True);Image.fromarray((img[:hg,:wd]*255+.5).astype(np.uint8)).save(f'{TILES}/{n}.png');np.savez_compressed(f'{TILES}/{n}.npz',uv=(uv*W).astype(F),ix=ix,vm=vm,lock=lock[sh],mark=hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest());return f"{n} {wd}x{hg} "+' '.join(f'{WORDS[j]}:{int(100*(k==j).mean())}' for j in np.unique(k) if (k==j).mean()>.01)+f' точек на метр {round(DENS)}'+(f' спасено {lost}' if lost else '')+(f' волос {int(lock[sh].sum())}' if lock.any() else '')
 def lay(sizes,S):
     """раскладка кусочков на листе S на S: каждый встаёт как можно выше (линия горизонта)"""
     at={};sky=np.zeros(S,int)
@@ -262,7 +267,7 @@ def sheet(g,N,S):
     if at is None: return False
     im=Image.new('RGB',(S,S),(128,128,128))
     for n in N:
-        im.paste(Image.open(f'{TILES}/{n}.png'),at[n]);z=np.load(f'{TILES}/{n}.npz');m,f,mk=thing(n);assert str(z['mark'])==hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest(),n+': модель новее рисунка, перекрась';s,od=K.split(m,z['vm'],z['ix'],0,0)
+        im.paste(Image.open(f'{TILES}/{n}.png'),at[n]);z=np.load(f'{TILES}/{n}.npz');m,f,mk=thing(n);assert str(z['mark'])==hashlib.md5(open(f"{RAW}/skin/plain/{where(n).replace('/','_')}.bytes",'rb').read()).hexdigest(),n+': модель новее рисунка, перекрась';m['C']=np.where((np.arange(4)==3)&z['lock'][:,None],K.LOCK,m['C']).astype(m['C'].dtype) if 'lock' in z.files and z['lock'].any() else m['C'];s,od=K.split(m,z['vm'],z['ix'],0,0)
         open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],s['S'] if m['k'] else np.zeros((len(s['P']),0),int),s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest());uv=(z['uv'][od]+at[n])/S;np.clip(np.round(uv*65535),1,65535).astype('<u2').tofile(f'{RAW}/skin/{n}.uv')
     for n in N: print(thin.safe(n))
     im.save(f'{RAW}/skin/{g}.jpg',quality=95,subsampling=0);im.save(f'{GAME}/{dict(gear="kit",wear="wear")[g]}.jpg',quality=78,subsampling=0) if g in SHEET else im.save(f'{GAME}/{g}.jpg',quality=80,subsampling=0) if g in ALONE else K.game(g[5:]);print(g,'лист',S,'занято',round(sum(a*b for a,b in size.values())/S**2,2));return True

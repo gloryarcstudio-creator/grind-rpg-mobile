@@ -151,6 +151,37 @@ def strands(p,d0,P,D,seen,f=(135,64),steps=9,h=.0062):
 # Точки: где на модели (миллиметры вправо от носа и высота в осях головы, как видит зритель) и где это на портрете.
 # side: какая половина портрета освещена лучше, вторая половина лица берётся с неё зеркально; 0 — обе свои
 LANDS=json.load(open(HERE+'/painted/lands.json')) if os.path.exists(HERE+'/painted/lands.json') else {}
+def tresses(P,T,hot):
+    """пряди-трубки: у каждой середина и сечение вдоль длины, чтобы волоски бежали от корня к кончику и сходились в нём. hot: треугольники волос"""
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import dijkstra
+    w=weld(P);m=w.max()+1;p=np.zeros((m,3));p[w]=P;c=comps(w,T);A={}
+    for g in np.unique(c[hot]):
+        t=w[T[c==g]];v,ix=np.unique(t,return_inverse=True);ix=ix.reshape(-1,3);q=p[v];n=len(v)
+        if n<14: continue
+        e=np.r_[ix[:,[0,1]],ix[:,[1,2]],ix[:,[2,0]]];L=np.linalg.norm(q[e[:,0]]-q[e[:,1]],axis=1);G=coo_matrix((L+1e-7,(e[:,0],e[:,1])),(n,n)).tocsr();far=lambda i:np.where(np.isfinite(d:=dijkstra(G,False,i)),d,0)
+        a=int(far(0).argmax());s=far(a);b=int(s.argmax());s=(s+(s[b]-far(b)))/2;long=s.max()
+        u=np.clip(s/long,0,1);ar=np.linalg.norm(np.cross(q[ix[:,1]]-q[ix[:,0]],q[ix[:,2]]-q[ix[:,0]]),axis=1);rg=np.random.default_rng(g);M=2500;ti=rg.choice(len(ix),M,p=ar/ar.sum());b1,b2=np.sqrt(rg.random(M)),rg.random(M);bw=np.c_[1-b1,b1*(1-b2),b1*b2]          # точки по площади: после упрощения сетки колец у трубки уже нет
+        us=(u[ix[ti]]*bw).sum(1);qs=(q[ix[ti]]*bw[...,None]).sum(1);k=max(3,int(long/.014));at=np.linspace(0,1,k);W=np.maximum(0,1-np.abs(us[:,None]-at)*(k-1)*.7)+1e-9;mid=(W[:,:,None]*qs[:,None]).sum(0)/W.sum(0)[:,None]
+        for _ in range(2): mid[1:-1]=(mid[:-2]+2*mid[1:-1]+mid[2:])/4
+        tg=unit(np.gradient(mid,axis=0));o=qs[:,None]-mid;r=np.sqrt((W*(o**2).sum(-1)).sum(0)/W.sum(0));wide=np.percentile(r,80)
+        if long<wide*3.2: continue
+        i=k//3;C=np.einsum('n,ni,nj->ij',W[:,i],o[:,i],o[:,i]);e1=np.linalg.eigh(C)[1][:,2];E1=np.zeros((k,3));E1[i]=unit(e1-tg[i]*(e1@tg[i]))
+        for j in list(range(i+1,k)): z=E1[j-1];E1[j]=unit(z-tg[j]*(z@tg[j]))
+        for j in range(i-1,-1,-1): z=E1[j+1];E1[j]=unit(z-tg[j]*(z@tg[j]))
+        for _ in range(2): r[1:-1]=(r[:-2]+2*r[1:-1]+r[2:])/4
+        A[int(g)]=dict(v=v,s=u,long=long,mid=mid,e1=E1,e2=np.cross(tg,E1),wide=wide,k=k,r=np.maximum(r,wide*.12))
+    return w,c,A
+def along(H,p,src,w,tri,seed=0):
+    """рисунок волосков в точках p (треугольник tri, углы src, веса w): крупные, средние, тонкие; третьим — где прядь не трубка"""
+    wd,c,A=H;out=np.zeros((3,len(p)));ok=np.zeros(len(p),bool);cc=c[tri];loc=np.full(wd.max()+1,-1)
+    for g,a in A.items():
+        j=np.where(cc==g)[0]
+        if not len(j): continue
+        loc[a['v']]=np.arange(len(a['v']));s=(a['s'][loc[wd[src[j]]]]*w[j]).sum(1);k=a['k'];x=np.clip(s*(k-1),0,k-1.0001);i=x.astype(int);f=(x-i)[:,None];L=lambda q:q[i]*(1-f)+q[i+1]*f
+        o=p[j]-L(a['mid']);u=(o*L(a['e1'])).sum(1);v=(o*L(a['e2'])).sum(1);r=a['r'][i]*(1-f[:,0])+a['r'][i+1]*f[:,0];q=np.c_[u/r,v/r];z=s*a['long'];sd=(g*7.31)%40
+        for n,(fr,sl) in enumerate(((62,2.2),(150,2.6),(270,3))): R=a['wide']*fr;b=noise(np.c_[q*R+sd+n*3,z*sl+sd],(1,1,1));out[n,j]=np.tanh((b-b.mean())/(b.std()+1e-6)*.9)
+        ok[j]=True
+    return out,ok
 def marks(h,L,side,X,Y,n):
     """где отмеченные места лица на самой модели: считается из чисел, по которым mien.py её лепит"""
     import mien,coifs,kin
@@ -194,6 +225,7 @@ def bone(head,name):
         if nm==name: return i
     return -1
 def b2w(S,v,b): return ((S[v][...,:4]==b)*S[v][...,4:]).sum(-1).mean(-1)/255.          # доля кости в точке
+LOCK=248          # метка волос в альфе точки: EmberLit кладёт на них шёлковый блеск
 def paint(h):
     global PAD;PAD=1
     a,fa,ma=plain('hero_'+h);b=None
@@ -202,7 +234,9 @@ def paint(h):
     if b: b['C']=retone(h,b['C'],True)
     if b: P=np.vstack([P,b['P']*b['sc']]);N=np.vstack([N,b['N']]);C=np.vstack([C,b['C']]);T=np.vstack([T,b['T']+na]);S=np.vstack([S,np.tile([0]*S.shape[1],(len(b['P']),1))]) if len(S[0]) else S
     P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
-    ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(q[:,1]>1.60,1.7,1.)))
+    lock=np.zeros(len(P),bool) if h not in HAIR else HAIR[h](*hsv(C[:,:3]/255.),P,np.round(C[:,3]).astype(int),np.arange(len(P))>=na)          # точки волос: у них в шейдере свой блеск
+    wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==255;z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<1)&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
+    ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(lock[T].all(1),3.4,np.where(q[:,1]>1.60,1.7,1.))))
     vm,ix,uv,inf=unwrap(P,N,T,grow);i,t,w=raster(uv,ix);tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
     v=vis[t];see=(v>.02)|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
@@ -212,7 +246,7 @@ def paint(h):
     k=kinds(c0,al,p[:,1],h);y=p[:,1];q=head(p)
     D=flow(P,N,T);E=edges(P,T,C,N);de,_=cKDTree(E).query(p,workers=2)
     hair=np.zeros(len(p),bool) if h not in HAIR else HAIR[h](*hsv(c0),p,al,src[idx][:,0]>=na)
-    k[hair]=5;col=c0.copy();big=fbm(p,5.,3);mid=fbm(p,23.,3);fine=fbm(p,110.,2)
+    hair|=lock[src[idx]].all(1);k[hair]=5;col=c0.copy();big=fbm(p,5.,3);mid=fbm(p,23.,3);fine=fbm(p,110.,2)
     up=nn[:,1]*.5+.5;light=.80+.34*up          # нарисованный свет: сверху светлее
     # --- ткань: складки сверху вниз, волокно, потёртые края
     f=k==0;fold=fbm(p,(17,2.6,17),3);weave=fbm(p,(420,90,420),1);col[f]=mix(col,col*(1+.34*fold[:,None]+.12*big[:,None]+.10*weave[:,None]),1.)[f]
@@ -234,7 +268,7 @@ def paint(h):
     sky=.60+.62*sm(-.05,.80,ny)-.20*sm(-.05,-.75,ny)+.14*sm(-.55,-.95,ny);m_=(sky+.16*big+.14*mid)*(1-.42*pat)+.26*scr;warm=np.array([1.04,.95,.86]);col[f]=(col*m_[:,None]*mix(np.ones((len(p),3)),np.tile(warm,(len(p),1)),pat))[f]
     # --- волосы
     if hair.any():
-        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(.34-.16*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.24,.32));top=sm(.30,.95,s_)*.42;sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*(1-.75*sm(.35,.75,sat_))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
+        W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;(t1,t2,t3),tb=along(tresses(P,T,lock[T].all(1)),p[W],src[idx][W],w[idx][W],tt[W]);print('   трубок',round(float(tb.mean()),2));s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_);pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(np.where(tb,.50,.34)-np.where(tb,.20,.16)*pale)*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*s_,0,1),(.62,.24,.32));top=sm(.30,.95,s_)*.42;sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*(1-.75*sm(.35,.75,sat_))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
     # --- кожа
     f=k==1;col[f]=(col*(1+.06*mid+.05*fine)[:,None])[f]
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
@@ -257,6 +291,9 @@ def paint(h):
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True;img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))
+    a['C']=np.where((np.arange(4)==3)&lock[:na,None],LOCK,a['C']).astype(a['C'].dtype)
+    if b: b['C']=np.where((np.arange(4)==3)&lock[na:,None],LOCK,b['C']).astype(b['C'].dtype)
+    print('   волос',int(lock.sum()))
     return dict(a=a,b=b,fa=fa,ma=ma,fb=b and fb,mb=b and mb,vm=vm,ix=ix,uv=uv,na=na,ta=ta,img=img)
 def hsv(c):
     """тон в градусах, насыщенность, светлота"""
@@ -288,7 +325,7 @@ TONES=dict(
     klyk=((335,370,.40,1.01,6,1.04,.68,None),(285,341,.02,.34,0,.40,.80,'cloth'),(343,372,.16,.38,14,1.45,.84,'cloth')),
     yara=((150,190,.40,1.01,2,.95,.80,'soft'),(20,55,-1,.40,0,.95,.92,'cloth')),
     vikhr=((20,60,.05,.50,-2,1.05,.86,'cloth'),(210,250,.40,1.01,1,1.02,.68,None)),
-    zola=((28,58,.50,1.01,-10,.45,.42,'hat'),(352,382,.60,1.01,-9,1.04,.52,'cloth'),(352,374,.50,1.01,-4,1.02,.66,None),(300,350,.20,1.01,24,1.22,.80,'cloth')),
+    zola=((28,58,.50,1.01,-10,.45,.42,'hat'),(180,360,-1,.40,0,1.,.50,'metal'),(352,382,.60,1.01,-9,1.04,.52,'cloth'),(352,374,.50,1.01,-4,1.02,.66,None),(300,350,.20,1.01,24,1.22,.80,'cloth')),
     bulat=((345,372,.50,1.01,0,.98,.76,None),(372,384,.50,1.01,-9,1.,.78,'cloth')),
     mara=((220,290,-1,.32,0,1.,.70,'metal'),(235,285,.36,1.01,8,1.05,.80,'cloth')),
     voron=((195,245,.30,1.01,3,.90,.66,None),(26,50,.60,1.01,-4,.95,.78,'soft')),
@@ -299,7 +336,7 @@ HAIR=dict(
     iskra=lambda H,S,V,p,al,hat:(al==255)&(H<26)&(S>.42)&(p[:,1]>1.05),
     lisa=lambda H,S,V,p,al,hat:(al==255)&hat&(S<.42)&(V>.4)|(al==255)&~hat&((H<27)&(S>.48)&(p[:,1]>1.17)|(H<50)&(S<.5)&(p[:,1]>1.15)&(p[:,1]<1.4)&(p[:,2]>.06)|(H<50)&(p[:,1]<1.05)&(p[:,2]<-.10)),
     grom=lambda H,S,V,p,al,hat:(al==255)&~hat&(H<42)&(S>.55)&(p[:,1]>1.15),
-    klyk=lambda H,S,V,p,al,hat:(al==255)&(((S<.32)&(p[:,1]>1.545))|((S<.30)&(V>.22)&(p[:,1]>1.32)&(p[:,1]<1.62))),
+    klyk=lambda H,S,V,p,al,hat:(al==255)&(((S<.32)&~((S>.12)&(V>.045))&(p[:,1]>1.545))|((S<.30)&(V>.22)&(p[:,1]>1.32)&(p[:,1]<1.62))),
     yara=lambda H,S,V,p,al,hat:(al==255)&(V<.45)&((H>300)|(H<20))&(p[:,1]>1.02),
     zola=lambda H,S,V,p,al,hat:(al==255)&(S<.24)&(V>.12)&(p[:,1]>1.0),
     mara=lambda H,S,V,p,al,hat:(al==255)&~hat&(S<.42)&(V>.30)&(p[:,1]>1.02)&((p[:,2]<-.06)|(p[:,1]>1.24)&(np.abs(p[:,0])>.05)|(p[:,1]>1.70)),
