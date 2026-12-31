@@ -61,7 +61,7 @@ def sever(H,S):
     col=TL.furs(H,(0,1.470,-.022),(.130,.106),.040,(0xF1F8FF,0xD2E6F4,0xE2F0FA,0xBFD8EA))
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):
-        for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x9FE3F7,'Shoulder'+sd,5,em=0))
+        for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x86D0F6,'Shoulder'+sd,5,em=.36))
     return M.join([b,hd,hat(cr),sk,cp,col,sp,onhead(weapons.make(H,'frostaff'))]),springs(True)
 def one(n):
     H,S=load(STRUNG.get(n));m,s=globals()[n](H,S);return n,save_hero(n,H,m,1.92 if n in('iskra','lisa','klyk') else 2.05,s)

@@ -13,9 +13,13 @@ def flame(r,c,d,L,w,b,col=(LAVA,HOT,SUN),side=(1,0,0),bend=.25):
 KH=1.24   # голова крупнее человеческой: лицо должно читаться сверху
 def gem():
     """огранённый самоцвет, вершиной вниз; белый, чтобы игра красила его в нужный цвет. Грани светлые и тёмные через одну: камень играет и без отражений"""
-    n=10;a=np.arange(n)*2*np.pi/n;h=np.pi/n;R_=lambda r,y,t=0.:np.c_[np.cos(a+t)*r,np.full(n,y),np.sin(a+t)*r];m=loft(RG,[R_(.004,-.30),R_(.112,-.150,h),R_(.213,.030),R_(.218,.052),R_(.172,.130,h),R_(.112,.176)],0xFFFFFF,RB,em=.45,crease=1)
+    n=8;a=np.arange(n)*2*np.pi/n;h=np.pi/n;R_=lambda r,y,t=0.:np.c_[np.cos(a+t)*r,np.full(n,y),np.sin(a+t)*r];m=loft(RG,[R_(.004,-.30),R_(.120,-.140,h),R_(.222,.028),R_(.222,.046),R_(.176,.124,h),R_(.122,.176)],0xFFFFFF,RB,crease=1)
     f=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]]);f/=np.linalg.norm(f,axis=1)[:,None]+1e-9;c=m.v[m.f].mean(1);rng=np.random.default_rng(3);k=V(-.42,.62,.66);k/=np.linalg.norm(k);z=V(.5,.1,.86);z/=np.linalg.norm(z)
-    q=np.clip(f@k,0,1);w=np.clip(f@z,0,1)**6;j=np.arange(len(m.f))%2;low=c[:,1]<.03;t=np.where(low,.16+.34*q+.30*j+.42*w,.40+.46*q+.20*j);t=np.where(f[:,1]>.95,.93+.07*j,t)+rng.uniform(-.06,.06,len(t));m.fc=np.clip(np.repeat(t[:,None],3,1)*V(.98,.98,1.04),.16,1);return m
+    # низ тёмный с внутренним отблеском напротив света, корона из светлых и тёмных клиньев, площадка наверху ровная и светлая
+    q=np.clip(f@k,0,1);w=np.clip(f@z,0,1)**5;j=np.arange(len(m.f))%2;low=c[:,1]<.03;t=np.where(low,.20+.32*q+.20*j+.50*w,.34+.54*q+.24*j);t=np.where(f[:,1]>.95,.92,t)+rng.uniform(-.05,.05,len(t));m.fc=np.clip(np.repeat(t[:,None],3,1)*V(.98,.98,1.04),.16,1);return m
+def gloss(n):
+    """прозрачность 251: глянец, на гранях загораются блики"""
+    p=f'{OUT}/env/{n}.bytes';b=bytearray(open(p,'rb').read());c=int.from_bytes(b[8:12],'little');o=16+c*9;b[o+3:o+c*4:4]=bytes([251])*c;open(p,'wb').write(b)
 AR=2.9
 def stone_at(i):
     """место камня i относительно середины алтаря: то же, что Map.AltarStone; x здесь зеркальный, как у всех моделей"""
@@ -42,7 +46,7 @@ def statue(): import monolith as MO;return MO.idol()
 def eyes(): import monolith as MO;return MO.eyes()
 def one(n):
     if n=='titan': import awake;H,Sr=load();r,m,h,sp=awake.titan(H,Sr);return hsave('titan',r,m,h,.5,sp)
-    if n=='titan_gem': return n,static(gem(),n,.1)
+    if n=='titan_gem': r=static(gem(),n,.1);gloss(n);return n,r
     m=dict(altar=altar,altar_titan=statue,altar_eyes=eyes)[n]();
     return n,static(m,n,.0 if n=='altar_eyes' else .4)
 if __name__=='__main__':

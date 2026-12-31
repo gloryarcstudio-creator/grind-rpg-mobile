@@ -85,39 +85,54 @@ namespace Ember.Game
         {
             var k = new MeshKit();
             float mid = (gem == 6 ? 0 : gem < 3 ? -126 + gem * 41 : gem * 41 - 79) * Mathf.Deg2Rad, half = (gem == 0 || gem == 5 ? 23 : gem == 6 ? 22 : 17) * Mathf.Deg2Rad;
-            Color full = Color.white, soft = new Color(1, 1, 1, 0.45f), none = new Color(1, 1, 1, 0);
-            const int steps = 9;
+            // Свет сидит в самой щели: светлая сердцевина, по бокам свой цвет, дальше мягкое зарево. К концам дуга гаснет
+            Color own = Colors[gem], core = Color.Lerp(own, Color.white, 0.4f);
+            const int steps = 14;
             for (int i = 0; i < steps; i++)
             {
                 float a = mid - half + 2 * half * i / steps, b = mid - half + 2 * half * (i + 1) / steps;
-                Band(k, a, b, 1.21f, 1.43f, 0, full, full);
-                Band(k, a, b, 1.42f, 1.8f, 0.04f, soft, none);
-                Band(k, a, b, 0.88f, 1.23f, 0.07f, none, soft);
+                float ka = Mathf.Clamp01(Mathf.Min(i, steps - i) / 3f), kb = Mathf.Clamp01(Mathf.Min(i + 1, steps - i - 1) / 3f);
+                Glow(k, a, b, 1.29f, 1.35f, 0.02f, Thin(core, ka), Thin(core, ka), Thin(core, kb), Thin(core, kb));
+                Glow(k, a, b, 1.35f, 1.44f, 0.02f, Thin(core, ka), Thin(own, ka * 0.5f), Thin(core, kb), Thin(own, kb * 0.5f));
+                Glow(k, a, b, 1.2f, 1.29f, 0.02f, Thin(own, ka * 0.5f), Thin(core, ka), Thin(own, kb * 0.5f), Thin(core, kb));
+                Glow(k, a, b, 1.44f, 1.86f, 0.05f, Thin(own, ka * 0.5f), Thin(own, 0), Thin(own, kb * 0.5f), Thin(own, 0));
+                Glow(k, a, b, 0.84f, 1.2f, 0.07f, Thin(own, 0), Thin(own, ka * 0.5f), Thin(own, 0), Thin(own, kb * 0.5f));
             }
             return k.Build("altar arc");
         }
 
-        static void Band(MeshKit k, float a, float b, float inner, float outer, float y, Color cIn, Color cOut)
+        static Color Thin(Color c, float a) { return new Color(c.r, c.g, c.b, a); }
+
+        static void Glow(MeshKit k, float a, float b, float inner, float outer, float y, Color aIn, Color aOut, Color bIn, Color bOut)
         {
             Vector3 p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)), q = new Vector3(Mathf.Sin(b), 0, Mathf.Cos(b)), up = Vector3.up * y;
-            k.Tri(p * inner + up, p * outer + up, q * outer + up, cIn, cOut, cOut);
-            k.Tri(p * inner + up, q * outer + up, q * inner + up, cIn, cOut, cIn);
+            k.Tri(p * inner + up, p * outer + up, q * outer + up, aIn, aOut, bOut);
+            k.Tri(p * inner + up, q * outer + up, q * inner + up, aIn, bOut, bIn);
         }
 
+        /// <summary>Столб света: лист лицом к камере, к бокам и кверху сходит на нет. Поворачивать его не надо, камера всегда смотрит с юга.</summary>
         static Mesh Beam()
         {
             var k = new MeshKit();
-            const int sides = 16;
-            Color low = new Color(1, 1, 1, 0.6f), high = new Color(1, 1, 1, 0);
-            for (int i = 0; i < sides; i++)
-            {
-                float a = i * Mathf.PI * 2 / sides, b = (i + 1) * Mathf.PI * 2 / sides;
-                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), q = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)), up = Vector3.up * 6;
-                // Видно и изнутри, и снаружи
-                k.Tri(p * 0.36f, q * 0.36f, q * 0.8f + up, low, low, high); k.Tri(p * 0.36f, q * 0.8f + up, p * 0.8f + up, low, high, high);
-                k.Tri(p * 0.36f, q * 0.8f + up, q * 0.36f, low, high, low); k.Tri(p * 0.36f, p * 0.8f + up, q * 0.8f + up, low, high, high);
-            }
+            const int across = 12, along = 14;
+            for (int j = 0; j < along; j++)
+                for (int i = 0; i < across; i++) { Ray(k, i, j, across, along); }
             return k.Build("altar beam");
+        }
+
+        static void Ray(MeshKit k, int i, int j, int across, int along)
+        {
+            Color ca, cb, cc, cd;
+            Vector3 a = RayAt(i, j, across, along, out ca), b = RayAt(i + 1, j, across, along, out cb), c = RayAt(i + 1, j + 1, across, along, out cc), d = RayAt(i, j + 1, across, along, out cd);
+            k.Tri(a, d, c, ca, cd, cc);
+            k.Tri(a, c, b, ca, cc, cb);
+        }
+
+        static Vector3 RayAt(int i, int j, int across, int along, out Color c)
+        {
+            float u = i / (float)across * 2 - 1, v = j / (float)along, wide = Mathf.Lerp(0.5f, 1.05f, v), side = Mathf.Cos(u * Mathf.PI * 0.5f);
+            c = new Color(1, 1, 1, side * side * (1 - v) * Mathf.Clamp01(v * 7));
+            return new Vector3(u * wide, v * 6, 0);
         }
 
         /// <summary>Хранитель повержен: самоцвет летит к отряду.</summary>
@@ -156,9 +171,8 @@ namespace Ember.Game
             beam.gameObject.SetActive(lit > 0);
             if (lit > 0)
             {
-                Gfx.Color(beam, new Color(1f, 0.6f, 0.25f, lit * (0.1f + 0.05f * beat + wake * 0.45f)), Color.clear);
+                Gfx.Color(beam, new Color(1f, 0.6f, 0.25f, lit * (0.34f + 0.12f * beat + wake * 0.5f)), Color.clear);
                 beam.transform.localScale = new Vector3(1 + wake * 1.6f, 1, 1 + wake * 1.6f);
-                beam.transform.localRotation = Quaternion.Euler(0, time * 24, 0);
             }
             emberIn -= dt * (lit + wake * 5);
             for (int guard = 0; emberIn <= 0 && lit > 0 && guard < 8; guard++)
@@ -228,7 +242,7 @@ namespace Ember.Game
             if (g.Empty.gameObject.activeSelf == placed) g.Empty.gameObject.SetActive(!placed);
             if (g.Arc.gameObject.activeSelf != placed) g.Arc.gameObject.SetActive(placed);
             float glow = 0.82f + Mathf.Sin(time * 2.6f - i * 0.9f) * 0.12f;
-            if (placed) Gfx.Color(g.Arc, new Color(Mathf.Lerp(c.r, 1, g.Flash * 0.7f), Mathf.Lerp(c.g, 1, g.Flash * 0.7f), Mathf.Lerp(c.b, 1, g.Flash * 0.7f), Mathf.Min(1, glow + g.Flash)), Color.clear);
+            if (placed) Gfx.Color(g.Arc, new Color(1 + g.Flash * 0.5f, 1 + g.Flash * 0.5f, 1 + g.Flash * 0.5f, Mathf.Min(1, glow + g.Flash)), Color.clear);
         }
     }
 }

@@ -111,7 +111,9 @@ namespace Ember.Game
             Vector2 left = new Vector2(0, 0.5f);
             Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(306, NewsTall - 10), Color.white, 1.9f).transform;
             Ui.Icn(news[0], card, left, new Vector2(38, 0), 60);
-            Ui.Label(news[1], card, left, new Vector2(188, 36), new Vector2(228, 30), 22, Ui.Gold, TextAnchor.MiddleLeft);
+            // Полный заголовок в полстроки не помещается, а «открыто» и так сказано выше: хватает имени места
+            string name = news[0] == "tower" ? Lang.T("Башня боссов") : news[0] == "tree" ? Lang.T("Древо душ") : news[1];
+            Ui.Label(name, card, left, new Vector2(188, 36), new Vector2(228, 30), 22, Ui.Gold, TextAnchor.MiddleLeft);
             Ui.Label(news[2], card, left, new Vector2(188, -16), new Vector2(228, 76), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             return card;
         }

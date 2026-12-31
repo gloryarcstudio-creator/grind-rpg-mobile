@@ -71,9 +71,7 @@ def rear():
 def splash(h):
     """портрет во всю ширину карточки: вырезан шире, чем для клетки, внизу и по бокам растворяется в цвет редкости"""
     import faces as FC
-    v=FC.WHO[h];f=f'{HERE}/painted/p_{h}_1.png';w,t=276,262
-    if os.path.exists(f): im=Image.open(f).convert('RGB');cx,cy,s=v[1]
-    else: k=v[2];N=900;z=min(1.,k[2]*1.30);im=FC.shot(h,(k[0],k[1]+(z-k[2])*.16,z),*v[3:],N=N);cx,cy,s=.5,.5,1.
+    im=Image.open(f'{HERE}/painted/p_{h}_1.png').convert('RGB');cx,cy,s=FC.WHO[h][1];w,t=276,262
     P=im.width;s=min(1.,s*1.06);sw=s*P;sh=sw*t/w;x0=min(max(cx*P-sw/2,0),P-sw);y0=min(max(cy*P-sh*.50,0),P-sh);im=im.crop((int(x0),int(y0),int(x0+sw),int(y0+sh))).resize((int(w*1.5),int(t*1.5)),Image.LANCZOS)
     q=np.asarray(im.filter(ImageFilter.UnsharpMask(1.4,60,2)),float)/255;q=np.clip(q*np.clip(.40/max(q.mean(),.05),1,1.35),0,1);y,x=np.mgrid[0:q.shape[0],0:q.shape[1]]/1.5;d=box(x,y+0,w,t+60,14,6);al=np.clip(d,0,1)*(1-.90*sm(t-46,t-2,y))
     Image.fromarray((np.dstack([q,al])*255+.5).astype('uint8')).save(f'{OUT}/splash_{h}.png',optimize=True)

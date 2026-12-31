@@ -1,5 +1,5 @@
 # Герои по пояс без фона, для окон: python busts.py [ПАПКА] собирает bust_X.png (384 на 384).
-# Вырезки берутся из painted/cut (их режет keyart.py cut). Для кого живописи ещё нет, берётся снимок модели с мазком, как в faces.py.
+# Вырезки берутся из painted/cut (их режет keyart.py cut по маскам painted/mask_X.png).
 import sys,os,numpy as np
 from PIL import Image,ImageFilter
 from scipy import ndimage as nd
@@ -12,11 +12,7 @@ WIDE=1.30;HIGH=.47
 TALL=dict(lisa=(1.44,.535),grom=(1.40,.51),bulat=(1.46,.545),zola=(1.40,.52),veresk=(1.40,.54),sever=(1.36,.52),voron=(1.36,.50))
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def source(h):
-    v=FC.WHO[h];f=f'{KA.CUT}{h}.png'
-    if os.path.exists(f):
-        q=np.clip(KA.tips(Image.open(f).convert('RGBA'),h=='vikhr'),0,1);cx,cy,s=v[1];return q,cx*1024,cy*1024+KA.PAD,s*1024
-    im=Image.open(f'{HERE}/painted/hero_{h}.png').convert('RGBA');W=im.width;c=v[2];big=FC.shot(h,(.5,.5,1.),v[3],v[4],N=1024);a=np.asarray(im.resize((1024,1024),Image.LANCZOS),F)[...,3:]/255
-    return np.concatenate([np.asarray(big.convert('RGB'),F)/255,a],-1),c[0]*1024,c[1]*1024,c[2]*1024
+    q=np.clip(KA.tips(Image.open(f'{KA.CUT}{h}.png').convert('RGBA'),h=='vikhr'),0,1);cx,cy,s=FC.WHO[h][1];return q,cx*1024,cy*1024+KA.PAD,s*1024
 def bust(h):
     q,cx,cy,s=source(h);wide,high=TALL.get(h,(WIDE,HIGH));S=int(s*wide);H,W=q.shape[:2];x0=int(cx-S/2);y0=int(cy-S*high);o=np.zeros((S,S,4),F)
     X0,X1,Y0,Y1=max(x0,0),min(x0+S,W),max(y0,0),min(y0+S,H);p=q.copy()
@@ -41,6 +37,5 @@ def squad(trio=('grom','lisa','iskra'),N=256):
     o.resize((N,N),Image.LANCZOS).save(f'{OUT}/squad.png',optimize=True)
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    for h in FC.WHO:                                  # без живописи вырезка выглядела бы чужой рядом с остальными
-        if os.path.exists(f'{KA.CUT}{h}.png'): bust(h)
+    for h in FC.WHO: bust(h)
     squad()

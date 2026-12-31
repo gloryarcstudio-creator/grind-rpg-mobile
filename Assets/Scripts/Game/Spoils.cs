@@ -18,7 +18,7 @@ namespace Ember.Game
         /// <summary>Число, которое набегает от нуля.</summary>
         class Count { public Text Text; public float At, Value; public System.Func<float, string> Write; public bool Done; }
         /// <summary>Замок на портрете, который отваливается: тень под ним уходит, лицо становится ярким.</summary>
-        class Lock { public Image Look, Shade, Bust; public Vector2 From; public float At; public bool Rung; }
+        class Lock { public Image Look, Bust; public Vector2 From; public float At; public bool Rung; }
 
         List<string[]> spoils;
         EnemyDef spoilsOf;
@@ -227,15 +227,14 @@ namespace Ember.Game
         {
             Ui.Label(heroes.Count > 1 ? Lang.T("Новые герои: замки с клеток сняты") : Lang.T("Новый герой: замок с клетки снят"), box, new Vector2(0.5f, 1), new Vector2(0, y - 14), new Vector2(620, 34), 24, Ui.Cream);
             float w = heroes.Count > 1 ? 306 : 440;
-            bool bust = heroes.TrueForAll(Painted);
-            for (int i = 0; i < heroes.Count; i++, at += 0.35f) Appear(HeroNews(box, new Vector2((i - (heroes.Count - 1) * 0.5f) * (w + 12), y - 120), w, heroes[i], at + 0.7f, bust), at, "hero");
+            for (int i = 0; i < heroes.Count; i++, at += 0.35f) Appear(HeroNews(box, new Vector2((i - (heroes.Count - 1) * 0.5f) * (w + 12), y - 120), w, heroes[i], at + 0.7f), at, "hero");
             return at;
         }
 
         /// <summary>t — секунды с того мига, как замок лопнул. До него он вздрагивает.</summary>
         void Unlock(Lock l, float t)
         {
-            if (l.Bust != null && t < 0) l.Bust.color = new Color(0.30f, 0.32f, 0.46f, 1);
+            if (t < 0) l.Bust.color = new Color(0.30f, 0.32f, 0.46f, 1);
             if (t < -0.25f) return;
             if (t >= 0 && !l.Rung) { l.Rung = true; if (OnSound != null) OnSound("clink"); }
             float fall = Mathf.Clamp01(t / 0.5f);
@@ -243,29 +242,19 @@ namespace Ember.Game
             l.Look.rectTransform.localRotation = Quaternion.Euler(0, 0, t < 0 ? Mathf.Sin(t * 60) * 12 : -70 * fall);
             l.Look.color = new Color(1, 1, 1, 1 - fall * fall);
             float dark = 1 - Mathf.Clamp01(t / 0.25f);
-            if (l.Bust != null) l.Bust.color = new Color(1 - 0.70f * dark, 1 - 0.68f * dark, 1 - 0.54f * dark, 1);
-            else l.Shade.color = new Color(0.04f, 0.06f, 0.1f, 0.62f * dark);
+            l.Bust.color = new Color(1 - 0.70f * dark, 1 - 0.68f * dark, 1 - 0.54f * dark, 1);
         }
 
         /// <summary>Портрет, имя, кто он и в какой земле стоит его клетка. free — когда с портрета спадёт замок.</summary>
-        Transform HeroNews(Transform box, Vector2 pos, float wide, HeroDef h, float free, bool bust)
+        Transform HeroNews(Transform box, Vector2 pos, float wide, HeroDef h, float free)
         {
             Vector2 left = new Vector2(0, 0.5f);
             Color tone = Ui.RarityColor(h.Rarity);
             Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), Color.white, 1.7f).transform;
-            Image shade = null, face = null;
-            if (bust)
-            {
-                // Герой по пояс стоит в карточке и чуть выглядывает из неё сверху
-                Ui.Pic("glow", card, left, new Vector2(60, 4), new Vector2(184, 170), new Color(tone.r, tone.g, tone.b, 0.75f));
-                face = Ui.Icn("bust_" + h.Id, card, left, new Vector2(58, 4), 164);
-            }
-            else
-            {
-                Ui.Icn("hero_" + h.Id, card, left, new Vector2(64, 0), 118);
-                shade = Ui.Pic("panel", card, left, new Vector2(64, 0), new Vector2(116, 116), new Color(0.04f, 0.06f, 0.1f, 0.62f), 1.8f);
-            }
-            locks.Add(new Lock { Look = Ui.Icn("lock", card, left, new Vector2(60, -10), 74), Shade = shade, Bust = face, From = new Vector2(60, -10), At = free });
+            // Герой по пояс стоит в карточке и чуть выглядывает из неё сверху
+            Ui.Pic("glow", card, left, new Vector2(60, 4), new Vector2(184, 170), new Color(tone.r, tone.g, tone.b, 0.75f));
+            Image face = Ui.Icn("bust_" + h.Id, card, left, new Vector2(58, 4), 164);
+            locks.Add(new Lock { Look = Ui.Icn("lock", card, left, new Vector2(60, -10), 74), Bust = face, From = new Vector2(60, -10), At = free });
             const float from = 130, sign = 27;
             bool slim = wide < 400; // двое в ряд: вид оружия показывает один значок рядом с именем
             float room = wide - from - 6, x = from + room * 0.5f;

@@ -242,7 +242,6 @@ def paint(h):
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
     ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;col=tint(col,ao*ac*np.clip(light,0,1.12))
     # --- лицо
-    if h=='veresk' and h not in LANDS: f=k==1;col[f]=np.clip(col[f]*[1.20,1.08,1.0]+[.02,.0,.0],0,1)         # портрета ещё нет, а кожа должна быть живой
     if h in LANDS:
         fc=(k==1)&(q[:,1]>1.54);j=np.where(fc)[0];pc,pw,tone=face(h,p[j],nn[j],c0[j]);base=np.median(c0[(k==1)&(near>.7)],0);gain=LANDS[h].get('gain',1.12)
         f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
@@ -276,8 +275,8 @@ TONES=dict(
     bulat=((345,372,.50,1.01,0,.98,.88,None),(372,384,.50,1.01,-9,1.,.78,'cloth')),
     mara=((220,290,-1,.32,0,1.,.70,'metal'),(235,285,.36,1.01,8,1.05,.80,'cloth')),
     voron=((195,245,.30,1.01,3,1.05,.92,None),(26,50,.60,1.01,-2,.95,.88,'soft')),
-    veresk=((250,290,.35,1.01,3,1.02,.86,'cloth'),),
-    sever=((190,225,.45,1.01,2,.92,.88,None),))
+    veresk=((250,292,.30,1.01,3,.90,.66,'cloth'),(250,292,.30,1.01,3,.90,.70,'hat'),(125,165,.20,1.01,0,.60,.86,None),(28,50,.50,1.01,1,.82,1.22,'soft')),
+    sever=((186,199,.45,1.01,15,.76,.74,'cloth'),(199,212,.45,1.01,6,.90,.88,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
 # где волосы и мех: по ним рисунок идёт прядями. H, S, V — цвет, p — место, al — метка, hat — это шапка
 HAIR=dict(
     iskra=lambda H,S,V,p,al,hat:(al==255)&(H<26)&(S>.42)&(p[:,1]>1.05),

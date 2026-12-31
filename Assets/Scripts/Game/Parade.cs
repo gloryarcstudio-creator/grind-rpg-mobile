@@ -24,20 +24,16 @@ namespace Ember.Game
 
         const float ParadeStay = 2.6f, ParadeMove = 0.6f, ParadeX = 417, ParadeFoot = -272, ParadeStep = 105, ParadeBig = 254, ParadeSmall = 206;
 
-        /// <summary>Кому живописи ещё нет: на вывески они не выходят, а в известиях стоит прежний портрет.</summary>
-        static readonly string[] unpainted = { "veresk", "sever" };
-        static bool Painted(HeroDef h) { return System.Array.IndexOf(unpainted, h.Id) < 0; }
-
         readonly List<Parade> parades = new List<Parade>();
 
         void Line(Transform card, Chest kind)
         {
             var p = new Parade { Who = new List<HeroDef>() };
-            foreach (var h in Inside(kind)) if (Painted(h)) p.Who.Add(h);
+            foreach (var h in Inside(kind)) p.Who.Add(h);
             p.Ready = p.Who.Count;
             HeroDef next = null;
             if (kind != Chest.Elite) foreach (var h in Content.Heroes) if (next == null && !world.HeroOpen(h)) next = h;
-            if (next != null) foreach (var h in Content.Heroes) if (h.Boss == next.Boss && Painted(h)) p.Who.Add(h);
+            if (next != null) foreach (var h in Content.Heroes) if (h.Boss == next.Boss) p.Who.Add(h);
             int n = p.Who.Count;
             if (n == 0) return;
             Vector2 corner = new Vector2(0, 1);
