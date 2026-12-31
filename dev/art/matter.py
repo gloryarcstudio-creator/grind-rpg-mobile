@@ -1,12 +1,13 @@
 """Из чего сделаны предметы и постройки: python matter.py [ИМЯ…] пишет models/skin/ИМЯ.mat, потом press.py env/ИМЯ. python matter.py sheet рисует общий лист matter.png.
-Модель разбирается на цельные куски. Кусок по цвету и форме получает породу: 1 камень, 2 дерево, 3 ткань, 4 кость, 5 обожжённая глина и железо, 6 солома,
+Модель разбирается на цельные куски. Кусок по цвету и форме получает породу: 1 камень, 2 дерево, 3 ткань, 4 кость, 5 обожжённая глина и железо, 6 солома, 7 снег,
 и направление волокон. Рисунок накладывает EmberLit.shader по месту в мире, поэтому развёртка не нужна, а запись почти ничего не весит.
 Число: порода + 1 + поворот волокон вокруг вертикали (доля полуоборота), второе — наклон вверх. Проверить глазами: VIEW=папка кладёт туда копии, где цвет значит породу."""
 import sys,os,re,glob,numpy as np
 import lean
 from skins import weld,comps
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';FINE=8191
-SKIP=re.compile(r'^(gear_|hat_|star_|wear_|hen\d|hit_|big_|left_|loot_|gain_|shot_|sign_[atgm]|soul|aur_|crim_|gold_|moon_|grass|flowers|leaf|lily|fern|reeds|tussock|lava|berries|rose|dry|dead?leaves|leaves|bush|burntbush|glowshroom|mushrooms|fire|crystal|icecrystal|under_|portal|particles|detail|soil|candles|embers|cinders|titan_gem|altar_eyes|cactus|hexskull|hornskull|seal|spire$|drift|snowrock|frozen|icefan|elite|hoard|gem|glade|trove|riches|booty|mound0|thorn)|_s$|_g$|_l$')
+SKIP=re.compile(r'^(gear_|hat_|star_|wear_|hen\d|hit_|big_|left_|loot_|gain_|shot_|sign_[atgm]|soul|aur_|crim_|gold_|moon_|grass|flowers|leaf|lily|fern|reeds|lava|rose|dry|dead?leaves|leaves|bush|burntbush|glowshroom|mushrooms|fire|crystal|icecrystal|under_|portal|particles|detail|soil|candles|embers|cinders|titan_gem|altar_eyes|cactus|hexskull|hornskull|seal|spire$|frozen|icefan|elite|hoard|gem|glade|trove|riches|booty|mound0|thorn)|_s$|_g$|_l$')
+FEW=re.compile(r'^(drift|snowrock|tussock|berries|pebbles2)')                 # здесь рисунок только у снега и камня
 CLOTH=re.compile(r'^(tent[012]|yurt|awning|standard|ragwall|carpet|hearse|stand)')
 STRAW=re.compile(r'^(hay|yurt|house|shed|wagon|well|den|nest)')
 CLAY=re.compile(r'^(jars|pots)')
@@ -19,7 +20,9 @@ def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     """порода куска. L — его размеры от большего к меньшему, iso — насколько поровну он смотрит во все стороны, al — средняя прозрачность вершин, low — низ куска"""
     if L[0]<.10 or al<246 and not sway and not n.startswith(('standard','ragwall')): return 0
     if n.startswith('deadtree'): return 2 if s<.5 and area>.02 else 0
+    if sway and n.startswith('snowpine') and s<.24 and v>.78 and 180<h<240: return 7   # снег на лапах
     if sway: return 2 if low<.7 and s>.2 and 8<h<46 and v>.16 and area>.12 and not(h>28 and s>.6) else 0      # у деревьев рисунок только на стволе
+    if s<.24 and v>.80 and 185<h<235 and L[1]>.05: return 7              # снег: шапки, намёты, сугробы
     long=L[0]/max(L[1],1e-3);blob=iso>.19 and L[2]/L[0]>.45 and tr>=36;sheet=iso<.055 and long<2.6 and(L[2]/L[0]<.35 or area>8);brown=12<=h<46 and s>.24
     if STONY.match(n) and area>.35 and 46<=h<130 and s<.6: return 1     # валун вместе с мхом
     if 58<h<172 and s>.20 and not(n.startswith(('standard','ragwall')) and sheet): return 0                                    # мох, листья, крашенная зелень
@@ -44,7 +47,7 @@ def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     if brown and h<21 and s>.5 and v>.42 and long<4 and not CLOTH.match(n): return 5                # черепица и горшки
     if brown and v<.68 and not(STONY.match(n) and s<.36): return 2
     if s<.24 and v<.42 and long>2.6 and DARK.match(n) and not blob: return 2
-    if s<.24: return 0 if v>.86 and 170<h<280 else 4 if v>.80 and long>3 and not STONY.match(n) else 1 if L[1]>.05 else 5
+    if s<.24: return 7 if v>.86 and 170<h<280 else 4 if v>.80 and long>3 and not STONY.match(n) else 1 if L[1]>.05 else 5
     if STONY.match(n): return 1
     if CLOTH.match(n) and h>=0: return 3 if iso<.12 else 5
     if brown: return 1 if v>.6 and s<.56 else 5
@@ -59,9 +62,12 @@ def main(n):
         t=order[cut[i]:cut[i+1]];a=ar[t];c=(col[t]*a[:,None]).sum(0)/a.sum();v=np.unique(T[t]);p=X[v];p=p-p.mean(0)
         q=T[t].ravel();y=X[q]-X[q].mean(0);u,s_,V=np.linalg.svd((y*np.sqrt(np.repeat(a,3))[:,None]).T@(y*np.sqrt(np.repeat(a,3))[:,None]));ax=u.T;L=np.ptp(p@ax.T,axis=0);o=np.argsort(-L);L=L[o];d=ax[o[0]]
         H,Sx,Vx=(float(z[0]) for z in hsv(c[None]));iso=np.linalg.eigvalsh((cr[t]*a[:,None]).T@cr[t]/a.sum())[0];low=X[v][:,1].min();g=kind(n,H,Sx,Vx,L,(al[t]*a).sum()/a.sum(),sway,m<3,iso,len(t),low,a.sum()/2)
-        if sway and g not in(0,2): g=0
+        if sway and g not in((0,2,7) if n.startswith('snowpine') else (0,2)): g=0
+        if FEW.match(n) and g not in(1,7): g=0
+        if n=='court2' and g==7 and low>-.03: g=0                                   # битый лёд и трещины, а не намёты
         tag[i]=g
         if not g: continue
+        if g==7: out[v]=[round(2.5*FINE),round(1.25*FINE)];continue                 # снег: порода камня, второе число больше единицы, в игре оно меньше нуля (EmberSnow)
         if g in(1,4,5) : d=np.array([.0,1.,0])+rng.normal(0,.05,3)*[1,0,1]          # у камня «волокна» смотрят вверх: сколы ловят свет сверху
         elif L[0]/max(L[1],1e-3)<1.25 and L[2]/L[0]<.15 and len(t)<40 and g==2: d=ax[o[2]]    # спил: годовые кольца
         elif L[0]/max(L[1],1e-3)<1.25 and abs(d[1])<.8 and g==2 and L[2]>.3*L[0]: d=np.array([0,1.,0])   # чурбак: волокна стоят
@@ -73,9 +79,9 @@ def main(n):
     if (out>0).any(): out.astype('<u2').tofile(q)
     elif os.path.exists(q): os.remove(q)
     if os.environ.get('VIEW'):
-        pal=np.array([[90,90,90],[90,140,230],[200,120,40],[230,70,160],[250,250,230],[230,60,40],[240,220,60]]);d=os.environ['VIEW']+'/env';os.makedirs(d,exist_ok=True);D=C.copy();kv=np.zeros(len(P),int);kv[T.ravel()]=np.repeat(tag[l],3);D[:,:3]=pal[kv];D[:,3]=255
+        pal=np.array([[90,90,90],[90,140,230],[200,120,40],[230,70,160],[250,250,230],[230,60,40],[240,220,60],[120,240,255]]);d=os.environ['VIEW']+'/env';os.makedirs(d,exist_ok=True);D=C.copy();kv=np.zeros(len(P),int);kv[T.ravel()]=np.repeat(tag[l],3);D[:,:3]=pal[kv];D[:,3]=255
         z=bytearray(b);o=8+8+len(P)*6+len(P)*3;z[o:o+len(P)*4]=D.astype('u1').tobytes();open(f'{d}/{n}.bytes','wb').write(z)
-    a=np.bincount(tag[l],ar,minlength=7);return n,(a/a.sum()*100).round().astype(int).tolist()
+    a=np.bincount(tag[l],ar,minlength=8);return n,(a/a.sum()*100).round().astype(int).tolist()
 # ---------- общий лист ----------
 SHEET=1024
 def turning(seed):

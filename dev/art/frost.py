@@ -55,20 +55,30 @@ def ice(i):
     for x,z,r,h in(((.04,-.44,.30,1.55),(-.06,.02,.36,2.10),(.05,.46,.30,1.35),(.34,-.18,.22,.80),(-.36,.26,.24,1.0),(-.32,-.36,.20,.62),(.36,.34,.18,.55)) if i==0 else ((-.04,-.42,.32,1.95),(.06,.06,.32,1.50),(-.04,.46,.30,1.80),(-.36,-.06,.22,.90),(.36,.24,.24,1.05),(.32,-.38,.19,.70),(-.34,.42,.17,.50))): berg(rng,ms,x,z,r,h,(rng.uniform(-.06,.06),rng.uniform(-.05,.05)))
     for k in range(5): a=k*1.26+i;ms.append(pillow(np.cos(a)*.44,.0,np.sin(a)*.52,.27,rng,.50,.2))
     s.mesh(ms,.5,dist=.45);return s.save(f'ice{i}')
-def dune(ms,c,L,W,H,yaw,rng,lean=.30,bend=.12):
-    """намёт: мягкий продолговатый холмик, гребень сдвинут по ветру, подветренный бок круче и голубее, концы тупые"""
-    n=18;a=np.arange(n)*2*np.pi/n;X,Z=np.cos(a),np.sin(a);X=np.sign(X)*np.abs(X)**.85;w=1+.07*np.sin(a*3+c[0]*9)+.05*np.sin(a*5+c[1]*7);t=turn(yaw);G=[];C=[];bk=np.clip(Z,0,1)
-    for k,y in((1.,-.02),(.97,.10),(.84,.40),(.62,.72),(.36,.93),(.02,1.)):
-        x=X*L*w*(k*.96+.04*(k>.9));z=Z*W*w*k+lean*W*(1-k)+bend*L*(X*k)**2;p=t.apply(np.c_[x,np.full(n,H*y),z])+V(c[0],0,c[1]);G.append(p);q=np.clip(y*1.15,0,1);q=(q*(1-.45*bk*(1-y)))[:,None];C.append(hexc(0xA9C3E2)*(1-q)+hexc(0xF6FAFE)*q)
-    ms.append(sheet(RG,G,np.array(C),B,flip=True))
+def sweep(x,z,c,L,W,H,yaw,seed):
+    """намёт в точке: с ветреной стороны длинный пологий подъём, наверху острый козырёк дугой, за ним выдутая вогнутая яма. Возвращает высоту и долю тени за козырьком"""
+    t=np.radians(yaw);X,Z=x-c[0],z-c[1];X,Z=X*np.cos(t)+Z*np.sin(t),-X*np.sin(t)+Z*np.cos(t);u=np.clip(np.abs(X)/L,0,1);h=H*(1-u**2.2)**.85*(1+.10*np.sin(X/L*4+seed))
+    lip=W*(.26-.40*(X/L)**2+.05*np.sin(X/L*4+seed*2));st=-W*np.sqrt(np.clip(1-u**2,0,1))*(1+.10*np.sin(X/L*6+seed*3));up=np.clip((Z-st)/np.maximum(lip-st,.03),0,1);down=np.clip((Z-lip)/(W*(.78-.25*u)),0,1)
+    y=np.where(Z<=lip,h*(.5-.5*np.cos(np.pi*up**.85))**.9,h*(1-down)**1.7*(1-.06*np.minimum(down*9,1)));return y-.05*(y<=0)-.06*np.clip(np.abs(X)/L-1,0,1),np.where(Z>lip,(1-down*.65)*np.minimum(h/H*1.3,1)*(down<1),0)
 def drift():
-    """сугроб: ветер намёл три холмика один за другим, рядом комья и сухие стебли"""
-    s=S();rng=np.random.default_rng(9380);ms=[];dune(ms,(-.10,.05),.86,.36,.20,8,rng);dune(ms,(.52,-.26),.46,.23,.12,-14,rng);dune(ms,(-.66,-.22),.36,.18,.09,20,rng);s.mesh(ms,.12)
+    """сугроб: ветер намёл три гребня один за другим, козырёк острый, за ним синяя тень; рядом отломленные комья наста и сухие стебли"""
+    s=S();rng=np.random.default_rng(9380);D=(((-.10,.06),.96,.46,.27,6,1.),((.50,-.34),.58,.30,.15,-10,2.3))
+    def top(p):
+        y=None
+        for q in D:
+            e=sweep(p[:,0],p[:,2],*q)[0];y=e if y is None else -smin(-y,-e,.06)
+        return y+.008*np.sin(p[:,0]*11+p[:,2]*5)*(y>.03)
+    v,k=grid(lambda p:p[:,1]-top(p),(-1.25,-.03,-.75),(1.25,.42,.62),.026,430);k=k[v[k].mean(1)[:,1]>-.022]
+    shade=np.max([sweep(v[:,0],v[:,2],*q)[1]*(sweep(v[:,0],v[:,2],*q)[0]>=top(v)-.04) for q in D],0);h=np.clip(v[:,1]/.30,0,1);t=np.clip(.30+.75*h**.7,0,1)*(1-.62*shade);m=solid(RG,v,k,SNW,B,0,46)
+    c=np.clip(t,0,1)[:,None];m.cc=np.clip(np.where(c<.5,hexc(0x86A9D8)*(1-c*2)+hexc(0xC6DBF0)*c*2,hexc(0xC6DBF0)*(2-c*2)+hexc(0xF7FBFE)*(c*2-1)),0,1)[k];s.mesh([m],.12)
     ms=[]
-    for x,z,r in((.30,.34,.060),(.44,.27,.038),(-.42,.33,.045),(.93,.02,.040)): ms.append(pillow(x,0,z,r,rng,.9,.2,n=8))
+    for x,z,r in((.26,.50,.085),(.44,.42,.050),(-.44,.46,.060),(1.02,-.02,.050),(.12,.60,.040)): ms.append(clod(rng,x,z,r))
     s.mesh(ms,.3)
-    for k in range(9): a=rng.uniform(0,6.283);s.leaf(V(-.30+rng.normal()*.05,.10,.20+rng.normal()*.04),V(np.cos(a)*.35,1,np.sin(a)*.35),V(np.cos(a+1.5),.2,np.sin(a+1.5)),rng.uniform(.20,.38),.020,hx((0xB8863E,0xD0A254,0x96682E)[k%3],rng.uniform(.85,1.1)),V(0,1,0),.6)
+    for k in range(9): a=rng.uniform(0,6.283);s.leaf(V(-.30+rng.normal()*.05,.10,-.10+rng.normal()*.04),V(np.cos(a)*.35,1,np.sin(a)*.35),V(np.cos(a+1.5),.2,np.sin(a+1.5)),rng.uniform(.26,.42),.020,hx((0xB8863E,0xD0A254,0x96682E)[k%3],rng.uniform(.85,1.1)),V(0,1,0),.6)
     return s.save('drift')
+def clod(rng,x,z,r):
+    """ком наста: угловатый обломок, верх белый, бока синеют"""
+    q=trimesh.creation.icosahedron();v=q.vertices*V(1.15,.72,.95)*(1+.22*(rng.random((12,1))-.5));R_=turn(rng.uniform(0,360));v=R_.apply(v)*r;v=v-V(0,v[:,1].min()+r*.22,0)+V(x,0,z);m=solid(RG,v,q.faces,SNW,B,0,24);t=np.clip((v[:,1])/(r*1.1),0,1)[:,None];m.cc=np.clip(hexc(0x8FB0DA)*(1-t)+hexc(0xF4F9FD)*t,0,1)[q.faces];return m
 def mound(rng,ms,r,h=.10): ms.append(pillow(0,0,0,r,rng,h/r,.12,(0xA9C2DE,0xCFDEEE,0xE8F1F9),sz=.86))
 def tussock():
     """сухая трава, пробившая наст"""

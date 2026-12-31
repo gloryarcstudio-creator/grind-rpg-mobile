@@ -72,7 +72,7 @@ namespace Ember.Game
         /// </summary>
         public static Vector2 Turned(Vector2 code, Quaternion turn)
         {
-            if (code.x < 2) return code;
+            if (code.x < 2 || code.y < 0) return code; // своё или снег: у него волокна лежат по ветру, а не вдоль вещи
             float kind = Mathf.Floor(code.x), az = (code.x - kind - 0.02f) / 0.96f * Mathf.PI, el = ((code.y - 0.01f) / 0.98f - 0.5f) * Mathf.PI, flat = Mathf.Cos(el);
             Vector3 d = turn * new Vector3(Mathf.Cos(az) * flat, Mathf.Sin(el), Mathf.Sin(az) * flat);
             if (d.z < 0) d = d * -1f;

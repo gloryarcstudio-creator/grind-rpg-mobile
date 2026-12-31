@@ -257,7 +257,7 @@ def incised(at,k,y,lines,col=AMB,w=.035,tilt=0,em=.85):
         for a,b in zip(l[:-1],l[1:]):
             a_=np.array(a)*k;b_=np.array(b)*k;d=b_-a_;L=np.linalg.norm(d);an=np.degrees(np.arctan2(d[1],d[0]));m=slat((0,0,0),(L/2+w*.5,w,.02),col,turn());m.v=r.apply(R.from_euler('z',an,degrees=True).apply(m.v)+V(*(a_+b_)/2,0))+V(*at);m.em[:]=em;o.append(m)
     return o
-def shard(p,d,L,r,col=(ICE2,ICE,ICE3),em=0):
+def shard(p,d,L,r,col=(0x1C6496,0x3F9FD0,0x9ADCF2,0xDDF5FC),em=.12):
     d=V(*d)/np.linalg.norm(d);p=V(*p);return gem(RG,np.random.default_rng(int(abs(p@V(311,177,97)+L*1000))+7),p-d*.1,d,L+.1,r,col,n=6,edge=0xF4FCFF,face=.18,flat=.92,tip='point',ems=(em,em),glint=.5)
 def icethrone():
     """ледяной трон: спинка веером из сосулек, волчьи шкуры на сиденье"""
@@ -268,7 +268,7 @@ def icethrone():
     ms.append(hump([ell((0,.70,.05),(.50,.09,.42),0xDCE6EF,B,k=.04),ell((0,.55,.46),(.42,.20,.10),0xB9C4D2,B,k=.05)],.05,220,7,.02))
     g=shard((0,1.62,-.18),(0,1,0),.36,.13,(0x4AB4F0,0x9ADCFF,0xE8F6FF),.75);ms.append(g)
     for k in range(9): t=k*.70;q=rng.uniform(.20,.42);ms.append(rock(RG,V(np.cos(t)*1.10,.02,np.sin(t)*.85),(q,q*.38,q*.7),0xEEF4FA,B,5810+k,turn(k*50),j=.08))
-    s.mesh(ms,.55,moss=(SNOW,.90,4.),dist=.7);return s.save('icethrone0')
+    ice=[m for m in ms if np.max(m.em)>.05];s.mesh(ice,.5,dist=.6);s.mesh([m for m in ms if np.max(m.em)<=.05],.55,moss=(SNOW,.90,4.),dist=.7);return s.save('icethrone0')
 def frozen(i):
     """прежний искатель, схваченный льдом по пояс"""
     from sights import figure,reach
@@ -279,14 +279,14 @@ def frozen(i):
     m,H=figure(('klyk','veresk')[i],pose,1.12,1300,7+i);m.fc=np.clip(m.fc.mean(1)[:,None]*np.array([.62,.86,1.10])+np.array([.02,.03,.04]),0,1);ms.append(m)
     for k in range(13): t=k*2.399;u=.16+.26*(k%3)/2;h=rng.uniform(.55,1.35)*(1-.25*(k%3)/2);ms.append(shard((np.cos(t)*u,0,np.sin(t)*u*.85),(np.cos(t)*.28,1,np.sin(t)*.28),h,rng.uniform(.13,.20)))
     ms.append(rock(RG,V(0,.12,0),(.62,.22,.55),0xCFE2F0,B,5830+i,j=.08))
-    s.mesh(ms,.55,moss=(SNOW,.80,3.),dist=.6);return s.save(f'frozen{i}')
+    s.mesh(ms[1:-1],.5,dist=.6);s.mesh([ms[0],ms[-1]],.55,moss=(SNOW,.80,3.),dist=.6);return s.save(f'frozen{i}')
 def icefan():
     """торосы: лёд вздыбился веером наружу"""
     s=S();rng=np.random.default_rng(5840);ms=[]
     for k in range(9): x=(k-4)*.235;h=1.9-.36*abs(k-4)+rng.uniform(-.15,.25);ms.append(shard((x,0,-.05+.10*(k%2)),(x*.75,1.5,-.55-.25*(k%2)),h,rng.uniform(.13,.21)))
     for k in range(5): x=(k-2)*.42;ms.append(shard((x,0,.28),(x*.8,1,.55),rng.uniform(.4,.75),.11))
     for k in range(7): x=(k-3)*.34;q=rng.uniform(.18,.32);ms.append(pillow(x,.0,rng.uniform(-.1,.45),q*1.15,rng,.42,.15,sz=.75))
-    s.mesh(ms,.5,moss=(SNOW,.86,3.),dist=.6);return s.save('icefan0')
+    s.mesh(ms[:14],.5,dist=.6);s.mesh(ms[14:],.4,dist=.3);return s.save('icefan0')
 def colossus():
     """голова древнего царя, ушедшая в песок по подбородок, в короне-скорпионе"""
     s=S();rng=np.random.default_rng(5900);ms=[];C=0xD8B47A;C2=0xC79E62;tl=turn(-10,-6,9)

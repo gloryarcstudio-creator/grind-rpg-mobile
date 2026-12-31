@@ -202,10 +202,26 @@ float3 EmberFlutter(float3 world, float weight)
 
 sampler2D _Matter; // общий лист art/matter.py: красный камень, зелёный дерево, синий ткань, прозрачность кость; 0.5 — цвет как есть
 
+// Снег на вещах: мягкие надутые ветром валики, на боках они лежат слоями. Впадины и бока голубеют, гребни белые.
+half EmberDrifts (float along, float across)
+{
+    float wave = across * 7.6 + 1.5 * sin(along * 1.7 + across * 1.1) + 0.7 * sin(along * 4.6 - across * 2.3);
+    return smoothstep(0.05, 0.75, 0.5 + 0.5 * sin(wave)) * 0.7 + smoothstep(0.1, 0.8, 0.5 + 0.5 * sin(wave * 2.6 + 1.9 * sin(along * 3.1) + 1.3)) * 0.3;
+}
+
+half3 EmberSnow (float3 p, half3 n)
+{
+    half top = smoothstep(0.35, 0.8, n.y);
+    float along = dot(p.xz, float2(0.82, 0.57));
+    half m = lerp(EmberDrifts(along, p.y * 1.7), EmberDrifts(along, dot(p.xz, float2(-0.57, 0.82))), top);
+    return lerp(half3(0.78, 0.88, 0.99), half3(1.02, 1.01, 1), m) * lerp(half3(0.84, 0.92, 1.02), 1, top);
+}
+
 // Рисунок породы по месту в мире. code пишет art/matter.py: порода и единица в целой части, направление волокон в остальном (MeshKit.Turned).
 // Лист ложится на грань так, чтобы волокна шли вдоль вещи; у круглых вещей он повёрнут восемью ступенями. Светлое чуть теплее, тёмное холоднее.
 half3 EmberMatter (float3 p, half3 n, float2 code)
 {
+    if (code.y < 0) return EmberSnow(p, n);
     float kind = floor(code.x) - 1, az = (frac(code.x) - 0.02) / 0.96 * 3.14159, el = ((code.y - 0.01) / 0.98 - 0.5) * 3.14159;
     float3 d = float3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
     d = normalize(mul((float3x3)unity_ObjectToWorld, d));
