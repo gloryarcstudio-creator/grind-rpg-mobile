@@ -600,6 +600,7 @@ namespace Ember.Core
             var lead = Party[0];
             float power = Math.Min(1, input.Len);
             lead.Moving = power > 0.08f;
+            V2 from = lead.Pos;
             if (lead.Moving)
             {
                 lead.Dir = input.Norm;
@@ -609,6 +610,7 @@ namespace Ember.Core
                 for (int k = 0; k < 40 && V2.Dist(trail[0], lead.Pos) > 0.25f; k++) { trail.Insert(0, trail[0] + (lead.Pos - trail[0]).Norm * 0.25f); if (trail.Count > 60) trail.RemoveAt(60); }
             }
 
+            idle = V2.Dist(from, lead.Pos) < Speed * power * dt * 0.3f || !lead.Moving ? idle + dt : 0;
             Camp(dt);
             // Остальные идут по следу ведущего, чтобы не застревать за деревьями
             for (int i = 1; i < Party.Count; i++)
@@ -618,7 +620,7 @@ namespace Ember.Core
                 // Пока отряд стоит и дерётся, у каждого своё место, см. Ranks.cs
                 bool ranks = RankPoint(i, dt, out goal);
                 bool camp = !ranks && CampPoint(i, out goal);
-                if (!ranks && !camp) goal = Await(i, FollowPoint(i));
+                if (!ranks && !camp) goal = Await(i, FollowPoint(i)); else posts[i] = goal;
                 float d = V2.Dist(goal, u.Pos);
                 if (Astrayed(u.Trek, u.Pos)) { u.Pos = Map.Resolve(FollowPoint(i), 0.25f, OpenGates, Vip); continue; }
                 float haste;
@@ -647,11 +649,31 @@ namespace Ember.Core
         V2 FollowPoint(int i)
         {
             V2 dir = Party[0].Dir;
-            int k = i * 3;
+            int k = (int)(i * 3.5f + 0.5f); // точки следа через четверть метра
             V2 at = k < trail.Count ? trail[k] : trail[trail.Count - 1] - dir * ((k - trail.Count + 1) * 0.25f);
-            float side = i == 1 ? 0.85f : i == 2 ? -0.85f : i == 3 ? 0.1f : 0.9f;
-            return Nook(at, at + new V2(dir.y, -dir.x) * (crossed ? -side : side));
+            float side = i == 1 ? 1.05f : i == 2 ? -1.05f : i == 3 ? 0.1f : 1.05f; // герои широкие: ближе они закрывают друг друга
+            at = Nook(at, at + new V2(dir.y, -dir.x) * (crossed ? -side : side));
+            // Ведущий встал или упёрся в стену, и места сошлись: расходятся в сторону, как их видит камера. На ходу места не трогаем, иначе бойцы мечутся
+            for (int j = 0; j < i && idle > 0.15f; j++)
+            {
+                V2 other = j == 0 ? Party[0].Pos : posts[j];
+                float x = at.x - other.x, y = (at.y - other.y) * Deep;
+                if (x * x + y * y >= Apart * Apart) { lean[i, j] = 0; continue; }
+                // Сторона выбирается один раз и держится, пока места снова не разойдутся сами: иначе боец мечется
+                if (lean[i, j] == 0) lean[i, j] = x < -0.02f || x < 0.02f && i % 2 == 1 ? -1 : 1;
+                float room = (float)Math.Sqrt(Apart * Apart - y * y) * lean[i, j];
+                V2 to = new V2(other.x + room, at.y), back = new V2(other.x - room, at.y);
+                if (Stands(to) && Passable(at, to)) at = to;
+                else if (Stands(back) && Passable(at, back)) at = back;
+            }
+            return posts[i] = at;
         }
+
+        /// <summary>Места бойцов на ходу, посчитанные в этом шаге.</summary>
+        readonly V2[] posts = new V2[8];
+        readonly int[,] lean = new int[8, 8];
+        /// <summary>Сколько секунд ведущий не двигается с места: стоит или упёрся.</summary>
+        float idle;
 
         void Hearths(float dt)
         {

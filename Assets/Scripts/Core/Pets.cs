@@ -280,9 +280,9 @@ namespace Ember.Core
         V2 PetPlace()
         {
             V2 dir = Party[0].Dir, left = new V2(dir.y, -dir.x) * (crossed ? 1f : -1f); // после разворота остаётся на своей стороне, см. Steer
-            V2 at = trail.Count > 4 && V2.Dist(trail[4], Pos) < 3 ? trail[4] : Pos - dir * 0.9f;
+            V2 at = trail.Count > 2 && V2.Dist(trail[2], Pos) < 3 ? trail[2] : Pos - dir * 0.5f; // впереди бойца, который идёт с той же стороны
             at = Nook(at, at + left * 0.85f);
-            return Nook(at, at + left * 0.7f);
+            return Nook(at, at + left * 1.1f);
         }
 
         // ---------- Сохранение ----------

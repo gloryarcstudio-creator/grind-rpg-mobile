@@ -44,9 +44,9 @@ namespace Ember.Core
     public partial class World
     {
         /// <summary>Сколько места нужно герою в бою: от врага и от своих.</summary>
-        const float Elbow = 0.42f, Abreast = 1.2f;
+        const float Elbow = 0.42f, Abreast = 1.36f;
         /// <summary>Сколько метров между своими на ходу, если они бок о бок, и во сколько раз меньше считается расстояние друг за другом: камера смотрит с юга сверху и видит его сжатым.</summary>
-        const float Apart = 1f, Deep = 0.52f;
+        const float Apart = 1.22f, Deep = 0.52f;
         /// <summary>На сколько стрелки отходят за спину ведущего и сколько секунд отряд стоит как стоял, когда враги кончились.</summary>
         const float Rear = 1.55f, Linger = 2.5f;
         /// <summary>На сколько боец отбегает от ведущего к врагу, который стреляет издали.</summary>

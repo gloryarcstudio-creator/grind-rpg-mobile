@@ -36,6 +36,20 @@ namespace Ember.Game
         readonly Dictionary<string, Kept> kept = new Dictionary<string, Kept>(), led = new Dictionary<string, Kept>();
         readonly GearDef[] seen = new GearDef[3];
         int seenParty = -1;
+        bool seenHelm;
+
+        const string HelmKey = "ember.helm";
+        static int helm = -1;
+
+        /// <summary>
+        /// Виден ли в походе шлем ведущего. Шлем закрывает причёску и половину лица, и ведущего не отличить от другого героя,
+        /// поэтому сначала он спрятан: сила остаётся, а герой похож на свой портрет. Переключает глаз в окне снаряжения.
+        /// </summary>
+        public static bool HelmSeen
+        {
+            get { if (helm < 0) helm = PlayerPrefs.GetInt(HelmKey, 0); return helm == 1; }
+            set { helm = value ? 1 : 0; PlayerPrefs.SetInt(HelmKey, helm); }
+        }
 
         public Attire(World world) { this.world = world; }
 
@@ -52,7 +66,7 @@ namespace Ember.Game
         /// <summary>Вещь, которую герой сейчас показывает. Когда ведёт другой, у Искры в руках простые клинки: без них ей нечем бить.</summary>
         GearDef Thing(HeroDef h, int slot, bool leads)
         {
-            if (leads) return Trial != null ? Trial[slot] : world.Worn[slot];
+            if (leads) return Trial != null ? Trial[slot] : slot == (int)GearSlot.Helmet && !HelmSeen ? null : world.Worn[slot];
             return slot == (int)GearSlot.Weapon && h.Id == Twin ? Content.Gear[0] : null;
         }
 
@@ -108,7 +122,8 @@ namespace Ember.Game
         {
             int party = world.Party.Count;
             foreach (var u in world.Party) party = party * 31 + u.Hero.Id.GetHashCode() * 7 + world.StarsOf(u.Hero);
-            bool same = party == seenParty;
+            bool same = party == seenParty && seenHelm == HelmSeen;
+            seenHelm = HelmSeen;
             for (int i = 0; i < seen.Length; i++) { same &= seen[i] == world.Worn[i]; seen[i] = world.Worn[i]; }
             seenParty = party;
             return !same;

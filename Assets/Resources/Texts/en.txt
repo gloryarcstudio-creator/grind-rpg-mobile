@@ -88,6 +88,8 @@
 "копии делают отряд сильнее" = "copies make the squad stronger"
 "Копии прибавляют урон и зажигают звёзды.\nС VIP и новым кругом редкие герои чаще." = "Copies add damage and light stars.\nVIP and new circles bring more rare heroes."
 "Кора принимает на себя часть каждого удара" = "The bark takes a part of every blow"
+"В походе ведущий ходит в шлеме, глаз его прячет" = "The leader wears the helmet on the road, the eye hides it"
+"В походе шлем спрятан, видно лицо героя, а сила остаётся" = "The helmet is hidden on the road: you see the hero, the power stays"
 "Коснись другой вещи, и ведущий её примерит" = "Tap another item and the leader will try it on"
 "Костёр лечит, только когда бой закончился" = "The campfire heals only when the fight is over"
 "Кристаллов в добыче" = "Crystals in loot"

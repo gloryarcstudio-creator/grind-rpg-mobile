@@ -58,7 +58,7 @@ namespace Ember.Game
             HideToast();
             HeroDef leader = world.Party[0].Hero;
             gearNew = null;
-            for (int i = 0; i < 3; i++) Fitting[i] = world.Worn[i];
+            for (int i = 0; i < 3; i++) Fitting[i] = i == (int)GearSlot.Helmet && !Attire.HelmSeen ? null : world.Worn[i];
             Trying = true;
 
             RectTransform area = Sheet("gear window", out window);
@@ -98,6 +98,11 @@ namespace Ember.Game
                 Ui.Icn(SlotIcons[s], strip, side, new Vector2(17, 0), 28);
                 shelfSum[s] = Ui.Label("", strip, side, new Vector2(69, 0), new Vector2(76, 28), 20, Ui.Gold);
             }
+
+            // Глаз у шлема: виден ли он на ведущем в походе
+            var helm = Ui.Btn("helm", area, Vector2.zero, new Vector2(172, GearCard + 86 + 134), new Vector2(66, 66), Ui.Blue, () => { Attire.HelmSeen = !Attire.HelmSeen; Click(); refreshWindow(); });
+            var helmEye = Ui.Icn("eye", helm.targetGraphic.transform, C, Vector2.zero, 50);
+            var helmOff = Ui.Icn("close", helm.targetGraphic.transform, new Vector2(1, 0), new Vector2(-14, 15), 30).gameObject;
 
             // Сундук мастера стоит напротив
             var master = Ui.Btn("master", area, new Vector2(1, 0), new Vector2(-84, GearCard + 92), new Vector2(136, 136), Ui.Ember, () => { gearChest = !gearChest; gearWord = null; Click(); refreshWindow(); });
@@ -271,7 +276,11 @@ namespace Ember.Game
                 setName.color = part == slots ? Ui.Green : Ui.Gold;
                 setHelp.text = Content.Sets[(int)p.Rarity].Help;
                 all.gameObject.SetActive(ready);
-                foot.text = worn ? Lang.T("Коснись другой вещи, и ведущий её примерит") : level > 0 ? Lang.T("Ведущий примеряет вещь, она пока не надета") : Lang.T("Так вещь будет выглядеть на ведущем");
+                helm.gameObject.SetActive(world.Worn[(int)GearSlot.Helmet] != null);
+                helmEye.color = Attire.HelmSeen ? Color.white : new Color(0.72f, 0.76f, 0.86f, 1);
+                helmOff.SetActive(!Attire.HelmSeen);
+                Ui.SetFace(helm, Attire.HelmSeen ? Ui.Blue : Ui.Grey);
+                foot.text = worn && p.Slot == GearSlot.Helmet ? (Attire.HelmSeen ? Lang.T("В походе ведущий ходит в шлеме, глаз его прячет") : Lang.T("В походе шлем спрятан, видно лицо героя, а сила остаётся")) : worn ? Lang.T("Коснись другой вещи, и ведущий её примерит") : level > 0 ? Lang.T("Ведущий примеряет вещь, она пока не надета") : Lang.T("Так вещь будет выглядеть на ведущем");
 
                 for (int r = 0; r < odds.Length; r++)
                 {
@@ -283,7 +292,7 @@ namespace Ember.Game
                 Ui.SetFace(buy, can ? Ui.Ember : Ui.Grey);
 
                 // Ведущий переодевается, только когда вещи и правда сменились
-                for (int s = 0; s < slots; s++) Fitting[s] = s == slot && !gearChest ? p : world.Worn[s];
+                for (int s = 0; s < slots; s++) Fitting[s] = s == slot && !gearChest ? p : s == (int)GearSlot.Helmet && !Attire.HelmSeen ? null : world.Worn[s];
                 string look = gearChest + "";
                 foreach (var g in Fitting) look += g != null ? g.Id : "-";
                 if (look == dressed) return;
