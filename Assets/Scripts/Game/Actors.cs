@@ -937,7 +937,7 @@ namespace Ember.Game
             kick = Mathf.MoveTowards(kick, 0, dt * 7);
             var t = Go.transform;
             shove = shove * Mathf.Exp(-dt * 11);
-            Vector3 aside = shove;
+            Vector3 aside = shove + Berth;
             if (slideIn > 0)
             {
                 slideIn = Mathf.Max(0, slideIn - dt);
@@ -949,7 +949,7 @@ namespace Ember.Game
                 // Короткий полёт по дуге, потом тело лежит и тает
                 float u = Mathf.Clamp01(deadFor / 0.32f), far = Mathf.Clamp(1.15f / Mathf.Max(0.6f, Tall), 0.15f, 1.2f);
                 if (bursts && Look.Ends == Ending.Wisps) { y += deadFor * 0.9f; far *= 0.4f; }
-                aside = blow * (far * (1 - (1 - u) * (1 - u)));
+                aside = Berth + blow * (far * (1 - (1 - u) * (1 - u)));
                 y += far * 0.9f * u * (1 - u);
                 if (bursts) scale *= 1 + 0.2f * Melted; // раздувается и лопается
             }

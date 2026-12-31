@@ -325,7 +325,7 @@ namespace Ember.Game
             burnIn = 0.05f;
             foreach (var e in list)
                 if (e.Burn > 0 && e.Alive && V2.Dist(e.Pos, near) < 14)
-                    Bits.Emit(Particles.Flame, Particles.Pose.Camera, Gfx.W(e.Pos, 0.25f + R * e.Def.Radius * 1.2f) + Around(e.Def.Radius * 0.75f * R, 0), new Vector3((R - 0.5f) * 0.4f, 1.3f + R, 0), 0.4f + R * 0.15f, 0.42f + R * 0.3f, 0.08f, new Color(1f, 0.66f, 0.2f, 0.75f), new Color(1f, 0.2f, 0.03f, 0.1f), true, 0, 0, (R - 0.5f), (R - 0.5f) * 2);
+                    Bits.Emit(Particles.Flame, Particles.Pose.Camera, Gfx.W(Gfx.Stands(e), 0.25f + R * e.Def.Radius * 1.2f) + Around(e.Def.Radius * 0.75f * R, 0), new Vector3((R - 0.5f) * 0.4f, 1.3f + R, 0), 0.4f + R * 0.15f, 0.42f + R * 0.3f, 0.08f, new Color(1f, 0.66f, 0.2f, 0.75f), new Color(1f, 0.2f, 0.03f, 0.1f), true, 0, 0, (R - 0.5f), (R - 0.5f) * 2);
         }
 
         /// <summary>Сердечки: питомца погладили или отряд рад победе.</summary>

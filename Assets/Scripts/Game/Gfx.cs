@@ -194,6 +194,15 @@ namespace Ember.Game
         public static void Cloud(Vector2 drift, float power, float gust) { Shader.SetGlobalVector(CloudId, new Vector4(drift.x, drift.y, power, gust)); }
 
         public static void Wind(float time, float power) { Shader.SetGlobalVector(WindId, new Vector4(time, power, clear, kept)); }
+        static V2[] berths = new V2[64];
+        /// <summary>Где враг стоит на экране: длинный зверь в драке чуть отступает от своего места, см. Berth.cs.</summary>
+        public static V2 Stands(Enemy e) { return e.Index < berths.Length ? e.Pos + berths[e.Index] : e.Pos; }
+        public static void Stand(Enemy e, Vector3 aside)
+        {
+            if (e.Index >= berths.Length) System.Array.Resize(ref berths, e.Index + 64);
+            berths[e.Index] = new V2(aside.x, aside.z);
+        }
+
         public static Vector3 W(V2 p, float y = 0f) { return new Vector3(p.x, y, p.y); }
     }
 }

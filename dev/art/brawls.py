@@ -87,14 +87,14 @@ def pounced(up=.40,far=.52):
         (.62,G_(dy=-.30,dz=0,az=far,ay=0,pitch=-10,flex=10,neck=36,head=0,tilt=-14,look=-10,FLz=.26,FRz=.18,BLz=-.02,BRz=-.10,lift=24)),
         (.78,G_(dy=-.22,az=far*.8,pitch=-8,neck=30,head=-12,FLz=.2,FRz=.12)),(.92,G_(dy=-.08,az=far*.32,ay=.08,FLy=.10,FRy=.08,FLt=26,FRt=26)),(1.06,{})],.41
 def wolfish(B,far=.62,low=0.):
-    G=G_(dy=-.20-low,dz=-.06,pitch=-7,neck=30,head=-22,ear=46,lift=-10,FLx=.10,FLz=.12,FRx=.10,FRz=-.08,BLx=.07,BLz=.08,BRx=.07,BRz=-.14)
+    G=G_(dy=-.10-low,dz=-.10,pitch=13,neck=10,head=-40,ear=6,lift=14,FLx=.16,FLz=.20,FRx=.16,FRz=.0,BLx=.10,BLz=.10,BRx=.10,BRz=-.10)
     sway=lambda u:dict(dx=.07*s_(u),yaw=4*s_(u),roll=-3*s_(u),look=-7*s_(u),neck=3*c_(2*u),dy=.025*c_(2*u),t1=10*s_(u),t2=14*s_(u),t3=16*s_(u),head=-2*c_(2*u+.1))
     return G,stand(B,G,1.5,sway)
 def wolf(B): G,g=wolfish(B);return dict(Guard=g,HitGuard=flinch(B,G),Lunge=blow(B,G,*snap()),Flank=blow(B,G,*flank()),Leap=blow(B,G,*pounced()))
 def snowwolf(B): G,g=wolfish(B,low=.04);return dict(Guard=g,HitGuard=flinch(B,G,-1),Flank=blow(B,G,*flank(-1.)),Leap=blow(B,G,*pounced(.46,.58)),Lunge=blow(B,G,*snap(.70)))
 def hound(B):
     """адский пёс: голова маятником у самой земли; полосует лапами крест-накрест, а схватив, треплет"""
-    G=G_(dy=-.24,dz=.02,pitch=-12,neck=46,head=-30,ear=56,lift=14,FLx=.16,FLz=.14,FRx=.16,FRz=.02,BLx=.08,BLz=.0,BRx=.08,BRz=-.16)
+    G=G_(dy=-.16,dz=-.06,pitch=8,neck=22,head=-46,ear=18,lift=24,FLx=.22,FLz=.20,FRx=.22,FRz=.06,BLx=.10,BLz=.04,BRx=.10,BRz=-.12)
     g=stand(B,G,1.9,lambda u:dict(look=20*s_(u),dx=.06*s_(u+.04),tilt=-8*s_(u),roll=3*s_(u),dy=.03*c_(2*u),neck=5*c_(2*u),t1=-8*s_(u),t2=-14*s_(u),t3=-18*s_(u),lift=6*s_(2*u)))
     claws=[(0,{}),(.18,G_(dy=-.06,dz=-.22,pitch=26,yaw=-14,neck=8,head=0,look=12,roll=-6,ear=66,FRy=1.0,FRz=.30,FRx=.36,FRt=10,FLy=.42,FLz=.26,FLt=34,wide=.6)),(.27,G_(dy=-.05,dz=-.24,pitch=29,yaw=-16,neck=6,head=0,look=14,roll=-7,ear=68,FRy=1.10,FRz=.30,FRx=.38,FRt=6,FLy=.50,FLz=.28,FLt=34,wide=.6),'i'),
         (.40,G_(dy=-.02,dz=.18,az=.26,pitch=14,yaw=14,neck=18,head=4,look=-8,roll=6,FRy=.56,FRz=.86,FRx=-.18,FRt=20,FLy=.34,FLz=.20,FLx=.24,wide=.4)),
@@ -104,7 +104,7 @@ def hound(B):
     return dict(Guard=g,HitGuard=flinch(B,G,1,1.1),Claws=blow(B,G,*claws),Maul=blow(B,G,*snap(.58,1.6)),Flank=blow(B,G,*flank()))
 def boar(B):
     """кабан: рыло у земли, роет копытом; поддевает клыками вправо и влево и таранит всем телом"""
-    G=G_(dy=-.12,dz=.04,pitch=-8,neck=28,head=4,lift=62,FLx=.12,FLz=.06,FRx=.12,FRz=-.04,BLx=.07,BLz=.05,BRx=.07,BRz=-.10)
+    G=G_(dy=-.06,dz=-.04,pitch=10,neck=4,head=-36,lift=62,FLx=.18,FLz=.12,FRx=.18,FRz=.0,BLx=.09,BLz=.05,BRx=.09,BRz=-.10)
     def idle(u):
         v=(u*2)%1;on=u<.5;m=np.sin(pi*v)**2 if on else 0;return dict(dz=.05*s_(u*2),neck=5*s_(u*2+.1),head=-4*s_(u*2+.1),look=8*s_(u),dx=.03*s_(u),FRy=.26*np.sin(pi*min(1,v/.45)) if on and v<.45 else 0,FRz=(.24*sm(v,0,.45)-.46*sm(v,.45,.9)+.22*sm(v,.9,1)) if on else 0,FRt=44*np.sin(pi*min(1,v/.45)) if on and v<.45 else 0,roll=-2.5*m,t1=26*s_(u*4))
     hook=[(0,{}),(.17,G_(dy=-.24,dz=-.30,pitch=-10,yaw=-10,neck=44,head=20,look=-16,tilt=16,roll=-4,s3=-8,lift=80)),(.26,G_(dy=-.26,dz=-.32,pitch=-10,yaw=-11,neck=46,head=22,look=-18,tilt=18,roll=-4,s3=-9,lift=84),'i'),
@@ -131,7 +131,7 @@ def bear(B):
 def lizardly(B,G,rider=False):
     """ящер стоит дугой, хвост взведён сбоку, брюхо у земли"""
     return stand(B,G,1.8,lambda u:dict(s1=5*s_(u),s2=6*s_(u-.05),s3=6*s_(u-.1),look=-10*s_(u-.1),dx=.08*s_(u),roll=4*s_(u),dy=.03*c_(2*u),neck=4*c_(2*u),t1=-16*s_(u-.1),t2=-20*s_(u-.15),t3=-24*s_(u-.2),**(dict(rz=-6*s_(u),rx=2*c_(2*u),hy=10*s_(u-.1),wx=4*s_(2*u),wz=-4*s_(u)) if rider else {})))
-LIZARD=G_(dy=-.26,dz=.02,pitch=2,neck=-4,head=6,lift=16,FLx=.34,FLz=.12,FRx=.34,FRz=-.12,BLx=.32,BLz=-.06,BRx=.32,BRz=.10,wide=1.5)
+LIZARD=G_(dy=-.16,dz=-.04,pitch=20,neck=-14,head=-30,lift=16,FLx=.34,FLz=.12,FRx=.34,FRz=-.12,BLx=.32,BLz=-.06,BRx=.32,BRz=.10,wide=1.5)
 def lash(k=1.,**rider):
     """разворот на месте и хвостом с размаху; на обороте лапы частят"""
     n=8;o=[(0,{}),(.14,G_(dy=-.30,spin=26*k,s1=-8*k,s2=-9*k,s3=-9*k,look=-26*k,t1=-26*k,t2=-34*k,t3=-40*k,lift=4,**{q:v*.6 for q,v in rider.items()}),'i')]
@@ -145,14 +145,18 @@ def chomp(k=1.,far=.62,**rider):
         (.50,G_(dy=-.20,dz=.20,az=far,pitch=-2,look=-22*k,tilt=52*k,neck=10,head=6,s2=-12*k,s3=-14*k,t1=-20*k,t2=-26*k,t3=-32*k,FLz=.45,FRz=.25,BLz=-.36,BRz=-.20,**{q:v*.8 for q,v in rider.items()})),
         (.62,G_(dy=-.16,dz=.10,az=far,look=16*k,tilt=-46*k,neck=0,s2=10*k,s3=12*k,t1=22*k,t2=28*k,t3=34*k,FLz=.35,FRz=.2,BLz=-.3,BRz=-.16,**{q:v*.4 for q,v in rider.items()})),
         (.80,G_(az=far*.5,FRy=.12,BLy=.12,tilt=10*k)),(1.0,{})],.41
-def varan(B): return dict(Guard=lizardly(B,LIZARD),HitGuard=flinch(B,LIZARD,1,1.),Chomp=blow(B,LIZARD,*chomp()),Lash=blow(B,LIZARD,*lash()),ChompL=blow(B,LIZARD,*chomp(-1.,.7)))
+def basking(B,rider=False):
+    """ящера никто не тревожит: лежит на брюхе, перёд приподнят, лениво водит мордой и хвостом"""
+    G=G_(dy=-.30,dz=.0,pitch=13,neck=-10,head=-20,lift=10,FLx=.34,FLz=.06,FRx=.34,FRz=-.06,BLx=.32,BLz=.0,BRx=.32,BRz=.06,wide=1.5)
+    return stand(B,G,4.8,lambda u:dict(look=24*env(u,.08,.20,.34,.46)-22*env(u,.54,.66,.80,.92),tilt=7*env(u,.08,.20,.34,.46)-7*env(u,.54,.66,.80,.92),dy=.022*s_(3*u),pitch=1.6*s_(3*u),neck=3*s_(3*u+.1),t1=9*s_(u-.1),t2=14*s_(u-.2),t3=18*s_(u-.3),**(dict(rx=2*s_(3*u),hy=22*env(u,.30,.40,.52,.60)-18*env(u,.72,.80,.90,.97)) if rider else {})))
+def varan(B): return dict(Calm=basking(B),Guard=lizardly(B,LIZARD),HitGuard=flinch(B,LIZARD,1,1.),Chomp=blow(B,LIZARD,*chomp()),Lash=blow(B,LIZARD,*lash()),ChompL=blow(B,LIZARD,*chomp(-1.,.7)))
 def salamander(B):
     """огненная саламандра приподнялась на передних, раздувает горло и плюёт то прямо, то с разворота"""
-    G=dict(LIZARD,dy=-.32,pitch=11,neck=-10,head=2,FLx=.24,FRx=.24,FLz=.04,FRz=-.14)
+    G=dict(LIZARD,dy=-.26,pitch=22,neck=-16,head=-26,FLx=.24,FRx=.24,FLz=.04,FRz=-.14)
     g=stand(B,G,1.6,lambda u:dict(look=16*s_(u),tilt=-8*s_(u),neck=5*s_(2*u),pitch=2*s_(2*u+.1),s2=5*s_(u),s3=6*s_(u),t1=-16*s_(u-.1),t2=-22*s_(u-.2),t3=-28*s_(u-.3),dx=.05*s_(u)))
     out=[(0,{}),(.20,G_(dz=-.22,dy=-.24,pitch=24,neck=-26,head=-18,lift=30,flex=-10)),(.34,G_(dz=-.28,dy=-.22,pitch=28,neck=-34,head=-22,lift=36,flex=-14),'i'),(.46,G_(dz=.24,dy=-.30,pitch=-2,neck=14,head=-8,lift=-6,flex=14,FLz=.24,FRz=.02)),(.58,G_(dz=.18,dy=-.30,pitch=2,neck=6,head=-10,lift=6)),(.76,G_(dz=.04,neck=-14,head=2)),(1.05,{})],.44
     side=[(0,{}),(.20,G_(dz=-.12,yaw=20,s1=10,s2=12,s3=12,look=34,tilt=-14,neck=-20,head=-12,t1=-30,t2=-36,t3=-40)),(.32,G_(dz=-.16,yaw=24,s1=12,s2=14,s3=14,look=42,tilt=-18,neck=-26,head=-14,t1=-34,t2=-40,t3=-46),'i'),(.46,G_(dz=.18,dy=-.32,yaw=-4,s1=-4,s2=-6,s3=-6,look=-4,tilt=10,neck=10,head=-6,t1=26,t2=34,t3=40,FLz=.2)),(.60,G_(dz=.12,dy=-.32,yaw=-16,s2=-10,s3=-10,look=-26,tilt=16,neck=4,head=-8,t1=24,t2=30,t3=36)),(.80,G_(look=-6)),(1.05,{})],.45
-    return dict(Guard=g,HitGuard=flinch(B,G,1,1.),Spit=blow(B,G,*out),SpitSide=blow(B,G,*side))
+    return dict(Calm=basking(B),Guard=g,HitGuard=flinch(B,G,1,1.),Spit=blow(B,G,*out),SpitSide=blow(B,G,*side))
 def courser(B):
     """гиена под седлом приседает и скалится, седок держит саблю над головой: рубит наотмашь, рубит с другой руки в наскоке и травит гиену"""
     G=G_(dy=-.14,dz=.0,pitch=-6,neck=34,head=-22,ear=40,lift=10,FLx=.12,FLz=.10,FRx=.12,FRz=-.06,BLx=.07,BRx=.07,BRz=-.12,rx=12,wx=-34,wz=-8)
@@ -186,13 +190,13 @@ def goat(B):
     G=G_(dy=-.05,dz=-.06,yaw=10,s2=-6,s3=-8,look=-14,neck=16,head=18,lift=60,FLx=.06,FRx=.06,FLz=.10,BRz=-.10);return shy(B,G,1.2,lambda u:dict(FLy=.16*max(0,s_(u)),FRy=.16*max(0,-s_(u)),FLt=30*max(0,s_(u)),FRt=30*max(0,-s_(u)),dy=.03*abs(s_(u)),dx=.04*c_(u),neck=5*s_(2*u),tilt=10*s_(u),head=-4*s_(2*u)),1.)
 def ram(B):
     """лоб вниз, рога вперёд, скребёт землю копытом"""
-    G=G_(dy=-.12,dz=-.12,pitch=-6,neck=46,head=30,lift=40,FLx=.08,FRx=.08,FLz=.08,BLx=.06,BRx=.06)
+    G=G_(dy=-.08,dz=-.12,pitch=5,neck=16,head=-14,lift=40,FLx=.12,FRx=.12,FLz=.10,BLx=.06,BRx=.06)
     def f(u):
         v=(u*2)%1;on=u<.5;return dict(neck=4*s_(2*u),look=6*s_(u),dz=.05*s_(u*2),FRy=.24*np.sin(pi*min(1,v/.45)) if on and v<.45 else 0,FRz=(.26*sm(v,0,.45)-.52*sm(v,.45,.9)+.26*sm(v,.9,1)) if on else 0,FRt=44*np.sin(pi*min(1,v/.45)) if on and v<.45 else 0)
     return shy(B,G,1.8,f,.8)
 def ashgoat(B):
     """приседает на передние и бодает воздух снизу вверх"""
-    G=G_(dy=-.10,dz=-.10,pitch=-8,neck=30,head=22,lift=60,FLx=.10,FRx=.10,FLz=.14,FRz=.04);return shy(B,G,1.5,lambda u:dict(neck=-26*env(u,.30,.40,.44,.60),head=-30*env(u,.30,.40,.44,.60),pitch=5*env(u,.30,.40,.44,.60),tilt=18*s_(u)*env(u,.3,.4,.44,.6)+5*s_(u),look=8*s_(u),dy=.02*s_(2*u)),1.,-1)
+    G=G_(dy=-.08,dz=-.10,pitch=4,neck=16,head=-12,lift=60,FLx=.12,FRx=.12,FLz=.14,FRz=.04);return shy(B,G,1.5,lambda u:dict(neck=-26*env(u,.30,.40,.44,.60),head=-30*env(u,.30,.40,.44,.60),pitch=5*env(u,.30,.40,.44,.60),tilt=18*s_(u)*env(u,.3,.4,.44,.6)+5*s_(u),look=8*s_(u),dy=.02*s_(2*u)),1.,-1)
 def camel(B):
     """отвела шею назад дугой, косится и переступает"""
     G=G_(dy=-.08,dz=-.10,pitch=2,neck=-24,head=22,FLz=.04,BRz=-.10);return shy(B,G,2.2,lambda u:dict(dx=.06*s_(u),roll=3*s_(u),look=24*s_(u),tilt=-8*s_(u),neck=6*s_(2*u),head=-5*s_(2*u+.1),FLy=.12*max(0,s_(u-.1)),FLt=26*max(0,s_(u-.1)),FRy=.12*max(0,-s_(u-.1)),FRt=26*max(0,-s_(u-.1))),.8,TH=.5)
@@ -312,8 +316,8 @@ def scorpion(n,slow=1.):
     hurt=[(0,{}),(.09,{'at':(0,-.09,-.16),'Body':(-14,12,6),'Head':(16,0,0),**tails(-14,-18,-12,6,16),**pair('Arm',(-30,42,0)),**pair('Pinch',(0,40,0))},'o'),(.22,{'at':(0,-.06,-.10),'Body':(-11,6,3)}),(.42,{})]
     return B,dict(Guard=B.stand(G,1.7*slow,idle),HitGuard=B.blow(G,hurt,0),Sting=B.blow(G,sting,.40,slow),Snap=B.blow(G,claws,.40,slow),Whip=B.blow(G,lash_,.40,slow))
 def beetle(n):
-    """нагнул рога, приподнял надкрылья и гудит; поддевает снизу, таранит на лету и косит рогами вбок"""
-    B=Toy(n,.42);G={'at':(0,-.04,0),'Body':(9,0,0),'Head':(6,0,0),**ears_('Shell',(0,-3,14)),'@Up0.L':(.08,0,.08),'@Up0.R':(-.08,0,.08),'@Up2.L':(.06,0,-.06),'@Up2.R':(-.06,0,-.06)}
+    """задрал голову с рогами, приподнял надкрылья и гудит; поддевает снизу, таранит на лету и косит рогами вбок"""
+    B=Toy(n,.42);G={'at':(0,.0,-.03),'Body':(-13,0,0),'Head':(-6,0,0),**ears_('Shell',(0,-3,14)),'@Up0.L':(.10,.0,.10),'@Up0.R':(-.10,0,.10),'@Up2.L':(.06,0,-.06),'@Up2.R':(-.06,0,-.06)}
     def idle(u): b=6*s_(u*16)*env(u,.45,.52,.86,.95);return {'at':(.05*s_(u),.03*c_(2*u),.04*s_(2*u)),'Body':(3*s_(2*u),5*s_(u),3*s_(u)),'Head':(7*s_(2*u+.1),-7*s_(u),0),**ears_('Shell',(0,-4*env(u,.42,.5,.88,.97),16*env(u,.42,.5,.88,.97)+b)),'@Up0.L':(0,.10*max(0,s_(u*2)),0),'@Up0.R':(0,.10*max(0,-s_(u*2)),0)}
     heave=[(0,{}),(.17,{'at':(0,-.12,-.16),'Body':(18,0,0),'Head':(22,0,0),**ears_('Shell',(0,0,4))}),(.27,{'at':(0,-.14,-.18),'Body':(20,0,0),'Head':(26,0,0),**ears_('Shell',(0,0,2))},'i'),
         (.41,{'at':(0,.10,.28),'Body':(-24,0,0),'Head':(-34,0,0),**ears_('Shell',(0,-14,44)),'@Up0.L':(.10,.26,.26),'@Up0.R':(-.10,.26,.26),'@Up1.L':(.04,0,.12),'@Up1.R':(-.04,0,.12)}),(.52,{'at':(0,.10,.26),'Body':(-27,0,4),'Head':(-40,8,0),**ears_('Shell',(0,-16,50)),'@Up0.L':(.12,.32,.22),'@Up0.R':(-.12,.28,.22)}),(.74,{'at':(0,-.06,.08),'Body':(8,0,0),'Head':(4,0,0),**ears_('Shell',(0,-6,20))}),(1.0,{})]
@@ -324,9 +328,9 @@ def beetle(n):
     hurt=[(0,{}),(.09,{'at':(0,-.12,-.14),'Body':(-4,10,8),'Head':(30,0,0),**ears_('Shell',(0,0,2))},'o'),(.22,{'at':(0,-.08,-.08),'Body':(3,5,4),'Head':(16,0,0)}),(.42,{})]
     return B,dict(Guard=B.stand(G,1.9,idle),HitGuard=B.blow(G,hurt,0),Heave=B.blow(G,heave,.41),Buzz=B.blow(G,fly,.40),Mow=B.blow(G,mow,.41))
 def turtle(n):
-    """втянула голову под край панциря и целится; выстреливает клювом, крутится волчком и обрушивается всем весом"""
-    B=Toy(n,.38);F='LegFL LegFR LegBL LegBR'.split();G={'at':(0,-.03,0),'Body':(5,0,0),'Neck1':(20,0,0),'Head':(-22,0,0)}
-    def idle(u): return {'at':(.05*s_(u),.02*c_(2*u),.03*s_(2*u)),'Body':(1.5*c_(2*u),3*s_(u),4*s_(u)),'Neck1':(-8*env(u,.5,.6,.8,.9),12*s_(u),0),'Head':(4*s_(2*u),8*s_(u),8*s_(u)),'@LegFL':(0,.08*max(0,-s_(u)),0),'@LegFR':(0,.08*max(0,s_(u)),0),'TailA':(0,20*s_(3*u),0)}
+    """приподнялась на передних, вытянула шею и целится; выстреливает клювом, крутится волчком и обрушивается всем весом"""
+    B=Toy(n,.38);F='LegFL LegFR LegBL LegBR'.split();G={'at':(0,.0,-.02),'Body':(-9,0,0),'Neck1':(-10,0,0),'Head':(-22,0,0)}
+    def idle(u): return {'at':(.05*s_(u),.02*c_(2*u),.03*s_(2*u)),'Body':(1.5*c_(2*u),3*s_(u),4*s_(u)),'Neck1':(-8*env(u,.5,.6,.8,.9),9*s_(u),0),'Head':(4*s_(2*u),9*s_(u+.05),8*s_(u)),'@LegFL':(0,.08*max(0,-s_(u)),0),'@LegFR':(0,.08*max(0,s_(u)),0),'TailA':(0,20*s_(3*u),0)}
     snap_=[(0,{}),(.18,{'at':(0,-.06,-.12),'Body':(8,0,0),'Neck1':(46,0,0),'Head':(-46,0,0)}),(.28,{'at':(0,-.07,-.14),'Body':(9,0,0),'Neck1':(52,0,0),'Head':(-52,0,0)},'i'),(.41,{'at':(0,.03,.32),'Body':(-8,0,0),'Neck1':(-16,0,0),'Head':(30,0,0),'@LegFL':(0,0,.26),'@LegFR':(0,0,.20),'@LegBL':(0,0,.05)}),(.51,{'at':(0,.0,.30),'Body':(-4,0,0),'Neck1':(-6,12,0),'Head':(16,18,30),'@LegFL':(0,0,.26),'@LegFR':(0,0,.20)}),(.62,{'at':(0,-.02,.22),'Body':(2,0,0),'Neck1':(6,-12,0),'Head':(4,-18,-28),'@LegFL':(0,0,.24),'@LegFR':(0,0,.18)}),(.82,{'at':(0,-.02,.06),'@LegFL':(0,.08,.10)}),(1.05,{})]
     tuck={'Neck1':(46,0,0),'Head':(36,0,0),'TailA':(-30,0,0),'LegFL':(-30,0,46),'LegFR':(-30,0,-46),'LegBL':(30,0,46),'LegBR':(30,0,-46),'free':1.}
     spin_=[(0,{'spin':0.,'free':0.}),(.14,{**tuck,'at':(0,-.12,-.10),'Body':(0,0,-4),'spin':-34.}),(.22,{**tuck,'at':(0,-.13,-.12),'Body':(0,0,-5),'spin':-40.},'i')]+[(.22+.36*(i+1)/6,{**tuck,'at':(.0,-.08+.03*(i%2),.40*min(1,(i+1)/3)*(1 if i<4 else .8)),'Body':(6,0,8*(-1)**i),'spin':-40+800*(i+1)/6.},'l') for i in range(6)]+[(.76,{**tuck,'at':(0,-.13,.16),'spin':744.,'free':.7}),(1.06,{'spin':720.,'free':0.})]
@@ -433,7 +437,7 @@ def wyrm(n):
     return B,dict(Guard=clip_(2.8,guard,True),HitGuard=keyed(.5,hurt,0),Jab=keyed(1.3,jab,.52))
 QUADS=dict(wolf=wolf,snowwolf=snowwolf,hound=hound,boar=boar,bear=bear,varan=varan,salamander=salamander,courser=courser,rider=rider,rabbit=rabbit,sheep=sheep,deer=deer,goat=goat,ram=ram,ashgoat=ashgoat,camel=camel,paledeer=paledeer,pet_cub=cub,pet_pup=pup,pet_mosol=bones,pet_fawn=fawn)
 TOYS=dict(scorpion=scorpion,king=lambda n:scorpion(n,1.3),beetle=beetle,lavabeetle=beetle,gravebeetle=beetle,turtle=turtle,sandturtle=turtle,lavaturtle=turtle,boneturtle=turtle,snowowl=owl,sandowl=owl,ashowl=owl,graveowl=owl,hedgehog=hedgehog,cactusman=cactusman,grouse=grouse,dragon=wyrm,pet_owl=owl,pet_fire=firebird,pet_drake=dragonet)
-OWNED={'Guard','HitGuard','Lunge','Flank','Leap','Claws','Maul','Tusk','TuskL','Ram','Cuff','CuffL','Hug','Chomp','ChompL','Lash','Spit','SpitSide','Sabre','Sic','Backcut','Spear','Smack','Sting','Snap','Whip','Heave','Buzz','Mow','Peck','Top','Flop','Talons','Buffet','Stoop','Tumble','Bristle','Nip','Burst','Twirl','Fling','Jab','Whirl','Shake','Bonk','Moonrise','Toss','Clap','Cry','Screw','Puff','Sneeze','Flip'}
+OWNED={'Calm','Guard','HitGuard','Lunge','Flank','Leap','Claws','Maul','Tusk','TuskL','Ram','Cuff','CuffL','Hug','Chomp','ChompL','Lash','Spit','SpitSide','Sabre','Sic','Backcut','Spear','Smack','Sting','Snap','Whip','Heave','Buzz','Mow','Peck','Top','Flop','Talons','Buffet','Stoop','Tumble','Bristle','Nip','Burst','Twirl','Fling','Jab','Whirl','Shake','Bonk','Moonrise','Toss','Clap','Cry','Screw','Puff','Sneeze','Flip'}
 def make(n):
     """старые общие удары убираются: ими больше никто не бьёт, кроме дракона"""
     if n in QUADS: B=Beast(n);new=QUADS[n](B)

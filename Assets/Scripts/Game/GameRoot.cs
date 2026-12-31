@@ -1394,8 +1394,9 @@ namespace Ember.Game
                 a.Soars = e.Rain > 0 && e.Alive;
                 bool on = near && !e.Under && !InLens(e.Pos, 2) && (e.Alive || a.Dying && a.Go.activeSelf);
                 if (a.Go.activeSelf != on) a.Go.SetActive(on);
+                if (on && !e.Def.Boss && !e.Def.Static) { a.KeepOff(dt, e.Alive && e.Angry && V2.Dist(e.Pos, world.Pos) < 4.5f, e.Def.Radius + Mathf.Min(e.Def.Range, e.Def.Shoots ? e.Def.Range : 1.3f)); Gfx.Stand(e, a.Berth); }
                 if (on && !a.Tick(dt, e.Pos, e.Def.Rooted ? thicket.Lean(e) : e == host ? new V2(0, -1) : e.Dir, e.Moving && e.Alive, e.Act == BossMove.Rush ? Content.RushSpeed : e.Raid ? RaidPace(e) : e.Round != null ? RidePace(e) : e.Dash > 0 ? World.DashSpeed(e) * e.Pace : e.Angry || V2.Dist(e.Pos, e.Home) > 3 ? e.Def.Speed * e.Pace : e.Def.Speed * 0.45f, time, e.Def.Body == Body.Cage, e.Stun > 0 ? a.Dizzy : a.Look.Eases && !e.Angry && !e.Raid && e.Scared <= 0 ? a.Stand : null)) a.Go.SetActive(false);
-                if (on && a.Stepped && !a.Soars && !a.Look.Glides) { if (a.Fours) tread.Paws(e.Pos, e.Dir, Mathf.Clamp(a.Width, 0.35f, 2.2f), ref a.Foot); else tread.Step(e.Pos, e.Dir, Mathf.Clamp(a.Width, 0.35f, 1.8f), ref a.Foot); }
+                if (on && a.Stepped && !a.Soars && !a.Look.Glides) { if (a.Fours) tread.Paws(Gfx.Stands(e), e.Dir, Mathf.Clamp(a.Width, 0.35f, 2.2f), ref a.Foot); else tread.Step(e.Pos, e.Dir, Mathf.Clamp(a.Width, 0.35f, 1.8f), ref a.Foot); }
                 if (on && e.Round != null) Ride(e, a);
                 if (on && a.Dying) fx.Crumble(a, dt);
                 if (on && e.Alive) fx.Cut(a, e.Def, dt);
@@ -1410,7 +1411,7 @@ namespace Ember.Game
                 if (on && e.Alive && e.Habit != Habit.None) Meet(e);
                 if (on && e.Alive && a.Look.Bored != null) { a.Loaf(dt, e.Angry || e.Scared > 0, e.Moving || a.Frozen || e.Stun > 0); Antics(a, e.Pos, e.Dir, dt); }
                 if (on && e.Def.Boss) a.Wrath(e.Enraged && e.Alive);
-                if (on && e.Alive) spots.Add(e.Pos, a.Width);
+                if (on && e.Alive) spots.Add(Gfx.Stands(e), a.Width);
             }
             captives.Tick(dt, time, c, spots);
         }
@@ -1516,7 +1517,7 @@ namespace Ember.Game
 
         static Color HitColor(DamageType t) { return t == DamageType.Magic ? new Color(0.55f, 0.85f, 1f, 1f) : t == DamageType.Ranged ? new Color(1f, 0.85f, 0.5f, 1f) : new Color(1f, 0.66f, 0.3f, 1f); }
 
-        Vector3 Above(Enemy e) { return Gfx.W(e.Pos, Models.Enemy(e.Def).Height * e.Def.Scale + 0.5f); }
+        Vector3 Above(Enemy e) { return Gfx.W(Gfx.Stands(e), Models.Enemy(e.Def).Height * e.Def.Scale + 0.5f); }
 
         static Color ColorOf(EnemyDef d)
         {

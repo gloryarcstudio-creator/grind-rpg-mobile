@@ -61,14 +61,14 @@ def bear(B,T=.64,Tw=1.2):
     walk=lambda u:dict(dy=-.05+.018*c_(2*u),dx=.05*s_(u+.02),roll=5.5*s_(u+.02),yaw=3*s_(u+.25),side=(-3*s_(u+.25),-3*s_(u+.25),0),neck=20+3*c_(2*u),head=-6,look=11*s_(u+.1),tilt=5*s_(u))
     return cycle(B,T,(.06,.17,.58,.68),(.38,.36),(.42,.42),(.34,.30),run,hind=.12),cycle(B,Tw,(.22,.72,.0,.50),.66,.30,.18,walk,heel=18)
 def boar(B):
-    """мелкий частый топот на прямых ногах, рыло к земле"""
-    run=lambda u:dict(dy=-.06+.035*abs(s_(u+.12)),pitch=-5+3*s_(2*u),roll=2.5*s_(u),neck=16+3*s_(2*u),head=-4+3*s_(2*u+.2),look=2*s_(u),lift=70)
-    walk=lambda u:dict(dy=-.03+.02*c_(2*u),roll=3*s_(u),pitch=-3,neck=24+4*c_(2*u),head=8,look=7*s_(u+.1),lift=30+20*s_(2*u))
+    """мелкий частый топот на прямых ногах, рыло задрано на врага"""
+    run=lambda u:dict(dy=-.06+.035*abs(s_(u+.12)),pitch=2+4*s_(2*u),roll=2.5*s_(u),neck=8+3*s_(2*u),head=-26+3*s_(2*u+.2),look=2*s_(u),lift=70)
+    walk=lambda u:dict(dy=-.03+.02*c_(2*u),roll=3*s_(u),pitch=0,neck=12+4*c_(2*u),head=-14,look=7*s_(u+.1),lift=30+20*s_(2*u))
     return cycle(B,.36,(.0,.5,.52,.02),.46,.34,.20,run,toe=50),cycle(B,.72,(.25,.75,.0,.5),.62,.20,.14,walk)
 def lizard(B,T=.46,W=1.,low=0.,Tw=1.05):
-    """ящер: лапы врозь, тело и хвост волной, брюхо у земли"""
+    """ящер: лапы врозь, тело и хвост волной, перёд приподнят: сверху видно морду"""
     def body(k):
-        return lambda u:dict(dy=-.24-low+.02*c_(2*u),yaw=13*k*s_(u+.02),side=(-9*k*s_(u+.02),-9*k*s_(u-.02),-7*k*s_(u-.05)),roll=4*k*s_(u+.25),pitch=2,neck=-9,head=5,look=-5*k*s_(u-.1),tail=(-22*k*s_(u-.10),-26*k*s_(u-.24),-30*k*s_(u-.40)))
+        return lambda u:dict(dy=-.24-low+.02*c_(2*u),yaw=13*k*s_(u+.02),side=(-9*k*s_(u+.02),-9*k*s_(u-.02),-7*k*s_(u-.05)),roll=4*k*s_(u+.25),pitch=9,neck=-12,head=-24,look=-5*k*s_(u-.1),tail=(-22*k*s_(u-.10),-26*k*s_(u-.24),-30*k*s_(u-.40)))
     return cycle(B,T,(.0,.5,.5,.0),.43,.62*W,.22,body(1.),out=.34,wide=1.5,toe=22,heel=8),cycle(B,Tw,(.0,.5,.55,.05),.60,.40*W,.14,body(.75),out=.32,wide=1.4,toe=18,heel=6)
 def rabbit(B):
     """прыжки: оттолкнулся обеими задними, летит вытянувшись, задние обгоняют передние"""

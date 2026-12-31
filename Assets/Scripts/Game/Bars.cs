@@ -478,7 +478,7 @@ namespace Ember.Game
                     if (b.For != e || b.Haunted != e.Haunted || b.Wanted != e.Wanted || b.Habit != e.Habit || e.Def.Kin != null && b.Hero != w.HeroOf(e)) Assign(b, e, w);
                     if (b.Locked != w.Locked(e)) SetLock(b, !b.Locked);
                     b.Root.gameObject.SetActive(true);
-                    b.At = ToUi(Gfx.W(e.Pos, Models.Enemy(e.Def).Height * e.Def.Scale + 0.3f));
+                    b.At = ToUi(Gfx.W(Gfx.Stands(e), Models.Enemy(e.Def).Height * e.Def.Scale + 0.3f));
                     if (fresh) { b.Lift = b.Side = b.Push = 0; b.Look.alpha = 0; }
                     int place = rank.Count; // снизу вверх по экрану
                     rank.Add(b);

@@ -25,10 +25,14 @@ def hedgehog():
         k=sm(u,0,.5);j=np.sin(np.pi*min(1,u*2));t=(1-u)*k;return (0,.02*k+.26*j,0),dict(Body=EU(-8*j,16*k,172*k),Head=EU(-14*k),LegFL=EU(14*s_(5*u)*t,0,16*k),LegFR=EU(-14*s_(5*u)*t,0,-16*k),LegBL=EU(-14*s_(5*u)*t,0,16*k),LegBR=EU(14*s_(5*u)*t,0,-16*k))
     C=dict(Idle=author(r0,3.,idle,True),Walk=author(r0,.42,lambda u:gait(u,.8),True,0,.45),Run=author(r0,.30,lambda u:gait(u,1.1),True,0,.9),Attack=author(r0,.9,att,hit=.5),Hit=author(r0,.4,hit),Death=author(r0,.9,death));return save('hedgehog',r,m,C,.72)
 # ---------- черепахи ----------
+def grown(r,m,k):
+    """голова на шее в k раз больше: с игровой камеры маленькую морду под панцирем не разглядеть. Сустав шеи остаётся на месте"""
+    J=[r.i(b) for b in('Neck1','Head','Maw')];c=r.pos[J[0]].copy();g=np.clip(m.w[:,J].sum(1),0,1)[:,None];m.v=m.v+(m.v-c)*(k-1)*g
+    for j in J[1:]: r.pos[j]=c+(r.pos[j]-c)*k
 def tort(n,body,k,height,springs={}):
     """скелет и движения черепахи, тело(скелет) -> части строит shelled.py. Top — то, что стоит на панцире: на эту кость не ложится попона"""
     r0=mkrig(dict(Body=(None,(0,.34,0)),Neck1=('Body',(0,.33,.42)),Head=('Neck1',(0,.42,.62)),TailA=('Body',(0,.26,-.52)),LegFL=('Body',(.34,.28,.30)),LegFR=('Body',(-.34,.28,.30)),LegBL=('Body',(.34,.27,-.32)),LegBR=('Body',(-.34,.27,-.32))));r=hinge(r0,True,Maw=('Head',(0,.425,.72)),Top=('Body',(0,.66,-.02)));o=body(r)
-    m=M.join(o)
+    m=M.join(o);grown(r,m,1.34)
     def gait(u,q=1.): a=s_(u)*24*q;l=lambda p:max(0,c_(p))*13*q;return (0,.016*abs(s_(2*u)),0),dict(LegFL=EU(-a,0,l(u)),LegBR=EU(-a,0,-l(u)),LegFR=EU(a,0,-l(u+.5)),LegBL=EU(a,0,l(u+.5)),Body=EU(1.5*s_(2*u),0,3.5*s_(u)*q),Neck1=EU(5*s_(2*u),6*s_(u)),Head=EU(-4*s_(2*u)),TailA=EU(0,14*s_(u)))
     def idle(u): return (0,.008*s_(u),0),dict(Neck1=EU(-6*s_(u)-4,18*s_(u)),Head=EU(4*s_(2*u),10*s_(u)),TailA=EU(0,10*s_(2*u)))
     def att(u):   # втягивает голову и бьёт панцирем

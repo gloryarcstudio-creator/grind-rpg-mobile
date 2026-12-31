@@ -90,6 +90,8 @@ namespace Ember.Game
         public string Name;
         /// <summary>Spread — насколько зверь широк у земли: от этого зависит пятно под ним.</summary>
         public float Height, Spread, RootScale;
+        /// <summary>Как далеко от середины тела выдаётся морда.</summary>
+        public float Snout;
         public Bone[] Bones;
         /// <summary>Место и поворот каждой кости в покое.</summary>
         public Vector3[] At;
@@ -258,6 +260,7 @@ namespace Ember.Game
             Vector3 middle = Vector3.zero;
             foreach (var p in h.Points) middle += p;
             middle *= 1f / h.Points.Length;
+            foreach (var p in h.Points) m.Snout = Mathf.Max(m.Snout, p.z);
             foreach (var p in h.Points) m.Spread += (p.x - middle.x) * (p.x - middle.x) + (p.z - middle.z) * (p.z - middle.z);
             m.Spread = Mathf.Sqrt(m.Spread / h.Points.Length);
             m.Shards = Shards(h.Points, h.Colors, h.Skin, h.Triangles, m.At, m.Turn);
