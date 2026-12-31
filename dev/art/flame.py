@@ -5,7 +5,7 @@ import os,re
 import numpy as np
 ROOT,TIP=247,236
 WARM,DEAD=(255,117,21),(45,195,171)          # цвета кратны трём: press.py округляет их, а шейдер узнаёт по ним огонь (EmberBurns)
-BURNS=re.compile(r'(env/)?(hat_zola|star_(iskra|zola|bulat|voron)_\d|star_mara_[234]|wear_torch|gear_sword.*|imp|imp_archer|pyro|smith|stoker|zealot|cinder|hound|ashgoat|salamander|pet_fire|shot_(zola|cinder|salamander|dragon|imp_archer|bonemage|necro))$')
+BURNS=re.compile(r'(env/)?(hat_zola|star_(iskra|zola|bulat|voron)_\d|star_mara_[234]|wear_torch|gear_sword.*|imp|imp_archer|pyro|smith|stoker|zealot|cinder|hound|ashgoat|salamander|pet_fire|shrine5|shot_(zola|cinder|salamander|dragon|imp_archer|bonemage|necro))$')
 def hue(C):
     c=C[:,:3]/255.;m=c.max(1);d=m-c.min(1)+1e-9;r,g,b=c.T
     h=np.where(m==r,((g-b)/d)%6,np.where(m==g,(b-r)/d+2,(r-g)/d+4))*60;return h,d/np.maximum(m,1e-9),m

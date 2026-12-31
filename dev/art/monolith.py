@@ -1,7 +1,7 @@
 """Стоячие камни и каменный исполин. Раньше их складывали из гранёных глыб, теперь это одно поле расстояний: тёсаные плоскости,
 стёртые рёбра, резьба и щели прямо в камне, на верхних гранях мох. Кожу камню даёт canyon.weather, пласты у него здесь выключены.
 idol каменный Титан у первого очага, post столб для самоцвета, eyes то, что в статуе загорается; их зовёт titan.py.
-monolith.py [имена] собирает остальное: shrine0 и shrine1 (святилище и то, что на нём светится), menhir0..2, dolmen0, cairn0, obelisk0."""
+monolith.py [имена] собирает остальное: menhir0..2, dolmen0, cairn0, obelisk0."""
 from canyon import *
 import sculpt as PS
 from sculpt import ell,cone,box,blend,evalp,V,E
@@ -165,20 +165,6 @@ def post(i):
     o.append(loft(RG,[rg(-.02,.235),rg(.035,.225),rg(.045,.175),rg(.0,.13)],[BRZ,BRZ2,BRZ],B,cap=False,crease=40))
     for k in range(4): e=ro.apply(V(np.cos(np.pi/4+k*np.pi/2),0,np.sin(np.pi/4+k*np.pi/2)));o.append(rod(RG,[q+e*.20+V(0,-.01,0),q+e*.255+V(0,.075,0),q+e*.235+V(0,.15,0),q+e*.175+V(0,.215,0)],[.046,.044,.032,.009],[BRZ,BRZ2],B,7,crease=60))
     return o
-def shrine():
-    """стоячий камень с нишей, перед ним золотая чаша; знак и то, что светится, отдельной моделью"""
-    from sights import RUNE
-    s=S();F=[hew((0,.92,-.12),(.47,1.02,.27),401,EU(2,0,1.5),9,.10,(.82,.94),.26),hew((0,.24,.50),(.19,.24,.17),405,EU(0,12),6,.05,(.84,.94),-.12)]+[hew((sg*.48,.34,-.02),(.16,.38,.19),402+sg,EU(-2,sg*14,-sg*7),7,.06,(.82,.94),.2) for sg in(-1,1)]
-    rng=np.random.default_rng(29)
-    for k in range(9): a=k*2*np.pi/9+rng.uniform(-.1,.1);F.append(hew((np.cos(a)*.66,.05,np.sin(a)*.66-.04),(rng.uniform(.15,.21),.10,rng.uniform(.12,.17)),410+k,EU(rng.uniform(-6,6),-np.degrees(a)+90,rng.uniform(-6,6)),6,.045,(.80,.94)))
-    base=join(F,.014);nic=blend_([box((0,1.06,.20),(.26,.46,.055),0,B,E(-4,0,0),rd=.05,k=.001),ell((0,1.40,.20),(.262,.22,.06),0,B,E(-4,0,0),k=.03)]);f=lambda p:smax(base(p),-nic(p),.012);cut=[((0,1.02,0),(0,0,1),[tuple(q) for q in RUNE],1.,.052)];f0=f;f=signed(f,cut)
-    m=stone(f,(-1.0,-.08,-.95),(1.0,2.1,.95),.031,2300,94,crease=34);ms=[m]+cracks(f0,[((0,.8,-.1),(.8,0,.6),((.05,.60),(-.06,.34),(.05,.1),(-.05,-.2),(.02,-.44))),((0,1.2,-.1),(-.3,0,-1),((.2,.5),(.08,.26),(.18,.0),(.04,-.3)))])+cushions(f0,((-.16,-.16,.17),(.20,-.08,.10),(.50,.0,.11,1.0),(-.62,.36,.12,.5),(.12,-.70,.12,.5),(-.55,-.42,.10,.5)),9)+[bowl((0,.44,.50),.275,.17,(0x8A5A20,0xD69A38,0xFFD878))]
-    s.mesh(ms,.42,dist=.4);a=s.save('shrine0');s=S();ms=[]
-    for P in tracks(f0,(0,1.02,0),(0,0,1),[tuple(q) for q in RUNE],1.): N=slope(f0,P);ms.append(ribbon_(P+N*.012,N,.022,0xFFFFFF,1))
-    c=np.arange(18)*2*np.pi/18;rg=lambda r:np.c_[np.cos(c)*r,np.full(18,.560),np.sin(c)*r+.50];ms.append(loft(RG,[rg(.225),rg(.02)],0xFFFFFF,B,crease=24))
-    for k in range(7): t=-2.5+k*.32+np.pi/2-.02;ms.append(PS.sculpt(RG,[ell((np.cos(t+1.5)*.90,.05,np.sin(t+1.5)*.90-.05),(.05,.034,.05),0xFFFFFF,B,k=.001)],.016,40))
-    for m in ms: m.em[:]=1
-    s.mesh(ms,0);return a,s.save('shrine1')
 def blend_(ps):
     ps=PS.flatl(ps);return lambda p:blend(evalp(ps,p),ps)
 AMB_,DKG=0xFFB43C,0x54432E
@@ -232,7 +218,7 @@ def obelisk():
     for t in (loft(RG,[sq(.33,.240),sq(.40,.240)],G[1],B,crease=10),loft(RG,[sq(.40,.215),sq(.74,.012)],[0xF0BC48],B,crease=10)): t.v=Q.apply(t.v)+tip;ms.append(t)
     ms+=cracks(f,[((0,1.6,0),(1,0,0),((.10,.42),(.0,.20),(.10,.02),(-.02,-.24),(.05,-.40))),((0,1.0,0),(-.1,0,1),((-.26,.8),(-.18,.5),(-.27,.3)))],.016,0x7A5630)+cushions(f,((-.42,.40,.15,.8),(.44,-.46,.12,.8),(-.40,-.36,.09,.8)),8,(0xC89E5E,0xDDB87A,0xEED09A),tris=170,high=.045)
     s.mesh(ms,.42,dist=.4);tufts_(s,rng,ground_(rng,4,.70,.85),.22,(0xB8A050,0xA08A44,0xC8B468),5,.020);return s.save('obelisk0')
-JOBS_=dict(shrine0=shrine,menhir0=lambda:menhir(0),menhir1=lambda:menhir(1),menhir2=lambda:menhir(2),dolmen0=dolmen,cairn0=cairn,obelisk0=obelisk)
+JOBS_=dict(menhir0=lambda:menhir(0),menhir1=lambda:menhir(1),menhir2=lambda:menhir(2),dolmen0=dolmen,cairn0=cairn,obelisk0=obelisk)
 def job_(n): return JOBS_[n]()
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True)

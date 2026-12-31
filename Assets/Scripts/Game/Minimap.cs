@@ -47,7 +47,7 @@ namespace Ember.Game
             dens = new Image[world.Map.Dens.Count];
             for (int i = 0; i < dens.Length; i++) dens[i] = Ui.Icn("den", board, Vector2.zero, Vector2.zero, 28);
             shrines = new Image[Content.Shrines.Length];
-            for (int i = 0; i < shrines.Length; i++) shrines[i] = Ui.Icn("shrine", board, Vector2.zero, Vector2.zero, 28);
+            for (int i = 0; i < shrines.Length; i++) shrines[i] = Ui.Icn(Sights.Sign(i), board, Vector2.zero, Vector2.zero, 28);
             boards = new Image[world.Map.Boards.Count];
             for (int i = 0; i < boards.Length; i++) boards[i] = Ui.Icn("board", board, Vector2.zero, Vector2.zero, 26);
             tree = Ui.Icn("tree", board, Vector2.zero, Vector2.zero, 30);

@@ -411,7 +411,7 @@ namespace Ember.Game
                 int n = i;
                 if (!Known(Content.Shrines[i].At)) continue;
                 Pin p = Put(Content.Shrines[i].At, 46, 0, () => ShrineCard(n));
-                Face(p, "shrine", world.ShrineReady(i) ? Color.white : Dim);
+                Face(p, Sights.Sign(i), world.ShrineReady(i) ? Color.white : Dim);
             }
             foreach (var board in world.Map.Boards)
             {
@@ -617,7 +617,7 @@ namespace Ember.Game
         Card ShrineCard(int i)
         {
             ShrineDef d = Content.Shrines[i];
-            var c = new Card { Icon = "shrine", Title = d.Place, Goal = d.Front };
+            var c = new Card { Icon = Sights.Sign(i), Title = d.Place, Goal = d.Front };
             c.Say(d.Icon, d.Text, Ui.Gold);
             if (world.ShrineReady(i)) c.Say("clock", Lang.T("Подойди, сила продержится ") + (int)(Content.BlessTime / 60) + Lang.T(" минуты"), Ui.Green);
             else

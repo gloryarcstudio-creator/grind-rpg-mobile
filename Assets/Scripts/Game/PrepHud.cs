@@ -42,7 +42,7 @@ namespace Ember.Game
             switch (s.Kind)
             {
                 case StepKind.Rout: return "den";
-                case StepKind.Shrine: return "shrine";
+                case StepKind.Shrine: return Sights.Sign(int.Parse(s.Target));
                 case StepKind.Boon: return "tree";
                 case StepKind.Mark: return "paw";
                 case StepKind.Floor: return "tower";

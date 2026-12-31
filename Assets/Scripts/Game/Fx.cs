@@ -18,7 +18,7 @@ namespace Ember.Game
         readonly Transform root;
         readonly Camera cam;
         readonly List<Bit> debris = new List<Bit>();
-        readonly List<Flash> slashes = new List<Flash>(), rings = new List<Flash>();
+        readonly List<Flash> slashes = new List<Flash>(), rings = new List<Flash>(), crests = new List<Flash>();
         readonly List<Arrow> arrows = new List<Arrow>();
         readonly List<Flash> scars = new List<Flash>();
         readonly List<Peril> perils = new List<Peril>();
@@ -51,11 +51,8 @@ namespace Ember.Game
             Mesh[] arcs = { Arc(3), Arc(17), Arc(41) };
             for (int i = 0; i < 8; i++) slashes.Add(NewFlash(arcs[i % arcs.Length], "slash", Gfx.Trail));
 
-            var ring = new MeshKit();
-            ring.Ring(0.62f, 0.94f, 40, new Color(1, 1, 1, 0f), new Color(1, 1, 1, 0.85f));
-            ring.Ring(0.94f, 1f, 40, new Color(1, 1, 1, 0.85f), new Color(1, 1, 1, 0f));
-            Mesh ringMesh = ring.Build("ring");
-            for (int i = 0; i < 8; i++) rings.Add(NewFlash(ringMesh, "ring", Gfx.Flat));
+            Mesh wave = Wave(), crest = Crest();
+            for (int i = 0; i < 8; i++) { rings.Add(NewFlash(wave, "ring", Gfx.Flat)); crests.Add(NewFlash(crest, "ring crest", Gfx.Shine)); }
 
             var fill = new MeshKit(); fill.Ring(0f, 1f, 40, new Color(1, 1, 1, 0.35f), new Color(1, 1, 1, 0.8f));
             fillMesh = fill.Build("floor fill");
@@ -68,6 +65,37 @@ namespace Ember.Game
             for (int i = 0; i < 6; i++) scars.Add(NewFlash(burntMesh, "scar", Gfx.Flat));
             ReadyStrikes();
             ReadyRibbons();
+        }
+
+        /// <summary>Волна по земле: тонкий яркий гребень, за ним к середине тянутся лучи разной длины.</summary>
+        static Mesh Wave()
+        {
+            const int Sides = 60;
+            var kit = new MeshKit();
+            Color none = new Color(1, 1, 1, 0), soft = new Color(1, 1, 1, 0.42f), full = new Color(1, 1, 1, 0.95f);
+            for (int i = 0; i < Sides; i++)
+            {
+                float a = i * Mathf.PI * 2 / Sides, b = (i + 1) * Mathf.PI * 2 / Sides, m = (a + b) * 0.5f;
+                float deep = 0.80f - 0.20f * Mathf.Abs(Mathf.Sin(i * 2.1f)) - (i % 5 == 0 ? 0.16f : 0);
+                Vector3 l = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), r = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)), tip = new Vector3(Mathf.Cos(m), 0, Mathf.Sin(m)) * deep;
+                kit.Tri(tip, r * 0.925f, l * 0.925f, none, soft, soft);
+            }
+            kit.Ring(0.925f, 0.962f, Sides, soft, full);
+            kit.Ring(0.962f, 0.980f, Sides, full, full);
+            kit.Ring(0.980f, 1.012f, Sides, full, none);
+            return kit.Build("ring");
+        }
+
+        /// <summary>Свет на гребне волны и тонкое кольцо, что бежит следом.</summary>
+        static Mesh Crest()
+        {
+            var kit = new MeshKit();
+            Color none = new Color(1, 1, 1, 0), full = new Color(1, 1, 1, 0.8f), thin = new Color(1, 1, 1, 0.34f);
+            kit.Ring(0.935f, 0.970f, 60, none, full);
+            kit.Ring(0.970f, 0.990f, 60, full, none);
+            kit.Ring(0.800f, 0.815f, 60, none, thin);
+            kit.Ring(0.815f, 0.830f, 60, thin, none);
+            return kit.Build("ring crest");
         }
 
         /// <summary>Полумесяц для EmberTrail.shader: голова сплошная, хвост рвётся на пряди.</summary>
@@ -364,9 +392,16 @@ namespace Ember.Game
 
         public void Ring(V2 at, Color color, float to, float seconds)
         {
-            Flash f = rings[nextRing++ % rings.Count];
-            f.T.position = Gfx.W(at, 0.12f);
-            f.Sweep = 0; f.Yaw = 0; f.Tilt = Quaternion.identity;
+            int n = nextRing++ % rings.Count;
+            float yaw = Random.value * 360;
+            Wave(rings[n], at, 0.12f, yaw, color, to, seconds);
+            Wave(crests[n], at, 0.13f, yaw, Color.Lerp(color, new Color(1, 1, 1, color.a), 0.45f), to, seconds);
+        }
+
+        static void Wave(Flash f, V2 at, float up, float yaw, Color color, float to, float seconds)
+        {
+            f.T.position = Gfx.W(at, up);
+            f.Sweep = 14; f.Yaw = yaw; f.Tilt = Quaternion.identity;
             Play(f, color, seconds, 0.3f, to);
         }
 
@@ -403,6 +438,7 @@ namespace Ember.Game
             }
             foreach (var f in slashes) if (f.Active) TickFlash(f, dt);
             foreach (var f in rings) if (f.Active) TickFlash(f, dt);
+            foreach (var f in crests) if (f.Active) TickFlash(f, dt);
             foreach (var f in scars) if (f.Active) TickFlash(f, dt);
 
             if (warnLeft > 0)

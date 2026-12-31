@@ -504,11 +504,12 @@ namespace Ember.Game
                 }
                 if (s.Model.StartsWith("statue") || s.Model == "root1" || s.Model == "root3" || shade != null) Spots.Still(Chunk(dark, s.At), s.At, 1.5f * s.Scale);
             }
-            foreach (var d in Content.Shrines)
+            for (int i = 0; i < Content.Shrines.Length; i++)
             {
+                ShrineDef d = Content.Shrines[i];
                 if (!Here(d.At)) continue;
                 yield return 0;
-                Merge(chunks, casters, d.At, Quaternion.Euler(0, d.Turn, 0), 1, Models.Env("shrine0"));
+                Merge(chunks, casters, d.At, Quaternion.Euler(0, Sights.Face(d), 0), 1, Models.Env("shrine" + i));
                 Spots.Still(Chunk(dark, d.At), d.At, 1.2f);
             }
         }

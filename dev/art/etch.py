@@ -174,7 +174,7 @@ GOAL=.17
 # имя: чем заполнять, сколько мест самое большее, до какого радиуса, что положить сначала
 WHAT=dict(drift=(ripple,3,.12,None),shed2=(bare,7,.22,None),house2=(bare,9,.22,None),tower4=(snow,4,.22,None),yurt0=(snow,3,.22,None),house3=(plaster,8,.26,None),lavarock0=(lava,5,.19,None),lavarock1=(lava,5,.19,None),column0=(nest,6,.09,None),
     sandrock0=(rock,2,.17,grown),sandrock1=(rock,2,.17,grown),pillar0=(rock,2,.18,grown),root0=(rock,2,.20,grown),root2=(rock,2,.18,grown),obelisk0=(rock,3,.17,None),
-    statue0=(rock,4,.17,None),statue1=(rock,4,.17,None),statue2=(rock,4,.17,None),statue3=(rock,4,.17,None),dolmen0=(rock,4,.18,None),shrine0=(rock,5,.18,None),altar=(rock,6,.25,None),grave0=(rock,1,.18,None),basaltwall0=(rock,3,.18,None),basaltwall1=(rock,3,.18,None),
+    statue0=(rock,4,.17,None),statue1=(rock,4,.17,None),statue2=(rock,4,.17,None),statue3=(rock,4,.17,None),dolmen0=(rock,4,.18,None),altar=(rock,6,.25,None),grave0=(rock,1,.18,None),basaltwall0=(rock,3,.18,None),basaltwall1=(rock,3,.18,None),
     house0=(split,3,.20,None),summit2=(ice,10,.60,None))
 def spots(o,least):
     """самый большой пустой круг: место, нормаль, радиус"""

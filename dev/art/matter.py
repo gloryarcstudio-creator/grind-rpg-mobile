@@ -6,18 +6,19 @@ import sys,os,re,glob,numpy as np
 import lean
 from skins import weld,comps
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';FINE=8191
-SKIP=re.compile(r'^(gear_|hat_|star_|wear_|hen\d|hit_|big_|left_|loot_|gain_|shot_|sign_[atgm]|soul|aur_|crim_|gold_|moon_|grass|flowers|leaf|lily|fern|reeds|lava|rose|dry|dead?leaves|leaves|bush|burntbush|glowshroom|mushrooms|fire|crystal|icecrystal|under_|portal|particles|detail|soil|candles|embers|cinders|titan_gem|altar_eyes|cactus|hexskull|hornskull|seal|spire$|frozen|icefan|elite|hoard|gem|glade|trove|riches|booty|mound0|thorn)|_s$|_g$|_l$')
+SKIP=re.compile(r'^(shrineglow|shrineheart|gear_|hat_|star_|wear_|hen\d|hit_|big_|left_|loot_|gain_|shot_|sign_[atgm]|soul|aur_|crim_|gold_|moon_|grass|flowers|leaf|lily|fern|reeds|lava|rose|dry|dead?leaves|leaves|bush|burntbush|glowshroom|mushrooms|fire|crystal|icecrystal|under_|portal|particles|detail|soil|candles|embers|cinders|titan_gem|altar_eyes|cactus|hexskull|hornskull|seal|spire$|frozen|icefan|elite|hoard|gem|glade|trove|riches|booty|mound0|thorn)|_s$|_g$|_l$')
 FEW=re.compile(r'^(drift|snowrock|tussock|berries|pebbles2)')                 # здесь рисунок только у снега и камня
 CLOTH=re.compile(r'^(tent[012]|yurt|awning|standard|ragwall|carpet|hearse|stand)')
 STRAW=re.compile(r'^(hay|yurt|house|shed|wagon|well|den|nest)')
 CLAY=re.compile(r'^(jars|pots)')
-STONY=re.compile(r'^(rock|wall|sandrock|sandwall|basalt|menhir|dolmen|stela|column|pillar|obelisk|ruin|grave|statue|crypt|altar|cairn|obsidian|lavarock|pebbles|summit|plaza|arch|chapel|colossus|block|kiln|anvil|gravewall|vaultfloor|vent|colossus|bridge|hearth|tower|gate\d|grey|ice\d)')
+STONY=re.compile(r'^(shrine|rock|wall|sandrock|sandwall|basalt|menhir|dolmen|stela|column|pillar|obelisk|ruin|grave|statue|crypt|altar|cairn|obsidian|lavarock|pebbles|summit|plaza|arch|chapel|colossus|block|kiln|anvil|gravewall|vaultfloor|vent|colossus|bridge|hearth|tower|gate\d|grey|ice\d)')
 BONY=re.compile(r'^(bones|skulls|dskull|mammoth|ribs|bonefence|bonethrone|claw|tongue|wyrm)')
 def hsv(c):
     m=c.max(-1);d=m-c.min(-1);r,g,b=c.T;q=np.where(d<1e-6,1,d);h=np.where(m==r,((g-b)/q)%6,np.where(m==g,(b-r)/q+2,(r-g)/q+4))*60;return np.where(d<1e-6,0,h),d/np.maximum(m,1e-6),m
 DARK=re.compile(r'^(nest|tower|tent3|hearse|gate\d|gat|tent|ragwall|crane|cart|wagon|minecart|post|palisade|board|scrapwall|coffins|bonefence|standard|pike|waypole|signpost|charred|deadtree|yurt|shed|house|pyre)')
 def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     """порода куска. L — его размеры от большего к меньшему, iso — насколько поровну он смотрит во все стороны, al — средняя прозрачность вершин, low — низ куска"""
+    if n.startswith('shrine'): return 0 if al<252.5 or L[0]<.30 or 58<h<172 and s>.25 else 5 if n=='shrine3' and s>.62 else 1      # святыни: рисунок только у камня и глины, раковина, рога и бронза гладкие
     if L[0]<.10 or al<246 and not sway and not n.startswith(('standard','ragwall')): return 0
     if n.startswith('deadtree'): return 2 if s<.5 and area>.02 else 0
     if sway and n.startswith('snowpine') and s<.24 and v>.78 and 180<h<240: return 7   # снег на лапах
