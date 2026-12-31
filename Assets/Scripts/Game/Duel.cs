@@ -49,8 +49,8 @@ namespace Ember.Game
             var left = new Vector2(0, 0.5f);
             duel = Ui.Node("duel", safe, new Vector2(1, 1), Vector2.zero, new Vector2(DuelWidth, 132));
             Ui.Pic("hud_plate", duel, C, new Vector2(0, 0), new Vector2(DuelWidth, 130), Color.white, 1.6f);
-            duelPlate = Ui.Pic("hud_alarm", duel, left, new Vector2(61, 0), new Vector2(112, 116), Color.white, 1.5f);
-            duelFace = Ui.Icn("skull", duelPlate.transform, C, new Vector2(0, 1), 104);
+            duelPlate = Ui.Pic("glow", duel, left, new Vector2(61, 0), new Vector2(150, 150), new Color(0, 0, 0, 0.55f)); // портрет уже в своей рамке, под ним только тень
+            duelFace = Ui.Icn("skull", duelPlate.transform, C, new Vector2(0, 1), 118);
             duelName = Ui.Label("", duel, left, new Vector2(262, 38), new Vector2(280, 40), 29, Color.white, TextAnchor.MiddleLeft);
             const float bar = 122;
             Ui.Pic("kit_well", duel, left, new Vector2(bar + DuelBar * 0.5f, -1), new Vector2(DuelBar + 10, 40), Color.white, 3f);
@@ -158,7 +158,7 @@ namespace Ember.Game
             if (duelNotch.gameObject.activeSelf == e.Enraged) duelNotch.gameObject.SetActive(!e.Enraged);
             float beat = 0.5f + 0.5f * Mathf.Sin(time * 8);
             duelFillLook.color = e.Stun > 0 ? Ui.Gold : e.Enraged ? new Color(1f, 0.28f + 0.22f * beat, 0.12f, 1) : MeshKit.Hex(0xE8424F);
-            duelPlate.color = e.Enraged && e.Alive ? new Color(1, 0.72f + 0.28f * beat, 0.55f + 0.45f * beat, 1) : duelForm != null ? Color.Lerp(duelForm.Deep, Color.white, 0.45f) : Color.white;
+            duelPlate.color = e.Enraged && e.Alive ? new Color(1, 0.30f + 0.25f * beat, 0.10f, 0.65f + 0.35f * beat) : duelForm != null ? new Color(duelForm.Main.r, duelForm.Main.g, duelForm.Main.b, 0.75f) : new Color(0, 0, 0, 0.55f);
             duelFace.color = e.Alive ? Color.white : new Color(0.45f, 0.48f, 0.55f, 1);
             duelPlate.transform.localScale = Vector3.one * (1 + 0.08f * duelHit);
 

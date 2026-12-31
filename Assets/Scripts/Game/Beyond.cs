@@ -55,7 +55,7 @@ namespace Ember.Game
                         if (spare == null) continue;
                         mine = spare;
                         mine.Of = e; mine.Late = 0; mine.Y = at.y; mine.Beat = 0;
-                        mine.Face.sprite = Ui.Icon(Hud.FoeFace(e.Def));
+                        mine.Face.sprite = Ui.Icon(Hud.FoeMug(e.Def));
                     }
                     mine.On = true;
                     mine.Late += dt;

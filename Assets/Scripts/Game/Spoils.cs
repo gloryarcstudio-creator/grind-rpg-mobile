@@ -153,9 +153,7 @@ namespace Ember.Game
             {
                 box = SpoilBox("", head + rows.Count * SpoilRow + (tower ? 200 : 126), "win", 40);
 
-                Transform plate = Ui.Pic("panel", box, top, new Vector2(0, -26), new Vector2(188, 188), Ui.Gold, 1.6f).transform;
-                Transform inner = Ui.Pic("panel", plate, C, Vector2.zero, new Vector2(174, 174), MeshKit.Hex(0x8E2F33), 1.7f).transform;
-                Ui.Icn("boss_" + boss.Id, inner, C, new Vector2(0, 2), 166);
+                Transform plate = Ui.Icn("boss_" + boss.Id, box, top, new Vector2(0, -26), 196).transform;
                 Appear(Ui.Icn("skull", plate, new Vector2(1, 0), new Vector2(-8, 10), 68), 0.25f, "stone");
                 string title = tower ? Lang.T("Этаж ") + spoilFloor + Lang.T(" пройден!") : world.NameOf(boss) + Lang.T(" повержен!");
                 Ui.Label(title, box, top, new Vector2(0, -152), new Vector2(640, 60), Mathf.Min(46, Mathf.FloorToInt(1000f / title.Length)), Ui.Gold);
@@ -267,8 +265,8 @@ namespace Ember.Game
             if (cage != null)
             {
                 float low = slim ? -32 : -42;
-                Ui.Icn("cage", card, left, new Vector2(from + 9, low), 26);
-                Ui.Label(Story.Lands[Ember.Core.Map.ZoneOf(cage.Home)], card, left, new Vector2(x + sign * 0.5f, low), new Vector2(room - sign, 54), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
+                Ui.Icn("cage", card, left, new Vector2(from + 6, low), 23);
+                Ui.Label(Story.Lands[Ember.Core.Map.ZoneOf(cage.Home)], card, left, new Vector2(x + 9, low), new Vector2(room - sign, 54), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             }
             return card;
         }

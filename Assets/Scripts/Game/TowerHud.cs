@@ -135,9 +135,8 @@ namespace Ember.Game
             // Справа следующий этаж: кто, чем отличается, чем бить и что дадут
             const float cardAt = 84;
             Transform card = Ui.Pic("kit_card", box, top, new Vector2(cardAt, -391), new Vector2(466, 598), Color.white, 1.7f).transform;
-            Transform rim = Ui.Pic("panel", card, new Vector2(0, 1), new Vector2(92, -92), new Vector2(160, 160), Ui.Gold, 1.8f).transform;
-            Transform plate = Ui.Pic("panel", rim, C, Vector2.zero, new Vector2(150, 150), BossRed, 1.8f).transform;
-            Image big = Ui.Icn("boss_" + f.Boss.Id, plate, C, new Vector2(0, 2), 142);
+            Image big = Ui.Icn("boss_" + f.Boss.Id, card, new Vector2(0, 1), new Vector2(92, -92), 164);
+            Transform plate = big.transform;
             if (world.FloorLocked) { big.color = Ui.Absent; Ui.Icn("lock", plate, C, Vector2.zero, 74); }
             Ui.Label(Lang.T("Этаж ") + f.N, card, new Vector2(0, 1), new Vector2(318, -32), new Vector2(270, 34), 24, Ui.Cream, TextAnchor.MiddleLeft);
             Ui.Label(f.Boss.Name, card, new Vector2(0, 1), new Vector2(318, -68), new Vector2(270, 46), Mathf.Min(38, Mathf.FloorToInt(400f / f.Boss.Name.Length)), Color.white, TextAnchor.MiddleLeft);

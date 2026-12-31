@@ -390,7 +390,7 @@ namespace Ember.Game
                     Pin p = Put(e.Home, 60, 0, () => BossCard(who));
                     p.Half = 36;
                     Disc(p.Look, 74, beaten ? Steel : Ui.Gold, Ui.Panel);
-                    Ui.Icn("lord_" + e.Def.Id, p.Look, C, Vector2.zero, 62).color = beaten ? Dim : Color.white; // круглый портрет: см. art/rounds.py
+                    Ui.Icn("lord_" + e.Def.Id, p.Look, C, Vector2.zero, 62).color = beaten ? Dim : Color.white; // круглый портрет: см. art/foes.py
                     if (beaten) Ui.Icn("check", p.Look, new Vector2(1, 0), new Vector2(-6, 8), 28);
                     Under(p, e.Def.Name, beaten ? Ui.Cream : MeshKit.Hex(0xFFD3C8), 1);
                 }

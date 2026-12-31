@@ -129,6 +129,17 @@ namespace Ember.Game
             return "who_" + d.Id;
         }
 
+        static readonly Dictionary<string, string> mugs = new Dictionary<string, string>();
+
+        /// <summary>То же лицо, но круглое: для кружков на карте, отметок возрождения и мыслей. Рисует art/foes.py.</summary>
+        public static string FoeMug(EnemyDef d)
+        {
+            string s;
+            if (mugs.TryGetValue(d.Id, out s)) return s;
+            string face = FoeFace(d);
+            return mugs[d.Id] = d.Boss ? "lord_" + d.Id : "mug_" + face.Substring(4);
+        }
+
         void BuildFall()
         {
             RectTransform area = Sheet("fall", out fallSheet);
@@ -168,9 +179,9 @@ namespace Ember.Game
             var side = new Vector2(0, 0.5f);
             Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), at, new Vector2(652, 164), Color.white, 1.7f).transform;
             bool close = foe != null && world.SlayerLeft <= 0.2f;
-            Ui.Pic("panel", card, side, new Vector2(84, 0), new Vector2(144, 144), close ? Ui.Gold : Ui.Red, 1.9f);
-            Transform plate = Ui.Pic("panel", card, side, new Vector2(84, 0), new Vector2(134, 134), MeshKit.Hex(0x3A2430), 2f).transform;
-            Image face = Ui.Icn(foe != null ? FoeFace(foe.Def) : "fire", plate, C, Vector2.zero, foe != null && foe.Def.Boss ? 134 : 122);
+            Color halo = close ? Ui.Gold : Ui.Red;
+            Transform plate = Ui.Pic("glow", card, side, new Vector2(84, 0), new Vector2(196, 196), new Color(halo.r, halo.g, halo.b, 0.7f)).transform;
+            Image face = Ui.Icn(foe != null ? FoeFace(foe.Def) : "fire", plate, C, Vector2.zero, 146);
             if (foe != null && foe.Def.Vip > 0) face.color = MeshKit.Hex(0xFFD257); // золотые звери закрытых зон
             const float left = 172, room = 464, mid = left + room * 0.5f;
             string word = foe != null && foe.Habit != Habit.None ? Content.HabitOf(foe.Habit).Hint : close ? Lang.T("Почти получилось!") : foe != null && world.SlayerLeft >= 0.75f ? Lang.T("Пока слишком силён") : Lang.T("Последний бой");

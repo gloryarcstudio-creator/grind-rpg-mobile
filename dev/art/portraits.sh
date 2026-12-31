@@ -10,8 +10,8 @@ pets() { local T=$(mktemp -d); TWIST='{"Maw":6}' node view.js $T portrait titan:
 node view.js $T portrait pet_cub:Idle:.2:3.5:1.6:.08 pet_stone:Idle:.2:3.45:1.27:.09 pet_pup:Idle:.2:3.5:1.68:.10 pet_fawn:Idle:.2:3.5:1.62:.18 pet_owl:Idle:.1:3.4:1.42:.04 pet_fire:Idle:.2:3.6:1.85:.08 pet_drake:Idle:.2:3.55:1.5:.09 pet_mosol:Idle:.2:3.55:1.6:.08
 py/bin/python gloss.py $T "$I" 256 3; }
 # боссы: портрет для полоски здоровья наверху
-bosses() { B=$(mktemp -d); mkdir -p $B/a $B/b; node view.js $B/a portrait bear:Idle:.2:3.75:.74:.13 golem:Idle:.2:3.45:.95:.05 frost:Idle2:.2:3.45:1.22:.10 king:Idle:.2:3.27:.50:.02 dragon:Roar:.35:3.75:.50:.16 necro:Idle2:.2:3.45:1.15:.12
-py/bin/python gloss.py $B/a $B/b 192 3.2; for f in $B/b/*.png; do cp $f "$I/boss_$(basename $f)"; done; }
+bosses() { local B=$(mktemp -d); mkdir -p $B/a $B/b; PX=1024 node view.js $B/a portrait bear:Idle:.2:3.70:.60:.10 golem:Idle:.2:3.45:.80:.05 frost:Idle2:.2:3.45:1.02:.14 & PX=1024 node view.js $B/a portrait king:Idle:.2:3.27:.42:.04 dragon:Roar:.35:3.75:.44:.14 necro:Idle2:.2:3.45:.98:.12 & wait
+for f in $B/a/*.png; do mv $f $B/b/boss_$(basename $f); done; py/bin/python foes.py $B/b "$I"; }
 # жители: портрет по пояс для разговора, две позы: talk говорит, glad радуется, у каждого свои (миг клипа из manners.py). Мягкий свет, тонкие линии по краям рук (bust в view.html).
 # Лицо в разговоре живое: те же снимки с закрытыми веками и открытым ртом, talkface.py вырезает из них только глаза и рот
 # и печатает строки для таблицы faces в Talk.cs. Потом лицо для таблички задания
@@ -25,7 +25,6 @@ T="{$T}"; TWIST="$T" SIZE=1024x1024 node view.js $F/b bust folk_miron:Idle:.2:3.
 py/bin/python neighbours.py $F/b "$I"; }
 # звери для листков с доски заказов и разбора поражения: морда и грудь, взгляд на зрителя. имя:приближение:выше
 B_="spirit:1.52:.10:3.40 djinn:1.46:.10:3.40 tomb:1.52:.10:3.40 cactusman:.90:.20:3.55 butcher:1.36:.14:3.42 cinder:1.46:.11:3.40 imp:1.40:.13:3.40 imp_archer:1.42:.13:3.40 zealot:1.62:.14:3.40 pyro:1.66:.13:3.40 smith:1.36:.02:3.36 stoker:1.22:.03:3.36 yeti:1.08:.10:3.40 skeleton:1.62:.03:3.40 bonearcher:1.24:.17:3.40 bonemage:1.40:.10:3.40 graveguard:1.24:.13:3.40 ghost:1.55:.02:3.36 rabbit:1.42:.16:3.70 sheep:1.10:.00:3.38 grouse:1.4:-.12 boar:1.02:-.02 deer:.86:.165:3.44 wolf:1.5:.07:3.36 hedgehog:1.45:.03 goat:.96:.10:3.44 beetle:.76:.12 turtle:.50:.245 snowwolf:1.5:.07:3.36 ram:1.12:.05 snowowl:1.55:.10 camel:1.02:.15 varan:1.55:.04:3.62 scorpion:.66:.14:3.36 sandturtle:.60:.10 sandowl:1.50:.11 ashgoat:1.10:.05 hound:1.46:.08:3.36 salamander:1.36:.06:3.55 lavabeetle:.70:.16 lavaturtle:.56:.20 ashowl:1.50:.11 paledeer:.84:.17:3.44 gravebeetle:.76:.12 boneturtle:.56:.14 graveowl:1.45:.13 rider:.70:.13:3.60 bandit:1.45:.06 robber:1.40:.10 hunter:1.36:.16 chief:1.20:.10 brute:1.32:.12 bowman:1.30:.10 raider:1.12:.13 goblin:1.45:.12 rider:.80:.38:3.6 courser:1.0:-.02:3.75"
-beasts() { local W=$(mktemp -d); mkdir -p $W/{a,b,c,d,e}; local L=(); for x in $B_; do IFS=: read m z u y <<< "$x"; L+=("$m:Idle:.2:${y:-3.42}:$z:$u"); done
-for k in 0 1 2 3 4 5 6 7; do [ $((k*8)) -lt ${#L[@]} ] && PX=512 TWIST='{"Maw":3}' node view.js $W/d portrait ${L[@]:$((k*8)):8} & done; wait
-for f in $W/d/*.png; do cp $f $W/c/who_$(basename $f); done; py/bin/python gloss.py $W/c "$I" 144 3.4; }
+beasts() { local W=$(mktemp -d) L=() k; mkdir -p $W/{0,1,2,3,c}; for x in $B_; do IFS=: read m z u y <<< "$x"; L+=("$m:Idle:.2:${y:-3.42}:$z:$u"); done
+for k in 0 1 2 3; do PX=1024 TWIST='{"Maw":3}' node view.js $W/$k portrait ${L[@]:$((k*15)):15} & done; wait; mv $W/[0-3]/*.png $W/c/; py/bin/python foes.py $W/c "$I"; } # карточка в манере портретов героев: foes.py
 for part in ${@:-heroes pets bosses folk beasts}; do $part; done

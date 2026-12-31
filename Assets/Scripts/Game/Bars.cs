@@ -523,7 +523,7 @@ namespace Ember.Game
                         t.Ring.gameObject.SetActive(today);
                         t.Rack.gameObject.SetActive(today);
                         t.Moon.gameObject.SetActive(!today);
-                        t.Face.sprite = Ui.Icon(e.Def.Rooted ? "chop" : e.Def.Static ? "cage" : Hud.FoeFace(e.Def));
+                        t.Face.sprite = Ui.Icon(e.Def.Rooted ? "chop" : e.Def.Static ? "cage" : Hud.FoeMug(e.Def));
                         t.Face.color = today ? Color.white : new Color(0.62f, 0.68f, 0.82f, 1);
                         int all = Mathf.Clamp(e.Def.PerDay, 1, t.Pips.Length);
                         t.Plate.rectTransform.sizeDelta = new Vector2(19, all * 9 + 5);

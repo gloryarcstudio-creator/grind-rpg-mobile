@@ -57,10 +57,7 @@ namespace Ember.Game
             if (boss != null)
             {
                 Transform face = Ui.Node("boss", row, left, new Vector2(74, 0), new Vector2(128, 128));
-                Ui.Pic("circle", face, C, Vector2.zero, new Vector2(128, 128), Ui.Ink);
-                Ui.Pic("circle", face, C, Vector2.zero, new Vector2(118, 118), DotRed);
-                Ui.Pic("circle", face, C, Vector2.zero, new Vector2(106, 106), RimRed);
-                Ui.Icn("boss_" + boss.Def.Id, face, C, new Vector2(0, 2), 116);
+                Ui.Icn("boss_" + boss.Def.Id, face, C, Vector2.zero, 128);
                 Appear(face, at, "warn");
                 at += 0.2f;
                 string name = world.NameOf(boss);

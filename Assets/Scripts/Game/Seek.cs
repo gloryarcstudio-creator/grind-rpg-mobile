@@ -38,7 +38,7 @@ namespace Ember.Game
                 int land = Ember.Core.Map.ZoneOf(e.Home);
                 bool cage = e.Def.Static;
                 Transform row = Row(box, i, s.Ready);
-                if (cage) Badge(row, "cage", Ui.Panel); else Badge(row, FoeFace(e.Def), Models.Cloth(id), 62);
+                if (cage) Badge(row, "cage", Ui.Panel); else Badge(row, FoeMug(e.Def), Models.Cloth(id), 60);
                 Ui.Label(cage ? Lang.T("Клетка") : e.Def.Name, row, new Vector2(0, 0.5f), new Vector2(270, 15), new Vector2(342, 34), e.Def.Name.Length > 20 ? 21 : 23, Color.white, TextAnchor.MiddleLeft);
                 Ui.Label(Story.Lands[land] + (s.Shut ? "" : ", " + Mathf.RoundToInt(V2.Dist(e.Home, world.Pos)) + Lang.T(" м")), row, new Vector2(0, 0.5f), new Vector2(264, -16), new Vector2(330, 28), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
                 if (s.Ready) Go(row, "seek " + i, Lang.T("Найти"), Ui.Blue, () => { Seek = e; Flag = null; Click(); Close(); });
