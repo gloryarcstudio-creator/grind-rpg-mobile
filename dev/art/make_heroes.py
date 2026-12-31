@@ -13,7 +13,7 @@ def iskra(H,S):
     h=S['h'];red=0xD9482A;gold=0xFFB627;hair=0xF0642B
     b=garb.iskra(H)
     hd=coifs.head(H,'iskra')
-    sc_=(0xFFC436,0xC4701A);scarf=TL.scarf(H,(0,1.480,.010),(.082,.076),.036,sc_)+TL.tail(body.torso(H,True),[(1.455,30),(1.40,27),(1.33,24),(1.265,25)],.034,sc_,hem=0xE0562A,off=.018)+[TL.knot(H,(.042,1.462,.100),.024,(0xFFB627,))]
+    sc_=(0xE2AE2E,0x8E6D1D);scarf=TL.scarf(H,(0,1.502,.012),(.090,.084),.043,sc_,loops=3,rows=32,n=13,sag=.034,amp=.17,gap=.036,tilts=(.16,-.12,.10),seed=4)+TL.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
     cp=capes.wear(H,'iskra',garb.NIGHT,gold,0x16245A,bot=.62,w0=.13,w1=.25,jag=.10,wrap=.05,seed=3,at=.95,R=.15,cord=0xFFC84A,dots=0x2F56C8)
     return M.join([b,hd,scarf,cp]),springs(True,True)      # клинки — отдельные вещи из gear.py
 def grom(H,S):
@@ -47,7 +47,7 @@ def klyk(H,S):
     a=S['a'];w=0x8C2F39;lt=0x3B2C2E
     b=garb.klyk(H)
     hd=kin.head(H,'klyk')
-    st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.725+np.cos(q)*.02+dy,np.sin(q)*.122+.0] for q in[np.arange(12)*2*np.pi/12] for dy in(-.009,.009)],0x15131A,'Head',cap=False)]
+    st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.733+np.cos(q)*.036+dy,np.sin(q)*.122+.0] for q in[np.arange(20)*2*np.pi/20] for dy in(-.010,.010)],0x120C0A,'Head',cap=False)]
     col=TL.ruff(H,(0,1.492,-.016),(.128,.104),.056,((0xA0958C,0xCFC6BA,0xF8F3EA),(0x857A72,0xB4AA9E,0xE6DED2),(0xB4AA9E,0xE0D8CC,0xFFFFFA)),open_=.4)
     pads=[[TL.pauldron(H,s,sd,(.200,1.452,.012),(.098,.064,.102),lt,0x7A5A44,low=[0x2C2022,lt],rivets=6,ridge=.08,u=(.170,.262),off=.022),[TL.thorn(H,V(s*(.165+.052*k),1.500-.016*k,.012),V(s*(.30+.35*k),1,0),.088-.010*k,.019,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
     cp=capes.wear(H,'klyk',0x66242C,0x3A1C1E,0x2A1418,bot=.55,w0=.17,w1=.29,jag=.17,seed=11,at=.86,R=.20,cord=0xC8954A,dots=0xD8C49A)

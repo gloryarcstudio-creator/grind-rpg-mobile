@@ -43,7 +43,7 @@ def quilt(k=1.75,deep=.036):
 RISE,SEAM=quilt()
 @plate('iskra',(-.16,-.13,-.17),(.27,.34,.17),3400,relief=('hide',))
 def iskra(m):
-    m.update(hide=Mat(lambda p:mix(rgb(0x1E100C),cloudy(0x4E2C1F,0x3A2018,3)(p),sm(.05,.62,SEAM(p))[:,None]),shine=.40,rise=RISE),gold=GOLD,fire=fire_mat(.06,.27),dark=Mat(cloudy(0x4E2E24,0x321C18,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)))
+    m.update(hide=Mat(lambda p:mix(rgb(0x1E100C),cloudy(0x443029,0x33231E,3)(p),sm(.05,.62,SEAM(p))[:,None]),shine=.40,rise=RISE),gold=GOLD,fire=fire_mat(.06,.27),dark=Mat(cloudy(0x4E2E24,0x321C18,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)))
     def s(i):
         D,bl,st,L,e=i.shell(.126,.082);cr=i.crest(.126,.082,w=.0085,t=.005);f=low(*[tongue(i,(-.012+.046*k,.066-.016*k,0),(.10+.42*k,1,-.10),.225-.030*k,.052-.004*k,(-1)**k,.8) for k in range(3)])
         cp=low(*[(np.sqrt((i.x-(-.012+.046*k))**2+(i.y-(.074-.018*k))**2*1.6+i.z**2)-.0275)/K*.8 for k in range(3)])
@@ -71,7 +71,7 @@ def grom(m):
 # ================================================================ Клык: кожа, кость и клыки
 @plate('klyk',(-.17,-.14,-.18),(.26,.28,.18),2900,relief=('red','dark'))
 def klyk(m):
-    m.update(red=Mat(cloudy(0x6E4636,0x3E2620,3),shine=.45,rise=lambda p:.030*fbm(p[0]*5,p[1]*5,p[2]*5,3)),dark=Mat(cloudy(0x4C2E24,0x2C1A16,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)),bone=Mat(0x6E6664,metal=True,rise=hammered(1.4),rough=.4),iron=Mat(0xA8AEBC,metal=True,rise=hammered(),rough=.3),tusk=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:p[1],.30,1.05))
+    m.update(red=Mat(cloudy(0x4C3A34,0x2E2220,3),shine=.45,rise=lambda p:.022*fbm(p[0]*5,p[1]*5,p[2]*5,3)),dark=Mat(cloudy(0x3E2C26,0x261A17,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)),bone=Mat(0x6E6664,metal=True,rise=hammered(1.4),rough=.4),iron=Mat(0xA8AEBC,metal=True,rise=hammered(),rough=.3),tusk=hornmat(0xB08C58,0xF0E0B8,0xFFFBEE,lambda p:p[1],.30,1.05))
     def s(i):
         D,bl,st,L,e=i.shell(.128,.080,.030,.028,24,12);T=[];C=[]
         for k in range(3): x=-.022+.052*k;y=.068-.014*k;z=.022-.026*k;T.append(i.horn([(x,y,z),(x+.034+.010*k,y+.065,z-.004),(x+.046+.022*k,y+.120-.012*k,z-.018),(x+.030+.034*k,y+.180-.026*k,z-.034)],[.0250,.0230,.0140,.0014],11));C.append(low(*[i.rod((x+.006*j,y+.008+.013*j,z),(x+.006*j+.004,y+.014+.013*j,z),.0295-.0012*j) for j in range(3)]))

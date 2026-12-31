@@ -70,7 +70,7 @@ def hem(sf,y0,y1,n,col,trim,f0,f1,off0,off1,k=6,ph=0.,amp=.010,rows=4,cut=None,s
 SKN=0xF8C094
 NIGHT,NIGHT2=0x2748A8,0x1B3180      # синий плащ и куртка Искры: рыжие волосы на нём видны в любой земле
 def iskra(H):
-    red=NIGHT;dred=NIGHT2;gold=0xFFB627;lea=0x7A4128;lea2=0x5A2F22;dark=0x3A2E39;dk2=0x4C3D49
+    red=NIGHT;dred=NIGHT2;gold=0xFFB627;lea=0x47281D;lea2=0x351D15;dark=0x3A2E39;dk2=0x4C3D49
     f=Fit(H,True,puff=.006,baggy=.034,tuck=.40);T=f.T
     f.trunk(lambda u,t:red if u>.985 else dark,fold=both(creases(.0035,1.6,.4,1.05,.06),creases(.003,1.3,2.,1.42,.05,1.)))
     # кожаный корсаж со шнуровкой, вырез сердцем, прострочка
@@ -80,14 +80,14 @@ def iskra(H):
     f.add(hem(T,.80,1.015,18,red,gold,30,330,.014,.078,7,.3,.010,4,lambda t:.05*np.cos(rad(t)*2)+.0*t,legs=f.L))
     f.add(T.strap([(1.315,14),(1.36,15),(1.41,18),(1.455,26),(1.485,46)],.020,.012,gold),T.strap([(1.315,-14),(1.36,-15),(1.41,-18),(1.455,-26),(1.485,-46)],.020,.012,gold))
     f.belt(1.022,.044,0x3B2320,gold,.022,studs=8);f.add(T.pouch(1.0,64,.034,.032,.018,lea,lea2,gold,.018),T.pouch(1.0,-70,.026,.036,.016,lea2,lea,gold,.018))
-    # рукава: стёганый тёмный верх с огненными прорезями, алый низ, наручи
-    f.sleeve(lambda u,t:red if u>.315 else dk2,fold=lambda U,T_:.0075*np.cos(rad(T_)*5)*np.exp(-((U-.225)/.065)**2)+.0025*np.sin(U*150)*np.exp(-((U-.36)/.04)**2),k=12,n=20)
-    f.both(lambda sd,q:[f.A[sd].band(.318,.020,.012,gold,14),f.A[sd].band(.348,.022,.012,dred,14)])
+    # рукава: кожаный верх с золотым краем, синий низ, наручи
+    f.sleeve(lambda u,t:red if u>.232 else dk2,fold=lambda U,T_:.0050*np.cos(rad(T_)*5)*np.exp(-((U-.285)/.040)**2)+.0025*np.sin(U*150)*np.exp(-((U-.36)/.04)**2),k=12,n=20)
+    f.both(lambda sd,q:[f.A[sd].band(.236,.017,.012,gold,14),f.A[sd].band(.385,.016,.011,dred,14)])
     f.bracer(.405,.545,lea,gold,lace=0xF3D9A8,studs=gold);f.hands(SKN)
     # штаны навыпуск и сапоги
     f.legs(lambda u,t:dark if not 74<t%360<108 else dk2,fold=both(creases(.005,1.0,.3,.46,.07,1.),creases(.004,.9,1.,.88,.06,2.)))
     f.both(lambda sd,q:[f.L[sd].strap([(y,91) for y in np.linspace(.92,.47,7)],.012,.006,gold)])
-    f.boots(0xB53C26,0x2E1D1C,.385,lea,.062,straps=2,strapc=lea2,buckle=gold,toe=lea2);return f.done()
+    f.boots(0x5A3224,0x2A1A18,.385,lea,.062,straps=2,strapc=lea2,buckle=gold,toe=lea2);return f.done()
 def ridge(a,w=26,at=0.): return lambda U,T:a*np.exp(-((((T-at)+180)%360-180)/w)**2)
 def cuirass(f,y0,y1,col,trim,off=.022,rise=.012,waist=1.10,tw=.016,edge=None):
     """кираса: ребро посередине, расширение к груди, кант по краям и у горловины"""
