@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ember.Game
 {
     /// <summary>
-    /// Отряд на поляне: пять каменных тумб клином, впереди ведущий. Кого взяли в отряд, прибегает и вскакивает на свою тумбу,
+    /// Отряд на поляне, как на плакате: впереди ведущий и двое рядом, ещё двое на втором ярусе за ними. Кого взяли в отряд, прибегает и вскакивает на свою тумбу,
     /// кого убрали, убегает в лес. Закрытые места стоят тёмными и ждут.
     /// </summary>
     public partial class Podium
@@ -13,11 +13,12 @@ namespace Ember.Game
         /// <summary>Герой на поляне. Spot — его тумба, -1 — уходит.</summary>
         class Mate { public string Id; public Actor Look; public V2 Place, Goal; public int Spot; public bool There; public float Whim; }
 
-        const float SquadRoom = 3.2f, SquadWide = 4.75f, TightRoom = 2.75f, TightWide = 3.35f, SquadLow = -0.95f, MatePace = 5.2f, Ground = -0.6f;
-        /// <summary>Места клином: ведущий, двое за ним, двое по краям. Крайнее правое даёт VIP.</summary>
-        static readonly V2[] spots = { new V2(0, 0), new V2(-1.02f, 0.75f), new V2(1.02f, 0.75f), new V2(-1.98f, 1.55f), new V2(1.98f, 1.55f) };
-        static readonly float[] blocks = { 0.6f, 0.46f, 0.46f, 0.46f, 0.46f };
-        static readonly V2 petSpot = new V2(-0.86f, -0.62f);
+        const float SquadRoom = 3.36f, SquadWide = 3.42f, Tier = 0.64f, TightRoom = 2.75f, TightWide = 3.35f, SquadLow = -0.95f, MatePace = 5.2f, Ground = -0.6f;
+        /// <summary>Места: ведущий, двое по бокам и двое на ярусе позади, в просветах между передними. Заднее правое даёт VIP.</summary>
+        static readonly V2[] spots = { new V2(0, 0), new V2(-1.06f, 0.45f), new V2(1.06f, 0.45f), new V2(-0.56f, 1.9f), new V2(0.56f, 1.9f) };
+        static readonly float[] blocks = { 0.6f, 0.46f, 0.46f, 0.44f, 0.44f }, lifts = { 0, 0, 0, Tier, Tier };
+        static readonly V2 petSpot = new V2(-0.60f, -0.68f), tierSpot = new V2(0, 1.95f);
+        Transform tier;
 
         readonly List<Mate> mates = new List<Mate>();
         readonly string[] seated = new string[spots.Length];
@@ -35,15 +36,18 @@ namespace Ember.Game
         public static int SpotCount { get { return spots.Length; } }
 
         /// <summary>Где на поляне пол тумбы.</summary>
-        public Vector3 SpotAt(int i) { return root.position + new Vector3(spots[i].x, Ground + 0.6f * blocks[i], spots[i].y); }
+        public Vector3 SpotAt(int i) { return root.position + new Vector3(spots[i].x, Ground + lifts[i] + 0.6f * blocks[i], spots[i].y); }
         /// <summary>Подножие тумбы со стороны камеры: под ним подпись.</summary>
-        public Vector3 SpotFoot(int i) { return root.position + new Vector3(spots[i].x, Ground, spots[i].y - StandFoot * blocks[i]); }
+        public Vector3 SpotFoot(int i) { return root.position + new Vector3(spots[i].x, Ground + lifts[i], spots[i].y - StandFoot * blocks[i]); }
+        /// <summary>Линия под всем строем: там стоят таблички с именами.</summary>
+        public Vector3 SquadFoot { get { return SpotFoot(0); } }
 
         void BuildSquad()
         {
             plinths = new Transform[spots.Length];
             plinthLook = new MeshRenderer[spots.Length];
             rings = new MeshRenderer[spots.Length];
+            tier = Put("stand", new Vector3(tierSpot.x, Ground + Tier, tierSpot.y), 25, Tier / 0.6f);
             var k = new MeshKit();
             Color full = new Color(1, 1, 1, 0.9f), none = new Color(1, 1, 1, 0);
             k.Ring(1.02f, 1.12f, 40, none, full);
@@ -51,10 +55,10 @@ namespace Ember.Game
             Mesh ring = k.Build("podium ring");
             for (int i = 0; i < spots.Length; i++)
             {
-                plinths[i] = Put("stand", new Vector3(spots[i].x, Ground + 0.6f * blocks[i], spots[i].y), i * 50, blocks[i]);
+                plinths[i] = Put("stand", new Vector3(spots[i].x, Ground + lifts[i] + 0.6f * blocks[i], spots[i].y), i * 50, blocks[i]);
                 plinthLook[i] = plinths[i].GetComponent<MeshRenderer>();
                 rings[i] = Gfx.Make("ring", ring, Gfx.Shine, root, false);
-                rings[i].transform.localPosition = new Vector3(spots[i].x, Ground + 0.6f * blocks[i] + 0.02f, spots[i].y);
+                rings[i].transform.localPosition = new Vector3(spots[i].x, Ground + lifts[i] + 0.6f * blocks[i] + 0.02f, spots[i].y);
                 rings[i].transform.localScale = new Vector3(blocks[i], 1, blocks[i]);
             }
         }
@@ -83,7 +87,7 @@ namespace Ember.Game
             fellow = pet < 0 ? null : BeastOf(pet);
             if (fellow == null) return;
             fellow.Look.Go.SetActive(true);
-            fellow.Look.Grown = petSize * 0.56f;
+            fellow.Look.Grown = petSize * 0.5f;
             fellow.Look.Gild(Color.white, Color.clear);
             fellow.Look.Face(new V2(0.2f, -1));
             fellow.Look.Reborn(false);
@@ -96,6 +100,7 @@ namespace Ember.Game
             squadOn = on;
             stand.gameObject.SetActive(!on);
             for (int i = 0; i < plinths.Length; i++) { plinths[i].gameObject.SetActive(on); rings[i].gameObject.SetActive(on); }
+            tier.gameObject.SetActive(on);
             for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (on ? 0.8f : 2.15f), Ground, on ? 4.6f : 0.9f);
         }
 
@@ -119,6 +124,9 @@ namespace Ember.Game
                 openSpot[i] = open[i];
                 Gfx.Color(plinthLook[i], open[i] ? Color.white : new Color(0.42f, 0.46f, 0.6f, 1), Color.clear);
             }
+            // Пока оба задних места закрыты, яруса нет: новичок видит только тех, кто с ним
+            tier.gameObject.SetActive(!Tight);
+            for (int i = 3; i < spots.Length; i++) plinths[i].gameObject.SetActive(!Tight);
             foreach (var m in mates)
             {
                 if (m.Spot < 0 || System.Array.IndexOf(who, m.Id) >= 0) continue;
@@ -179,15 +187,13 @@ namespace Ember.Game
             }
         }
 
-        /// <summary>Высота пола под ногами: трава или тумба, на которую взбегают.</summary>
+        static float Rise(V2 p, V2 mid, float block) { return 0.6f * block * Mathf.Clamp01((StandFoot - V2.Dist(p, mid) / block) / (StandFoot - StandTop)); }
+
+        /// <summary>Высота пола под ногами: трава, ярус или тумба, на которую взбегают.</summary>
         static float Floor(V2 p)
         {
-            float best = 0;
-            for (int i = 0; i < spots.Length; i++)
-            {
-                float r = V2.Dist(p, spots[i]) / blocks[i];
-                best = Mathf.Max(best, 0.6f * blocks[i] * Mathf.Clamp01((StandFoot - r) / (StandFoot - StandTop)));
-            }
+            float best = Rise(p, tierSpot, Tier / 0.6f);
+            for (int i = 0; i < spots.Length; i++) best = Mathf.Max(best, lifts[i] > 0 && best < lifts[i] - 0.05f ? 0 : lifts[i] + Rise(p, spots[i], blocks[i]));
             return Ground + best;
         }
 

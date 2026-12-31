@@ -154,15 +154,18 @@ namespace Ember.Game
                     int at = SeatOf(i);
                     bool vip = i == seats.Length - 1, open = at >= 0, used = open && at < world.Team.Count;
                     HeroDef h = used ? Content.Hero(world.Team[at]) : null;
-                    s.Hang.gameObject.SetActive(!open);
+                    // Задние места закрыты спинами товарищей: их замок стоит на самой табличке
+                    bool behind = i > 2 && !Podium.Tight && !open;
+                    s.Hang.gameObject.SetActive(!open && !behind);
                     s.Hang.sprite = Ui.Icon(vip ? "vip" : "lock");
                     s.Plus.gameObject.SetActive(open && !used);
                     s.Rim.gameObject.SetActive(used && (swap || h.Id == squadPick));
-                    s.Icon.gameObject.SetActive(used);
+                    s.Icon.gameObject.SetActive(used || behind);
+                    if (behind) s.Icon.sprite = s.Hang.sprite;
                     s.Plate.sprite = Ui.Icon(Ui.Cell(used ? (int)h.Rarity : -1));
                     s.Plate.color = new Color(1, 1, 1, used ? 1 : 0.85f);
-                    s.Note.rectTransform.anchoredPosition = new Vector2(used ? 14 : 0, 0);
-                    s.Note.rectTransform.sizeDelta = new Vector2(used ? 96 : 130, 34);
+                    s.Note.rectTransform.anchoredPosition = new Vector2(used || behind ? 14 : 0, 0);
+                    s.Note.rectTransform.sizeDelta = new Vector2(used || behind ? 96 : 130, 34);
                     s.Note.color = Color.white;
                     Ui.Size(s.Note, Ui.Least);
                     if (!used) { s.Note.text = open ? Lang.T("свободно") : vip ? "VIP " + SlotVip : Lang.T("за задания"); continue; }
@@ -390,6 +393,9 @@ namespace Ember.Game
         }
 
         /// <summary>Какое место отряда показывает клетка: последнюю открывает VIP. -1 — место ещё закрыто.</summary>
+        /// <summary>Каким по счёту от середины стоит место на экране.</summary>
+        static readonly int[] Order = { 0, -2, 2, -1, 1 };
+
         int SeatOf(int cell)
         {
             if (cell == Content.MaxSlots - 1) return world.Perks.Slots > 0 ? world.Slots : -1;
@@ -438,7 +444,8 @@ namespace Ember.Game
             if (squadOpen && seats != null && Podium.SquadShown)
             {
                 Vector2 zero = Corner();
-                float scale = canvas.scaleFactor;
+                float scale = canvas.scaleFactor, under = cam.WorldToScreenPoint(Podium.SquadFoot).y / scale - zero.y - 24;
+                float mid = cam.WorldToScreenPoint(Podium.SpotAt(0)).x / scale - zero.x, wide = (cam.WorldToScreenPoint(Podium.SpotAt(2)).x / scale - zero.x - mid) * (Podium.Tight ? 1 : 0.5f);
                 for (int i = 0; i < seats.Length; i++)
                 {
                     Seat s = seats[i];
@@ -449,9 +456,10 @@ namespace Ember.Game
                     if (Podium.Tight && i > 2) x = -500; // крайние тумбы сейчас за кадром
                     s.Rect.anchoredPosition = new Vector2(x, (low + high) * 0.5f);
                     s.Rect.sizeDelta = new Vector2(136, high - low + 30);
-                    s.Sign.anchoredPosition = new Vector2(x, low - 12);
+                    // Таблички стоят в один ряд под строем, в том же порядке, что и герои
+                    s.Sign.anchoredPosition = new Vector2(x < -400 ? x : mid + (Podium.Tight ? Mathf.Clamp(Order[i], -1, 1) * wide : Order[i] * Mathf.Max(wide, 132)), under);
                     s.Sign.localScale = Vector3.one * (swap ? 1.06f + Mathf.Sin(time * 7 + i * 0.7f) * 0.06f : 1);
-                    s.Mark.anchoredPosition = new Vector2(x, floor.y / scale - zero.y + 52 + Mathf.Sin(time * 2.4f + i) * 4);
+                    s.Mark.anchoredPosition = new Vector2(x, floor.y / scale - zero.y + (i > 2 ? 150 : 52) + Mathf.Sin(time * 2.4f + i) * 4);
                 }
             }
 
