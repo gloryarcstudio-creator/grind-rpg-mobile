@@ -609,6 +609,7 @@ namespace Ember.Core
                 for (int k = 0; k < 40 && V2.Dist(trail[0], lead.Pos) > 0.25f; k++) { trail.Insert(0, trail[0] + (lead.Pos - trail[0]).Norm * 0.25f); if (trail.Count > 60) trail.RemoveAt(60); }
             }
 
+            Camp(dt);
             // Остальные идут по следу ведущего, чтобы не застревать за деревьями
             for (int i = 1; i < Party.Count; i++)
             {
@@ -616,25 +617,26 @@ namespace Ember.Core
                 V2 goal;
                 // Пока отряд стоит и дерётся, у каждого своё место, см. Ranks.cs
                 bool ranks = RankPoint(i, dt, out goal);
-                if (!ranks) goal = Await(i, FollowPoint(i));
+                bool camp = !ranks && CampPoint(i, out goal);
+                if (!ranks && !camp) goal = Await(i, FollowPoint(i));
                 float d = V2.Dist(goal, u.Pos);
                 if (Astrayed(u.Trek, u.Pos)) { u.Pos = Map.Resolve(FollowPoint(i), 0.25f, OpenGates, Vip); continue; }
                 float haste;
                 V2 way = Toward(u.Trek, u.Pos, goal, i * 3, dt, out haste);
-                u.Moving = d > (u.Moving ? 0.15f : 0.45f) && !(ranks && u.Jam > 0.35f && d < Astray);
+                u.Moving = d > (u.Moving ? camp ? 0.05f : 0.15f : camp ? 0.2f : 0.45f) && !(ranks && u.Jam > 0.35f && d < Astray);
                 V2 was = u.Pos;
                 if (u.Moving)
                 {
                     V2 to = (way - u.Pos).Norm;
                     // Чем дальше от своего места, тем быстрее, без рывков: на ходу боец подстраивается под шаг ведущего
-                    float v = Speed * (d > 1.5f ? haste : ranks ? 0.85f : 0.8f + d * 0.3f);
+                    float v = Speed * (camp ? Stroll : d > 1.5f ? haste : ranks ? 0.85f : 0.8f + d * 0.3f);
                     u.Pos = u.Pos + to * Math.Min(V2.Dist(way, u.Pos), v * dt);
                     // В бою короткий шаг в сторону делает лицом к врагу
                     Enemy foe = ranks && d < 1.8f ? u.Foe ?? Target(u.Pos, RangeOf(u)) : null;
                     u.Dir = foe != null ? (foe.Pos - u.Pos).Norm : to;
                 }
                 if (!ranks) GiveWay(i, dt);
-                MakeRoom(i, dt);
+                if (!camp) MakeRoom(i, dt); // у огня места уже разведены
                 u.Pos = Around(Map.Resolve(u.Pos, 0.25f, OpenGates, Vip), 0.25f);
                 // Упёрся в своего или в камень: дальше не бежит на месте, а стоит, пока не выберет другое место
                 if (!ranks || V2.Dist(goal, was) - V2.Dist(goal, u.Pos) > dt) u.Jam = 0; else if (u.Moving) u.Jam += dt;
@@ -750,7 +752,7 @@ namespace Ember.Core
         }
 
         /// <summary>Кого отряд бьёт из этой точки.</summary>
-        public Enemy Target(V2 p, float range) { return Nearest(p, range, Recovering || settled); }
+        public Enemy Target(V2 p, float range) { return Nearest(p, range, Recovering || settled || Camping); }
 
         public Enemy Nearest(V2 p, float range, bool onlyAngry = false)
         {

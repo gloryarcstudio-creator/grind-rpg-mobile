@@ -50,6 +50,7 @@ def alone(which):
     elif which in('Blades','Maul','Lance','Claymore','Scythe'): from blades import blades;blades(rig,keys,fin,[which])
     elif which in RABBLE: from rabble import rabble;rabble(rig,keys,fin,[which])
     elif which in HAUNTS: from haunts import haunts;haunts(rig,keys,fin,[which])
+    elif which=='Lounge': from lounge import lounge;lounge(rig,keys,fin)
     elif which in FOLKS: from manners import manners;manners(rig,keys,fin,[which])
     elif which in('Archer','Arbalest','Musket','Leaf','Boreal','Pyre','Rings'): from volley import volley;volley(rig,keys,fin,[which])
     elif which in STRIDES: from strides import strides;strides(rig,lambda n,c,*a,**k:fin(n,c,*a,gr=False,**k),STRIDES[which])
@@ -59,7 +60,7 @@ RABBLE=('Rogue','Buckler','Corpse','Shiv','Sickle','Pot','Wraps','Club','Poach',
 HAUNTS=('Flurry','Flare','Simoom','Keen','Pebble')     # духи и Камушек
 FOLKS=('Miron','Rada','Marta','Toivo','Zarina','Kuzma','Savva','Hewer','Wife','Kid')     # мирные люди
 STRIDES=dict(Bold=('Blades','Maul','Lance','Claymore'),Keen_=('Archer','Arbalest','Musket','Rings'),Wise=('Leaf','Boreal','Pyre'),Mob=('Rogue','Buckler','Shiv','Sickle','Club','Pebble'),Dead=('Corpse','Wraps','Hex','Pot','Poach'))      # чей бег в какую руку
-ALONE=RABBLE+HAUNTS+FOLKS+tuple(STRIDES)+('Titan','Golem','Yeti','Frost','Necro','Chief','Brute','Smith','Stoker','Butcher','Warden','Blades','Maul','Lance','Claymore','Scythe','Archer','Arbalest','Musket','Leaf','Boreal','Pyre','Rings')
+ALONE=RABBLE+HAUNTS+FOLKS+tuple(STRIDES)+('Titan','Golem','Yeti','Frost','Necro','Chief','Brute','Smith','Stoker','Butcher','Warden','Blades','Maul','Lance','Claymore','Scythe','Archer','Arbalest','Musket','Leaf','Boreal','Pyre','Rings','Lounge')
 def human_clips(rig,g):
     from concurrent.futures import ProcessPoolExecutor
     pool=ProcessPoolExecutor(3);own=[pool.submit(alone,n) for n in ALONE]

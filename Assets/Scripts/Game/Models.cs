@@ -13,7 +13,9 @@ namespace Ember.Game
         /// <summary>Как герой радуется победе.</summary>
         public string Cheer = "Cheer";
         /// <summary>Своя стойка, свой победный жест и своя скука. Клипы делает art/stances.py.</summary>
-        public string Manner { set { Stand = "Stand" + value; Cheer = "Cheer" + value; Bored = new[] { "Look" + value }; } }
+        public string Manner { set { Stand = "Stand" + value; Cheer = "Cheer" + value; Bored = new[] { "Look" + value }; Lounge = "Rest" + value; } }
+        /// <summary>Как герой сидит на привале у огня. Клипы делает art/lounge.py.</summary>
+        public string Lounge;
         /// <summary>Как враг на двух ногах стоит, пока его не тревожат. Клипы делает art/idlers.py.</summary>
         public string Ease { set { Stand = "Stand" + value; Eases = true; } }
         /// <summary>
@@ -138,7 +140,7 @@ namespace Ember.Game
             { "zola", new Look { File = "hero_zola", Gait = "Pyre", Manner = "Fire", Idle = "GuardPyre", Hurt = "HitPyre", Attacks = new[] { "Fling", "Scorch", "Wreath" }, Special = "Eruption", Lead = 0.43f } },
             { "mara", new Look { File = "hero_mara", Gait = "Glide", Manner = "Scythe", Idle = "GuardScythe", Hurt = "HitScythe", Attacks = new[] { "Reaping", "Gleaning" }, Special = "Dirge", Hew = "Gleaning", Lead = 0.42f } },
             { "bulat", new Look { File = "hero_bulat", Gait = "Claymore", Manner = "Sword", Bored = new[] { "LookSword", "RollSword" }, Idle = "GuardClaymore", Hurt = "HitClaymore", Attacks = new[] { "Mow", "Remow", "Sunder" }, Special = "Cyclone", Hew = "Sunder", Lead = 0.48f } },
-            { "voron", new Look { File = "hero_voron", Idle = "GuardMusket", Hurt = "HitMusket", Stand = "Hold", Gait = "Musket", Cheer = "CheerGun", Bored = new[] { "ScoutGun", "Whisper" }, Attacks = new[] { "Level", "Kneel" }, Special = "Blast", Lead = 0.44f } },
+            { "voron", new Look { File = "hero_voron", Idle = "GuardMusket", Hurt = "HitMusket", Stand = "Hold", Lounge = "RestGun", Gait = "Musket", Cheer = "CheerGun", Bored = new[] { "ScoutGun", "Whisper" }, Attacks = new[] { "Level", "Kneel" }, Special = "Blast", Lead = 0.44f } },
         };
 
         // Чем занят зверь, пока его не тревожат: одни щиплют траву и поглядывают по сторонам, другие только озираются

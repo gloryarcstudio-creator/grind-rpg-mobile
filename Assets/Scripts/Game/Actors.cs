@@ -23,7 +23,7 @@ namespace Ember.Game
         public bool Busy { get { return act != null && !actFlinch && !idling; } }
         /// <summary>В кого сейчас бьёт герой.</summary>
         public Enemy Target;
-        public Clip Rest { get { return model.Clips.Get("Sit") ?? model.Clips.Get("Nap"); } }
+        public Clip Rest { get { return (Look.Lounge != null ? model.Clips.Get(Look.Lounge) : null) ?? model.Clips.Get("Sit") ?? model.Clips.Get("Nap"); } }
         /// <summary>Рост вместе с размером на сцене.</summary>
         public float Tall { get { return model.Height * size; } }
         /// <summary>Стойка на помосте.</summary>
