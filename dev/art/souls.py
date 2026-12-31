@@ -121,6 +121,7 @@ def build(n):
     if n=='ghost':
         for b,p in dict(Cape1=(0,.84,-.04),Cape2=(0,.58,-.08),Cape3=(0,.30,-.14)).items(): i=r.i(b);r.pos[i]=V(*p);r.par[i]=0 if b=='Cape1' else r.i('Cape1' if b=='Cape2' else 'Cape2')
         sp=dict(sp);sp.update({'Cape1':((0,-.24,-.04),(40,6,.5,30)),'Cape2':((0,-.3,-.08),(24,5,.6,40)),'Cape3':((0,-.3,-.06),(16,4,.6,48))})
+    if n=='ghost': import outlaws;outlaws.keep(n,(0,0,0),1.10)
     r.keep=KEEP;F.hsave(n,r,(m,cast) if cast else m,h,.6,sp);F.hsave(n+'_whole',r,(whole,cast) if cast else whole,h,.6,sp);a,b=f'{OUT}/{n}.bytes',f'{OUT}/{n}_whole.bytes';x=lean.lean(a);lean.lean(b)
     A,B=open(a,'rb').read(),open(b,'rb').read();open(a,'wb').write(A[:third(A)]+B[third(B):]);os.remove(b);q.v[:,1]=np.maximum(q.v[:,1],.0);q.w=np.pad(q.w,((0,0),(0,len(r.names)-q.w.shape[1])));r.keep=names(a);return x,write_model(f'{OUT}/soul_{n}.bytes',r,q,'human',h,sp,0.,rootscale=r.rs,grade=0.)
 def names(path):

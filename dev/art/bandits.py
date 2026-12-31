@@ -4,7 +4,7 @@ import os,sys
 from concurrent.futures import ProcessPoolExecutor
 from desert import *
 from fiend import *
-import rogues,brawn,gaunt,hats,backs
+import rogues,brawn,gaunt,hats,backs,outlaws
 import ruffians as RF,greenskins as GS
 import sculpt as SC
 from folk import fur,beard,lantern
@@ -103,19 +103,19 @@ def fit(H,r,ms):
 # ---------- лес: разбойники ----------
 def bandit(H,Sr):
     a=Sr['a'];sk=0xD9A47A;b=rogues.bandit(H)
-    hd=a.get({'Head'},{SK:sk,'Eyebrows':0x2E2018,'Hair':0x3A2A20,'Face':dict(low_=True,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)},LD);hd=tress(H,hd,(0x3A2A20,),L=.10,W=.017,gap=.046,ok=LOW)
+    hd=outlaws.head(H,'bandit')
     RF.bandit(H,b);return H,M.join([b,hd]),1.95,{}
 def robber(H,Sr,P=(0x6A5A34,0x33302A,0x8E2E22,0x5E1E1A,0x3E1614,0xB8A070,0x8A7448,RED,0x5E4028),snow=False):
     """лучник: капюшон, маска, короткая накидка"""
     h=Sr['h'];sk=0xC99870;g,dk,hd_,tr,inn,m1,m2,fe,wd=P
     b=rogues.robber(H,(g,dk,0x7E5636 if not snow else 0x8A6A50,0x4A3020,0xB9822F,0xE8E4DC),snow);hd=h.get({'Head'},{SK:sk,'White':0x3A2A20,'Brown':0x241A16,'DarkBrown':hd_,'Black':0x241C1A,'Face':dict(low_=True,iris=0x7A8A4A if not snow else 0x5AA8D8,tilt=11,brow=1.2,lid=17)},LD)
-    hd=drop(hd,hd_);(RF.hunter if snow else RF.robber)(H,b);return H,M.join([b,hd,RF.cord(H,'.L')]),1.95,springs(True,snow)
+    hd=outlaws.head(H,'hunter') if snow else drop(hd,hd_);(RF.hunter if snow else RF.robber)(H,b);return H,M.join([b,hd,RF.cord(H,'.L')]),1.95,springs(True,snow)
 def hunter(H,Sr): return robber(H,Sr,(0x3A4E80,0x232E4C,0x3E5C9C,0xE8EEF4,0x2E3C5E,0x9C3A34,0x64201F,0x9FE8FF,0x8A7A66),True)
 def chief(H,Sr):
     """атаман: широкий, с бородой и повязкой на глазу, меховой плащ, двойной топор"""
     r=hum(H,1.10,.98,1.03,1.05,1.12,1.06,1,.02);m=Sr['m'];a=Sr['a'];sk=0xC98F66
-    b=rogues.chief(H);hd=a.get({'Head'},{SK:sk,'Eyebrows':0x241A18,'Hair':0x241A18,'Face':dict(iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.25)},LD);hd=tress(H,hd,(0x241A18,),L=.10,W=.017,gap=.046,ok=LOW);bd=beard(H,0x2E2220,0x463430,.25,.092,0x5A443C)
-    RF.chief(H,b);return r,M.join(fit(H,r,flatl([b,hd,bd]))),2.2,springs(True)
+    b=rogues.chief(H);hd=outlaws.head(H,'chief')
+    RF.chief(H,b);return r,M.join(fit(H,r,flatl([b,hd]))),2.2,springs(True)
 # ---------- каменоломня ----------
 def brute(H,Sr):
     """громила: гора мышц в железной маске, дубина с шипами"""
@@ -131,14 +131,14 @@ def brute(H,Sr):
 def bowman(H,Sr):
     """арбалетчик: стёганый доспех, шапель, арбалет"""
     a=Sr['a'];sk=0xD2A07A;b=rogues.bowman(H)
-    hd=a.get({'Head'},{SK:sk,'Eyebrows':0x3A2A20,'Hair':0x4A3626,'Face':dict(low_=True,iris=0x6A5A3A,tilt=11,brow=1.4,nose=1.25,jaw=1.12,fat=.7,smile=-.4,stub=.7)},LD);hd=tress(H,hd,(0x4A3626,),L=.10,W=.017,gap=.046,ok=LOW)
+    hd=outlaws.head(H,'bowman')
     RF.bowman(H,b);return H,M.join(flatl([b,hd,RF.cord(H,'.R')])),2.0,{}
 # ---------- перевал ----------
 def raider(H,Sr):
     """налётчик: рогатый шлем с полумаской, рыжая борода, шкура, топор и круглый щит"""
     r=hum(H,1.08,1.,1.02,1.03,1.08,1.05,1,.02);a=Sr['a'];m=Sr['m'];sk=0xE0B08C
-    b=rogues.raider(H);hd=a.get({'Head'},{SK:sk,'Eyebrows':0xA8560F,'Hair':0xB9651B,'Face':dict(low_=True,iris=0x4A9AD0,tilt=11,brow=1.5,nose=1.2,jaw=1.06)},LD);hd=tress(H,hd,(0xB9651B,),L=.10,W=.017,gap=.046,ok=LOW);bd=beard(H,0xC46A1C,0xA8560F,.27,.086,0xE08A3A)
-    RF.raider(H,b);return r,M.join(fit(H,r,flatl([b,hd,bd]))),2.2,springs(True)
+    b=rogues.raider(H);hd=outlaws.head(H,'raider')
+    RF.raider(H,b);return r,M.join(fit(H,r,flatl([b,hd]))),2.2,springs(True)
 # ---------- пески: гоблины ----------
 GR1=0x7FA63A;GR2=0x5E8230;GRL=0xA6C45A
 def gobhead(r,h,k=1.,cap=None,hood=None):
@@ -366,6 +366,7 @@ def one(n):
         for q in(m,*cast): headscale(H,q,1.08)
         r.rs=1.
     elif n not in('brute','goblin'): fit(H,r,cast)      # отлито на обычном скелете
+    if n in outlaws.FACE: outlaws.keep(n,r.pos[r.i('Head')]-H.pos[H.i('Head')],1.08 if r is H else 1.)
     return hsave(n,r,(m,cast),h,.6,sp)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]

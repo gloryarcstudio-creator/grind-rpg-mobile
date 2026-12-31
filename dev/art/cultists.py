@@ -1,6 +1,7 @@
 """Люди Огненной горы, отлитые по формулам: личины, свечной венец, серпы, шлем-бомба, корзина с горшками, лица кузнеца и горнового, борода из огня, топка, молоты.
 Вещи набираются в очередь put(...) и льются разом pour(), как в ruffians.py и revenants.py. Чертежи голов начинаются в середине головы. Зовут его cult.py и fire.py."""
 import numpy as np,forge,capes
+import outlaws
 from kiln import *
 from ruffians import *
 from ruffians import _run,un
@@ -271,8 +272,8 @@ def ogrejaw(m):
 def firebeard(m):
     """борода: языки огня в три ряда, у подбородка белые, на концах красные"""
     g=np.random.default_rng(7);q=lambda p:np.clip((-.115-p[1]*K)/.40+.22*(fbm(p[0]*4,p[1]*4,p[2]*4,2)-.5),0,1);m.update(a=bright(lambda p:mix(mix(rgb(0xFFF2B0),rgb(0xFFAE30),sm(.02,.30,q(p))[:,None]),rgb(0xE23A0A),sm(.34,.86,q(p))[:,None]),.93),b=bright(lambda p:mix(mix(rgb(0xFFC23C),rgb(0xF46A14),sm(.02,.40,q(p))[:,None]),rgb(0xB4260A),sm(.40,.95,q(p))[:,None]),.90));A=[];B=[]
-    for lay_,(n,yy,zz,l,out,w,wd) in enumerate(((8,-.105,.060,.34,.050,.044,.150),(7,-.128,.110,.40,.110,.046,.128),(5,-.150,.158,.34,.150,.042,.086))):
-        for k in range(n): x=((k+.5)/n-.5)*2;a=x*wd;b=np.array([a,yy+.070*abs(x)**1.6,zz-.085*abs(x)**1.7]);L_=l*(1-.38*abs(x)**1.5)*g.uniform(.86,1.10);wv=.034*(1 if (k+lay_)%2 else -1);(A if (k+lay_)%2 else B).append(([tuple(b),tuple(b+[a*.35+wv*.7,-L_*.30,out*.8]),tuple(b+[a*.55-wv,-L_*.60,out*1.05]),tuple(b+[a*.60+wv*.4,-L_*.85,out*.95]),tuple(b+[a*.50+wv*1.1,-L_,out*.80])],[w*.65,w,w*.72,w*.30,.003]))
+    for lay_,(n,yy,zz,l,out,w,wd) in enumerate(((11,-.105,.060,.33,.050,.034,.156),(10,-.128,.110,.41,.110,.034,.136),(8,-.150,.158,.35,.150,.031,.100))):
+        for k in range(n): x=((k+.5)/n-.5)*2;a=x*wd;b=np.array([a,yy+.070*abs(x)**1.6,zz-.085*abs(x)**1.7]);L_=l*(1-.38*abs(x)**1.5)*g.uniform(.74,1.12);wv=.028*(1 if (k+lay_)%2 else -1);(A if (k+lay_)%2 else B).append(([tuple(b),tuple(b+[a*.35+wv*.7,-L_*.30,out*.8]),tuple(b+[a*.55-wv,-L_*.60,out*1.05]),tuple(b+[a*.60+wv*.4,-L_*.85,out*.95]),tuple(b+[a*.50+wv*1.1,-L_,out*.80])],[w*.62,w,w*.80,w*.40,.002]))
     return lambda i:[(lockset(i,A),'a'),(lockset(i,B),'b')]
 @thing('boilercap',(-.245,.02,-.24),(.245,.40,.24),4800,cell=.0145)
 def boilercap(m):
@@ -314,7 +315,7 @@ def boiler(m):
     return s
 def stoker(r,h,g,z,x,bn,P,q,R0):
     """q — середина топки, R0 — её наклон"""
-    put(lay,r,'Head','ogreface',h,1.);put(lay,r,'Maw','ogrejaw',h,1.);put(lay,r,'Maw','firebeard',h,1.);put(lay,r,'Head','boilercap',h+np.array([0,.030,-.014]),1.,rx(-6));put(lay,r,'Torso','furnace',q,1.06,R0)
+    put(lay,r,'Head','ogreface',h,1.);put(lay,r,'Maw','ogrejaw',h,1.);put(outlaws.firebeard,r,h);put(lay,r,'Head','boilercap',h+np.array([0,.030,-.014]),1.,rx(-6));put(lay,r,'Torso','furnace',q,1.06,R0)
     put(lay,r,bn,'forgehammer',g,1.,np.stack([x,z,np.array([0,1.,0])],1),.84,.158,.235)
     a=P('UpperArm.L');put(shoulder,r,1,'dark',4,3,.16,1.86,(abs(a[0])+.030,a[1]+.080,a[2]),-15);a=P('UpperArm.R');put(shoulder,r,-1,'sooty',3,0,.13,1.66,(abs(a[0])+.030,a[1]+.066,a[2]),-15)
     c=P('Chest');put(lay,r,'Chest','boiler',c+np.array([0,.055,-.305]),1.06,rx(-6))

@@ -35,8 +35,8 @@ def graveguard(H,Sr):
     g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.12;_,z,x,bn=hand('.R');RV.graveguard(r,h,g,z,x,bn);return r,(M.join(flatl(o)),RV.pour()),2.2,{}
 def ghost(H,Sr):
     """плакальщица: светлый силуэт в рваном саване, печальное лицо со слезами, длинные волосы текут, как в воде, венок из терний"""
-    b=gaunt.ghost(H);hd=coifs.head(H,'mourner');k=np.abs(hd.fc-hexc(0x46E6D6)).max(1)<.22;hd.em=np.where(k if hd.em.ndim==1 else k[:,None],.95,hd.em);RV.ghost(H,headc(H));m=M.join(flatl([b,hd]))
-    for q in(m,*(cast:=RV.pour())): q.em=np.maximum(q.em,.24)
+    b=gaunt.ghost(H);import outlaws;hd=outlaws.head(H,'widow');RV.ghost(H,headc(H));m=M.join(flatl([b,hd]))
+    for q in(m,*(cast:=RV.pour())): q.em=np.maximum(q.em,.24);t=V(.66,.80,.86);w=np.where(q.em>.6,0,1.) if q.em.ndim==1 else np.where(q.em.max(1)>.6,0,1.);q.fc=q.fc*(1+(t-1)*w[:,None]);q.cc=None if q.cc is None else q.cc*(1+(t-1)*w[:,None,None])          # темнее белого: на светящемся иначе не видно ни складок, ни прядей
     return H,(m,cast),1.95,springs(True,True,.17)
 def butcher(H,Sr):
     """мясник: необъятный мертвец в сшитой свиной маске, тесак, крюк на цепи, колода за спиной (вещи в ashlings.py)"""

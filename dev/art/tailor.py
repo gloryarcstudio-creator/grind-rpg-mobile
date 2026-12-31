@@ -68,7 +68,7 @@ def furs(r,c,ra,w,cols,b='Chest',L=.088,rows=(20,25,26,22),W=.25,seed=3,sag=.010
             a=np.pi/2+g+(2*np.pi-2*g)*(i+.5+.5*(k_%2)*(gap==0)+rng.uniform(-.18,.18))/num;s=s0+rng.uniform(-.12,.12);e=V(np.cos(a),0,np.sin(a));Y=V(0,1,0);N=e*np.cos(s)+Y*np.sin(s);p=ctr(a)+e*np.cos(s)*w*.84+Y*np.sin(s)*w*.66;D=e*np.sin(s)-Y*np.cos(s);D=D-Y*down+np.cross(e,Y)*rng.normal()*.26
             l=L*(1.10-.22*t)*rng.uniform(.74,1.22);v,f,n_,h=wisp(p,N,D,l,l*W*rng.uniform(.9,1.15),C[int(rng.integers(len(C)))]*rng.uniform(.95,1.05),k,curl,rng.uniform(-.14,.14));vs+=v;fs+=[[x+z for x in q_] for q_ in f];ns+=[[n_[x] for x in q_] for q_ in f];cc+=[[h[x] for x in q_] for q_ in f];z+=len(v)
     cc=np.clip(np.array(cc),0,1);return o+[M(vs,fs,cc.mean(1),wrow(r,len(vs),b) if isinstance(b,str) else b(np.array(vs)),None,24,np.array(ns),cc)]
-def ruff(r,c,ra,w,cols,b='Chest',L=.080,rows=(15,20,24,23,17,12),W=.0225,seed=3,sag=.012,back=.022,down=.25,tris=5000,open_=0.,lay=1.,tip=2.2,shape=(.80,1.,.94,.70,.40,.04),front=1.,bare=9.):
+def ruff(r,c,ra,w,cols,b='Chest',L=.080,rows=(15,20,24,23,17,12),W=.0225,seed=3,sag=.012,back=.022,down=.25,tris=5000,open_=0.,lay=1.,tip=2.2,shape=(.80,1.,.94,.70,.40,.04),front=1.,bare=9.,least=.012):
     """пышный меховой воротник: светлый валик и вылепленные клочья внахлёст, каждый распадается на две или три пряди разной длины и торчит по-своему. Рисунок волосков и блеск кладёт skins.py, как на волосы.
     cols — наборы (корень, середина, конец), берутся вперемешку; down — насколько мех ложится вниз, open_ — насколько он расходится спереди; lay меньше единицы прижимает клочья к валику, tip — насколько врозь концы прядей; front меньше единицы прижимает перед к груди, а там, где синус угла больше bare, клочьев нет: под бородой их не видно"""
     from tress import Tress,comb,fine
@@ -82,7 +82,7 @@ def ruff(r,c,ra,w,cols,b='Chest',L=.080,rows=(15,20,24,23,17,12),W=.0225,seed=3,
             N=e*np.cos(s)+Y*np.sin(s);X=np.cross(e,Y);p=ctr(a)+e*np.cos(s)*w*.80+Y*np.sin(s)*w*.74
             D=unit(e*np.sin(s)-Y*np.cos(s)-Y*down*t+X*(rng.normal()*.42+open_*np.cos(a)*max(0,np.sin(a))));l=L*(1.10-.34*t)*rng.uniform(.70,1.25);h=l*rng.uniform(.30,.52)*lay;bend=X*rng.uniform(-.24,.24)*l
             z=cols[int(rng.integers(len(cols)))];o.append(Tress([p-N*.012-D*.010,p+D*l*.32+N*h*.62,p+D*l*.68+N*h*.95+bend*.5,p+D*l+N*h*rng.uniform(.75,1.35)+bend],W*rng.uniform(.86,1.18),z,t=.50,n=5,shape=shape,bone=b,out=p-N,seed=k*50+i))
-    return [core,comb(r,fine(o,.012,tip),tris,ring=0.)]
+    return [core,comb(r,fine(o,least,tip),tris,ring=0.)]
 def fluff(r,P,rs,cols,b,rows=9,num=9,L=.085,W=.46,seed=4,curl=.7,k=(.55,.95,1.14)):
     """пушистый хвост: ось P, толщина rs, cols от корня к концу. b(точки) даёт веса костей"""
     from scipy.interpolate import CubicSpline

@@ -6,6 +6,7 @@ from kiln import *
 from settlers import *
 from settlers import _run
 import settlers as ST
+from outlaws import collar,shank
 from crowns import hornmat
 from weapons import stock,along
 from sculpt import M,wrow
@@ -300,16 +301,16 @@ def dirk(m):
 # ================================================================ кто что носит (зовёт bandits.py; H — обычный скелет, b — слепленное тело)
 FURS=dict(brown=(0x5A4232,0x3A2A20,0x7E624A),dark=(0x4A382C,0x2A1E18,0x6E5644),white=(0xF6F2EA,0xCFC6B8,0xFFFFFF),grey=(0xD8CAB6,0x9A8870,0xF2E8D8))
 def bandit(H,b):
-    put(wear,H,'bandana');put(wear,H,'mask_red');put(shoulder,H,-1,'leather',3);put(hold,H,'hatchet');put(ruffle,H,(0,1.472,-.006),.116,.104,.044,FURS['brown'],L=.082,gap=.44,seed=6);girt(H,b,1.005);put(lay,H,'Hips','satchel',(-.178,.955,.050),1.,yaw(-72));put(lay,H,'Hips','dirk',(.182,.985,.070),1.,yaw(64)@rz(-14)@rx(-10))
+    put(wear,H,'bandana');put(wear,H,'mask_red');put(shoulder,H,-1,'leather',3);put(hold,H,'hatchet');put(collar,H,(0,1.472,-.006),.116,.104,.042,FURS['brown'],L=.080,seed=6);girt(H,b,1.005);put(lay,H,'Hips','satchel',(-.178,.955,.050),1.,yaw(-72));put(lay,H,'Hips','dirk',(.182,.985,.070),1.,yaw(64)@rz(-14)@rx(-10))
 def robber(H,b):
     put(wear,H,'cowl');put(leafy,H);put(wear,H,'nest');put(wear,H,'mask_tan');put(strung,H,'thiefbow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk')
     put(capes.mantle,H,0x9A3A24,0xD09040,0x451812,top=1.46,bot=.90,w0=.17,w1=.29,jag=.10,wrap=.10,z1=-.23,seed=9,cord=0xD8A040,tris=1900)
 def hunter(H,b):
     put(ST.pelted,H,foxcap(H),.088,(0xE8782A,0xB4501A,0xFFA04A),lambda b_,p,q:np.array([p[0]*2.2,-.8,p[2]*2.2-.6])+q*.3,gap=.44,seed=6,ok=lambda p,b_,q:p[2]<.05 or p[1]>1.812);put(wear,H,'foxface');put(foxtail,H);put(wear,H,'mask_wine');put(strung,H,'snowbow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk',QUIV['blue'])
-    put(capes.mantle,H,0x3E62A6,0xE8EEF4,0x22325A,top=1.46,bot=.90,w0=.17,w1=.29,jag=.06,wrap=.10,z1=-.23,seed=9,cord=0x9FE4FF,tris=1900);put(ruffle,H,(0,1.480,-.010),.136,.112,.052,FURS['white'],L=.092,gap=.44,seed=17)
-    for sd in('.L','.R'): p=H.pos[H.i('LowerLeg'+sd)];put(ruffle,H,(p[0],.36,p[2]),.070,.076,.034,FURS['white'],L=.062,gap=.56,seed=3,bone='LowerLeg'+sd)
+    put(capes.mantle,H,0x3E62A6,0xE8EEF4,0x22325A,top=1.46,bot=.90,w0=.17,w1=.29,jag=.06,wrap=.10,z1=-.23,seed=9,cord=0x9FE4FF,tris=1900);put(collar,H,(0,1.480,-.010),.134,.112,.050,FURS['white'],L=.094,seed=17)
+    for sd in('.L','.R'): put(shank,H,.36,sd,FURS['white'])
 def chief(H,b):
-    put(wear,H,'slouch');put(wear,H,'patch');put(cloak,H,'bones',0x9A2A22,0xD8A848,0x45120F,bot=.34,w0=.20,w1=.36,jag=.09,seed=13,z0=-.15,at=.955,R=.15,cord=0xFFD070,dots=0xFFD070,tris=2800);put(ruffle,H,(0,1.480,-.012),.170,.134,.058,FURS['dark'],L=.112,gap=.44,seed=6)
+    put(wear,H,'slouch');put(wear,H,'patch');put(cloak,H,'bones',0x9A2A22,0xD8A848,0x45120F,bot=.34,w0=.20,w1=.36,jag=.09,seed=13,z0=-.15,at=.955,R=.15,cord=0xFFD070,dots=0xFFD070,tris=2800);put(collar,H,(0,1.486,-.020),.170,.134,.056,FURS['dark'],L=.112,seed=6,rows=(13,18,20,16),W=.0290,tris=2700,front=.84,sag=.020)
     for s in(-1,1): put(shoulder,H,s,'dark',3,3,.14,1.10,(.216,1.478,.004),-13)
     put(hold,H,'greataxe');girt(H,b,1.025)
 def cloak(H,name,*a,**k):
@@ -318,9 +319,9 @@ def cloak(H,name,*a,**k):
 def bowman(H,b):
     put(wear,H,'kettle');put(lay,H,'Chest','scarf',(0,0,0),1.,None,0xC23A2C,0x7E1E1A);put(shoulder,H,1,'iron',3);put(shoulder,H,-1,'iron',2);put(strung,H,'arbalest','.R');put(lay,H,'Hips','boltcase',(.205,.955,.030),1.)
 def raider(H,b):
-    put(wear,H,'spectacle');put(wear,H,'bullhorns');put(hold,H,'waraxe');put(shieldon,H);put(ruffle,H,(0,1.482,-.010),.168,.130,.060,FURS['grey'],L=.118,gap=.44,seed=12)
+    put(wear,H,'spectacle');put(wear,H,'bullhorns');put(hold,H,'waraxe');put(shieldon,H);put(collar,H,(0,1.488,-.018),.166,.130,.058,FURS['grey'],L=.116,seed=12,rows=(13,18,20,16),W=.0290,tris=2700,front=.84,sag=.020)
     put(capes.mantle,H,0x9A8468,0xD8CAB2,0x5A4C3E,bot=.54,w0=.20,w1=.33,jag=.10,seed=15,z0=-.155,cord=0x6E5238,tris=2200)
-    for sd in('.L','.R'): p=H.pos[H.i('LowerLeg'+sd)];put(ruffle,H,(p[0],.40,p[2]),.074,.080,.038,FURS['grey'],L=.070,gap=.56,seed=3,bone='LowerLeg'+sd)
+    for sd in('.L','.R'): put(shank,H,.40,sd,FURS['grey'],.037,.070)
 @thing('paws',(-.30,-.21,-.16),(.30,.20,.10),3400,cell=.0130,relief=('fur',))
 def paws(m,a,b):
     """лапы шкуры, связанные узлом на груди: a, b — где они сходят с плеч (от узла)"""
