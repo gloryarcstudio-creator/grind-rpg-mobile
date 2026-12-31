@@ -122,10 +122,10 @@ Shader "Ember/Lit"
             half glint = 0, spark = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 250 металл, 251 глянец
             half3 raw = IN.color.rgb;
             half drawn = IN.uv_Skin.x > 0.0005 && IN.uv_Skin.x < 2 ? 1 : 0; // у точки есть рисунок
-            half3 magma = 0;
+            half3 magma = 0, ink = 0.5;
             if (drawn > 0)
             {
-                half3 ink = IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb;
+                ink = IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb;
                 raw *= ink * 2;
                 // 249: камень с лавой внутри. Рыжее на рисунке светится само и медленно дышит
                 if (made == 249) magma = lerp(half3(1, 0.2, 0.02), half3(1, 0.7, 0.22), saturate(ink.g * 1.5 - 0.35)) * (saturate((ink.r - ink.b) * 1.5 - 0.35) * (1.05 + 0.3 * sin(_Time.y * 1.9 + IN.worldPos.y * 2.6 + IN.worldPos.x * 1.7)));
@@ -135,7 +135,8 @@ Shader "Ember/Lit"
             if (EmberPaved(IN.uv_Skin.x)) raw = lerp(raw, _Floor.rgb * 1.1, EmberLow(IN.worldPos.y) * 0.4);
             #endif
             half3 paint = raw * _Tint.rgb;
-            if (made == 250) paint = lerp(paint, EmberMetal(paint, n, view, _WorldSpaceLightPos0.xyz, spark), 1 - 0.62 * drawn); // нарисованная сталь отражает небо слабее: блеск уже на картине
+            if (made == 250) // рисунок на металле приглушён: блеск рисует отражение, а от рисунка остаются царапины, грязь и протёртые края
+                paint = EmberMetal(lerp(paint, IN.color.rgb * _Tint.rgb * (0.85 + dot(ink, 0.1)), 0.62 * drawn), n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)), spark);
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);
             half3 own = _Tint.b > 1.5 ? EmberGold(raw, n, view, IN.worldPos, glint) : paint;
             half3 c = lerp(own, _Flash.rgb, flash);

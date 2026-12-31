@@ -87,7 +87,7 @@ varying vec4 vC;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uTint,uFlash,u
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 float cloud(vec3 w){vec2 q=vec2(w.x,-w.z)*.021+uCloud.xy;return smoothstep(.45,.62,texture2D(uLava,q).b+(texture2D(uLava,q*2.7+.3).b-.44)*.28)*uCloud.z;}
-vec3 metal(vec3 own,vec3 n,vec3 view,out float spark){vec3 r=reflect(-view,n);float e=.24+.84*smoothstep(-.4,.62,r.y)-.36*smoothstep(.55,1.,r.y)-.28*exp(-pow((r.y-.04)/.16,2.))+.15*exp(-pow((r.y+.55)/.25,2.)),h=max(dot(r,uL),0.);spark=pow(h,30.)*.85+pow(h,5.)*.16;return own*mix(own*.75+.02,vec3(1.08),clamp(e,0.,1.))*(.50+.50*e);}
+vec3 metal(vec3 own,vec3 n,vec3 view,float worn,out float spark){vec3 r=reflect(-view,n);float y=r.y+.10*sin(r.x*2.6+r.z*1.7),sky=smoothstep(-.06,.06,y),e=mix(.16+.32*smoothstep(-.9,-.1,y),.46+.92*exp(-pow((y-.21)/.17,2.))+.22*smoothstep(.72,1.,y),sky),h=max(dot(r,uL),0.),side=smoothstep(.72,.95,abs(r.x)*.92+r.y*.25);e+=side*.55+.3*pow(1.-clamp(dot(n,view),0.,1.),3.);e*=.72+.56*worn;spark=(pow(h,70.)*1.25+pow(h,9.)*.26)*(.6+.8*worn);float top=max(own.r,max(own.g,own.b)),low=min(own.r,min(own.g,own.b));own*=1.+.42*(1.-low/max(top,.02))*(1.-top*.6);return own*mix(own*.45+vec3(.02),vec3(1.16),clamp(e*1.02,0.,1.))*(.30+.86*e)+vec3(top*.30)*max(e-.8,0.);}
 vec3 fire(vec3 n){vec3 t=uFire.xyz-vP;float d=length(t),a=clamp(1.-d/max(uFire.w,.01),0.,1.);return uFireC*a*a*(.35+.65*clamp(dot(n,t/max(d,.01)),0.,1.));}
 vec3 gold(vec3 own,vec3 n,vec3 v,vec3 at,out float glint){vec3 away=reflect(-v,n);float sky=smoothstep(-.25,.85,away.y),tone=sqrt(clamp(dot(own,vec3(.3,.55,.15)),0.,1.))*.66+sky*.56-.04;vec3 c=mix(vec3(.26,.11,.03),vec3(.76,.43,.07),clamp(tone*2.9,0.,1.));c=mix(c,vec3(1.,.74,.16),clamp((tone-.35)*2.9,0.,1.));c=mix(c,vec3(1.,.93,.6),clamp((tone-.72)*3.,0.,1.));
 float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035,run)*(1.-smoothstep(.05,.11,run))*clamp(away.y+.45,0.,1.);return c;}
@@ -142,9 +142,9 @@ vec3 at=vec3(vP.x,vP.y,-vP.z);float warm=c.r-c.b,ember=clamp(warm*2.2-1.,0.,1.)*
 float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.);rim=c*.12+uFlash.rgb*(hot*.85+turned*turned*.42)+vC.rgb*(ember*.8);
 #elif !defined(GRASS)
 
-float drawn=0.;vec3 magma=vec3(0.);
+float drawn=0.;vec3 magma=vec3(0.),ink_=vec3(.5);
 #ifdef SKIN
-if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb;c*=ink*2.;drawn=1.;if(floor(vC.a*255.+.5)==249.)magma=mix(vec3(1.,.2,.02),vec3(1.,.7,.22),clamp(ink.g*1.5-.35,0.,1.))*(clamp((ink.r-ink.b)*1.5-.35,0.,1.)*(1.05+.3*sin(uWind.x*1.9+vP.y*2.6+vP.x*1.7)));}
+if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb;c*=ink*2.;drawn=1.;ink_=ink;if(floor(vC.a*255.+.5)==249.)magma=mix(vec3(1.,.2,.02),vec3(1.,.7,.22),clamp(ink.g*1.5-.35,0.,1.))*(clamp((ink.r-ink.b)*1.5-.35,0.,1.)*(1.05+.3*sin(uWind.x*1.9+vP.y*2.6+vP.x*1.7)));}
 #endif
 #ifdef MATTER
 if(vU.x>=2.&&uGrain>.5)c*=matter(vP,n,vU);
@@ -155,7 +155,7 @@ if(vU.x>=2.&&vU.x<3.||vU.x>=6.&&vU.x<7.){float low=(1.-smoothstep(.12,.34,vP.y))
 float hot=0.;vec3 heat=vec3(0.);if(uTint.a<.999){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(n);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=texture2D(uLava,q*.62+w.yx*.11).rgb;float h=.01+s.g*.66+(1.-smoothstep(0.,.55,s.r))*.32;if(h>uTint.a)discard;hot=smoothstep(uTint.a-.13,uTint.a,h)*(1.-.8*smoothstep(.06,.34,s.r));heat=dot(uFlash.rgb,vec3(1.))>.01?uFlash.rgb:vec3(1.,.8,.4);}
 float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<0.?-uFlash.a*(.45+.55*turned):uFlash.a,frost=clamp(uTint.a-1.,0.,1.);bool gilt=uTint.b>1.5;float glint=0.;float spark=0.,made=floor(vC.a*255.+.5);vec3 paint=c*uTint.rgb;
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
-if(made==250.)paint=mix(paint,metal(paint,n,normalize(cameraPosition-vP),spark),1.-.62*drawn);else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
+if(made==250.){float worn=drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5;paint=metal(mix(paint,vC.rgb*uTint.rgb*(dot(ink_,vec3(.1))+.85),.62*drawn),n,normalize(cameraPosition-vP),worn,spark);}else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
 #endif
 c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));c*=mix(1.,clamp(.36/max(max(c.r,max(c.g,c.b)),.03),1.,5.),max(bare,LEAFY*(1.-seen))*.85);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
 #ifndef SWAY

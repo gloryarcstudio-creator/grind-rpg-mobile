@@ -146,7 +146,14 @@ namespace Ember.Game
                 for (int i = r.Count - 1; i >= 0; i--)
                 {
                     r.Left[i] = r.Power[i] * Mathf.Clamp01(1 - r.Age[i] / RibbonLife);
+                    if (Turned(r, i)) r.Left[i] = 0;
                     if (i < r.Count - 1) r.Left[i] = Mathf.Min(r.Left[i], r.Left[i + 1] + Rising * (r.Along[i] - r.Along[i + 1]));
+                }
+                float cap = 1;
+                for (int i = 1; i < r.Count - 1; i++)
+                {
+                    cap = Turned(r, i) ? 0 : cap + Rising * 1.6f * (r.Along[i - 1] - r.Along[i]);
+                    r.Left[i] = Mathf.Min(r.Left[i], cap);
                 }
                 if (r.Count == 0) r.By = null; else any = true;
                 Lay(n, r);
@@ -158,16 +165,31 @@ namespace Ember.Game
             ribbonMesh.colors32 = ribbonColors;
         }
 
+        /// <summary>Здесь клинок пошёл назад: замах кончился, начался удар. След в этом месте рвётся надвое, иначе выходит ломаная с углами.</summary>
+        static bool Turned(Ribbon r, int i)
+        {
+            if (i < 1 || i > r.Count - 2) return false;
+            int a = i - 1, b = i + 1;
+            while (a > 0 && r.Along[a] - r.Along[i] < Corner) a--;
+            while (b < r.Count - 1 && r.Along[i] - r.Along[b] < Corner) b++;
+            Vector3 next = r.Tip[a] - r.Tip[i], was = r.Tip[i] - r.Tip[b];
+            return Vector3.Dot(next, was) < 0.5f * next.magnitude * was.magnitude;
+        }
+        /// <summary>На каком пути остриё должно круто повернуть, чтобы след порвался, метров. Ровный круг за столько поворачивает втрое меньше.</summary>
+        const float Corner = 0.32f;
+
         void Lay(int n, Ribbon r)
         {
             int o = n * Columns * Across;
+            Round(r.Root, softRoot, r.Count);
+            Round(r.Tip, softTip, r.Count);
             for (int c = 0; c < Columns; c++)
             {
                 if (r.Count < 2) { for (int a = 0; a < Across; a++) ribbonPoints[o++] = Vector3.zero; continue; }
                 float at = Mathf.Min(r.Count - 1.001f, c / (float)Fine);
                 int i = (int)at;
                 float k = at - i;
-                Vector3 root = Bend(r.Root, i, k, r.Count), tip = Bend(r.Tip, i, k, r.Count), blade = tip - root;
+                Vector3 root = Bend(softRoot, i, k, r.Count), tip = Bend(softTip, i, k, r.Count), blade = tip - root;
                 // Сглаженная дуга не должна укорачивать клинок
                 float length = Mathf.Lerp((r.Tip[i] - r.Root[i]).magnitude, (r.Tip[i + 1] - r.Root[i + 1]).magnitude, k), left = Mathf.Lerp(r.Left[i], r.Left[i + 1], k);
                 blade = blade.normalized * length;
@@ -182,6 +204,24 @@ namespace Ember.Game
                     ribbonPoints[o] = root + blade * (a == 0 ? inner : Mathf.Lerp(FarEnd, FarAt, left));
                     ribbonSpots[o] = new Vector2(way, a);
                     ribbonColors[o++] = tone;
+                }
+            }
+        }
+
+        readonly Vector3[] softRoot = new Vector3[Keep], softTip = new Vector3[Keep];
+
+        /// <summary>Скругляет путь: там, где клинок свернул углом, след идёт плавной дугой. У самого лезвия точка остаётся на месте.</summary>
+        static void Round(Vector3[] from, Vector3[] to, int count)
+        {
+            for (int i = 0; i < count; i++) to[i] = from[i];
+            for (int pass = 0; pass < 4; pass++)
+            {
+                Vector3 before = to[0];
+                for (int i = 1; i < count - 1; i++)
+                {
+                    Vector3 own = to[i];
+                    to[i] = (before + own * 2 + to[i + 1]) * 0.25f;
+                    before = own;
                 }
             }
         }

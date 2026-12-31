@@ -120,16 +120,22 @@ half3 EmberGold (half3 own, half3 n, half3 view, float3 at, out half glint)
     return c;
 }
 
-// Металл на героях и вещах (альфа вершины 250 из 255, метит art/polish.py): красит вещь отражение воображаемого неба. Светлая полоса над горизонтом,
-// под ней тёмная, зенит глуше, снизу отсвет земли. Цвет у металла свой, в тени он гуще. spark — блик солнца
-half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, out half spark)
+// Металл на героях и вещах (альфа вершины 250 из 255, метит art/polish.py): красит вещь отражение воображаемого неба. Внизу тёмная земля, дальше резкая
+// черта горизонта, над ней яркая полоса, выше небо глуше, по бокам светлые окна, край ярче середины. Цвет у металла свой, в тени он гуще, у золота и эмали
+// он ярче, чем у стали. worn — сколько света на рисунке: протёртое блестит, грязное нет. spark — блик солнца
+half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, out half spark)
 {
     half3 away = reflect(-view, n);
-    half low = (away.y - 0.04) / 0.16, under = (away.y + 0.55) / 0.25;
-    half e = 0.24 + 0.84 * smoothstep(-0.4, 0.62, away.y) - 0.36 * smoothstep(0.55, 1, away.y) - 0.28 * exp(-low * low) + 0.15 * exp(-under * under);
+    half y = away.y + 0.1 * sin(away.x * 2.6 - away.z * 1.7), band = (y - 0.21) / 0.17; // горизонт чуть волнистый, иначе он виден линейкой
+    half e = lerp(0.16 + 0.32 * smoothstep(-0.9, -0.1, y), 0.46 + 0.92 * exp(-band * band) + 0.22 * smoothstep(0.72, 1, y), smoothstep(-0.06, 0.06, y));
+    half turned = 1 - saturate(dot(n, view));
+    e += 0.55 * smoothstep(0.72, 0.95, abs(away.x) * 0.92 + away.y * 0.25) + 0.3 * turned * turned * turned;
+    e *= 0.72 + 0.56 * worn;
     half h = max(dot(away, light), 0.001);
-    spark = pow(h, 30) * 0.85 + pow(h, 5) * 0.16;
-    return own * lerp(own * 0.75 + 0.02, half3(1.08, 1.08, 1.08), saturate(e)) * (0.5 + 0.5 * e);
+    spark = (pow(h, 70) * 1.25 + pow(h, 9) * 0.26) * (0.6 + 0.8 * worn);
+    half top = max(own.r, max(own.g, own.b)), low = min(own.r, min(own.g, own.b));
+    own *= 1 + 0.42 * (1 - low / max(top, 0.02)) * (1 - top * 0.6);
+    return own * lerp(own * 0.45 + 0.02, half3(1.16, 1.16, 1.16), saturate(e * 1.02)) * (0.3 + 0.86 * e) + top * 0.3 * max(e - 0.8, 0);
 }
 
 // Глянец кожи, рога, камней и глаз (альфа 251): только блик, своя окраска остаётся
