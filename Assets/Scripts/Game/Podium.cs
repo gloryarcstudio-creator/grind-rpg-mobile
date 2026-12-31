@@ -260,10 +260,12 @@ namespace Ember.Game
             if (hold > 0) gaze = 1; // окно открылось сразу на лице
             if (on) turnWant = 16;
         }
+        /// <summary>Камера плавно подходит к лицу, ждёт hold секунд и сама отходит.</summary>
+        public void Approach(float hold) { gazeWant = 1; gazeHold = hold; turnWant = 16; }
         public bool Gazing { get { return gazeWant > 0 && gazeHold <= 0; } }
         float gaze, gazeWant, gazeHold;
-        /// <summary>Портрет в кадре: от груди, Bust ниже макушки, и до верха шляпы, но не выше Brim над макушкой.</summary>
-        const float Bust = 0.66f, Brim = 0.32f;
+        /// <summary>Портрет в кадре: от груди, Bust ниже макушки, и чуть выше её. Высокие шляпы и рога уходят за край, как на нарисованном портрете.</summary>
+        const float Bust = 0.61f, Brim = 0.12f;
 
         /// <summary>Поворот героя пальцем, в градусах.</summary>
         public void Turn(float by) { turnWant += by; strikeIn = 5; }
@@ -340,7 +342,7 @@ namespace Ember.Game
             lamp = sun;
             lens = cam;
             hush = Hush;
-            (treeOn ? night : Studio(land, hush)).Apply(sun, cam);
+            (treeOn ? night : Studio(land, hush + 0.3f * Facing)).Apply(sun, cam);
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(38, 34, hush), Mathf.Lerp(28, 44, hush), 0);
         }
 
@@ -375,6 +377,7 @@ namespace Ember.Game
             }
             if (jolt > 0) jolt = Mathf.MoveTowards(jolt, 0, dt * 3);
 
+            TickPortrait(dt);
             TickDemo(dt);
             blow = Mathf.MoveTowards(blow, 0, dt * 1.1f);
             if (dawn == null) bright = Mathf.MoveTowards(bright, party ? 1 : 0.4f, dt * 2.5f);
@@ -383,11 +386,11 @@ namespace Ember.Game
             const float veil = 0.42f;
             rays.localRotation = Quaternion.Euler(0, 0, time * 9);
             cross.localRotation = Quaternion.Euler(0, 0, -time * 6);
-            var ray = new Color(glow.r, glow.g, glow.b, Mathf.Min(1, (bright * 0.5f + blow * 0.4f) * wave));
+            var ray = new Color(glow.r, glow.g, glow.b, Mathf.Min(1, (bright * 0.5f + blow * 0.4f) * wave * (1 - 0.7f * Facing)));
             Gfx.Color(raysLook, ray, Color.clear);
             Gfx.Color(crossLook, ray, Color.clear);
             Gfx.Color(haloLook, new Color(glow.r, glow.g, glow.b, Mathf.Min(1, bright * 0.5f + blow * 0.5f) * veil), Color.clear);
-            Gfx.Edge(Color.Lerp(glow, contours[land], 0.65f), Mathf.Lerp(0.62f, 1.5f, hush), 0); // за спиной небо и лучи, они и обводят героя
+            Outline();
             if (treeOn) { Gfx.FireAt(root.position + new Vector3(0, 1f, -1.6f), 5.5f, treeAwake ? new Color(0.16f, 0.42f, 0.5f, 1) : new Color(0, 0, 0, 1)); return; }
             float heat = 0.92f + Mathf.Sin(time * 9) * 0.06f;
             Gfx.FireAt(root.position + new Vector3(-1.9f, 1.5f, 0.9f), 5.5f, new Color(0.85f * heat, 0.45f * heat, 0.17f * heat, 1));
@@ -417,8 +420,8 @@ namespace Ember.Game
             if (TitanShown) distance = Mathf.Max(distance, TitanWide * Screen.height / (2 * half * Screen.width)); // арка должна поместиться и в ширину
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
-            float face = now != null && !TitanShown ? Mathf.SmoothStep(0, 1, gaze) : 0;
-            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.1f, Brim) : 0;
+            float face = Facing;
+            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.05f, Brim) : 0;
             distance = Mathf.Lerp(distance, (Bust + over) / (2 * half * room), face);
             float view = 2 * half * distance; // высота кадра на расстоянии героя
             float mid = low + tall * Mathf.Lerp(0.5f, 0.62f, near) - (Bottom + room * 0.5f - 0.5f) * view;
@@ -439,6 +442,7 @@ namespace Ember.Game
             QualitySettings.shadowDistance = distance + 10;
             Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1 - 0.3f * hush);
             Veil(cam.transform.position);
+            Portray(face);
             Behind(cam.transform.position);
         }
     }

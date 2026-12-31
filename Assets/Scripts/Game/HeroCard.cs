@@ -216,7 +216,7 @@ namespace Ember.Game
             var face = Ui.Btn("face", area, new Vector2(0, 1), new Vector2(66, -70), new Vector2(100, 100), Color.white, () => { Click(); Podium.Gaze(!Podium.Gazing); }, Ui.Cell((int)h.Rarity), 1.35f);
             Ui.Icn("hero_" + id, face.targetGraphic.transform, C, Vector2.zero, 86);
             Ui.Icn("lens", face.targetGraphic.transform, new Vector2(1, 0), new Vector2(-14, 14), 40);
-            Podium.Gaze(true, 0.9f);
+            Podium.Gaze(true, 1.6f);
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); if (back != null) back(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 44);
             int at = System.Array.IndexOf(Content.Heroes, h), n = Content.Heroes.Length;
@@ -451,6 +451,7 @@ namespace Ember.Game
             float drum = feastFrom - Podium.DrumAt; // барабан бьёт в тот миг, когда силуэт вспыхивает
             if (feastFrom > 0 && before < drum && feastAge >= drum && OnSound != null) OnSound("hero");
             if (feastPlate != null) MovePlate();
+            if (feastFace && feastAge >= feastFrom + 0.55f) { feastFace = false; Podium.Approach(2.8f); } // новый герой показывает лицо, потом камера отходит
             float k = Mathf.Clamp01((feastAge - feastFrom) / 0.3f);
             feastTitle.localScale = Vector3.one * (k * (1 + Mathf.Sin(k * Mathf.PI) * 0.35f) + 0.001f);
             if (feastStar != null)
@@ -477,6 +478,7 @@ namespace Ember.Game
             bool rises = star == Ascent;
             feastRises = rises;
             feastCrown = rises ? h : null; // герой покажет приём, когда прозвучит аккорд
+            feastFace = star == 0;
             if (star == 0) { Podium.Arrive(id, GlowOf(h)); feastFrom = Podium.Veiled; }
             else Podium.Show(id, false, rises ? Ui.Gold : GlowOf(h), true, !rises ? star - 1 : -1);
 
@@ -524,6 +526,7 @@ namespace Ember.Game
         }
 
         RectTransform feastPlate;
+        bool feastFace;
         float feastTall, feastFrom; // feastFrom — когда герой выходит из тени, раньше ни имени, ни заголовка нет
         void MovePlate()
         {
@@ -545,6 +548,7 @@ namespace Ember.Game
             feastRises = false;
             feastStar = null;
             feastCrown = null;
+            feastFace = false;
             Stage(true, FeastHeight, 230);
             feastTap = Ui.Label(Lang.T("Нажми, чтобы продолжить"), area, new Vector2(0.5f, 0), new Vector2(0, 84), new Vector2(600, 50), 27, Color.white).rectTransform;
             feastTap.gameObject.SetActive(false);
