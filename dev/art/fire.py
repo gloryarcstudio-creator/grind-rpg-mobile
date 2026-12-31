@@ -8,7 +8,7 @@ from titan import flame
 from fiend import *
 from fur import pelt,crest,curls,WARM,COOL,EVEN
 from monsters import furcol
-import own,quads,shells
+import own,quads,shells,drakehelm
 COAL,SOOT,ASH,LAVA,HOT,SUN=0x37323A,0x231F26,0x6A6068,0xFF5A14,0xFF8A22,0xFFC24A
 # ---------- звери ----------
 # масть пса: по хребту сажа, подол и холка с тлеющими кончиками
@@ -64,7 +64,7 @@ def bulat(H,Sr):
     """Булат: драконий рыцарь. Багровые латы чешуёй, шлем-пасть с рогами, плащ-перепонка, чёрный меч с раскалённой кромкой"""
     mo=Sr['m'];rd=0x9A2C20;dk=0x3A2A32;dk2=0x241C24;bn_=0xEBDCB8
     b=garb.bulat(H);o=[]
-    hat([crowns.make(H,'dragon')]);o=[b]      # шлем: голова дракона, отлита в crowns.py
+    hat(drakehelm.helm(H));o=[b]      # шлем: голова дракона, чешуя пластинами, собрана в drakehelm.py
     # лицо под шлемом: смуглый, с тёмной бородой
     under(mo.get({'Head'},{SK:0xB9805A,'Hair_White':0x2A2026,'Eyebrows':0x1E161A,'Face':dict(iris=0x8A5A2A,tilt=9,brow=1.4,jaw=1.1,ridge=1.2,nose=1.15,stub=.4,scars=[([(.030,1.745),(.040,1.722),(.052,1.668),(.050,1.650)],.0022,0x8A4A3C)])},HD,skip=('Gold',)),sculpt(H,[ell((0,1.60,.070),(.098,.062,.066),0x2A2026,'Head',k=.04),cone((0,1.585,.095),(0,1.47,.135),.070,.016,0x3A2A2E,'Head',k=.05),cone((0,1.645,.130),(.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012),cone((0,1.645,.130),(-.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012)],.014,320))
     for sd,s in SDS:      # наплечники в три чешуи с шипами

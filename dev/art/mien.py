@@ -19,6 +19,8 @@ def skull_(r,sk,f):
     for s in(-1,1):
         p+=[ell((s*(.051+.004*z)*wd,1.662+f['bone'],.070),(.026,.021+.004*z,.026*ch),sk,B,k=.020),ell((s*.036,1.7245,.0890),(.029,.0110,.0180*f['ridge']),sk,B,E(0,s*14,s*(3+f['tilt']*.4)),k=.022)]
         p.append(ell((s*e[0],e[1]+.0020,e[2]+.0305),(.0290,.0200,.0225),sk,B,k=.010,sub=True))
+    if f['full']:      # щека полная: провал между скулой и челюстью заполнен, лицо не выглядит измождённым
+        for s in(-1,1): p.append(ell((s*(.0400+.0015*z)*wd,1.6430-.004*lg,.0650),(.0245,.0260,.0270)*np.array([f['full']]*3),sk,B,E(0,0,s*-24),k=.026))
     p+=[cone((0,1.712,.098),(0,1.664,.1130+.006*ns),.0088*br,.0105*ns*br,sk,B,k=.014),ell((0,1.6575+f['tip'],.1150+.0065*ns),(.0125*ns*br,.0102*ns,.0130),sk,B,k=.008)]
     for s in(-1,1): p+=[ell((s*.0112*ns*br,1.6530+f['tip']*.6,.1100+.003*ns),(.0070*br,.0060,.0092),sk,B,k=.0070)]
     if not f['low_']:      # ноздри: неглубокие ямки снизу
@@ -113,7 +115,7 @@ def crease_(r,S,p,w,col,lift=.0008):
     p=np.array(p,float);d=np.gradient(p,axis=0);d/=np.maximum(np.linalg.norm(d,axis=1),1e-9)[:,None];n=np.c_[-d[:,1],d[:,0]];t=np.sin(np.linspace(.12,np.pi-.12,len(p)))*w;rows=[]
     for q in(-1,1): rows.append([(lambda a:a[0]+a[1]*lift)(S.at(*(p[i]+n[i]*t[i]*q))) for i in range(len(p))])
     return sheet(r,rows,col,weigh(r,2*len(p),np.tile(chin(np.c_[p,np.full(len(p),.09)]),2)),80)
-BASE=dict(jaw=1.,chin=1.,cheek=1.,nose=1.,tip=0.,ridge=1.,fat=0.,old=0.,tilt=4.,arch=.6,brow=1.,browy=0.,eyes=1.,lid=23.,low=22.,rad=31.,slant=1.,lash=4.2,wing=0.,mouth=1.,smile=.35,smirk=0.,lips=.62,blush=.45,stub=0.,stubc=0x2A2024,ears=1,neck=1.,frec=0,scars=(),lashc=0x1C1418,lip=None,tris=1150,low_=False,sock=.55,long=0.,wide=1.,bridge=1.,bone=0.,paint=(),smooth=.003)
+BASE=dict(jaw=1.,chin=1.,cheek=1.,nose=1.,tip=0.,ridge=1.,fat=0.,old=0.,tilt=4.,arch=.6,brow=1.,browy=0.,eyes=1.,lid=23.,low=22.,rad=31.,slant=1.,lash=4.2,wing=0.,mouth=1.,smile=.35,smirk=0.,lips=.62,blush=.45,stub=0.,stubc=0x2A2024,ears=1,neck=1.,frec=0,scars=(),lashc=0x1C1418,lip=None,tris=1150,low_=False,sock=.55,long=0.,wide=1.,bridge=1.,bone=0.,paint=(),smooth=.003,full=0.)
 WARMTH=.27      # доля своего света у кожи: тени на лице тёплые, а не серые
 FEM=dict(jaw=.97,chin=.92,cheek=1.02,fat=.55,nose=.80,tip=.0015,ridge=.72,tilt=1.,arch=1.05,brow=.62,browy=.0015,eyes=1.13,rad=32.,lid=25.,slant=2.2,lash=5.4,wing=1.,mouth=.90,smile=.75,lips=.92,blush=.75,neck=.90,sock=.26,tris=1700)
 def soft_nose(m):

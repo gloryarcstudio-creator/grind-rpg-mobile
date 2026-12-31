@@ -82,7 +82,8 @@ half EmberGust (float2 p)
 half4 LightingEmber (SurfaceOutput s, half3 lightDir, half atten)
 {
     half side = dot(s.Normal, lightDir);
-    atten = lerp(atten, 1, s.Specular * (1 - smoothstep(0, 0.26, side))); // у бойцов (Specular = 1) там, где свет скользит вдоль лица, своя тень рвётся ступенями: её заменяет плавная граница света
+    atten = lerp(atten, 1, min(s.Specular, 1) * (1 - smoothstep(0, 0.26, side))); // у бойцов (Specular = 1) там, где свет скользит вдоль лица, своя тень рвётся ступенями: её заменяет плавная граница света
+    atten = lerp(atten, 1, max(s.Specular - 1, 0)); // кожа (Specular больше 1): тень от шляпы и капюшона мягче, глаза видно
     half d = smoothstep(-0.12, 0.62, side) * atten * (1 - s.Gloss); // в Gloss лежит тень облака
     return half4(s.Albedo * _LightColor0.rgb * d, s.Alpha);
 }

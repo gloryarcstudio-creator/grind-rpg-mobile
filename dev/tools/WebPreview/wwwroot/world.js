@@ -192,7 +192,7 @@ shade*=.6;
 #endif
 float sunlit=getShadowMask();
 #if !defined(COVER)&&!defined(GROUND)&&!defined(GRASS)&&!defined(WATER)&&!defined(SWAY)
-sunlit=mix(1.,sunlit,smoothstep(.0,.26,dot(n,uL)));
+sunlit=mix(1.,sunlit,smoothstep(.0,.26,dot(n,uL)));if(made>185.&&made<196.)sunlit=mix(sunlit,1.,.55);
 #endif
 vec3 o=body*(amb+uSun*(smoothstep(-.12,.62,dot(n,uL))*sunlit*(1.-shade)))+c*fire(n)+rim;o=mix(o,c*1.08,glow);gl_FragColor=vec4(min(o,.7)+.3*(1.-exp(-max(o-.7,0.)/.3)),clear);}`;
 const light=()=>THREE.UniformsUtils.clone(THREE.UniformsLib.lights);

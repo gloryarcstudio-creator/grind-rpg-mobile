@@ -290,9 +290,9 @@ def paint(h):
     # то, что светится, остаётся чистым: грязь и тени на нём гасят свет
     f=(al<60)&(h!='voron')&((h!='zola')|(q[:,1]<1.74));col[f]=(c0*(1+.10*mid)[:,None])[f]
     for j,g in glass: col[j]=np.clip(g*1.08,0,1)          # янтарные стёкла светятся, тень полей на них не ложится
-    if h=='bulat':          # глаз дракона: жёлтый огонь, рыжий край, узкий зрачок
-        c_=np.c_[np.sign(q[:,0])*.066,np.tile([1.788,.120],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.665,np.tile([.291,-.707],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.029,v_/.0160)
-        eye_=mix(mix(np.tile(hexc(0xFFF0A0),(len(q),1)),np.tile(hexc(0xFFB020),(len(q),1)),sm(.15,.60,r_)),np.tile(hexc(0xE85A08),(len(q),1)),sm(.60,1.05,r_));eye_=eye_*(1-.92*sm(.0042,.0026,np.abs(u_)/np.maximum(1-(v_/.0170)**2,.05)))[:,None];f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
+    if h=='bulat':          # глаз дракона горит целиком, без зрачка: белый жар в середине, рыжий край
+        c_=np.c_[np.sign(q[:,0])*.0745,np.tile([1.781,.124],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.66,np.tile([.29,-.70],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.030,v_/.0130)
+        eye_=mix(mix(np.tile(hexc(0xFFF8C8),(len(q),1)),np.tile(hexc(0xFFC83C),(len(q),1)),sm(.20,.65,r_)),np.tile(hexc(0xF06A0C),(len(q),1)),sm(.65,1.10,r_));f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True;img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))

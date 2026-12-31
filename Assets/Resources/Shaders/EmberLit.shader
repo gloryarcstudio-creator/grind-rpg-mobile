@@ -173,7 +173,7 @@ Shader "Ember/Lit"
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
             o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : made == 248 ? sheen * (1.12 - 1.1 * dot(c, half3(0.3, 0.55, 0.15))) * (c * 0.85 + half3(0.11, 0.09, 0.08)) * _LightColor0.rgb * 0.9 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
-            o.Specular = _Cover < 0.5 && _Sway < 0.5 ? 1 : 0;
+            o.Specular = _Cover < 0.5 && _Sway < 0.5 ? (made > 185 && made < 196 ? 1.55 : 1) : 0; // 187 и 194 — кожа
             o.Alpha = 1;
         }
         ENDCG
