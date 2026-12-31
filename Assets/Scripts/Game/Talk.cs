@@ -62,6 +62,9 @@ namespace Ember.Game
 
             var low = new Vector2(0.5f, 0);
             talkFace = Ui.Node("folk", area, Vector2.zero, Vector2.zero, new Vector2(FaceWide, FaceTall));
+            // За собеседником темнее, чем вокруг, а сбоку на него светит костёр: так же стоит свет и на самом портрете
+            Ui.Pic("glow", talkFace, C, new Vector2(10, -10), new Vector2(1080, 1120), new Color(0.03f, 0.04f, 0.08f, 0.88f));
+            Ui.Pic("glow", talkFace, C, new Vector2(-150, 60), new Vector2(620, 700), new Color(1f, 0.55f, 0.22f, 0.20f));
             talkSpeaks = Stand("talk_" + d.Id);
             talkWaves = Stand("glad_" + d.Id);
             talkBlinkIn = 1.4f;
@@ -126,20 +129,20 @@ namespace Ember.Game
         /// <summary>Куда на портрете ложатся закрытые веки и открытый рот: середина и размер в долях снимка, считает art/talkface.py.</summary>
         static readonly Dictionary<string, Vector4[]> faces = new Dictionary<string, Vector4[]>
         {
-            { "glad_kuzma", new[] { new Vector4(0.4688f, 0.7282f, 0.1625f, 0.0513f), new Vector4(0.4906f, 0.5897f, 0.3438f, 0.1744f) } },
-            { "glad_marta", new[] { new Vector4(0.5000f, 0.7282f, 0.1625f, 0.0513f), new Vector4(0.4813f, 0.6282f, 0.1750f, 0.0974f) } },
-            { "glad_miron", new[] { new Vector4(0.4875f, 0.7333f, 0.1625f, 0.0513f), new Vector4(0.5156f, 0.6026f, 0.2687f, 0.1692f) } },
-            { "glad_rada", new[] { new Vector4(0.4719f, 0.7410f, 0.1688f, 0.0564f), new Vector4(0.4656f, 0.6359f, 0.1688f, 0.1026f) } },
-            { "glad_savva", new[] { new Vector4(0.5219f, 0.6846f, 0.1688f, 0.0564f), new Vector4(0.5031f, 0.5436f, 0.2562f, 0.1744f) } },
-            { "glad_toivo", new[] { new Vector4(0.4938f, 0.7128f, 0.1875f, 0.0718f), new Vector4(0.5000f, 0.5897f, 0.2875f, 0.1744f) } },
-            { "glad_zarina", new[] { new Vector4(0.4562f, 0.7667f, 0.1500f, 0.0564f), new Vector4(0.4406f, 0.6692f, 0.1187f, 0.0872f) } },
-            { "talk_kuzma", new[] { new Vector4(0.4500f, 0.6974f, 0.1625f, 0.0615f), new Vector4(0.4656f, 0.5692f, 0.3187f, 0.1538f) } },
-            { "talk_marta", new[] { new Vector4(0.4719f, 0.6897f, 0.1688f, 0.0462f), new Vector4(0.4500f, 0.5974f, 0.1750f, 0.0769f) } },
-            { "talk_miron", new[] { new Vector4(0.4906f, 0.6692f, 0.1688f, 0.0564f), new Vector4(0.5250f, 0.5359f, 0.2750f, 0.2000f) } },
-            { "talk_rada", new[] { new Vector4(0.4844f, 0.7077f, 0.1688f, 0.0513f), new Vector4(0.4875f, 0.6103f, 0.1875f, 0.1128f) } },
-            { "talk_savva", new[] { new Vector4(0.5156f, 0.6615f, 0.1688f, 0.0513f), new Vector4(0.5250f, 0.5179f, 0.2875f, 0.2051f) } },
-            { "talk_toivo", new[] { new Vector4(0.5156f, 0.6846f, 0.1562f, 0.0564f), new Vector4(0.5188f, 0.5436f, 0.2750f, 0.1949f) } },
-            { "talk_zarina", new[] { new Vector4(0.4844f, 0.6615f, 0.1688f, 0.0615f), new Vector4(0.5031f, 0.5436f, 0.1313f, 0.1231f) } },
+            { "glad_kuzma", new[] { new Vector4(0.4688f, 0.7282f, 0.1625f, 0.0513f), new Vector4(0.5188f, 0.5923f, 0.4000f, 0.1590f) } },
+            { "glad_marta", new[] { new Vector4(0.5000f, 0.7282f, 0.1625f, 0.0513f), new Vector4(0.4844f, 0.6308f, 0.1812f, 0.0923f) } },
+            { "glad_miron", new[] { new Vector4(0.4875f, 0.7333f, 0.1625f, 0.0513f), new Vector4(0.5406f, 0.6026f, 0.3312f, 0.1692f) } },
+            { "glad_rada", new[] { new Vector4(0.4750f, 0.7410f, 0.1625f, 0.0564f), new Vector4(0.4750f, 0.6385f, 0.1875f, 0.0974f) } },
+            { "glad_savva", new[] { new Vector4(0.5219f, 0.6846f, 0.1688f, 0.0564f), new Vector4(0.5125f, 0.5410f, 0.2750f, 0.1795f) } },
+            { "glad_toivo", new[] { new Vector4(0.5031f, 0.7179f, 0.2062f, 0.0718f), new Vector4(0.5281f, 0.5974f, 0.3438f, 0.1590f) } },
+            { "glad_zarina", new[] { new Vector4(0.4562f, 0.7667f, 0.1500f, 0.0564f), new Vector4(0.5000f, 0.6615f, 0.2125f, 0.1026f) } },
+            { "talk_kuzma", new[] { new Vector4(0.4500f, 0.6949f, 0.1625f, 0.0564f), new Vector4(0.4781f, 0.5692f, 0.3438f, 0.1538f) } },
+            { "talk_marta", new[] { new Vector4(0.4719f, 0.6923f, 0.1688f, 0.0513f), new Vector4(0.4531f, 0.6000f, 0.1812f, 0.0718f) } },
+            { "talk_miron", new[] { new Vector4(0.4906f, 0.6718f, 0.1688f, 0.0615f), new Vector4(0.5156f, 0.5385f, 0.2562f, 0.1949f) } },
+            { "talk_rada", new[] { new Vector4(0.4844f, 0.7103f, 0.1688f, 0.0564f), new Vector4(0.5000f, 0.6103f, 0.2125f, 0.1128f) } },
+            { "talk_savva", new[] { new Vector4(0.5094f, 0.6641f, 0.1688f, 0.0564f), new Vector4(0.5563f, 0.5256f, 0.3625f, 0.1897f) } },
+            { "talk_toivo", new[] { new Vector4(0.5094f, 0.6846f, 0.1562f, 0.0564f), new Vector4(0.5406f, 0.5385f, 0.3063f, 0.2051f) } },
+            { "talk_zarina", new[] { new Vector4(0.4875f, 0.6615f, 0.1625f, 0.0615f), new Vector4(0.5656f, 0.5385f, 0.2562f, 0.1333f) } },
         };
 
         Pose Stand(string sprite)

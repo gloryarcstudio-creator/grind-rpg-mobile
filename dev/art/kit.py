@@ -181,6 +181,12 @@ def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel,L_=1.,many=1.,big=True)
     r=al==MAGMA;b=t*(.86+.30*sm(.42,.72,bulge))[:,None];c1=np.abs(fbm(warp+2,4.2,3));c2=np.abs(fbm(warp+9,8.,2));m1=sm(.34,.54,noise(p+1,3.2)-.22*(1-many));m2=sm(.50,.68,noise(p+8,4.4)-.22*(1-many));q=np.maximum(sm(.050,.010,c1)*m1,sm(.036,.006,c2)*m2);g=np.maximum(np.exp(-c1/.070)*m1,np.exp(-c2/.050)*m2);e=np.maximum(np.exp(-near_/.040)*.95*sm(1.,.60,near),np.exp(-near_/.12)*.40*sm(1.,.6,far));e=np.maximum(e,.62*np.exp(-cKDTree(marks).query(p,workers=2)[0]/.022));sc=(k==SCALE)&r;gap=np.maximum(sm(.86,.58,near),.55*sm(.98,.84,far)*sm(.95,.70,near))*sm(.36,.58,noise(p+4,2.4));q=np.where(sc,gap,q);g=np.where(sc,gap*.6,g);e=np.where(sc,0,e);hot=np.clip(np.maximum(q,np.maximum(e,.50*g)),0,1)[:,None]          # у чешуи жар виден в щелях между пластинами
     b=mix(b*(1-.35*g[:,None]),np.stack([np.full(len(p),1.),.10+.75*np.maximum(q,e*.7)**2,np.zeros(len(p))],1),hot);return np.where((core|r|tongue)[:,None],np.where(r[:,None],b,t)*2*c0,col)
 SLIM={'king':.89,'courser':.86,'stoker':.84}
+def visage(h,p,nn,col,c0,al,near):
+    """лицо жителя: тени, морщины и румянец с портрета героя (кого, сказано в lands.json, of), переведённые в свой цвет кожи"""
+    q=K.head(p);f=np.where((np.abs(al-187)<6)&(q[:,1]>1.54))[0]
+    if h not in K.LANDS or not len(f): return col
+    pc,w,tone=K.face(h,p[f],nn[f],c0[f]);base=np.median(c0[f][near[f]>.6],0);L=K.LANDS[h];r=pc/np.maximum(tone,.02);g=r.mean(1,keepdims=True);r=(g+(r-g)*L.get('hue',.7))*np.minimum(1,L.get('top',9)/np.maximum(g,.02));soft=np.clip(near[f]*.5+.55,0,1)[:,None]
+    t=col.copy();t[f]=mix(col[f],np.clip(base*r*L.get('lift',1.06),0,1)*soft,w*L.get('hold',.92));return t
 def camp(n,p,c):
     """костры: из чего кусок, записал camp.py; ковры и шкуры уже нарисованы картинкой, она заменяет цвет вершин"""
     import camp as Q;p=p*[-1,1,1];z=np.load(f'{RAW}/skin/camp/{n}.npz');_,i=cKDTree(z['P']).query(p,workers=1);K_=z['K'][i].astype(int);H,S,V=hsv(c);to={Q.STONE:ROCK,Q.LOG:WOOD,Q.END:CUTS,Q.IRON:METAL,Q.FOOD:GRILL,Q.ASH:CINDER,Q.PLAIN:SKIN,Q.CLAYW:HIDE,Q.LEAF:SKIN,Q.BONE:HORN};k=np.array([WEAVE if q%100==Q.RUG else to[q] for q in K_.tolist()]);k[(k==ROCK)&(H>62)&(H<150)&(S>.26)]=MOSS;c=c.copy()
@@ -192,6 +198,7 @@ def camp(n,p,c):
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
+    if n.startswith('folk_'): m['C']=K.retone('folk',m['C'],more=K.FOLK.get(n[5:],()))
     if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C'],more=K.PLATES.get(n.split('_')[1],()) if n.startswith('star') else ()) if not n.startswith(('wear_','hen')) else m['C']
     if n in SLIM:          # точек после развёртки больше, чем вмещает модель: убираем лишние грани там, где поверхность почти плоская
         P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
@@ -234,6 +241,7 @@ def tile(n,DENS):
     far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
     if n in CAMP: k,c1=camp(n,p,c1)
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u)
+    if n.startswith('folk_'): o[s]=visage(n[5:],p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
     ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))

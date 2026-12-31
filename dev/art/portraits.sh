@@ -18,7 +18,7 @@ py/bin/python gloss.py $B/a $B/b 192 3.2; for f in $B/b/*.png; do cp $f "$I/boss
 TALK_="miron:StandMiron:0 rada:TalkRada:.56 marta:TalkMarta:.3 toivo:TalkToivo:.2 zarina:TellZarina:.4 kuzma:TellKuzma:.65 savva:TalkSavva:.3"
 GLAD_="miron:CheerMiron:.6 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToivo:.71 zarina:CheerZarina:.8 kuzma:CheerKuzma:.7 savva:WaveSavva:.25"
 snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do L="$L folk_$q:3.42:1.40:1.42:.06:$3_${q%%:*}"; done; TWIST="{$4$2}" SIZE=1280x1560 node view.js $F/raw/$1 bust $L; }
-folk() { F=$(mktemp -d); mkdir -p $F/b; local k T='"Chest":[2,-5,0],"Neck":[2,3,-4]' G='"Chest":[-3,-4,0],"Neck":[-2,2,5]'; for k in talk glad; do local P=$T; [ $k = glad ] && P=$G; snap a '' $k "$P" & snap blink ',"Lids":47' $k "$P" & snap half ',"Mouth":6' $k "$P" & snap wide ',"Mouth":13' $k "$P" & wait; done
+folk() { export MOOD=1; F=$(mktemp -d); mkdir -p $F/b; local k T='"Chest":[2,-5,0],"Neck":[2,3,-4]' G='"Chest":[-3,-4,0],"Neck":[-2,2,5]'; for k in talk glad; do local P=$T; [ $k = glad ] && P=$G; snap a '' $k "$P" & snap blink ',"Lids":47' $k "$P" & snap half ',"Mouth":6' $k "$P" & snap wide ',"Mouth":13' $k "$P" & wait; done
 for k in a blink half wide; do python3 portraits.py $F/raw/$k $F/f/$k 640 & done; wait; cp $F/f/a/*.png "$I/"; python3 talkface.py $F/f "$I"
 SIZE=640x640 node view.js $F/b bust folk_miron:Idle:.2:3.45:1.735:.68 folk_rada:Idle:.2:3.45:1.72:.52 folk_marta:Idle:.2:3.45:1.76:.57 folk_toivo:Idle:.2:3.45:1.74:.58 folk_zarina:Idle:.2:3.45:1.73:.55 folk_kuzma:Idle:.2:3.45:1.73:.56 folk_savva:Idle:.2:3.45:1.755:.66
 py/bin/python gloss.py $F/b "$I" 160 3.4 >/dev/null; }
