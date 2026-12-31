@@ -687,6 +687,51 @@ namespace Ember.Game
 
         // ---------- Клипы ----------
 
+        /// <summary>
+        /// Где рукоять и остриё были внутри этого кадра: back 0 — сейчас, 1 — в начале кадра. Только сам клип, без примесей:
+        /// по нему видно, какой дугой шёл клинок, даже если за кадр он пролетел полкруга.
+        /// </summary>
+        public bool Swept(int hand, float back, out Vector3 root, out Vector3 tip)
+        {
+            root = tip = Vector3.zero;
+            int bone = model.Find(hand == 0 ? "Wrist.R" : "Wrist.L");
+            if (act == null || bone < 0 || swept <= 0) return false;
+            Clip c = act;
+            float f = Mathf.Clamp01(Mathf.Max(0, actTime - swept * back) / c.Time) * (c.Frames - 1);
+            int a = Mathf.Min((int)f, c.Frames - 1), b = Mathf.Min(a + 1, c.Frames - 1), width = model.Clips.Bones.Length * 4;
+            f -= a;
+            const float k = 1f / 4096f;
+            tip = Tip(hand);
+            for (int i = bone; i >= 0; i = model.Bones[i].Parent)
+            {
+                Quaternion turn = model.Bones[i].Rest;
+                int m = model.Map[i];
+                if (m >= 0)
+                {
+                    int x = a * width + m * 4, y = b * width + m * 4;
+                    float x0 = c.Turns[x], x1 = c.Turns[x + 1], x2 = c.Turns[x + 2], x3 = c.Turns[x + 3], y0 = c.Turns[y], y1 = c.Turns[y + 1], y2 = c.Turns[y + 2], y3 = c.Turns[y + 3];
+                    float g = 1 - f, h = x0 * y0 + x1 * y1 + x2 * y2 + x3 * y3 < 0 ? -f : f;
+                    x0 = x0 * g + y0 * h; x1 = x1 * g + y1 * h; x2 = x2 * g + y2 * h; x3 = x3 * g + y3 * h;
+                    float l = 1f / Mathf.Sqrt(x0 * x0 + x1 * x1 + x2 * x2 + x3 * x3);
+                    turn = new Quaternion(x0 * l, x1 * l, x2 * l, x3 * l);
+                }
+                Vector3 from = model.Bones[i].At;
+                if (model.Bones[i].Parent < 0)
+                {
+                    int p = a * 3, q = b * 3;
+                    from = from + new Vector3(Mathf.Lerp(c.Roots[p], c.Roots[q], f), Mathf.Lerp(c.Roots[p + 1], c.Roots[q + 1], f), Mathf.Lerp(c.Roots[p + 2], c.Roots[q + 2], f)) * (k * model.RootScale);
+                }
+                root = from + turn * root;
+                tip = from + turn * tip;
+            }
+            var t = Go.transform;
+            root = t.position + t.rotation * (root * size);
+            tip = t.position + t.rotation * (tip * size);
+            return true;
+        }
+        /// <summary>Сколько секунд клипа удара прошло за этот кадр.</summary>
+        float swept;
+
         void Gait(float dt, bool moving, float speed, Clip rest)
         {
             Clip want = idle;
@@ -720,7 +765,8 @@ namespace Ember.Game
         {
             if (act != null)
             {
-                actTime += dt * (actTime < actHit ? preRate : postRate);
+                swept = dt * (actTime < actHit ? preRate : postRate);
+                actTime += swept;
                 float left = act.Time - actTime;
                 if (left <= 0) { actTime = act.Time; act = null; }
                 else

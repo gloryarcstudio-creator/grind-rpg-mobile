@@ -163,7 +163,7 @@ namespace Ember.Game
                 found.text = world.AltarLit ? Lang.T("Все семь в алтаре") : Lang.T("Самоцветы: ") + world.GemsFound + Lang.T(" из ") + Content.GemCount;
                 edge.color = c;
                 face.sprite = Ui.Icon(FoeFace(d));
-                face.color = shut ? new Color(0.13f, 0.12f, 0.18f, 1) : have ? new Color(0.6f, 0.6f, 0.66f, 1) : Color.white;
+                face.color = shut ? new Color(0.13f, 0.12f, 0.18f, 1) : Color.white;
                 jewel.sprite = Ui.Icon("gem_" + titanGem);
                 jewel.color = have ? Color.white : new Color(0.32f, 0.34f, 0.42f, 1);
                 find.gameObject.SetActive(!have && !shut && g.Alive);

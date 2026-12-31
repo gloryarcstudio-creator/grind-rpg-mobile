@@ -23,7 +23,7 @@ namespace Ember.Game
             public readonly float[] Age = new float[Keep], Power = new float[Keep];
         }
 
-        const int MaxRibbons = 14, Keep = 20, Fine = 6, Across = 2, Columns = (Keep - 1) * Fine + 1;
+        const int MaxRibbons = 14, Keep = 40, Fine = 3, Across = 2, Columns = (Keep - 1) * Fine + 1;
         const float RibbonLife = 0.27f, SlowTip = 2.5f, FastTip = 7f, Longer = 1.3f, Rising = 1.1f;
         /// <summary>Ширина следа: у ведущего, у остальных героев и у врагов. Главный удар в кадре один, его и видно лучше всех.</summary>
         public const float LeadCut = 1, MateCut = 0.45f, FoeCut = 0.2f;
@@ -79,16 +79,55 @@ namespace Ember.Game
                 r.Wide = hand == 0 ? wide : wide * 0.3f; // второй клинок рисует тонкий серп, иначе два полотна перекрывают друг друга
                 // На быстрых экранах кадры чаще, чем нужно ленте, а на сильном ударе клинок замирает: последний отсчёт просто переезжает, иначе дуга ломается
                 bool move = r.Count > 1 && (r.Age[1] < 0.014f || (r.Tip[0] - r.Tip[1]).magnitude < 0.16f);
-                float step = r.Count == 0 ? 0 : (root + (tip - root) * Longer - r.Tip[0]).magnitude, power = Mathf.Clamp01((step / Mathf.Max(0.001f, dt) - SlowTip) / (FastTip - SlowTip));
-                r.Way += step;
-                if (!move)
+                tip = root + (tip - root) * Longer;
+                float step = r.Count == 0 ? 0 : (tip - r.Tip[0]).magnitude, power = Mathf.Clamp01((step / Mathf.Max(0.001f, dt) - SlowTip) / (FastTip - SlowTip));
+                if (move || r.Count == 0 || !Arc(r, by, hand, root, tip, power, dt))
                 {
-                    r.Count = Mathf.Min(Keep, r.Count + 1);
-                    for (int i = r.Count - 1; i > 0; i--) { r.Root[i] = r.Root[i - 1]; r.Tip[i] = r.Tip[i - 1]; r.Age[i] = r.Age[i - 1]; r.Power[i] = r.Power[i - 1]; r.Along[i] = r.Along[i - 1]; }
+                    r.Way += step;
+                    if (!move) Push(r);
                 }
-                r.Root[0] = root; r.Tip[0] = root + (tip - root) * Longer; r.Age[0] = 0; r.Power[0] = power; r.Along[0] = r.Way;
+                r.Root[0] = root; r.Tip[0] = tip; r.Age[0] = 0; r.Power[0] = power; r.Along[0] = r.Way;
             }
         }
+
+        static void Push(Ribbon r)
+        {
+            r.Count = Mathf.Min(Keep, r.Count + 1);
+            for (int i = r.Count - 1; i > 0; i--) { r.Root[i] = r.Root[i - 1]; r.Tip[i] = r.Tip[i - 1]; r.Age[i] = r.Age[i - 1]; r.Power[i] = r.Power[i - 1]; r.Along[i] = r.Along[i - 1]; }
+        }
+
+        /// <summary>
+        /// На сильном ударе клинок за один кадр пролетает полкруга, и по двум отсчётам дуга выходит гранёной. Тогда путь внутри кадра
+        /// берём из самого клипа, а чтобы концы сошлись с отсчётами, поправку на них раскладываем вдоль пути.
+        /// </summary>
+        bool Arc(Ribbon r, Actor by, int hand, Vector3 root, Vector3 tip, float power, float dt)
+        {
+            if (r.Age[0] > dt * 1.5f) return false;
+            Vector3 fromRoot, fromTip, midRoot, midTip, toRoot, toTip;
+            if (!by.Swept(hand, 1, out fromRoot, out fromTip) || !by.Swept(hand, 0.5f, out midRoot, out midTip) || !by.Swept(hand, 0, out toRoot, out toTip)) return false;
+            Vector3 middle = midTip - midRoot;
+            int parts = Mathf.Min(Keep / 2, Mathf.CeilToInt((Apart(fromTip - fromRoot, middle) + Apart(middle, toTip - toRoot)) / Facet));
+            if (parts < 2) return false;
+            Vector3 offRoot = r.Root[0] - fromRoot, offTip = r.Tip[0] - (fromRoot + (fromTip - fromRoot) * Longer);
+            Vector3 endRoot = root - toRoot, endTip = tip - (toRoot + (toTip - toRoot) * Longer);
+            float was = r.Power[0], age = r.Age[0];
+            for (int n = 1; n <= parts; n++)
+            {
+                float k = n / (float)parts;
+                by.Swept(hand, 1 - k, out midRoot, out midTip);
+                midTip = midRoot + (midTip - midRoot) * Longer + Vector3.Lerp(offTip, endTip, k);
+                midRoot = midRoot + Vector3.Lerp(offRoot, endRoot, k);
+                r.Way += (midTip - r.Tip[0]).magnitude;
+                Push(r);
+                r.Root[0] = midRoot; r.Tip[0] = midTip; r.Age[0] = age * (1 - k); r.Power[0] = Mathf.Lerp(was, power, k); r.Along[0] = r.Way;
+            }
+            return true;
+        }
+        /// <summary>На каком пути от клинка серп набирает ширину, метров.</summary>
+        const float Point = 1.1f;
+        /// <summary>Насколько клинок может повернуться между отсчётами, градусов.</summary>
+        const float Facet = 11;
+        static float Apart(Vector3 a, Vector3 b) { return Mathf.Acos(Mathf.Clamp(Vector3.Dot(a.normalized, b.normalized), -1, 1)) * Mathf.Rad2Deg; }
 
         public void Cut(Actor by, Ember.Core.EnemyDef of, float dt) { if (by.Cutting) Cut(by, Wrath(of), FoeCut, dt); }
 
@@ -135,6 +174,9 @@ namespace Ember.Game
                 Color tone = r.Tint;
                 tone.a = left;
                 float inner = Mathf.Lerp(Mathf.Lerp(ThinEnd, WideEnd, r.Wide), Mathf.Lerp(ThinAt, WideAt, r.Wide), left), way = Mathf.Lerp(r.Along[i], r.Along[i + 1], k);
+                // Серп острый с обоих концов: у самого клинка он сходится к острию, а не обрублен по прямой
+                float point = Mathf.Clamp01((r.Along[0] - way) / Mathf.Min(Point, (r.Along[0] - r.Along[r.Count - 1]) * 0.35f + 0.01f));
+                inner = Mathf.Lerp(FarAt - 0.06f, inner, point * (2 - point));
                 for (int a = 0; a < Across; a++)
                 {
                     ribbonPoints[o] = root + blade * (a == 0 ? inner : Mathf.Lerp(FarEnd, FarAt, left));
