@@ -34,7 +34,10 @@ namespace Ember.Game
         /// <summary>Где за помостом висит тень.</summary>
         const float Curtain = 2.75f;
         /// <summary>Цвет тени за героем, свой у каждой земли.</summary>
-        static readonly Color[] shades = { MeshKit.Hex(0x101A26), MeshKit.Hex(0x1A1A22), MeshKit.Hex(0x0C1834), MeshKit.Hex(0x24161A), MeshKit.Hex(0x220A12), MeshKit.Hex(0x120C2A) };
+        static readonly Color[] shades = { MeshKit.Hex(0x24305C), MeshKit.Hex(0x24457A), MeshKit.Hex(0x0F3F78), MeshKit.Hex(0x4A2236), MeshKit.Hex(0x3A0A26), MeshKit.Hex(0x24114E) };
+        /// <summary>Сияние у горизонта за спинами, как на картинах загрузки: по нему глаз находит фигуры. Свой цвет у каждой земли.</summary>
+        static readonly Color[] glows = { MeshKit.Hex(0xFFD07E), MeshKit.Hex(0xFFDCB0), MeshKit.Hex(0xC8F2FF), MeshKit.Hex(0xFFC066), MeshKit.Hex(0xFF9444), MeshKit.Hex(0x5BE0C4) };
+        MeshRenderer gleam;
 
         static Mood Studio(int land, float k)
         {
@@ -55,7 +58,7 @@ namespace Ember.Game
             {
                 var k = new MeshKit();
                 const int sides = 40;
-                float[] far = { 0, 1.1f, 2.2f, 3.6f, 30 }, dense = { 0.22f, 0.34f, 0.62f, 0.80f, 0.80f };
+                float[] far = { 0, 1.1f, 2.2f, 3.6f, 30 }, dense = { 0, 0.08f, 0.30f, 0.50f, 0.58f };
                 for (int j = 0; j + 1 < far.Length; j++)
                     for (int i = 0; i < sides; i++)
                     {
@@ -64,21 +67,27 @@ namespace Ember.Game
                         k.Tri(a * far[j], b * far[j + 1], a * far[j + 1], c0, c1, c1);
                         if (j > 0) k.Tri(a * far[j], b * far[j], b * far[j + 1], c0, c0, c1);
                     }
-                veil = Hang("veil", k.Build("podium veil"), Gfx.Flat, 0, 1, root, 1);
+                veil = Hang("veil", k.Build("podium veil"), Gfx.Flat, 0, 0, root, 1);
+                gleam = Hang("gleam", Blob("podium gleam", new[] { 0, 0.2f, 0.42f, 0.7f, 1 }, new[] { 1, 0.84f, 0.46f, 0.13f, 0 }), Gfx.Flat, 0, 0, root, 1);
             }
             veil.gameObject.SetActive(hush > 0);
+            gleam.gameObject.SetActive(hush > 0 && Facing < 1);
             // Земля и цветы перед тенью темнеют сами: иначе снег и трава у ног светлее героя
             Glade g = glades[land];
             if (g != null && g.Shaded != hush)
             {
                 g.Shaded = hush;
                 Color low = shades[land];
-                for (int i = 0; i < g.Near.Count; i++) Gfx.Color(g.Near[i], Color.white, new Color(low.r, low.g, low.b, (i > 1 ? 0.3f : land == 2 ? 0.8f : 0.66f) * hush));
+                for (int i = 0; i < g.Near.Count; i++) Gfx.Color(g.Near[i], Color.white, new Color(low.r, low.g, low.b, (i > 1 ? 0.15f : land == 2 ? 0.5f : 0.4f) * hush));
             }
             if (hush <= 0) return;
             veil.transform.localPosition = new Vector3(0, shine + 0.35f, Curtain);
             Color c = shades[land];
             Gfx.Color(veil, new Color(c.r, c.g, c.b, hush), Color.clear);
+            gleam.transform.localPosition = new Vector3(0, shine + 0.25f, Curtain - 0.05f);
+            gleam.transform.localScale = squadOn || petsOn ? new Vector3(8.4f, 4.6f, 1) : new Vector3(4.6f, 4.4f, 1);
+            Color g1 = glows[land];
+            Gfx.Color(gleam, new Color(g1.r, g1.g, g1.b, 0.46f * (1 - Facing)), Color.clear);
         }
 
         /// <summary>
@@ -187,7 +196,7 @@ namespace Ember.Game
         /// <summary>Сдвиг картины вбок: вершина, пирамида или замок выглядывают из-за плеча героя.</summary>
         static readonly float[] shifts = { -3.1f, -1.3f, -0.2f, 1.1f, 0.2f, 0, -1.6f };
         /// <summary>Насколько темнее небо и даль: на светлом небе не видно лучей и надписей.</summary>
-        static readonly Color[] dusks = { new Color(0.66f, 0.66f, 0.84f, 1), new Color(0.62f, 0.7f, 0.9f, 1), new Color(0.78f, 0.68f, 0.76f, 1), new Color(1, 0.96f, 1, 1), new Color(0.88f, 0.88f, 1, 1), Color.white, new Color(0.72f, 0.7f, 0.86f, 1) };
+        static readonly Color[] dusks = { new Color(0.93f, 0.95f, 1.06f, 1), new Color(0.82f, 0.94f, 1.12f, 1), new Color(1, 0.88f, 0.9f, 1), new Color(1.1f, 1.02f, 1.05f, 1), new Color(1.05f, 1.02f, 1.12f, 1), Color.white, new Color(0.94f, 0.9f, 1, 1) };
 
         /// <summary>Та же даль, что стоит за хозяевами земель: небо, облака, горы и дымка у горизонта.</summary>
         void Distance(Glade g, int far)
@@ -201,7 +210,7 @@ namespace Ember.Game
             g.Haze = Hang("haze", haze, Gfx.Flat, 13, -1, g.Root, 1);
             // Кверху темнее: там стоят имя героя и заголовки
             var k = new MeshKit();
-            Color none = new Color(0.07f, 0.08f, 0.16f, 0), full = new Color(0.07f, 0.08f, 0.16f, 0.62f);
+            Color none = new Color(0.07f, 0.08f, 0.16f, 0), full = new Color(0.07f, 0.08f, 0.16f, 0.5f);
             k.Quad(new Vector3(-40, 3.4f, 0), new Vector3(40, 3.4f, 0), new Vector3(40, 8.6f, 0), new Vector3(-40, 8.6f, 0), none, full);
             k.Quad(new Vector3(-40, 8.6f, 0), new Vector3(40, 8.6f, 0), new Vector3(40, 40, 0), new Vector3(-40, 40, 0), full, full);
             g.Top = Hang("dusk", k.Build("podium dusk"), Gfx.Flat, 12.9f, 0, g.Root, 1);
@@ -225,7 +234,7 @@ namespace Ember.Game
             g.Haze.transform.localScale = new Vector3(1, line - Ground, 1);
             Color dusk = dusks[Afar(land)], c = new Color(dusk.r * dim, dusk.g * dim, dusk.b * dim, 1);
             Gfx.Color(g.Sky, c, Color.clear);
-            Gfx.Color(g.Clouds, c, Color.clear);
+            Gfx.Color(g.Clouds, new Color(c.r * 1.3f, c.g * 1.3f, c.b * 1.3f, 1), Color.clear);
             Gfx.Color(g.Far, c, Color.clear);
             Gfx.Color(g.Haze, c, Color.clear);
         }

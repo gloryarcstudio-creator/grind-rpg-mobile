@@ -440,7 +440,7 @@ namespace Ember.Game
                 arbor.localScale = Vector3.one * (1 - near);
             }
             QualitySettings.shadowDistance = distance + 10;
-            Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1 - 0.3f * hush);
+            Skyward(cam.transform.position, dawn != null ? DimSky : treeOn ? 0.6f : 1 - 0.12f * hush);
             Veil(cam.transform.position);
             Portray(face);
             Behind(cam.transform.position);
