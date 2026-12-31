@@ -179,7 +179,7 @@ def hair(a,b,c,f=17.,k=1.):
 def rime(p,k=1.): return k*(.016*fbm(p[0]*16,p[1]*16,p[2]*16,3)-.008)
 def spikes(p,L,n=6,tip=.44): return low(*[crystal(p,c,tuple(np.array(c)+N_(d)*l),r,n,tip,i*1.3,.24,.9) for i,(c,d,l,r) in enumerate(L)])
 def frostmats(m):
-    m.update(ice=ice(0x1670BC,0x5CC8F6,0xF0FDFF),pale=ice(0x6CC2F0,0xC4F2FF,0xFFFFFF),steel=Mat(0x74A4E8,metal=True,rise=hammered(1.2),rough=.2),dark=enamel(0x34568C,0x1E3560),silver=SILVER,rime=Mat(cloudy(0xFFFFFF,0xC2E2F8,9),shine=.35,edge=.6),cloth=Mat(cloudy(0x24406E,0x182C50,5),shine=.15),fur=Mat(lambda p:mix(mix(rgb(0x8FAECB),rgb(0xDCE9F5),sm(.28,.50,strands(p,20))[:,None]),rgb(0xFFFFFF),sm(.48,.70,strands(p,20))[:,None]),shine=.1,rise=lambda p:.040*strands(p,20),edge=.5),
+    m.update(ice=ice(0x1670BC,0x5CC8F6,0xF0FDFF),pale=ice(0x3A98E6,0x8AD4FC,0xEEFBFF),steel=Mat(cloudy(0x74AAE4,0x3C6EB2,5),shine=.8,rise=hammered(1.2),edge=1.1),dark=enamel(0x34568C,0x1E3560),silver=SILVER,rime=Mat(cloudy(0xFFFFFF,0xC2E2F8,9),shine=.35,edge=.6),cloth=Mat(cloudy(0x24406E,0x182C50,5),shine=.15),fur=Mat(lambda p:mix(mix(rgb(0x8FAECB),rgb(0xDCE9F5),sm(.28,.50,strands(p,20))[:,None]),rgb(0xFFFFFF),sm(.48,.70,strands(p,20))[:,None]),shine=.1,rise=lambda p:.040*strands(p,20),edge=.5),
         hair=hair(0x5C86B4,0xB4D0EA,0xF6FBFF),brow=hair(0x7EA2C8,0xD2E3F2,0xFFFFFF,26.,.35));m['ice'].lit=.50;m['pale'].lit=.72;m['ice'].haze=.8;m['pale'].haze=.8;return m
 def fluff(p,c,d,R,r,L,n,seed,rows=2):
     """меховое кольцо: вокруг оси d, клочья в rows рядов, концы врозь"""
@@ -192,43 +192,25 @@ def fluff(p,c,d,R,r,L,n,seed,rows=2):
 def tube_at(P,Q,r0,r1,p,cap=.01):
     """муфта вокруг отрезка: расстояние до оси минус радиус, торцы ровные"""
     P=np.array(P,float);Q=np.array(Q,float);d=N_(Q-P);L=np.linalg.norm(Q-P);v=[p[i]-P[i] for i in range(3)];t=sum(v[i]*d[i] for i in range(3));R=np.sqrt(np.maximum(sum(v[i]**2 for i in range(3))-t*t,0));k=np.clip(t/L,0,1);return R,t,L,(r0+(r1-r0)*k)
-def frost(H,p,h,grip):
+def frost(H,p,h,grip,tips=()):
     o=[];h=np.array(h,float);mats=lambda:frostmats({});X=lambda q:(abs(q[0]),q[1],q[2])
     # корона: обруч с камнями, лёд растёт из него сам
-    y0=h[1]+.118;zc=h[2]-.004;R=[]
+    y0=h[1]+.150;zc=h[2]-.012;R=[]          # садится поверх волос: в плане на пятую часть шире, чем нарисована
     for i in range(7): a=np.pi/2+(i-3)*.60;l=(.52,.44,.36,.26)[abs(i-3)];R.append(((np.cos(a)*.158,y0+.005,zc+np.sin(a)*.168),(np.cos(a)*.40,1,np.sin(a)*.28-.10),l,.050-.004*abs(i-3)))
     S_=[]
     for i in range(12): a=np.pi/2+(i-5.5)*.42;S_.append(((np.cos(a)*.166,y0,zc+np.sin(a)*.178),(np.cos(a)*(.75+.3*(i%2)),1,np.sin(a)*.6),(.15,.21)[i%2]*(1-.03*abs(i-5.5)),(.022,.028)[i%2]))
     def f(q):
-        x,y,z=q;u=np.sqrt((x/.168)**2+((z-zc)/.182)**2);d=(u-1)*.172;wave=.010*np.sin(np.arctan2(z-zc,x)*6)
+        q=(q[0]/1.20,q[1],(q[2]-zc)/1.20+zc);x,y,z=q;u=np.sqrt((x/.168)**2+((z-zc)/.182)**2);d=(u-1)*.172;wave=.010*np.sin(np.arctan2(z-zc,x)*6)
         band=plate(d-.022,0*d,9.,.0)if False else np.maximum(np.maximum(d-.020,-d-.012),abs(y-y0-.004)-.034);t1=np.sqrt((d-.016)**2+(y-y0-.038-wave*.5)**2)-.0125;t2=np.sqrt((d-.016)**2+(y-y0+.030)**2)-.0115
         g=[];
         for i in range(9): a=np.pi/2+(i-4)*.40;c=(np.cos(a)*.188,y0+.004,zc+np.sin(a)*.203);r=.024 if i==4 else (.0165 if i%2 else .0125);g.append((c,r))
         st=low(*[egg(q,c,(r,r*1.2,r)) for c,r in g]);bz=low(*[egg(q,c,(r*1.3,r*1.5,r*.72)) for c,r in g]);cr=low(*[np.maximum(egg(q,(c[0]*.985,c[1]-.012,zc+(c[2]-zc)*.985),(.034,.026,.034)),-.5) for c,_,_,_ in R])-rime(q,1.6)
         return [(band-.0*d,'dark'),(low(t1,t2,bz),'silver'),(st,'pale'),(spikes(q,R[::2]+S_[1::2]),'ice'),(spikes(q,R[1::2]+S_[::2]),'pale'),(np.maximum(cr,-(d+.03)),'rime')]
-    m=mats();o.append(shoot(H,'Head',f,m,(-.46,y0-.06,zc-.44),(.46,y0+.60,zc+.44),4200,.0125,colour=.03,ao=1.))
-    # волосы из-под обруча, брови вразлёт
-    g=np.random.default_rng(3);L=[]
-    for i,a in enumerate(np.linspace(-2.62,2.62,21)):
-        a0=np.pi/2*0+a;sx,cz=np.sin(np.pi-a0),np.cos(np.pi-a0);l=.44+.10*np.cos(a0*.5)+g.uniform(-.03,.05);w=.036+.006*(i%2);b=np.array([sx*.160,h[1]+.105,zc+cz*.170]);wv=g.uniform(-.02,.02)
-        if abs(a0)>1.75: l*=.80
-        L.append(([tuple(b),tuple(b+[sx*.030+wv,-l*.35,cz*.026]),tuple(b+[sx*.052-wv,-l*.72,cz*.052]),tuple(b+[sx*.075+wv*.6,-l,cz*.075+.0])],[w*.8,w,w*.78,.004]))
-    def f(q):
-        cap=egg(q,(0,h[1]+.075,zc-.012),(.166,.150,.172));lk=low(*[horn(q,P,R_,8) for P,R_ in L]);face=egg(q,(0,h[1]-.05,h[2]+.16),(.138,.185,.165));z=q[2];qx=X(q)
-        br=low(horn(qx,[(.008,h[1]+.045,h[2]+.200),(.050,h[1]+.066,h[2]+.200),(.100,h[1]+.092,h[2]+.168),(.165,h[1]+.150,h[2]+.120)],[.012,.024,.019,.002],10),horn(qx,[(.030,h[1]+.052,h[2]+.204),(.080,h[1]+.066,h[2]+.190),(.140,h[1]+.090,h[2]+.142)],[.010,.017,.002],8))
-        return [(np.maximum(low(cap,lk),-face),'hair'),(br,'brow')]
-    o.append(shoot(H,'Head',f,m,(-.30,h[1]-.54,zc-.32),(.30,h[1]+.23,h[2]+.26),4400,.0115,colour=.06,relief=('hair','brow')))
-    # борода до груди: крупные пряди внахлёст, на концах наледь; усы
-    B=[];I=[]
-    for lay,(n,yy,zz,l,out,w) in enumerate(((7,-.115,.085,.44,.030,.040),(7,-.120,.125,.52,.070,.042),(6,-.122,.158,.60,.110,.042),(3,-.140,.176,.50,.140,.040))):
-        for i in range(n):
-            x=((i+.5)/n-.5)*2;a=x*(.100 if lay<3 else .055);b=h+[a,yy+.042*abs(x)**1.5,zz-.080*abs(x)**1.6];L_=l*(1-.36*abs(x)**1.4)*g.uniform(.92,1.08);wv=.020*(1 if i%2 else -1);P=[b,b+[a*.50+wv,-L_*.26,out*.80],b+[a*.62-wv,-L_*.55,out*1.12],b+[a*.40+wv*.8,-L_*.82,out*1.02],b+[a*.16,-L_,out*.92]]
-            B.append(([tuple(q) for q in P],[w*.7,w*1.05,w*.92,w*.55,.004]))
-            if lay in(1,2): I.append((tuple(P[4]+[0,.055,0]),(-a*.3,-1,.04),.150,.0155))
-    def f(q):
-        qx=X(q);mu=low(horn(qx,[(.006,h[1]-.052,h[2]+.205),(.055,h[1]-.064,h[2]+.212),(.108,h[1]-.112,h[2]+.190),(.138,h[1]-.200,h[2]+.180),(.128,h[1]-.280,h[2]+.200)],[.012,.021,.022,.016,.003],14),horn(qx,[(.020,h[1]-.062,h[2]+.204),(.070,h[1]-.092,h[2]+.210),(.092,h[1]-.170,h[2]+.205)],[.010,.016,.003],8))
-        return [(low(*[horn(q,P,R_,9) for P,R_ in B]),'hair'),(spikes(q,I,5,.2),'pale'),(mu,'brow')]
-    o.append(shoot(H,'Maw',f,m,(-.24,h[1]-.86,h[2]-.02),(.24,h[1]-.01,h[2]+.40),5400,.0115,colour=.06,relief=('hair','brow')))
+    m=mats();o.append(shoot(H,'Head',f,m,(-.54,y0-.06,zc-.50),(.54,y0+.60,zc+.50),3900,.0125,colour=.03,ao=1.))
+    # сосульки на концах бороды; сами волосы, борода и меха лепятся в elder.py
+    I=[(tuple(np.array(t)+[0,.050,-.004]),(t[0]*.5,-1,.05),.150-.012*(i>2)+.020*(i==2),.0175) for i,t in enumerate(tips)]
+    drip=len(o) if I else None
+    if I: lo=np.min([t for t in tips],0);hi=np.max([t for t in tips],0);o.append(shoot(H,'Maw',lambda q:[(low(*[np.maximum(horn(q,[c,tuple(np.array(c)+N_(d)*l*.45),tuple(np.array(c)+N_(d)*l)],[r*.80,r,.002],8),-9) for c,d,l,r in I]),'pale')],m,lo-[.06,.18,.06],hi+[.06,.08,.06],900,.0085,colour=.05,ao=1.))
     # грудь: кираса с килем, иней ветвями, ледяное сердце в оправе
     c=np.array(p('Chest'),float);cy=[1.68,1.80,1.95,2.08,2.18,2.27];ax=[.205,.212,.232,.252,.262,.250];az=[.172,.180,.196,.206,.206,.190];zz=.018;hc=c+[0,-.345,.196]
     def body(q,up=0.): y=q[1];a,b=np.interp(y,cy,ax)+up,np.interp(y,cy,az)+up;u=np.sqrt((q[0]/a)**2+((q[2]-zz)/b)**2);return ((u-1)*np.minimum(a,b)-.020*np.exp(-(q[0]/.045)**2)*(q[2]>0)*sm(1.75,2.0,y)).astype(F)
@@ -239,10 +221,7 @@ def frost(H,p,h,grip):
         qq=(x,y,z);bez=np.sqrt((np.hypot((x-hc[0])/1.,(y-hc[1])/1.25)-.074)**2+(z-hc[2]+.012)**2)-.0175;claw=low(*[horn((abs(x),y-hc[1],z-hc[2]),[(.066,s*.070,-.02),(.052,s*.060,.035),(.026,s*.030,.058)],[.017,.013,.002],6) for s in(-1,1)])
         he=crystal((x,(y-hc[1])/1.22+hc[1],z),tuple(hc+[0,0,-.04]),tuple(hc+[0,0,.078]),.070,6,.50,.52,-.1)
         return [(low(sh,*[a for a,_ in la]),'steel'),(low(rim,bez,claw,*[b for _,b in la]),'silver'),(he,'pale')]
-    o.append(shoot(H,'Chest',f,m,(-.32,1.63,-.24),(.32,2.40,.36),4400,.0135,colour=.03,skip=(),ao=1.,bury=.02))
-    # ворот: белый мех кольцом
-    fc=c+[0,.115,-.015];f=lambda q:[(low(np.maximum(np.sqrt((np.sqrt((q[0]/1.22)**2+(q[2]-fc[2])**2)-.165)**2+((q[1]-fc[1]+.10*sm(.0,.30,q[2]-fc[2]))/1.0)**2)-.066,-9),fluff((q[0],q[1]+.10*sm(.0,.30,q[2]-fc[2]),q[2]),fc,(0,1,0),(.165,.195),.050,.110,20,4,3)),'fur')]
-    o.append(shoot(H,'Chest',f,m,(-.42,fc[1]-.32,fc[2]-.36),(.42,fc[1]+.18,fc[2]+.36),2800,.0145,colour=.05,relief=('fur',)))
+    o.append(shoot(H,'Chest',f,m,(-.32,1.63,-.24),(.32,2.40,.36),3100,.0135,colour=.03,skip=(),ao=1.,bury=.02))
     for sd,s in(('.L',1),('.R',-1)):
         a,e,w=(np.array(p(n+sd),float) for n in('UpperArm','LowerArm','Wrist'))
         # наплечник: три пластины внахлёст, кант, наледь сверху и друза
@@ -253,7 +232,7 @@ def frost(H,p,h,grip):
                 d=egg((x-.012*i,y-yo,z),(0,0,0),(rx,ry,.205+.008*i));e=(cut_-y)*.9+.10*np.maximum(-x-.02,0)+.10*(x>9);sh=np.maximum(np.maximum(d,-d-.022),e);o_.append(sh);r_.append(np.hypot(d+.004,e+.008)-.0115)
             sn=np.maximum(egg((x,y,z),(.015,.070,0),(.150,.105,.165))-.012-rime(Q,1.7),-(y-.052-.030*fbm(x*13,z*13,y*3,2)));dr=low(*[thorn(Q,(np.cos(t)*.205+.024,-.135,np.sin(t)*.200),(np.cos(t)*.215+.024,-.135-l,np.sin(t)*.210),.015) for t,l in((-1.1,.10),(-.6,.075),(-.15,.13),(.35,.09),(.85,.12),(1.35,.08))])
             return [(low(o_[0],o_[2]),'steel'),(o_[1],'dark'),(low(*r_),'silver'),(sn,'rime'),(spikes(Q,C[::2]),'ice'),(low(spikes(Q,C[1::2]),dr),'pale')]
-        o.append(shoot(H,'Shoulder'+sd,f,m,a+[-.24 if s>0 else -.46,-.34,-.32],a+[.46 if s>0 else .24,.60,.32],3400,.0135,colour=.03,ao=1.))
+        o.append(shoot(H,'Shoulder'+sd,f,m,a+[-.24 if s>0 else -.46,-.34,-.32],a+[.46 if s>0 else .24,.60,.32],2700,.0135,colour=.03,ao=1.))
         # наруч с гребнем льда и мехом на обоих концах
         A_,Bw=e+[s*.055,0,0],w-[s*.030,0,0];U=N_(Bw-A_)
         G=[(tuple(A_+(Bw-A_)*t+np.array([0,.090,-.030])),(s*-.50,1,-.35),l,r) for t,l,r in((.22,.22,.036),(.42,.27,.040),(.62,.20,.034),(.80,.14,.027))]
@@ -261,7 +240,6 @@ def frost(H,p,h,grip):
             R,t,Ln,r=tube_at(A_,Bw,.112,.098,q);k=t/Ln;d=R-r-.010*np.exp(-((k-.5)/.30)**2);sh=np.maximum(np.maximum(d,-d-.026),np.maximum(-t+.02,t-Ln+.02));y=q[1]-A_[1]-(Bw[1]-A_[1])*k;z=q[2]-A_[2]-(Bw[2]-A_[2])*k;ri=low(*[np.hypot(d-.002,t-Ln*u)-.0115 for u in(.10,.36,.64,.90)]);sp=np.maximum(np.maximum(d-.012,-d-.01),np.maximum(abs(z*.8+y*.0)-.030,np.maximum(-y,abs(k-.5)*Ln-.42*Ln)))
             return [(sh,'dark'),(sp,'steel'),(ri,'silver'),(spikes(q,G),'ice')]
         o.append(shoot(H,'LowerArm'+sd,f,m,np.minimum(A_,Bw)-[.05,.16,.17],np.maximum(A_,Bw)+[.05,.36,.16],1500,.0125,colour=.03,ao=1.))
-        for P,d,nm,sd_ in((A_,U*-1,'LowerArm',5),(Bw,U,'LowerArm',6)): o.append(shoot(H,nm+sd,lambda q,P=P,d=d,z_=sd_:[(low(np.hypot(tube_at(P-d*.5,P+d*.5,0,0,q)[0]-.108,tube_at(P-d*.5,P+d*.5,0,0,q)[1]-.5)-.034,fluff(q,P,d,.106,.021,.100,18,z_,2)),'fur')],m,P-.235,P+.235,900,.0135,colour=.05,relief=('fur',)))
     # секира: ледяной полумесяц в стальной оправе, шип позади, древко в обмотке
     g0,z,x,bn=grip;A=np.stack([x,z,np.cross(x,z)],1)
     big=Shape(np.array(smooth([(.10,.10),(.26,.20),(.42,.38),(.56,.50),(.66,.30),(.70,.0),(.66,-.30),(.55,-.52),(.40,-.36),(.25,-.20),(.10,-.12)],8)),420,1.0);bk=Shape(np.array(smooth([(-.08,.09),(-.20,.13),(-.34,.24),(-.48,.20),(-.42,.02),(-.47,-.17),(-.33,-.22),(-.20,-.12),(-.08,-.09)],8)),420,1.0)
@@ -275,4 +253,6 @@ def frost(H,p,h,grip):
         rm=np.maximum(np.minimum(np.abs(np.where(x_>0,Shape_A(x_,Y),9)),9)-.012,az_-.066)
         return [(bl,'core'),(pl,'steel'),(low(co,bz,rm),'silver'),(sh,'dark'),(wr,'wrap'),(gm,'pale'),(spikes(q,L),'pale')]
     Shape_A=Shape(np.array(smooth([(.0,.19),(.09,.145),(.16,.165),(.25,.27),(.215,.11),(.25,.0),(.215,-.12),(.245,-.29),(.15,-.175),(.08,-.145),(-.04,-.17),(-.12,-.10),(-.21,-.115),(-.165,.0),(-.215,.125),(-.12,.10)],8)),420,1.0)
-    JOBS.append(((H,bn,f,m2,(A,np.array(g0,float)),(-.56,-.82,-.10),(.76,1.36,.10),4200,.0125,.05),dict(bury=.02,even=.90,tone=.22,up=(0,1,0))));return pour(o+[len(JOBS)-1])
+    JOBS.append(((H,bn,f,m2,(A,np.array(g0,float)),(-.56,-.82,-.10),(.76,1.36,.10),3500,.0125,.05),dict(bury=.02,even=.90,tone=.22,up=(0,1,0))));o=pour(o+[len(JOBS)-1])
+    if drip is not None: import elder;m=o[drip];k=elder.slack(float(np.mean([elder.C_[1]+(t[1]-h[1])/elder.S_ for t in tips])));m.w[:,H.i('Head')]+=m.w[:,H.i('Maw')]*(1-k);m.w[:,H.i('Maw')]*=k          # сосульки висят на бороде и качаются с ней
+    return o

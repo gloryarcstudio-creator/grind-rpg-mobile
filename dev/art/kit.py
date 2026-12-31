@@ -49,7 +49,7 @@ def boss(n,k,H,S,V,al,size,plain,glow):
     warm=(H<46)|(H>345)
     if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)]=HIDE
     if n=='golem': k[plain&(H>8)&(H<60)&(S<.60)&(V<.60)&(size>.05)]=ROCK;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow&(H>12)&(H<62)&(S<.75)&(V>.45)]=ICE
-    if n=='frost': k[plain&(S<.30)&(V>.34)]=TUFT;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH
+    if n=='frost': k[plain&(S<.30)&(V>.34)]=CINDER;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH;k[(al==251)&(S>=.30)&(H>170)&(H<260)&(V>.34)&(size>.10)]=ICE
     if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
     if n=='dragon': k[(al!=250)&((H<26)|(H>335))&(S>.45)]=SCALE;k[(al!=250)&((H<30)|(H>330))&(S>.4)&(size>.9)]=HIDE;k[plain&(H>12)&(H<62)&(S<.55)&(V>.25)]=HORN
     if n=='necro': k[plain&(H>12)&(H<70)&(S<.52)&(V>.18)]=HORN;k[(al!=250)&(H>100)&(H<180)&(size>.10)]=CLOTH
@@ -126,7 +126,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if (k==HAIR).any():
         W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.34 if n.startswith('pet_') else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
         if tube is not None: (t1,t2,t3),tb=K.along(tube[0],p0[W],src[W],w[W],tube[1][W]);s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_)          # волосы жителей такими же прядями, как у героев
-        pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(np.where(tb,.50,.40)-np.where(tb,.20,.18)*pale)*s_)[:,None];l_=np.clip(1+(.4-.2*pale)*s_,0,1);b_=np.where((S[W]<.32)[:,None],tint(b_,l_,(.36,.44,.62)),tint(b_,l_,(.62,.26,.30))) if n in MOB else tint(b_,l_,(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
+        pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(np.where(tb,.50,.40)-np.where(tb,.20,.18)*pale)*s_)[:,None];l_=np.clip(1+(.4-.2*pale)*s_,0,1);b_=np.where((S[W]<(.6 if n in TUFTED else .32))[:,None],tint(b_,l_,(.36,.44,.62)),tint(b_,l_,(.62,.26,.30))) if n in MOB or n in TUFTED else tint(b_,l_,(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
     t=np.clip(rel[:,1],0,1);own=rel[:,5]*2-1;side=np.clip(np.abs(rel[:,6]),0,1)
     f=k==TUFT           # клок шерсти: у корня тёмный, к кончику светлее, волоски вдоль, каждый чуть своего цвета
     if f.any(): g=np.zeros(len(p));g[f]=lock(p[f],ax[f]);b_=col*(1+.42*g+.13*own+.10*big)[:,None]*(.70+.50*t)[:,None];lit=np.clip(.72+.5*t+.3*g,0,1);b_=np.where((S<.32)[:,None],tint(b_,lit,(.36,.44,.62)),tint(b_,lit,(.60,.28,.32)));col[f]=mix(b_,np.clip(col*1.45+np.array([.12,.08,.04]),0,1),sm(.45,1.,g*.6+t*.6)*.38)[f]
@@ -150,7 +150,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where((k==HAIR)&(n in TUFTED),.5*d_+.5,d_);d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
@@ -183,8 +183,11 @@ def magma(p,nn,col,c0,k,al,size,far,near,bulge,marks,rel,L_=1.,many=1.,big=True)
     r=al==MAGMA;b=t*(.86+.30*sm(.42,.72,bulge))[:,None];c1=np.abs(fbm(warp+2,4.2,3));c2=np.abs(fbm(warp+9,8.,2));m1=sm(.34,.54,noise(p+1,3.2)-.22*(1-many));m2=sm(.50,.68,noise(p+8,4.4)-.22*(1-many));q=np.maximum(sm(.050,.010,c1)*m1,sm(.036,.006,c2)*m2);g=np.maximum(np.exp(-c1/.070)*m1,np.exp(-c2/.050)*m2);e=np.maximum(np.exp(-near_/.040)*.95*sm(1.,.60,near),np.exp(-near_/.12)*.40*sm(1.,.6,far));e=np.maximum(e,.62*np.exp(-cKDTree(marks).query(p,workers=2)[0]/.022));sc=(k==SCALE)&r;gap=np.maximum(sm(.86,.58,near),.55*sm(.98,.84,far)*sm(.95,.70,near))*sm(.36,.58,noise(p+4,2.4));q=np.where(sc,gap,q);g=np.where(sc,gap*.6,g);e=np.where(sc,0,e);hot=np.clip(np.maximum(q,np.maximum(e,.50*g)),0,1)[:,None]          # у чешуи жар виден в щелях между пластинами
     b=mix(b*(1-.35*g[:,None]),np.stack([np.full(len(p),1.),.10+.75*np.maximum(q,e*.7)**2,np.zeros(len(p))],1),hot);return np.where((core|r|tongue)[:,None],np.where(r[:,None],b,t)*2*c0,col)
 SLIM={'king':.89,'courser':.86,'stoker':.84}
+TUFTED={n:np.load(f'{RAW}/skin/tufts/{n}.npz') for n in('frost',) if os.path.exists(f'{RAW}/skin/tufts/{n}.npz')}          # боссы с волосами и мехом героев: точки прядей и середина головы записал elder.py
 def visage(h,p,nn,col,c0,al,near):
     """лицо жителя: тени, морщины и румянец с портрета героя (кого, сказано в lands.json, of), переведённые в свой цвет кожи"""
+    if h in TUFTED: import elder;K.MORE[h]=elder.FACE_;c=np.array([0,1.55,.01]);p=(p-TUFTED[h]['h'])/elder.S_+elder.C_;p=(p-c)*1.16+c          # большая голова снова становится головой героя
+    if h in TUFTED: import mien;q=K.head(p);e=(np.linalg.norm(np.c_[np.abs(q[:,0]),q[:,1:]]-mien.EYE,axis=1)<.0305)&(np.abs(al-187)>=6)&(al<236);col=np.where(e[:,None],np.clip(c0*1.12,0,1),col)          # горящие глаза остаются яркими
     q=K.head(p);f=np.where((np.abs(al-187)<6)&(q[:,1]>1.54))[0]
     if h not in K.LANDS or not len(f): return col
     pc,w,tone=K.face(h,p[f],nn[f],c0[f]);base=np.median(c0[f][near[f]>.6],0);L=K.LANDS[h];r=pc/np.maximum(tone,.02);g=r.mean(1,keepdims=True);r=(g+(r-g)*L.get('hue',.7))*np.minimum(1,L.get('top',9)/np.maximum(g,.02));soft=np.clip(near[f]*.5+.55,0,1)[:,None]
@@ -232,21 +235,25 @@ def tile(n,DENS):
         t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
     co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
     old=K.SIZE;DENS_=DENS<0
-    if DENS_: K.SIZE=W=int(-DENS);K.COST[:]=(14.,.2) if n=='king' or n in MOB and len(P)>45000 else (6.,.6);vm,ix,uv,lost,on=crumbs(P,N,T,grow,size[cp]);DENS=lost[3];lost=lost[-1];assert len(vm)<65500,f'{n}: точек {len(vm)}, а можно 65535, нужны куски крупнее (COST)'
+    if n in TUFTED: d_,_=cKDTree(TUFTED[n]['v']*[-1,1,1]).query(P,workers=1);wool=np.bincount(sh,d_<.0025,minlength=cnt)>.8*np.maximum(np.bincount(sh,minlength=cnt),1);print('кусков из прядей',int(wool.sum()),'из',cnt);size_=np.where(wool,9.,size)          # пряди без рисунка не остаются, сначала мелкие заклёпки
+    else: size_=size
+    if DENS_: K.SIZE=W=int(-DENS);K.COST[:]=(14.,.2) if n in('king','frost') or n in MOB and len(P)>45000 else (6.,.6);vm,ix,uv,lost,on=crumbs(P,N,T,grow,size_[cp]);DENS=lost[3];lost=lost[-1];assert len(vm)<65500,f'{n}: точек {len(vm)}, а можно 65535, нужны куски крупнее (COST)'
     else: vm,ix,uv,lost,W=chart(Q,T,N,DENS,co,area,gk,cp)
     K.SIZE=W;i,t,w=K.raster(uv,ix[on] if DENS_ else ix);K.SIZE=old;gray=None
     if DENS_:
         t=on[t]
         if len(on)<len(T): q=np.zeros((W,W),bool);q.ravel()[i]=True;d=nd.distance_transform_edt(~np.pad(q,1,constant_values=True))[1:-1,1:-1];gray=np.unravel_index(d.argmax(),d.shape);assert d.max()>=3,n+': нет места под серое пятно';uv[uv[:,0]<0]=((gray[1]+.5)/W,(gray[0]+.5)/W)
-    tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;o=c0.copy();s=np.where(see)[0]
+    tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;see=see|wool[cp[t]] if n in TUFTED else see;o=c0.copy();s=np.where(see)[0]
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct],half[ct]]
-    far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]));D=K.flow(P,N,T) if (k==HAIR).any() else None
+    far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]))
+    if n in TUFTED: k[wool[ct]&(al!=250)]=HAIR
+    D=K.flow(P,N,T) if (k==HAIR).any() else None
     if n in CAMP: k,c1=camp(n,p,c1)
     lock=np.zeros(cnt,bool);tube=None
-    if n.startswith('folk_') and (k==HAIR).any():          # куски, которые почти целиком волосы: им достаётся метка LOCK и шёлковый блеск
+    if (n.startswith('folk_') or n in TUFTED) and (k==HAIR).any():          # куски, которые почти целиком волосы: им достаётся метка LOCK и шёлковый блеск
         al_=np.round(C[:,3]);cv=sh;pl=al_==255;lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
-    if n.startswith('folk_'): o[s]=visage(n[5:],p,nn,o[s],c1,al,near)
+    if n.startswith('folk_') or n in TUFTED: o[s]=visage(n.replace('folk_',''),p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
     ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))

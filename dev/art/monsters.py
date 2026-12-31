@@ -86,18 +86,12 @@ def yeti(H,S):
 def frost(H,S):
     r=hum(H,1.6,1.,1.02,1.08,1.28,1.12,1,.04);m=S['m'];nv=0x22355A;ic=0x9FE8FF;st=0x5B7FA8
     import rogues;b=reshape(H,r,rogues.frostlord(H));p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.13,.02);o=[b]
-    r=jaw(r,h,1.5,-.060,.040);e=lambda x,y,z:h+V(x,y,z)
-    o.append(sculpt(r,[ell(h,(.17,.2,.18),0x6FA2D0,'Head',k=.03),cone(e(0,.125,.185),e(0,.030,.222),.026,.012,0x86B6E0,'Head',k=.015),ell(h+V(.142,-.055,.075),(.034,.120,.080),0x86B6E0,'Head',k=.03),ell(h+V(-.142,-.055,.075),(.034,.120,.080),0x86B6E0,'Head',k=.03),ell(e(0,-.030,.150),(.112,.120,.110),0x5C8CBC,'Head',k=.012,sub=True)],.022,900))
-    # лицо старого великана: ледяная кожа, тяжёлые брови, скулы и пасть с зубами-сосульками
-    sk_=0x8FBCE4;s2=0x5E90C2;s3=0xB8DCF6;ps=[ell(e(0,.010,.060),(.122,.120,.105),sk_,'Head',k=.03),ell(e(0,-.090,.085),(.098,.072,.090),sk_,'Head',k=.04),cone(e(0,.040,.165),e(0,-.032,.205),.018,.026,s3,'Head',k=.018)]
-    for s in(-1,1): ps+=[cone(e(s*.108,.062,.120),e(s*.016,.030,.172),.028,.026,s2,'Head',k=.02),ell(e(s*.080,-.030,.120),(.036,.026,.040),s3,'Head',k=.025),ell(e(s*.054,.008,.178),(.034,.024,.026),s2,'Head',k=.012,sub=True)]
-    fc=sculpt(r,ps,.017,900,crease=36)
-    o+=[gape(r,fc,(h[1]-.082,h[2]+.045),.03,teeth=((.94,.026,.011),(.76,.040,.013),(.56,.030,.012),(.38,.020,.010)),low=((.86,.026,.011),(.64,.036,.012),(.44,.022,.010)),lip=0x16243C,skin=0x2C5A8C,tongue=0x86B8E0,tooth=0xE8FAFF,line=.005,glow=.30,arch=.40),gaze(r,fc,e(.054,.010,.170),.034,0x8FF0FF,out=16,up=2,sink=.30,glow=1.,lid=s2,frown=28,open_=24,pupil=(9,22))]
+    r=jaw(r,h,1.5,-.050,.012);import elder;fc,hr=elder.grow(H,r,h,p);o+=fc          # лицо, волосы, борода и меха: elder.py
     import giants as G_
     sk=robe(H,0x28416E,ic,(0xDFF6FF,0x5FA4DC),top=1.06,bot=.16,r0=.18,r1=.335,seed=9,inner=0x101B30,dz=.88,front=.25,k=9,teeth=22);import capes;cp=[capes.mantle(H,0x24467C,0xDCEFFB,0x142443,bot=.10,w0=.20,w1=.42,jag=.13,seed=12,z1=-.36,at=.92,R=.22,cord=0xC8DCF0,dots=0x58C8FF),capes.crest(H,'sever',1.15)];o+=[reshape(H,r,sk)]
     o+=[reshape(H,r,q) for q in G_.tabard(H,sk,1.0,.36,.080,.125,0x3A5F9C,0x9FD6F2,0xDFF6FF)]
     import smithy as FG;g=p('Wrist.R')+(hand('.R')[0]-H.pos[H.i('Wrist.R')])*1.5;q,z,x,bn=FG.frame(r,'.R',hand,g)
-    import colossi;return r,(M.join(o),[reshape(H,r,x) for x in cp]+colossi.frost(r,p,h,(g,z,x,bn))),3.35,springs2()
+    import colossi;return r,(M.join(o),[reshape(H,r,x) for x in cp]+hr+colossi.frost(r,p,h,(g,z,x,bn),[elder.AT(h,q) for q in elder.TIPS])),3.35,springs2()
 def springs2(): return {'Cape1':((0,-.46,-.08),(46,9,1.2,30)),'Cape2':((0,-.52,-.06),(26,7,1.6,40)),'Cape3':((0,-.58,-.02),(18,6,1.6,45))}
 def one2(n):
     H,S=load();r,m,h,sp=globals()[n](H,S);return hsave(n,r,m,h,.6,sp)
