@@ -192,7 +192,7 @@ def camp(n,p,c):
 def thing(n):
     """вещь до развёртки, но уже в тонах героя, который её носит: наряды в его красках, снаряжение чуть глуше"""
     m,f,mk=K.plain(where(n))
-    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C']) if not n.startswith(('wear_','hen')) else m['C']
+    if n not in ALONE: m['C']=K.retone(n.split('_')[1] if n.startswith('star') else 'gear',m['C'],more=K.PLATES.get(n.split('_')[1],()) if n.startswith('star') else ()) if not n.startswith(('wear_','hen')) else m['C']
     if n in SLIM:          # точек после развёртки больше, чем вмещает модель: убираем лишние грани там, где поверхность почти плоская
         P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
     if n=='titan': m=molten(m)

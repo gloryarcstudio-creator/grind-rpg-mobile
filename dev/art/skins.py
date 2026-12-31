@@ -198,7 +198,7 @@ def paint(h):
     global PAD;PAD=1
     a,fa,ma=plain('hero_'+h);b=None
     if os.path.exists(f'{RAW}/env/hat_{h}.bytes'): b,fb,mb=plain('env/hat_'+h)
-    a['C']=retone(h,a['C']);P=a['P']*a['sc'];N=a['N'];C=a['C'];T=a['T'];na=len(P);ta=len(T);S=a['S']
+    a['C']=retone(h,a['C'],more=LOCKS.get(h,()));P=a['P']*a['sc'];N=a['N'];C=a['C'];T=a['T'];na=len(P);ta=len(T);S=a['S']
     if b: b['C']=retone(h,b['C'],True)
     if b: P=np.vstack([P,b['P']*b['sc']]);N=np.vstack([N,b['N']]);C=np.vstack([C,b['C']]);T=np.vstack([T,b['T']+na]);S=np.vstack([S,np.tile([0]*S.shape[1],(len(b['P']),1))]) if len(S[0]) else S
     P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
@@ -247,6 +247,13 @@ def paint(h):
         f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
         # верх века спрятан под бровью и виден, только когда герой моргает: там чистая кожа, а не бровь с портрета
         import mien;lb=bone(a['head'],'Lids');wl=(b2w(S,src[idx][j],lb)>.5) if lb>=0 else np.zeros(len(j),bool);e_=mien.EYE*np.c_[np.sign(p[j][:,0]),np.ones((len(j),2))];r_=q[j]-e_;el=np.degrees(np.arctan2(r_[:,1],r_[:,2]));kl=sm(24,36,el)*wl;lid=np.clip(tone*gain*(.80+.10*sm(75,30,el))[:,None]*[1.,.95,.94],0,1);col[j]=mix(col[j],lid,kl);print('   веки',int((kl>.5).sum()))
+        import coifs          # у героинь под носом мягкая тень, а не тёмное пятно
+        if h in coifs.FACES: Q=q[j]*1000;e_=sm(20,12,np.abs(Q[:,0]))*sm(1634,1640,Q[:,1])*sm(1666,1656,Q[:,1]);T_=np.clip(tone*gain,0,1)*[.74,.66,.64];col[j]=mix(col[j],np.maximum(col[j],T_),e_)
+    # то, что светится, остаётся чистым: грязь и тени на нём гасят свет
+    f=(al<60)&(h not in('zola','voron'));col[f]=(c0*(1+.10*mid)[:,None])[f]
+    if h=='bulat':          # глаз дракона: жёлтый огонь, рыжий край, узкий зрачок
+        c_=np.c_[np.sign(q[:,0])*.066,np.tile([1.788,.120],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.665,np.tile([.291,-.707],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.024,v_/.0125)
+        eye_=mix(mix(np.tile(hexc(0xFFF0A0),(len(q),1)),np.tile(hexc(0xFFB020),(len(q),1)),sm(.15,.60,r_)),np.tile(hexc(0xE85A08),(len(q),1)),sm(.60,1.05,r_));eye_=eye_*(1-.92*sm(.0042,.0026,np.abs(u_)/np.maximum(1-(v_/.0135)**2,.05)))[:,None];f=(al<60)&(np.linalg.norm(d_,axis=1)<.05);col[f]=eye_[f];print('   глаз',int(f.sum()))
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True;img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))
@@ -255,19 +262,21 @@ def hsv(c):
     """тон в градусах, насыщенность, светлота"""
     r,g,b=np.asarray(c,float).T;v=np.maximum(np.maximum(r,g),b);d=v-np.minimum(np.minimum(r,g),b);e=np.maximum(d,1e-6);H=np.where(v==r,((g-b)/e)%6,np.where(v==g,(b-r)/e+2,(r-g)/e+4))*60;return H,d/np.maximum(v,1e-3),v
 def rgb(H,S,V): q=lambda n:(lambda k:V-V*S*np.clip(np.minimum(k,4-k),0,1))((n+H/60)%6);return np.stack([q(5),q(3),q(1)],-1)
-def retone(h,C,hat=False):
+def retone(h,C,hat=False,more=()):
     """краски модели ближе к портрету: TONES[герой] — строки (тон от, до, насыщенность от, до, сдвиг тона, множитель насыщенности, множитель светлоты, где). Кожу не трогает"""
     if not len(C): return C
     H,S,V=hsv(C[:,:3]/255.);al=np.round(C[:,3]).astype(int);free=(np.abs(al-187)>5)&(al>=240);dh=np.zeros(len(C));ks=np.ones(len(C));kv=np.ones(len(C))
-    for a,b,s0,s1,h_,s_,v_,w in TONES.get(h,())+EVERY:
+    for a,b,s0,s1,h_,s_,v_,w in TONES.get(h,())+EVERY+tuple(more):
         d=(H-(a+b)/2+180)%360-180;half=((b-a)%360)/2;k=sm(half+5,half-1,np.abs(d) if half<179 else np.zeros(len(C)))*sm(s0-.05,s0+.03,S)*sm(s1+.05,s1-.03,S)*free*(1 if w is None else float(hat) if w=='hat' else (al==250) if w=='metal' else (al!=250) if w=='soft' else (al==255))
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
+LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
+PLATES=dict(grom=((180,250,-1,.40,0,1.,.70,'metal'),))          # только звёздный наряд: наплечники под прямым светом, им нужна сталь темнее
 TONES=dict(
     iskra=((205,240,.35,1.01,-3,.92,.60,None),(290,335,.08,.45,60,1.55,.86,'cloth'),(28,55,.50,1.01,-5,.92,.80,'soft'),(0,24,.60,1.01,0,1.06,1.02,'cloth')),
-    lisa=((23,38,.60,1.01,-3,.92,.84,'soft'),(95,165,.20,1.01,-34,1.05,.74,None),(4,22,.60,1.01,-3,.98,.80,'cloth')),
-    grom=((180,250,-1,.40,0,1.,.74,'metal'),(28,58,.50,1.01,-5,.95,.82,'metal'),(190,240,.40,1.01,3,.95,.82,'soft'),(8,27,.60,1.01,0,.97,1.04,'cloth')),
+    lisa=((8,36,.55,1.01,-1,1.08,1.36,'hat'),(23,38,.60,1.01,-3,.92,.84,'soft'),(95,165,.20,1.01,-34,1.05,.74,None),(4,22,.60,1.01,-3,.98,.80,'cloth')),
+    grom=((180,250,-1,.40,0,1.,.70,'hat'),(180,250,-1,.40,0,1.,.74,'metal'),(28,58,.50,1.01,-5,.95,.82,'metal'),(190,240,.40,1.01,3,.95,.82,'soft'),(8,27,.60,1.01,0,.97,1.04,'cloth')),
     klyk=((335,370,.40,1.01,6,1.04,.68,None),(285,341,.02,.34,0,.40,.80,'cloth'),(343,372,.16,.38,14,1.45,.84,'cloth')),
     yara=((150,190,.40,1.01,2,.95,.80,'soft'),(20,55,-1,.40,0,.95,.92,'cloth')),
     vikhr=((20,60,.05,.50,-2,1.05,.86,'cloth'),(210,250,.40,1.01,1,1.02,.68,None)),

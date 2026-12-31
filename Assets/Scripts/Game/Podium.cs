@@ -149,7 +149,7 @@ namespace Ember.Game
             Backlight(BoxHigh);
             jolt = -1;
             dawn = null;
-            dawnFor = near = 0;
+            dawnFor = near = gaze = gazeWant = 0;
             return casket;
         }
 
@@ -200,7 +200,7 @@ namespace Ember.Game
             shown = id;
             shows = false;
             dawn = null;
-            dawnFor = near = 0;
+            dawnFor = near = gaze = gazeWant = 0;
             if (OnShow != null) OnShow(id, a, stars);
             a.Gild(dark ? Pale : Color.white, dark ? Chill : Color.clear);
             if (a != now || pop) { a.Face(new V2(0, -1)); a.Reborn(true); turn = 40; turnWant = 14; } // выходит вполоборота
@@ -252,6 +252,19 @@ namespace Ember.Game
             root.gameObject.SetActive(false);
         }
 
+        /// <summary>Камера смотрит герою в лицо, как на портрете. Сама она отходит, если hold больше нуля: столько секунд ждёт.</summary>
+        public void Gaze(bool on, float hold = 0)
+        {
+            gazeWant = on ? 1 : 0;
+            gazeHold = on ? hold : 0;
+            if (hold > 0) gaze = 1; // окно открылось сразу на лице
+            if (on) turnWant = 16;
+        }
+        public bool Gazing { get { return gazeWant > 0 && gazeHold <= 0; } }
+        float gaze, gazeWant, gazeHold;
+        /// <summary>Портрет в кадре: от груди, Bust ниже макушки, и до верха шляпы, но не выше Brim над макушкой.</summary>
+        const float Bust = 0.66f, Brim = 0.4f;
+
         /// <summary>Поворот героя пальцем, в градусах.</summary>
         public void Turn(float by) { turnWant += by; strikeIn = 5; }
 
@@ -279,6 +292,7 @@ namespace Ember.Game
         {
             if (now == null || Demo.Count > 0) return;
             CrownDef d = Content.CrownOf(h.Crown);
+            Gaze(false);
             // Приёмы по кругу идут вокруг героя, полоса уходит вбок, а то, что падает на врагов, бьёт за его спиной
             V2 side = new V2(0.94f, -0.34f), back = at + new V2(0.2f, 3f);
             bool line = d.Length > 0;
@@ -343,6 +357,8 @@ namespace Ember.Game
                 tall = TitanShown ? TitanRoom : Mathf.Lerp(tall, Room(now), 1 - Mathf.Exp(-dt * 9)); // камера плавно отходит, когда выросли крылья
                 turnWant = Mathf.Abs(turnWant) > 360 ? turnWant % 360 : turnWant;
                 turn = Mathf.LerpAngle(turn, turnWant, 1 - Mathf.Exp(-dt * 14));
+                if (gazeHold > 0 && (gazeHold -= dt) <= 0) gazeWant = 0;
+                gaze = Mathf.MoveTowards(gaze, gazeWant, dt * 1.5f);
                 float a = (180 + turn) * Mathf.Deg2Rad;
                 now.Tick(dt, at, new V2(Mathf.Sin(a), Mathf.Cos(a)), false, 0, time, false, now.Stand);
                 strikeIn -= dt;
@@ -401,10 +417,14 @@ namespace Ember.Game
             if (TitanShown) distance = Mathf.Max(distance, TitanWide * Screen.height / (2 * half * Screen.width)); // арка должна поместиться и в ширину
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
+            float face = now != null && !TitanShown ? Mathf.SmoothStep(0, 1, gaze) : 0;
+            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.1f, Brim) : 0;
+            distance = Mathf.Lerp(distance, (Bust + over) / (2 * half * room), face);
             float view = 2 * half * distance; // высота кадра на расстоянии героя
             float mid = low + tall * Mathf.Lerp(0.5f, 0.62f, near) - (Bottom + room * 0.5f - 0.5f) * view;
             if (squadOn) mid += Mathf.Max(0, room * view - tall) * 0.3f; // на высоком экране отряд стоит ближе к окну, над ним остаётся небо
-            cam.transform.rotation = Quaternion.Euler(pitch, 0, 0);
+            if (face > 0) mid = Mathf.Lerp(mid, now.Tall + (over - Bust) * 0.5f - (Bottom + room * 0.5f - 0.5f) * view, face);
+            cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(pitch, 3, face), 0, 0);
             cam.transform.position = root.position + new Vector3(0, mid + (jolt > 0 ? Mathf.Sin(jolt * 22) * jolt * 0.09f : 0), 0) - cam.transform.forward * distance;
             cam.nearClipPlane = 1; // земля подходит к самой камере
             cam.farClipPlane = distance + 22;

@@ -212,6 +212,11 @@ namespace Ember.Game
             table.Canvas = canvas;
 
             HeroHead(area, h, -58);
+            // Портрет в углу: окно открывается на лице героя, а нажатие снова подводит камеру к нему
+            var face = Ui.Btn("face", area, new Vector2(0, 1), new Vector2(66, -70), new Vector2(100, 100), Color.white, () => { Click(); Podium.Gaze(!Podium.Gazing); }, Ui.Cell((int)h.Rarity), 1.35f);
+            Ui.Icn("hero_" + id, face.targetGraphic.transform, C, Vector2.zero, 86);
+            Ui.Icn("lens", face.targetGraphic.transform, new Vector2(1, 0), new Vector2(-14, 14), 40);
+            Podium.Gaze(true, 0.9f);
             var x = Ui.Btn("close", area, new Vector2(1, 1), new Vector2(-54, -56), new Vector2(68, 68), Ui.Red, () => { Click(); Close(); if (back != null) back(); });
             Ui.Icn("close", x.targetGraphic.transform, C, Vector2.zero, 44);
             int at = System.Array.IndexOf(Content.Heroes, h), n = Content.Heroes.Length;
