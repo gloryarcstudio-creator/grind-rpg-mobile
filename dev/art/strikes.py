@@ -5,7 +5,6 @@ hit_thorn — терновник, hit_ice — ледяные друзы, hit_fla
 import sys
 from village import *
 from props import hx
-from hearths import tongue
 def lit_(m,e): m.em[:]=e;return m
 def grad(m,stops,key,rng=None,j=.05):
     """цвет вершин по высоте или длине: stops — (место, цвет)"""
@@ -91,6 +90,12 @@ def ice():
         for g in range(5):                              # иней звездой по земле
             q=a+(g-2)*.42;e=V(np.cos(q),0,np.sin(q));l=rng.uniform(.22,.42);b_=d*.86+V(0,.022,0);o=V(-e[2],0,e[0]);v=np.array([b_-o*.05,b_+e*l*.5-o*.035,b_+e*l,b_+e*l*.5+o*.035,b_+o*.05]);m=solid(RG,v,[[0,2,1],[0,3,2],[0,4,3]],0xDDF5FF,B,0,60);m.f=np.array([q_ if np.cross(v[q_[1]]-v[q_[0]],v[q_[2]]-v[q_[0]])[1]>0 else q_[::-1] for q_ in m.f]);put(s,m,CREEP(np.array([0,.5,1,.5,0])*.8))
     return s.save('hit_ice',1.)
+def tongue(i):
+    """язык пламени высотой 1 м: снизу жёлтый, к острию красный; 0 — тёплый, 1 — мёртвый зелёный. Светится целиком"""
+    s=S();rng=np.random.default_rng(2130);pal=((0xFFE88A,0xFFCB45,0xFF9E2A,0xFA6A1C,0xE23E14),(0xD8FFD0,0x9CFFA0,0x4FEB82,0x22B878,0x147A66))[i];n=6;Y=(0,.10,.26,.46,.68,.86,1.);R_=(.12,.20,.225,.175,.105,.050,.004);rg=[]
+    for k,(y,r) in enumerate(zip(Y,R_)): q=np.arange(n)*2*np.pi/n+y*1.1;c=V(.085*np.sin(y*5.2)*y,y,.050*np.sin(y*4+1)*y);rg.append(np.c_[np.cos(q)*r,np.zeros(n),np.sin(q)*r]*(1+rng.uniform(-.10,.10,(n,1)))+c)
+    m=loft(RG,rg,0xFFFFFF,B);v=m.v;P0=np.array([hexc(c) for c in pal]);K=(0,.22,.45,.72,1.)
+    y=v[m.f][:,:,1];cc=np.stack([np.interp(y,K,P0[:,j]) for j in range(3)],-1)*rng.uniform(.93,1.07,len(m.f))[:,None,None];m.cc=np.clip(cc,0,1);m.em[:]=1.;s.mesh([m],0);return s.save(f'tongue{i}',1.)
 def tonguelet(s,rng,c,ax,h,w,late,cols,K=9,n=8):
     """язык пламени: пузатая трубка, которую шейдер рвёт на лоскуты; альфа растёт к кончику"""
     ax=unit(ax);sd=unit(np.cross(ax,V(rng.uniform(-1,1),.2,rng.uniform(-1,1))));t=np.linspace(0,1,K);P=[c+ax*h*q+sd*w*.55*np.sin(q*4.2+late*6)*q for q in t];W=w*np.interp(t,(0,.12,.32,.55,.8,1),(.62,.96,1.,.78,.40,.04));v,f,tt=hose(P,W,n);put(s,ramp(skin(v,f,89),cols,tt),np.clip(tt*.98+.01,0,1))

@@ -50,7 +50,7 @@ def boss(n,k,H,S,V,al,size,plain,glow):
     """у боссов материал виден по краске ещё точнее"""
     warm=(H<46)|(H>345)
     if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)]=HIDE
-    if n=='golem': k[plain&(H>8)&(H<60)&(S<.60)&(V<.60)&(size>.05)]=ROCK;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow&(H>12)&(H<62)&(S<.75)&(V>.45)]=ICE
+    if n=='golem': k[plain&((H<66)|(H>340)|(S<.25))]=ROCK;k[plain&(H>16)&(H<36)&(S>.56)&(size>.40)&(size<.98)]=WOOD;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow]=CINDER;k[glow&(H>12)&(H<62)&(S<.95)&(size>.12)&(size<.98)]=ICE          # тёсаный камень, рукоять кирки и ствол, листья, янтарь
     if n=='frost': k[plain&(S<.30)&(V>.34)]=CINDER;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH;k[(al==251)&(S>=.30)&(H>170)&(H<260)&(V>.34)&(size>.10)]=ICE
     if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
     if n=='dragon': k[(al!=250)&((H<26)|(H>335))&(S>.45)]=SCALE;k[(al!=250)&((H<30)|(H>330))&(S>.4)&(size>.9)]=HIDE;k[plain&(H>12)&(H<62)&(S<.55)&(V>.25)]=HORN
@@ -121,6 +121,10 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if (k==WOOD).any():
         f=k==WOOD;g=grain(p,ax);col[f]=(col*(1+.58*g+.22*big+.10*fine)[:,None]*(1-.50*sm(.45,.9,-g))[:,None])[f]
     big_=n in('golem','titan');f=k==ROCK;cr=np.abs(fbm(p,13.,4));pit=sm(.70,.92,noise(p,150.))*(.4 if big_ else 1);strata=.26*fbm(p+.05*mid[:,None],(3,34,3),3) if big_ else 0;col[f]=(col*(1+strata+.22*big+.15*mid+.13*fine)[:,None]*(1-.40*sm(.022,.0,cr))[:,None]*(1-.22*pit)[:,None]*mix(one,np.tile([.94,1.04,.86],(len(p),1)),sm(.1,.7,big+.4*mid)))[f]
+    if n in('golem','pet_stone'):      # тёсаные глыбы: ровная краска мазками, редкие трещины, сколы светлым, зерно; без пятен и разводов
+        f=k==ROCK
+        dab=fbm(p@np.array([[.82,.57,0],[-.57,.82,0],[0,0,1.]]).T,(5,16,9),3);ck=np.abs(fbm(p+3,4.6,4));on=sm(.50,.66,noise(p+1,2.6))*(n=='golem');cut=sm(.013,.004,ck)*on;lip=sm(.030,.014,ck)*sm(.010,.016,ck)*on;chip=sm(.76,.84,noise(p,26.))*sm(.45,.7,noise(p+6,5.));grain_=noise(p,210.)-.5
+        q=(1+.20*dab+.13*big+.07*mid+.13*grain_)[:,None]*(1-.52*cut)[:,None];col[f]=mix(c0*q,np.clip(c0*1.38+.07,0,1),np.clip(.55*lip+.40*chip,0,1))[f]
     f=k==MOSS;tuft=noise(p,190.)-.5;col[f]=(col*(1+.34*mid+.62*tuft+.20*big)[:,None])[f]
     f=k==ICE            # лёд: у корня густой и синий, к кончику белее, внутри облака и светлые трещины
     t=np.clip(rel[:,1],0,1);cr=np.abs(fbm(p,17.,3));v=.76+.34*t+.30*big+.16*mid;col[f]=np.clip(mix(col*v[:,None]*mix(np.tile([.80,.93,1.06],(len(p),1)),one,sm(.0,.7,t)),np.clip(col*1.4+.16,0,1),(.75*sm(.05,.0,cr)*sm(.35,.6,noise(p+4,11.)))),0,1)[f]
@@ -128,6 +132,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     f=k==FIRE;t=np.clip(rel[:,1]+.16*fbm(p,(30,8,30),3),0,1);col[f]=np.clip(col*(1.14-.34*t)[:,None]*mix(np.tile([1.06,1.06,.74],(len(p),1)),np.tile([1.02,.74,.44],(len(p),1)),sm(.15,1.,t)),0,1)[f]
     f=k==GEM            # камень: сверху тёмный, снизу светится, блик слева сверху
     e=rel[:,2:5];g_=.62+.62*sm(.55,-.75,e[:,1]+.18*big);spec=np.exp(-((e[:,0]-.34)**2+(e[:,1]-.42)**2)*22);col[f]=np.clip(col*g_[:,None]+.55*spec[:,None],0,1)[f]
+    if n=='golem': g=al<236;t=np.clip(rel[:,1],0,1);f=(k==ICE)&g;col[f]=(c0*(.90+.20*t+.16*big+.08*mid)[:,None])[f];f=(k==CINDER)&g;col[f]=np.clip(c0*(1.04+.10*mid)[:,None],0,1)[f]          # жар и янтарь: свой цвет, без остывших пятен
     f=k==HIDE;ve=np.abs(fbm(p,24.,3));plate=(.74+.46*np.clip(rel[:,1],0,1) if n in('gear_wyrmhelm','gear_scales') else 1.)*np.ones(len(p));q=.55 if n in MOB and MOB[n][0] in('man','bone','folk') else 1.;col[f]=(col*plate[:,None]*(1+.26*q*big+.24*q*mid+.12*fine)[:,None]*(1-.34*q*sm(.045,.0,ve))[:,None]*mix(one,np.tile([1.10,.86,.66],(len(p),1)),sm(.15,.75,big+.5*mid)*.8*q))[f]          # q: выделанная кожа одежды ровнее шкуры
     if (k==HAIR).any():
         W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.34 if n.startswith('pet_') else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
@@ -151,7 +156,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     f=k==CUTS           # спил: годовые кольца, трещины от середины, тёмная кромка коры
     if f.any(): e=np.linalg.norm(rel[:,2:5]*rel[:,7:10],axis=1);rm=np.maximum(rel[:,7:10].max(1),1e-4);g=e/rm;q=np.sin(e*(420 if n=='hearth1' else 900)+3.2*fbm(p,9.,2)+1.5*mid);an=np.arctan2(rel[:,2]*rel[:,7],rel[:,4]*rel[:,9]);cr=np.abs(np.sin(an*2.5+1.3*fbm(p,7.,2)));col[f]=(col*(1.02+.17*q+.10*mid+.06*fine)[:,None]*(1-.45*sm(.05,.0,cr)*sm(.05,.5,g)*sm(1.,.7,g))[:,None]*mix(one,np.tile([.80,.66,.52],(len(p),1)),sm(.86,.97,g)))[f]
     f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
-    fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
+    keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
+    if n=='golem': col[f&(al<236)]=keep[f&(al<236)]
     f=k==GRILL          # еда и глазурь: мягкие пятна, зажаристые места
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))

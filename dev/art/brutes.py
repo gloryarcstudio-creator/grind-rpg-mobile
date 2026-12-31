@@ -36,7 +36,7 @@ def ape(f,name,keys,fin,k):
     def knuck(s,z,up=0.,x=None,curl=0.): return ((s*(x or wx),wy+up,z),(s*1,.3,-.7),(s*-.05,-1,.10-1.1*curl),(s*-.35,.15,1))       # кулак в землю; в переносе кисть подгибается назад
     def guard(u):
         b=np.sin(2*np.pi*u);c=np.cos(2*np.pi*u)
-        return make((.018*c,-k['low']-.012*b,-.10),pitch=16,lean=lean+2.5*b,side=2.5*c,head=(8-3*b,6*c,3*c),L=(k['foot'],0,-.06),R_=(-k['foot'],0,-.22),toe=(30,36),out=(.9,.9),
+        return make((.018*c,-k['low']-.012*b,-.10),pitch=16,lean=lean+2.5*b,side=2.5*c,head=(8+k.get('gaze',0)-3*b,6*c,3*c),L=(k['foot'],0,-.06),R_=(-k['foot'],0,-.22),toe=(30,36),out=(.9,.9),
             right=knuck(-1,hz-.04),left=knuck(1,hz+.05),shrug=(5+4*b,5+4*b))
     def settle(pose,down):
         """присаживает его ровно настолько, чтобы кулаки в миг опоры доходили до земли: down(доля круга) — какие лапы сейчас стоят"""
@@ -53,7 +53,7 @@ def ape(f,name,keys,fin,k):
         C=hz+.02;q=.47
         def pose(u):
             zr,yr,cr=step(u,A,B,duty,lift);zl,yl,cl=step(u+.5,A,B,duty,lift);fl=step(u+q,A,B,duty,lift*.75);fr=step(u+.5+q,A,B,duty,lift*.75);a=np.cos(2*np.pi*u);d=np.cos(4*np.pi*(u-.10))
-            return make((.030*np.sin(2*np.pi*u),-k['low']+.02-dip*d,-.08),yaw=-sway*a,pitch=16+2*d,roll=-3*np.sin(2*np.pi*u),lean=lean-3+2*d,twist=sway*1.8*a,side=4*np.sin(2*np.pi*u),head=(6-3*d,0,-4*np.sin(2*np.pi*u)),
+            return make((.030*np.sin(2*np.pi*u),-k['low']+.02-dip*d,-.08),yaw=-sway*a,pitch=16+2*d,roll=-3*np.sin(2*np.pi*u),lean=lean-3+2*d,twist=sway*1.8*a,side=4*np.sin(2*np.pi*u),head=(6+k.get('gaze',0)-3*d,0,-4*np.sin(2*np.pi*u)),
                 L=(k['foot']*.92,fl[1],fl[0]+k['heel']),R_=(-k['foot']*.92,fr[1],fr[0]+k['heel']),toe=(18,18),tip=(26*fl[2],26*fr[2]),out=(.8,.8),right=knuck(-1,C+zr,yr,curl=.5*cr),left=knuck(1,C+zl,yl,curl=.5*cl),shrug=(4+5*(yr>0)-4*(yl>0),4+5*(yl>0)-4*(yr>0)))
         k['low']=low0;settle(pose,lambda u:[sd for sd,z in(('.R',u),('.L',u+.5)) if z%1<duty]);c=put('Walk'+name if T>1.05 or not k['gallop'] and T>k['run'] else 'Run'+name,T,n,pose);c['stride']=(A+B)*f.u/(duty*T)/f.K
     def gallop(T,n,Ah,Bh,dh,Af,Bf,df):
@@ -67,7 +67,13 @@ def ape(f,name,keys,fin,k):
     return guard(0),knuck,amble,gallop
 # ---------- голем ----------
 def golem(f,keys,fin):
-    make=f.make;g,knuck,amble,_=ape(f,'Golem',keys,fin,dict(wide=.46,knuckle=.300,lean=46,hz=.56,low=.15,foot=.30,breath=2.3,run=.92,gallop=False,heel=.06))
+    make=f.make;g,knuck,amble,_=ape(f,'Golem',keys,fin,dict(wide=.46,knuckle=.300,lean=46,hz=.56,low=.15,foot=.30,breath=2.3,run=.92,gallop=False,heel=.06,gaze=-24))
+    # Стоит во весь рост, плечи развёрнуты, кулаки наготове у пояса: камера смотрит сверху, и так видно лицо и янтарь в груди. На четырёх он только ходит
+    def watch(u):
+        b=np.sin(2*np.pi*u);c=np.cos(2*np.pi*u)
+        return make((.022*c,-.085-.012*b,-.06),yaw=-5,pitch=-8,lean=3+2.4*b,twist=-3,side=2.2*c,head=(-15-2.5*b,5*c,2*c),L=(.33,0,.10),R_=(-.33,0,-.16),toe=(26,34),out=(.7,.7),
+            right=((-.64,.72+.022*b,.22),(-1,.15,-.5),(.10,-.80,.55),(.55,.35,.75)),left=((.63,.76-.022*c,.32),(1,.15,-.5),(-.10,-.76,.60),(-.55,.35,.75)),shrug=(6+4*b,6+4*b))
+    g=watch(0);fin('GuardGolem',f.loop(2.3,24,watch),True,gr=False)
     fin('HitGolem',f.flinch(g,keys,.7),gr=False);amble(.92,24,.20,.42,.60,.15,8,.018);amble(1.30,28,.13,.31,.64,.11,6,.012)
     F=lambda s,x,y,z,p=None:((x,y,z),p or(s*1,.55,-.35),(0,-1,.14),(s*-.75,.1,.65))
     # Правый кулак сверху: поднялся на ноги, левый остался в земле, рухнул всем весом

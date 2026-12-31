@@ -70,7 +70,7 @@ def slab(i,hot=False,tris=430):
     stones=lambda p:np.min([(np.linalg.norm((p-c)/r,axis=1)-1)*r.min() for c,r in peb],0)
     layer=lambda p:p[:,1]+(noise(p,(2.2,0,2.2),sd+3)-.5)*.10+p[:,2]*.06
     def f(p):
-        q=np.c_[p[:,0],p[:,2]];d=pl(q,P)+(noise(p,(5,2.,5),sd)-.5)*.09-p[:,1]*.42;y=layer(p);d=d+.020*np.sin(y*46)*(y<-.03)+.018*(noise(p,(14,9,14),sd+1)-.5)*2*(p[:,1]<-.02)
+        q=np.c_[p[:,0],p[:,2]];d=pl(q,P)+(noise(p,(5,2.,5),sd)-.5)*.04-p[:,1]*.42;y=layer(p);d=d+.020*np.sin(y*46)*(y<-.03)+.018*(noise(p,(14,9,14),sd+1)-.5)*2*(p[:,1]<-.02)
         top=.030*(noise(p,(4,1,4),sd+2)-.5)*2-.060*np.exp(-(crack(q)/.022)**2)+.02*np.clip(1-np.abs(pl(q,P))/.12,0,1)*(-1);u=p[:,1]-top;r=np.linalg.norm(q-c0,axis=1);low=-(p[:,1]+.36-.20*np.clip(r/.6,0,1)**1.5+(noise(p,(6,0,6),sd+5)-.5)*.16)
         k=.022;d=np.logaddexp(np.logaddexp(d/k,u/k),low/k)*k;return np.minimum(d,stones(p))
     def paint(p,nn,ao,ed):
@@ -80,33 +80,54 @@ def slab(i,hot=False,tris=430):
         if hot:
             t=np.clip(1-p[:,0]/.34,0,1)*np.clip((-.02-p[:,1])/.10,0,1)*(nn[:,1]<.5);ram=np.stack([np.interp(p[:,1],(-.36,-.18,-.04),[H(c)[j] for c in(0xFFC23A,0xFF7A1C,0xC83A10)]) for j in range(3)],1);C=mixc(C,ram,t*(.55+.9*(noise(p,(13,9,13),sd+9)>.45)));w=np.exp(-(crack(q)/.026)**2)*top*np.clip(1.5-p[:,0]/.36,0,1);C=mixc(C,0xE8561A,w*1.1);C=mixc(C,0xFFC24A,np.clip(w-.62,0,1)*2.4)
         return C
-    return bake(f,(-.16,-.50,-.72),(1.22,.10,.72),.026,tris,paint)
-def tooth(i,tris=360):
-    """каменный клык высотой 1 и шириной около .5, чуть наклонён к +x: два сросшихся осколка, сколотых плоскостями, с уступами и трещиной"""
-    rng=np.random.default_rng(3200+i);sd=3200+i*13
-    def chunk(c,r,top,lean,n):       # осколок: грани сходятся кверху, вершина срезана наискось
-        a=(np.arange(n)+rng.uniform(-.28,.28,n))*2*np.pi/n+rng.uniform(0,6);inn=rng.uniform(.20,.42,n)*r/top*1.55;o=rng.uniform(.80,1.08,n)*r;N=np.c_[np.cos(a),inn,np.sin(a)];q=1/np.linalg.norm(N,axis=1);w=rng.uniform(0,6);cut=np.array([np.cos(w)*.75,.66,np.sin(w)*.75]);cut/=np.linalg.norm(cut);step=[(rng.uniform(.25,.72)*top,rng.uniform(0,6),rng.uniform(.02,.05)) for _ in range(3)]
-        def g(p):
-            z=p-np.array([c[0],0,c[1]]);z=np.c_[z[:,0]-lean[0]*p[:,1],p[:,1],z[:,2]-lean[1]*p[:,1]];d=((z@N.T-o)*q).max(1);d=np.maximum(d,(z-np.array([0,top*.86,0]))@cut)
-            for y,ang,k in step: side=z[:,0]*np.cos(ang)+z[:,2]*np.sin(ang);d=np.maximum(d,np.minimum((y+side*.5-z[:,1])*-.8,side-(np.interp(z[:,1],(0,top),(r,r*.25))-k*1.6)))     # уступ: выше y грань отколота
-            return d
-        return g
-    sg=rng.choice((-1,1));A=chunk((-.03,0),.27,rng.uniform(.98,1.12),(rng.uniform(.06,.16),rng.uniform(-.06,.06)),7);B_=chunk((.05,sg*.20),.185,rng.uniform(.46,.66),(rng.uniform(.10,.22),sg*rng.uniform(.05,.18)),6);C_=chunk((-.12,-sg*.17),.13,rng.uniform(.26,.40),(-.05,-sg*.12),5);hang=rng.uniform(0,3.14)
-    def crack(p): return np.abs(p[:,0]*np.cos(hang)+p[:,2]*np.sin(hang)+(noise(p,(2.,3.6,2.),sd+4)-.5)*.42-.02)
-    def f(p):
-        d=np.minimum(np.minimum(A(p),B_(p)),C_(p));d=d+(noise(p,(7,3.2,7),sd)-.5)*.030+(noise(p,(15,11,15),sd+1)-.5)*.016+.028*np.exp(-(crack(p)/.014)**2);return np.maximum(d,-(p[:,1]+.12))
-    def paint(p,nn,ao,ed):
-        y=np.clip(p[:,1],0,1);C=np.stack([np.interp(y,(0,.12,.55,1.),[H(c)[j] for c in(0x4A3A2F,0x6B5644,0x8A7358,0xAC9674)]) for j in range(3)],1);band=noise(np.c_[p[:,0]*.3,p[:,1]+p[:,0]*.25+p[:,2]*.18,p[:,2]*.3],(1,9,1),sd+6);C=C*(.80+.40*band)[:,None]*(.90+.20*noise(p,(11,11,11),sd+7))[:,None]*np.interp(nn[:,1],(-.4,0,.5,1),(.72,.94,1.06,1.16))[:,None]
-        C=mixc(C,0x33261F,np.exp(-(crack(p)/.022)**2)*.75);C=mixc(C,0xE0CAA2,np.clip((ed-.44)*2.3,0,.78)*np.clip(ao*1.5-.35,0,1));C=mixc(C,0x8E7A52,np.clip((nn[:,1]-.55)*2,0,1)*np.clip(noise(p,(5,5,5),sd+8)*2-.9,0,1)*.6);return C*(.42+.58*ao)[:,None]
-    return bake(f,(-.50,-.16,-.56),(.62,1.12,.56),.027,tris,paint,.45,.80)
+    return bake(f,(-.16,-.50,-.72),(1.22,.10,.72),.026,tris,paint,.3,.90)
+def facet(U,O,bev):
+    """выпуклая глыба из плоскостей точно по граням: U — нормали, O — вынос, bev — какие из плоскостей фаски. Возвращает треугольники, нормали и чья грань"""
+    from scipy.spatial import HalfspaceIntersection,ConvexHull
+    from scipy.optimize import linprog
+    r=linprog([0,0,0,-1],A_ub=np.c_[U,np.ones(len(U))],b_ub=O,bounds=[(None,None)]*3+[(0,None)]);h=HalfspaceIntersection(np.c_[U,-O],r.x[:3]);P=h.intersections;P=np.array(sorted({tuple(np.round(p,5)) for p in P}));T=[];W=[]
+    for i,(u,o) in enumerate(zip(U,O)):
+        on=P[np.abs(P@u-o)<2e-4]
+        if len(on)<3: continue
+        c=on.mean(0);a=np.cross(u,[1,0,0] if abs(u[0])<.8 else [0,1,0]);a/=np.linalg.norm(a);b=np.cross(u,a);k=np.argsort(np.arctan2((on-c)@b,(on-c)@a));on=on[k]
+        for q in range(1,len(on)-1): T.append((on[0],on[q],on[q+1]));W.append(i)
+    T=np.array(T);W=np.array(W);ar=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1);T,W=T[ar>1e-7],W[ar>1e-7];return T,U[W],W
+def bevels(U,O,wide,near=lambda x,y:True,rng=None):
+    """фаски между соседними плоскостями"""
+    B_=[];P_=[]
+    for x in range(len(U)):
+        for y in range(x):
+            d=U[x]@U[y]
+            if near(x,y) and d>-.35: m=U[x]+U[y];L=np.linalg.norm(m);B_.append(m/L);P_.append((O[x]+O[y])/L-wide*(rng.uniform(.6,1.3) if rng is not None else 1)*np.sqrt(max(.01,(1-d)/2)))
+    return np.array(B_),np.array(P_)
+def hard(T,N,C):
+    """треугольники со своими нормалями и цветом -> кусок"""
+    n=len(T);return M(T.reshape(-1,3),np.arange(n*3).reshape(-1,3),C.mean(1),wrow(RG,n*3,B),np.zeros(n),30,np.repeat(N[:,None],3,1),np.clip(C,0,1))
+def tooth(i):
+    """каменный клык высотой 1 и шириной около .5, чуть наклонён к +x: три тёсаных осколка с ровными гранями, светлыми фасками и сколотой вершиной, как глыбы самого голема"""
+    rng=np.random.default_rng(3200+i);sg=rng.choice((-1,1));L=[];o_=[]
+    for c,r,top,lean,n in((V(-.03,0,0),.235,rng.uniform(1.0,1.14),(rng.uniform(.06,.16),rng.uniform(-.06,.06)),5),(V(.09,0,sg*.22),.165,rng.uniform(.50,.72),(rng.uniform(.12,.26),sg*rng.uniform(.10,.22)),5),(V(-.14,0,-sg*.20),.130,rng.uniform(.32,.46),(-.08,-sg*.16),4)):
+        a=(np.arange(n)+rng.uniform(-.22,.22,n))*2*np.pi/n+rng.uniform(0,6);inn=rng.uniform(.34,.78,n)*r/top;N=np.c_[np.cos(a),inn,np.sin(a)];q=1/np.linalg.norm(N,axis=1);U=N*q[:,None];O=rng.uniform(.88,1.08,n)*r*q;w=rng.uniform(0,6)
+        for ang,k,h in((w,.62,.80),(w+2.4,.80,.90)): u=np.array([np.cos(ang)*np.sqrt(1-k*k),k,np.sin(ang)*np.sqrt(1-k*k)]);U=np.r_[U,u[None]];O=np.r_[O,u[1]*top*h]
+        B_,P_=bevels(U,O,.036,lambda x,y:x>=n or (x-y) in(1,n-1),rng);m=len(U);U=np.r_[U,B_,[[0,-1,0]]];O=np.r_[O,P_,[.12]];T,N,W=facet(U,O,None);T[:,:,0]+=lean[0]*T[:,:,1]+c[0];T[:,:,2]+=lean[1]*T[:,:,1]+c[2];S_=np.array([[1,0,0],[lean[0],1,lean[1]],[0,0,1.]]);N=N@np.linalg.inv(S_).T;N/=np.linalg.norm(N,axis=1)[:,None]
+        y=np.clip(T[:,:,1],0,1);C=np.stack([np.interp(y,(0,.14,.55,1.),[H(z)[j] for z in(0x453226,0x6E533C,0x9A7A56,0xBE9F74)]) for j in range(3)],-1)*(rng.uniform(.88,1.12,len(U))[W]*np.interp(N[:,1],(-.4,0,.5,1),(.70,.94,1.10,1.22)))[:,None,None];b=((W>=m)&(W<len(U)-1))[:,None]*np.interp(y,(0,.18,.7),(.06,.40,.66));C=C*(1-b[...,None])+H(0xF6E2B8)*b[...,None];L.append((T,N,C));o_.append((U,O,lean,c))
+    out=[]
+    for k,(T,N,C) in enumerate(L):      # тень там, где осколок уходит в соседний
+        sh=np.ones(T.shape[:2])
+        for j,(U,O,lean,c) in enumerate(o_):
+            if j!=k: z=T+N[:,None]*.02-c;z=np.stack([z[...,0]-lean[0]*T[...,1],T[...,1],z[...,2]-lean[1]*T[...,1]],-1);sh*=.55+.45*np.clip((z@U.T-O).max(-1)/.12,0,1)
+        out.append(hard(T,N,C*sh[...,None]*(.55+.45*np.clip(T[...,1:2]/.25,0,1))))
+    return M.join(out)
 def gauge_(seed,n):
     from dunes import gauge
     return gauge(seed,n)
-def lump(i,tris=74):
-    """обломок размером 1"""
-    rng=np.random.default_rng(3300+i);g=gauge_(3310+i,12);k=np.array([1.,.74,.88])*rng.uniform(.88,1.1,3);f=lambda p:np.logaddexp((g(p/k)-1)*.7/.05,((np.linalg.norm(p/k,axis=1)-1.12)*.7)/.05)*.05+(noise(p,(2.4,2.4,2.4),3320+i)-.5)*.16
-    def paint(p,nn,ao,ed): y=np.clip(p[:,1]/1.5+.5,0,1);C=H(0x6E5744)*(1-y)[:,None]+H(0xA58C6C)*y[:,None];C=C*(.84+.32*noise(p,(3,3,3),3330+i))[:,None];C=mixc(C,0xD6C09A,np.clip((ed-.50)*2.,0,.6));return C*(.45+.55*np.clip(p[:,1]*1.1+1,0,1))[:,None]
-    return bake(f,(-1.45,-1.3,-1.45),(1.45,1.3,1.45),.085,tris,paint,.6)
+def lump(i):
+    """обломок размером 1: тёсаный камешек со светлыми фасками"""
+    rng=np.random.default_rng(3300+i);U=rng.normal(size=(8,3));U/=np.linalg.norm(U,axis=1)[:,None]
+    for _ in range(30):      # разводим грани равномерно
+        d=U[:,None]-U[None];U=U+.08*(d/(np.linalg.norm(d,axis=2)[...,None]**3+.05)).sum(1);U/=np.linalg.norm(U,axis=1)[:,None]
+    O=rng.uniform(.80,1.,8);B_,P_=bevels(U,O,.12,lambda x,y:U[x]@U[y]>-.1);T,N,W=facet(np.r_[U,B_],np.r_[O,P_],None);k=np.array([1.,.72,.86])*rng.uniform(.9,1.1,3);T=T*k;N=N/k;N/=np.linalg.norm(N,axis=1)[:,None]
+    y=np.clip(T[:,:,1:2]/1.5+.5,0,1);C=H(0x6A4F3A)*(1-y)+H(0xB4966C)*y;b=(W>=8)[:,None,None]*.62;C=C*(1-b)+H(0xF0DAB0)*b;return hard(T,N,C*(.45+.55*np.clip(T[:,:,1:2]*1.1+1,0,1)))
 _M={}
 def got(k,fn,*a):
     if (k,a) not in _M: _M[(k,a)]=fn(*a)

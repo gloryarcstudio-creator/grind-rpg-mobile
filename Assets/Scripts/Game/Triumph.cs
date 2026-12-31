@@ -307,7 +307,7 @@ namespace Ember.Game
                 case Body.Bear: return new Vector4(57, 0, 4.2f, 0.45f);
                 case Body.King: return new Vector4(26, 1, 6f, 0.3f);
                 case Body.Dragon: return new Vector4(52, 1, 6f, 0.35f);
-                case Body.Golem: return new Vector4(112, 1, 5f, 0.55f);
+                case Body.Golem: return new Vector4(142, 1, 5.6f, 0.5f);
                 case Body.Necro: return new Vector4(112, 1, 5.8f, 0.6f);
                 default: return new Vector4(112, 1, 5f, 0.6f);
             }

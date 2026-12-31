@@ -24,10 +24,12 @@ def bloom(p,c,n,R_,k=6):
     return low(*pt),egg(p,tuple(np.array(c)+n*R_*.16),(R_*.30,R_*.24,R_*.30))
 # ================================================================ каменный малыш
 def stone(r):
-    """окатанные валуны со сколами; на груди в гнезде горит сердце, на макушке мох, росток и цветок"""
+    """тёсаные глыбы с широкими фасками, как у большого голема (boulder.py), только круглее; на груди в гнезде горит сердце, на макушке мох, росток и цветок"""
     S=3.;p=lambda n:V3(*r.pos[r.i(n)])*S;h=(V3(*r.pos[r.i('Head')])+[0,.13,.02])*S;amber=glowgem(0xD85A08,0xFFA81C,0xFFE88C,.70);honey=glowgem(0xF08A14,0xFFCB4E,0xFFFBDC,.85)
-    B_=Boulder
-    def mats(v,sd,**k): return dict(rock=rockmat(0xB4A496,0x93857C,0xE2D2B8,v,sd,**dict(dict(tilt=.2,lichen=.4),**k)),lava=lavamat(),moss=mossmat(),amber=amber,honey=honey)
+    from boulder import Hewn,hewmat
+    def B_(c,h,sd,rot=None,n=0,cut_=None,rough=.8,round_=1.): return Hewn(c,np.array(h)*1.04*round_,sd,rot,bev=.30,tilt=4.,k=.026,rough=rough,oct_=.24,tone=float(np.sin(sd*2.7))*.45+.10)
+    BASE=(0xF4E8D2,0xCDBBA2,0x8C7868)
+    def mats(R_,sd,**k): return dict(rock=hewmat(R_,None,sd,BASE),lava=lavamat(),moss=mossmat(),amber=amber,honey=honey)
     X=lambda q:(np.abs(q[0]),q[1],q[2]);L=[]
     # туловище: груша из двух валунов, щели расходятся от сердца
     b=p('Torso');R=[B_(b+V(0,-.05,0),(.56,.42,.47),3),B_(b+V(0,-.24,.03),(.50,.26,.46),4),B_(b+V(-.26,.20,-.20),(.24,.20,.22),5),B_(b+V(.24,.17,-.22),(.26,.22,.22),6)];hc=b+V(0,-.055,.42)
@@ -36,21 +38,21 @@ def stone(r):
     cr=[(b+V(x,y,-.33),b+V(x,y,-.33)+N_((x*2.1,.62,-.8))*l,w) for x,y,l,w in((-.24,.02,.50,.076),(-.02,-.16,.42,.072),(.25,-.02,.56,.086),(-.12,-.12,.32,.054),(.13,-.16,.36,.058),(-.36,-.06,.30,.052),(.37,-.10,.30,.050))]
     def f(q):
         d=low(*[a(q) for a in R]);d=np.maximum(d,-heart(q,.034));return [(d,'rock'),(heart(q)-.004,'amber'),(low(crystals(q,cr[::2])),'amber'),(crystals(q,cr[1::2]),'honey')]
-    L.append(('=Torso',big(r,'Torso',f,mats(None,1),b+V(-.70,-.62,-.92),b+V(.70,.62,.62),2700)))
+    L.append(('=Torso',big(r,'Torso',f,mats(R,1),b+V(-.70,-.62,-.92),b+V(.70,.62,.62),2700)))
     # голова: один большой валун, нависшие брови, щёки, нос галькой
-    H1=[B_(h+V(0,.10,-.02),(.76,.60,.64),9,None,cut_=(.86,1.0),n=20),B_(h+V(0,-.10,.12),(.60,.26,.48),10)];Br=[B_(h+V(.27,.330,.50),(.225,.075,.120),21,E(-6,18,-10),n=11),B_(h+V(.47,-.110,.42),(.150,.115,.150),22,E(0,30,0),n=11)];no=B_(h+V(0,.010,.665),(.105,.082,.085),24,n=9);cap=B_(h+V(0,.12,-.04),(.77,.62,.64),9,None,cut_=(1.2,1.3),rough=.1,round_=1.06)
+    H1=[B_(h+V(0,.10,-.02),(.70,.57,.60),9,None,cut_=(.86,1.0),n=20),B_(h+V(0,-.10,.12),(.60,.26,.48),10)];Br=[B_(h+V(.27,.330,.50),(.225,.075,.120),21,E(-6,18,-10),n=11),B_(h+V(.47,-.110,.42),(.150,.115,.150),22,E(0,30,0),n=11)];no=B_(h+V(0,.010,.665),(.105,.082,.085),24,n=9);cap=B_(h+V(0,.12,-.04),(.70,.57,.60),9,None,rough=.1,round_=1.06)
     rng=np.random.default_rng(7);hang=[]
     for i in range(22): a=i*2*np.pi/22+.1;s_=np.sin(a);x_=.60*np.cos(a);z_=.50*s_-.04;l_=(.15 if s_>.4 else .30)*rng.uniform(.7,1.25);hang.append((tuple(h+V(x_,.47,z_)),l_,rng.uniform(.036,.048),(x_*.20,z_*.22)))
-    t=h+V(.03,.63,-.04);fl=h+V(-.33,.665,.26);FN=(-.35,.8,.60)
+    t=h+V(.03,.63,-.04);fl=h+V(-.34,.740,.30);FN=(-.35,.8,.60)
     def f(q):
         qx=X(q);d=low(*[a(q) for a in H1]);d=blend(d,low(*[a(qx) for a in Br]),.018);d=np.maximum(d,-egg(qx,(.294,h[1]+.085,h[2]+.665),(.185,.180,.150)));d=low(d,no(q));d=np.maximum(d,np.where(q[2]>h[2]-.05,h[1]-.285-q[1],-1.));mo=np.maximum(cap(q)-.030+.030*(fbm(q[0]*16,q[1]*12,q[2]*16,2)-.5),(h[1]+.44+.10*(noise(q[0]*7,q[2]*7,3.)-.5)-.10*sm(.1,-.4,q[2]-h[2])-q[1])*.8);mo=low(mo,strands_(q,hang)-.012*(noise(q[0]*36,q[1]*14,q[2]*36)-.5))
         st=horn(q,[tuple(t-V(0,.08,0)),tuple(t+V(.03,.12,0)),tuple(t+V(-.02,.30,.03))],[.034,.028,.020],8);lf=low(leaf(q,t+V(-.02,.27,.03),(1,.62,.25),(0,1,.2),.50,.165),leaf(q,t+V(-.02,.27,.03),(-1,.75,.20),(0,1,.2),.42,.145));pe,mi=bloom(q,fl,FN,.125);return [(d,'rock'),(mo,'moss'),(st,'stem'),(lf,'leaf'),(pe,'pet'),(mi,'mid')]
-    lc=lambda q:mix(rgb(0x5C9A34),rgb(0xB4E06A),np.clip(sm(.05,.45,np.hypot(q[0]-t[0],q[2]-t[2]))+.5*(noise(q[0]*30,q[1]*30,q[2]*30)-.5),0,1)[:,None]);m=dict(mats(None,20,tilt=.05,lichen=.3),stem=Mat(0x5C8A3A),leaf=Mat(lc,shine=.3,edge=.8),pet=Mat(lambda q:mix(rgb(0xF6A0B4),rgb(0xFFF0F0),sm(.02,.10,ball(q,tuple(fl),0))[:,None]),edge=.5),mid=Mat(0xFFC83A));lo_,hi_=h+V(-.92,-.42,-.84),h+V(.92,1.12,.90)
+    lc=lambda q:mix(rgb(0x5C9A34),rgb(0xB4E06A),np.clip(sm(.05,.45,np.hypot(q[0]-t[0],q[2]-t[2]))+.5*(noise(q[0]*30,q[1]*30,q[2]*30)-.5),0,1)[:,None]);m=dict(mats(H1+Br+[no],20),stem=Mat(0x5C8A3A),leaf=Mat(lc,shine=.3,edge=.8),pet=Mat(lambda q:mix(rgb(0xF6A0B4),rgb(0xFFF0F0),sm(.02,.10,ball(q,tuple(fl),0))[:,None]),edge=.5),mid=Mat(0xFFC83A));lo_,hi_=h+V(-.92,-.42,-.84),h+V(.92,1.12,.90)
     L.append(('=Head',big(r,'Head',f,m,lo_,hi_,2900,.0150,colour=.04,only=('rock',))));L.append(('=',big(r,'Head',f,m,lo_,hi_,2300,.0150,colour=.05,only=('moss','stem','leaf','pet','mid'))))
     J=B_(h+V(0,-.400,.235),(.500,.150,.440),11,None,cut_=(.92,1.03))
     def f(q):
-        qx=X(q);d=J(q);cup=egg(q,tuple(h+V(0,-.25,.30)),(.32,.080,.30));d=np.maximum(d,-cup);tk=low(horn(qx,[(.185,h[1]-.34,h[2]+.560),(.190,h[1]-.250,h[2]+.592),(.180,h[1]-.170,h[2]+.592)],[.056,.050,.012],8));to=egg(q,tuple(h+V(0,-.285,.34)),(.22,.055,.24))+.012*g_(q[0],.02);return [(d,'rock'),(tk,'tooth'),(to,'to')]
-    L.append(('=Maw',big(r,'Maw',f,dict(mats(None,12,tilt=.05,lichen=.3),tooth=Mat(0xFFF4DC,shine=.6),to=Mat(0xF0805A,shine=.5)),h+V(-.72,-.70,-.36),h+V(.72,-.10,.84),1100,.0150,colour=.04)))
+        qx=X(q);d=J(q);cup=egg(q,tuple(h+V(0,-.25,.30)),(.32,.080,.30));d=np.maximum(d,-cup);tk=low(horn(qx,[(.215,h[1]-.32,h[2]+.640),(.222,h[1]-.215,h[2]+.690),(.208,h[1]-.105,h[2]+.690)],[.066,.060,.012],8));to=egg(q,tuple(h+V(0,-.285,.34)),(.22,.055,.24))+.012*g_(q[0],.02);return [(d,'rock'),(tk,'tooth'),(to,'to')]
+    L.append(('=Maw',big(r,'Maw',f,dict(mats([J],12),tooth=Mat(0xFFF4DC,shine=.6),to=Mat(0xF0805A,shine=.5)),h+V(-.72,-.70,-.36),h+V(.72,-.10,.84),1100,.0150,colour=.04)))
     # руки и ноги слева, справа зеркалом
     a,e,w=p('UpperArm.L'),p('LowerArm.L'),p('Wrist.L');u,l,ft=p('UpperLeg.L'),p('LowerLeg.L'),p('Foot.L');R1=[B_(a+V(.05,.02,0),(.265,.245,.265),14)];st=[(tuple(a+V(.05+.19*np.cos(z),.13,.20*np.sin(z))),.17*k,.026,(.03*np.cos(z),.03*np.sin(z))) for z,k in((1.8,.9),(1.2,1.3),(.6,.9),(0,1.1),(-.8,1.2),(-1.6,1.))]
     def sl(R_,mo=None,ex=None):
@@ -59,10 +61,11 @@ def stone(r):
             if mo is not None: o.append((low(moss(lambda y:low(*[a_(lift(q,y)) for a_ in R_]),q,mo,.36,.050),strands_(q,st)-.010*(noise(q[0]*40,q[1]*16,q[2]*40)-.5)),'moss'))
             return o
         return f
-    L.append(('Shoulder',big(r,'Shoulder.L',sl(R1,12),mats(None,7),a+V(-.32,-.32,-.34),a+V(.40,.36,.34),720)));L.append(('UpperArm',big(r,'UpperArm.L',sl([B_((a+e)/2+V(.07,0,0),(.20,.150,.160),17)]),mats(None,8),(a+e)/2+V(-.24,-.22,-.22),(a+e)/2+V(.34,.22,.22),170,.018)))
-    m_=(e+w)/2+V(.06,0,0);L.append(('LowerArm',big(r,'LowerArm.L',sl([B_(m_,(.300,.230,.245),20),B_(m_+V(.06,.12,.05),(.19,.12,.17),21)]),mats(None,10),m_+V(-.38,-.32,-.32),m_+V(.40,.34,.34),480)))
-    g=w+V(.17,-.01,0);L.append(('Wrist',big(r,'Wrist.L',sl([B_(g,(.200,.185,.215),23)]+[B_(g+V(.165,-.02,-.135+.135*i),(.105,.095,.070),40+i,n=9) for i in range(3)]+[B_(g+V(.03,-.05,.205),(.120,.075,.080),46,E(0,24,0),n=9)]),mats(None,11),g+V(-.28,-.28,-.34),g+V(.36,.28,.40),700)))
-    q_=(u+l)/2+V(0,.03,0);L.append(('UpperLeg',big(r,'UpperLeg.L',sl([B_(q_,(.225,.255,.240),30)]),mats(None,12),q_-.36,q_+.36,260,.018)));q_=(l+ft)/2;L.append(('LowerLeg',big(r,'LowerLeg.L',sl([B_(q_+V(0,.02,0),(.245,.240,.250),33),B_(l+V(0,.02,.17),(.13,.12,.10),34,n=9)]),mats(None,13),q_-.38,q_+V(.38,.48,.42),420)));L.append(('Foot',big(r,'Foot.L',sl([B_(ft+V(0,.075,.05),(.255,.130,.290),36)]+[B_(ft+V(-.150+.150*i,.055,.345-.03*abs(i-1)),(.082,.075,.095),70+i,n=9) for i in range(3)]),mats(None,14),ft+V(-.36,-.08,-.34),ft+V(.36,.28,.56),620)))
+    pair=lambda R_,sd:(sl(R_),mats(R_,sd))
+    L.append(('Shoulder',big(r,'Shoulder.L',sl(R1,12),mats(R1,7),a+V(-.32,-.32,-.34),a+V(.40,.36,.34),720)));L.append(('UpperArm',big(r,'UpperArm.L',*pair([B_((a+e)/2+V(.07,0,0),(.20,.150,.160),17)],8),(a+e)/2+V(-.24,-.22,-.22),(a+e)/2+V(.34,.22,.22),170,.018)))
+    m_=(e+w)/2+V(.06,0,0);L.append(('LowerArm',big(r,'LowerArm.L',*pair([B_(m_,(.300,.230,.245),20),B_(m_+V(.06,.12,.05),(.19,.12,.17),21)],10),m_+V(-.38,-.32,-.32),m_+V(.40,.34,.34),480)))
+    g=w+V(.17,-.01,0);L.append(('Wrist',big(r,'Wrist.L',*pair([B_(g,(.200,.185,.215),23)]+[B_(g+V(.165,-.02,-.135+.135*i),(.105,.095,.070),40+i,n=9) for i in range(3)]+[B_(g+V(.03,-.05,.205),(.120,.075,.080),46,E(0,24,0),n=9)],11),g+V(-.28,-.28,-.34),g+V(.36,.28,.40),700)))
+    q_=(u+l)/2+V(0,.03,0);L.append(('UpperLeg',big(r,'UpperLeg.L',*pair([B_(q_,(.225,.255,.240),30)],12),q_-.36,q_+.36,260,.018)));q_=(l+ft)/2;L.append(('LowerLeg',big(r,'LowerLeg.L',*pair([B_(q_+V(0,.02,0),(.245,.240,.250),33),B_(l+V(0,.02,.17),(.13,.12,.10),34,n=9)],13),q_-.38,q_+V(.38,.48,.42),420)));L.append(('Foot',big(r,'Foot.L',*pair([B_(ft+V(0,.075,.05),(.255,.130,.290),36)]+[B_(ft+V(-.150+.150*i,.055,.345-.03*abs(i-1)),(.082,.075,.095),70+i,n=9) for i in range(3)],14),ft+V(-.36,-.08,-.34),ft+V(.36,.28,.56),620)))
     return both(r,L)
 # ================================================================ дракончик
 RD=ramp((0x6E1420,0xB4261E,0xDE4426,0xF87838,0xFFB060));HR=ramp((0x5A2E2A,0xB07C4E,0xEFD29A,0xFFF8E4));BL=ramp((0xB4682A,0xEBA848,0xFFD884,0xFFF0C0));FILM=ramp((0x8A1E1E,0xC83A1E,0xF0702A,0xFFA84A,0xFFD880))

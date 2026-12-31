@@ -62,8 +62,8 @@ def spirit(H,S):
     for bn,q in dict(Cape1=(0,.86,-.02),Cape2=(0,.62,-.06),Cape3=(0,.32,-.16)).items(): i=r.i(bn);r.pos[i]=V(*q);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
     sp={'Cape1':((0,-.24,-.04),(40,6,.5,35)),'Cape2':((0,-.3,-.1),(24,5,.6,45)),'Cape3':((0,-.3,-.06),(16,4,.6,55))};return r,(M.join(o),WR.pour()),2.24,sp
 def golem(H,S):
-    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));import colossi
-    return r,(None,colossi.golem(r,lambda n:r.pos[r.i(n)],h)),3.05,{}
+    r=hum(H,1.62,.72,1.08,1.28,1.85,1.75,1,.16);h=r.pos[r.i('Head')]+V(0,.12,.10);r=hinge(r,Maw=('Head',h+V(0,-.075,-.06)));import boulder
+    return r,(None,boulder.golem(r,lambda n:r.pos[r.i(n)],h)),3.05,{}
 def furcol(m,lo,hi,c0,k=.5):
     y=m.v[m.f].mean(1)[:,1];t=np.clip((y-lo)/(hi-lo),0,1)[:,None];m.fc=m.fc*(1-k*(1-t))+hexc(c0)*k*(1-t);return m
 def yeti(H,S):
