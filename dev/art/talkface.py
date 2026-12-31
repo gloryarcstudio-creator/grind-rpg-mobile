@@ -16,8 +16,8 @@ def fade(im, r=4):
 LIT = dict(savva=1.25, miron=1.2, toivo=1., marta=.9, zarina=.95, kuzma=.8, rada=.7)
 def lit(im, eyes, k):
     """мягкий тёплый свет на лицо под шапкой: светлеют только полутени кожи, зрачки и линии остаются тёмными. Одинаков для всех снимков жителя, иначе лоскуты было бы видно"""
-    w, h = im.size; a = np.asarray(im, float) / 255; y, x = np.mgrid[0:h, 0:w]; cx, cy = (eyes[0] + eyes[2]) / 2, (eyes[1] + eyes[3]) / 2 + .030 * h; L = a[..., :3].mean(-1)
-    u = np.exp(-(((x - cx) / (.105 * w)) ** 2 + ((y - cy) / (.070 * h)) ** 2) * .9); t = np.clip((L - .07) / .16, 0, 1); g = u * np.clip(1.15 - L * 1.75, 0, 1) * t * t * (3 - 2 * t) * k
+    w, h = im.size; a = np.asarray(im, float) / 255; y, x = np.mgrid[0:h, 0:w]; cx, cy = (eyes[0] + eyes[2]) / 2, (eyes[1] + eyes[3]) / 2 + .0364 * h; L = a[..., :3].mean(-1)
+    u = np.exp(-(((x - cx) / (.105 * w)) ** 2 + ((y - cy) / (.085 * h)) ** 2) * .9); t = np.clip((L - .07) / .16, 0, 1); g = u * np.clip(1.15 - L * 1.75, 0, 1) * t * t * (3 - 2 * t) * k
     a[..., :3] = np.clip(a[..., :3] * (1 + g[..., None] * np.array([.80, .70, .62])), 0, 1); return Image.fromarray((a * 255 + .5).astype('uint8'))
 for f in sorted(glob.glob(src + '/a/*.png')):
     n = os.path.basename(f); a = Image.open(f).convert('RGBA'); v = {k: Image.open(f'{src}/{k}/{n}').convert('RGBA') for k in ('blink', 'half', 'wide')}; w, h = a.size

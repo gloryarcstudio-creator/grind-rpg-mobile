@@ -182,11 +182,9 @@ def pelted(H,m,L,cols,flow,W=.36,gap=.36,lift=.26,seed=1,**k):
     o=pelt(H,m,L,W,lift,gap,EVEN,seed=seed,k=(.80,1.,1.10),calm=0.,n=9000,under=.78,piece=lock3,stray=.20,mix=.08,paint=pick,flow=flow,**k);q=M.join([m,o]);q.calm=.5;return q
 from sculpt import M
 def ruffle(H,c,rx,rz,r,cols,L=.078,seed=1,bone='Chest',**k):
-    """меховой воротник"""
-    from sculpt import rod
-    from hero_defs import V
-    a=np.linspace(0,2*np.pi,25);m=rod(H,[V(c[0]+rx*np.cos(t),c[1]+.008*np.sin(t*3),c[2]+rz*np.sin(t)) for t in a],[r]*25,cols[1],bone,9)
-    return pelted(H,m,L,cols,lambda b,p,q:np.array([p[0]*4,-.42,(p[2]-c[2])*4])+q*.45,seed=seed,**k)
+    """меховой воротник: пышные мягкие клочья внахлёст, как у врагов и героев (outlaws.py)"""
+    from outlaws import collar
+    m=collar(H,c,rx,rz,r,cols,L*1.12,seed,bone,**k);m.calm=.5;return m
 # ================================================================ фонарь: висит вниз от начала чертежа
 @thing('lamp',(-.075,-.235,-.075),(.075,.02,.075),2400,cell=.0105)
 def lamp(m,glow=(0xFFC850,0xFF961E,0xC4480C),metal=(0xE2A83E,0x9A641C),dark=(0x4A424C,0x2A242E)):
@@ -404,11 +402,11 @@ def miron(H,b):
     put(wear,H,'bush');put(hold,H,'crook');put(hold,H,'lamp',at=(.655,0,.196),k=1.12);girt(H,b,1.005);put(ruffle,H,(0,1.470,-.004),.118,.104,.042,(0xB59C7C,0x8E7860,0xD8C6A8),seed=4)
     put(lay,H,'Hips','satchel',(.196,.945,.045),1.05,yaw(82))
 def rada(H,b):
-    put(wear,H,'scout');put(hold,H,'torch');put(lay,H,'Hips','horn',(0,1.005,0));girt(H,b,1.020);put(ruffle,H,(0,1.472,-.006),.120,.106,.044,(0xF6F1EA,0xDCD6D2,0xFFFFFF),seed=8)
+    put(wear,H,'scout');put(hold,H,'torch');put(lay,H,'Hips','horn',(0,1.005,0));girt(H,b,1.020);put(ruffle,H,(0,1.472,-.006),.120,.106,.044,(0xCAC4BE,0x9C979C,0xDED9D2),L=.070,seed=8)
 def marta(H,b):
     put(wear,H,'miner');put(hold,H,'pick');put(lay,H,'Chest','goggles');girt(H,b,1.025)
 def toivo(H,b):
-    put(wear,H,'trapper');put(hold,H,'skipole');put(ruffle,H,(0,1.482,-.012),.140,.122,.050,(0xF6F0E4,0xDDD0BC,0xFFFBF2),L=.095,seed=5)
+    put(wear,H,'trapper');put(hold,H,'skipole');put(ruffle,H,(0,1.482,-.012),.140,.122,.050,(0xCFC5B2,0xA6977F,0xE2DACA),L=.074,seed=5)
     put(lay,H,'Chest','pack',(0,1.135,-.180));put(lay,H,'Hips','buckle',(0,1.04,.172),1.12,None,(0xFFD26A,0xB47A20),(0xC8392E,0x86261C),(.036,.030))
     for s in(-1,1):
         d=np.array([s*.36,1,0]);d/=np.linalg.norm(d);n=np.array([0,0,1.]);put(lay,H,'Chest','ski',(0,1.20,-.300-.026*(s>0)),1.,np.stack([np.cross(d,n),d,n],1))

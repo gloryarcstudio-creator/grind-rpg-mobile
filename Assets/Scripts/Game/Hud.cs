@@ -97,8 +97,8 @@ namespace Ember.Game
             ask.targetGraphic.raycastTarget = true;
             ask.onClick.AddListener(ShowGoal);
             questIcon = Ui.Icn("quest", questBox, new Vector2(0, 0.5f), new Vector2(42, 0), 60);
-            questTitle = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(218, -24), new Vector2(280, 34), 25, Ui.Gold, TextAnchor.MiddleLeft);
-            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(215, -66), new Vector2(274, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
+            questTitle = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(222, -24), new Vector2(280, 34), 25, Ui.Gold, TextAnchor.MiddleLeft);
+            questText = Ui.Label("", questBox, new Vector2(0, 1), new Vector2(219, -66), new Vector2(274, 54), Ui.Least, Ui.Cream, TextAnchor.MiddleLeft, false);
 
             var purse = Ui.Pic("hud_pill", safe, new Vector2(1, 1), new Vector2(-84, -146), new Vector2(136, 46), Color.white, PillThick);
             Ui.Icn("crystal", purse.transform, new Vector2(0, 0.5f), new Vector2(19, 1), 52);
@@ -218,8 +218,7 @@ namespace Ember.Game
         {
             var q = world.CurrentQuest;
             TalkDef talk = world.GemsReady ? null : world.Waiting; // задание ждёт разговора: вместо него в табличке житель
-            questIcon.sprite = Ui.Icon(talk != null ? "folk_" + Story.Folk[talk.Folk].Id : "quest");
-            questIcon.rectTransform.sizeDelta = Vector2.one * (talk != null ? 82 : 54);
+            SetMark(QuestMark());
             questTitle.text = world.GemsReady ? Lang.T("Мощь Титана") : talk != null ? Story.Folk[talk.Folk].Name + Lang.T(" ждёт") : q != null ? q.Title : Lang.T("Все земли свободны!");
             questText.text = world.GemsReady ? Lang.T("Отнеси самоцветы к алтарю в лесу") : talk != null ? Lang.T("Место: ") + world.Map.Hearths[Story.Folk[talk.Folk].Hearth].Name : q != null ? q.Text : Lang.T("Все задания выполнены");
             RefreshPrep(q);

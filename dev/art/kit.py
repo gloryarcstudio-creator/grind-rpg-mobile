@@ -44,7 +44,7 @@ def stuff(n,c,al,size,high=None):
     if n=='gear_bearhood':      # клочья лентами: у каждого свои пряди, голова под ними гладкая
         k[plain&warm]=HAIR;k[plain&warm&(size<.21)]=TUFT;k[plain&(S<.45)&(V>.60)]=HORN;k[plain&(V<.24)]=CLOTH
     if n=='gear_hornskull': k[plain&~((H>225)&(H<300)&(S>.3))]=HORN
-    if n in MOB: k[al==248]=HAIR          # пряди врагов помечены при сборке, см. outlaws.py
+    if n in MOB or n.startswith('folk_'): k[al==248]=HAIR          # пряди врагов помечены при сборке, см. outlaws.py
     k[al==250]=METAL;return k
 def boss(n,k,H,S,V,al,size,plain,glow):
     """у боссов материал виден по краске ещё точнее"""
@@ -107,6 +107,9 @@ def mob(n,k,H,S,V,al,size,plain,glow,skin,high):
     if n=='spirit': k[plain&(S<.30)&(V>.34)]=TUFT;k[plain&(S>=.30)&blue]=CLOTH
     if n=='cinder': k[~glow&(al!=250)&(k!=HORN)&(k!=GEM)]=ROCK
     k[skin]=SKIN
+def pit_(p):
+    """подмышки жителей: в разговоре руки подняты, и ткань, которая в стойке спрятана в плече, выходит на свет. Чёрной ей быть нельзя"""
+    x=np.abs(p[:,0]);return sm(.085,.125,x)*sm(.36,.28,x)*sm(1.16,1.24,p[:,1])*sm(1.56,1.50,p[:,1])
 def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     """цвет точек: рисунок по материалам, потом свет, тень в углах и протёртые кромки"""
     p0=p;p=p/u;col=c0.copy();big=fbm(p,6.,3);mid=fbm(p,27.,3);fine=fbm(p,120.,2);one=np.ones((len(p),3));up=nn[:,1]*.5+.5;H,S,V=hsv(c0)
@@ -153,7 +156,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=d_*.62+.38 if n.startswith('pet_') else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)

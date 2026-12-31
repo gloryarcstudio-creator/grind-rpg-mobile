@@ -12,13 +12,14 @@ PX=1024 node view.js $T portrait pet_owl:Idle:.1:3.4:1.30:.04 pet_fire:Idle:.2:3
 bosses() { local B=$(mktemp -d); mkdir -p $B/a $B/b; PX=1024 node view.js $B/a portrait bear:Idle:.2:3.70:.60:.10 golem:Idle:.2:3.45:.80:.05 frost:Idle2:.2:3.45:1.02:.14 & PX=1024 node view.js $B/a portrait king:Idle:.2:3.27:.42:.04 dragon:Roar:.35:3.75:.44:.14 necro:Idle2:.2:3.45:.98:.12 & wait
 for f in $B/a/*.png; do mv $f $B/b/boss_$(basename $f); done; py/bin/python foes.py $B/b "$I"; }
 # жители: портрет по пояс для разговора, две позы: talk говорит, glad радуется, у каждого свои (миг клипа из manners.py). Мягкий свет, тонкие линии по краям рук (bust в view.html).
+# WHO="toivo rada" — переснять разговор только этим жителям
 # Лицо в разговоре живое: те же снимки с закрытыми веками и открытым ртом, talkface.py вырезает из них только глаза и рот
 # и печатает строки для таблицы faces в Talk.cs. Потом лицо для таблички задания
-TALK_="miron:StandMiron:0 rada:TalkRada:.56 marta:TalkMarta:.3 toivo:TalkToivo:.2 zarina:TellZarina:.4 kuzma:TellKuzma:.65 savva:TalkSavva:.3"
-GLAD_="miron:CheerMiron:.6 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToivo:.71 zarina:CheerZarina:.8 kuzma:CheerKuzma:.7 savva:WaveSavva:.25"
-snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do L="$L folk_$q:3.42:1.40:1.42:.06:$3_${q%%:*}"; done; TWIST="{$4$2}" SIZE=1280x1560 node view.js $F/raw/$1 bust $L; }
+TALK_="miron:StandMiron:0 rada:TalkRada:.56 marta:TalkMarta:.3 toivo:TalkToivo:.2 zarina:TellZarina:.4 kuzma:TellKuzma:.65 savva:WaveSavva:1"
+GLAD_="miron:CheerMiron:.6 rada:WaveRada:.64 marta:WaveMarta:.25 toivo:CheerToivo:.5 zarina:CheerZarina:.8 kuzma:CheerKuzma:.45 savva:TalkSavva:.3"
+snap() { mkdir -p $F/raw/$1 $F/f/$1; local L="" q P=$TALK_; [ $3 = glad ] && P=$GLAD_; for q in $P; do [ -n "$WHO" ] && [[ " $WHO " != *" ${q%%:*} "* ]] && continue; L="$L folk_$q:3.42:1.50:1.17:.05:$3_${q%%:*}"; done; TWIST="{$4$2}" SIZE=1536x1536 node view.js $F/raw/$1 bust $L; }
 folk() { export MOOD=1; F=$(mktemp -d); mkdir -p $F/b; local k T='"Chest":[2,-5,0],"Neck":[2,3,-4]' G='"Chest":[-3,-4,0],"Neck":[-2,2,5]'; for k in talk glad; do local P=$T; [ $k = glad ] && P=$G; snap a '' $k "$P" & snap blink ',"Lids":47' $k "$P" & snap half ',"Mouth":6' $k "$P" & snap wide ',"Mouth":13' $k "$P" & wait; done
-for k in a blink half wide; do python3 portraits.py $F/raw/$k $F/f/$k 640 & done; wait; cp $F/f/a/*.png "$I/"; python3 talkface.py $F/f "$I"
+for k in a blink half wide; do python3 portraits.py $F/raw/$k $F/f/$k 800 & done; wait; cp $F/f/a/*.png "$I/"; python3 talkface.py $F/f "$I"
 T="{$T}"; TWIST="$T" SIZE=1024x1024 node view.js $F/b bust folk_miron:Idle:.2:3.45:1.690:.68 folk_rada:Idle:.2:3.45:1.665:.60 folk_marta:Idle:.2:3.45:1.70:.62 folk_savva:Idle:.2:3.45:1.70:.68 & TWIST="$T" SIZE=1024x1024 node view.js $F/b bust folk_toivo:Idle:.2:3.45:1.685:.64 folk_zarina:Idle:.2:3.45:1.68:.62 folk_kuzma:Idle:.2:3.45:1.68:.62 & wait
 # квадратик с лицом: та же манера, что у портретов героев (тёмный фон, дымка, свет по краю, мазок, рамка)
 py/bin/python neighbours.py $F/b "$I"; }

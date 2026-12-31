@@ -9,7 +9,7 @@ namespace Ember.Game
     /// <summary>Разговор с жителем: портрет, слова по буквам, а в конце облёт камеры к цели задания.</summary>
     public partial class Hud
     {
-        const float LettersPerSecond = 46, TalkHeight = 214, FaceWide = 512, FaceTall = 624;
+        const float LettersPerSecond = 46, TalkHeight = 214, FaceWide = 640, FaceTall = 640;
 
         /// <summary>С кем сейчас разговор, -1 — ни с кем.</summary>
         public int TalkFolk = -1;
@@ -129,20 +129,20 @@ namespace Ember.Game
         /// <summary>Куда на портрете ложатся закрытые веки и открытый рот: середина и размер в долях снимка, считает art/talkface.py.</summary>
         static readonly Dictionary<string, Vector4[]> faces = new Dictionary<string, Vector4[]>
         {
-            { "glad_kuzma", new[] { new Vector4(0.4719f, 0.7282f, 0.1562f, 0.0513f), new Vector4(0.5344f, 0.5923f, 0.4562f, 0.1795f) } },
-            { "glad_marta", new[] { new Vector4(0.4969f, 0.7282f, 0.1562f, 0.0513f), new Vector4(0.4875f, 0.6333f, 0.1750f, 0.0872f) } },
-            { "glad_miron", new[] { new Vector4(0.4875f, 0.7359f, 0.1625f, 0.0564f), new Vector4(0.5500f, 0.6000f, 0.3500f, 0.1846f) } },
-            { "glad_rada", new[] { new Vector4(0.4750f, 0.7410f, 0.1625f, 0.0564f), new Vector4(0.4781f, 0.6410f, 0.1938f, 0.0923f) } },
-            { "glad_savva", new[] { new Vector4(0.5188f, 0.6846f, 0.1625f, 0.0564f), new Vector4(0.5156f, 0.5385f, 0.2938f, 0.1846f) } },
-            { "glad_toivo", new[] { new Vector4(0.5031f, 0.7179f, 0.2062f, 0.0718f), new Vector4(0.5312f, 0.6026f, 0.3625f, 0.1692f) } },
-            { "glad_zarina", new[] { new Vector4(0.4531f, 0.7667f, 0.1562f, 0.0564f), new Vector4(0.4875f, 0.6641f, 0.1875f, 0.0974f) } },
-            { "talk_kuzma", new[] { new Vector4(0.4469f, 0.6949f, 0.1688f, 0.0564f), new Vector4(0.4875f, 0.5744f, 0.3750f, 0.1744f) } },
-            { "talk_marta", new[] { new Vector4(0.4719f, 0.6923f, 0.1562f, 0.0513f), new Vector4(0.4594f, 0.5974f, 0.1812f, 0.0769f) } },
-            { "talk_miron", new[] { new Vector4(0.4875f, 0.6718f, 0.1625f, 0.0615f), new Vector4(0.5219f, 0.5231f, 0.2687f, 0.2051f) } },
-            { "talk_rada", new[] { new Vector4(0.4844f, 0.7103f, 0.1688f, 0.0564f), new Vector4(0.5000f, 0.6026f, 0.2125f, 0.0974f) } },
-            { "talk_savva", new[] { new Vector4(0.5094f, 0.6641f, 0.1688f, 0.0564f), new Vector4(0.5625f, 0.5231f, 0.3750f, 0.1949f) } },
-            { "talk_toivo", new[] { new Vector4(0.5094f, 0.6846f, 0.1562f, 0.0564f), new Vector4(0.5344f, 0.5333f, 0.3312f, 0.1949f) } },
-            { "talk_zarina", new[] { new Vector4(0.4844f, 0.6641f, 0.1688f, 0.0667f), new Vector4(0.5687f, 0.5385f, 0.2500f, 0.1333f) } },
+            { "glad_kuzma", new[] { new Vector4(0.5000f, 0.6225f, 0.1600f, 0.0650f), new Vector4(0.5525f, 0.4450f, 0.4450f, 0.2500f) } },
+            { "glad_marta", new[] { new Vector4(0.5075f, 0.6900f, 0.1550f, 0.0600f), new Vector4(0.4950f, 0.5750f, 0.1700f, 0.1000f) } },
+            { "glad_miron", new[] { new Vector4(0.4975f, 0.6975f, 0.1550f, 0.0650f), new Vector4(0.5325f, 0.5350f, 0.3950f, 0.2300f) } },
+            { "glad_rada", new[] { new Vector4(0.4825f, 0.7050f, 0.1550f, 0.0600f), new Vector4(0.4700f, 0.5700f, 0.1600f, 0.1300f) } },
+            { "glad_savva", new[] { new Vector4(0.5450f, 0.6325f, 0.1600f, 0.0650f), new Vector4(0.5725f, 0.4525f, 0.3850f, 0.2850f) } },
+            { "glad_toivo", new[] { new Vector4(0.4950f, 0.7100f, 0.2100f, 0.0700f), new Vector4(0.5775f, 0.5200f, 0.4550f, 0.2900f) } },
+            { "glad_zarina", new[] { new Vector4(0.4600f, 0.7375f, 0.1500f, 0.0650f), new Vector4(0.4950f, 0.6150f, 0.1800f, 0.1100f) } },
+            { "talk_kuzma", new[] { new Vector4(0.4550f, 0.6525f, 0.1600f, 0.0650f), new Vector4(0.4950f, 0.4975f, 0.3700f, 0.2050f) } },
+            { "talk_marta", new[] { new Vector4(0.4800f, 0.6475f, 0.1600f, 0.0550f), new Vector4(0.4675f, 0.5300f, 0.1750f, 0.0900f) } },
+            { "talk_miron", new[] { new Vector4(0.4975f, 0.6175f, 0.1650f, 0.0750f), new Vector4(0.5325f, 0.4400f, 0.2750f, 0.2800f) } },
+            { "talk_rada", new[] { new Vector4(0.4925f, 0.6675f, 0.1650f, 0.0650f), new Vector4(0.5250f, 0.5325f, 0.2400f, 0.1350f) } },
+            { "talk_savva", new[] { new Vector4(0.4975f, 0.5850f, 0.1650f, 0.0800f), new Vector4(0.5125f, 0.4250f, 0.3050f, 0.2700f) } },
+            { "talk_toivo", new[] { new Vector4(0.5200f, 0.6325f, 0.1500f, 0.0650f), new Vector4(0.5450f, 0.4525f, 0.3300f, 0.2350f) } },
+            { "talk_zarina", new[] { new Vector4(0.4925f, 0.6025f, 0.1750f, 0.0750f), new Vector4(0.5775f, 0.4525f, 0.2550f, 0.1550f) } },
         };
 
         Pose Stand(string sprite)
@@ -201,7 +201,7 @@ namespace Ember.Game
             float hop = Mathf.Max(0, 1 - talkTyped / 9f);
             float breath = Mathf.Sin(time * 1.9f);
             talkFace.localScale = new Vector3(1 - breath * 0.002f, 1 + breath * 0.005f, 1);
-            talkFace.anchoredPosition = new Vector2(Mathf.Lerp(-FaceWide * 0.6f, FaceWide * 0.5f - 18, ease), 20 + TalkHeight + FaceTall * 0.5f - 22 + breath * 2 + Mathf.Sin(hop * Mathf.PI) * 9);
+            talkFace.anchoredPosition = new Vector2(Mathf.Lerp(-FaceWide * 0.6f, FaceWide * 0.5f - 22, ease), 20 + TalkHeight + FaceTall * 0.5f - 22 + breath * 2 + Mathf.Sin(hop * Mathf.PI) * 9);
         }
 
         // ---------- Задание принято ----------
@@ -211,11 +211,56 @@ namespace Ember.Game
             V2 goal;
             bool fly = world.QuestGoal(out goal);
             Tour(fly, goal);
-            Ui.Pic("panel", tourText, C, new Vector2(0, -4), new Vector2(640, 186), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.62f), 1.4f);
-            Ui.Label(Lang.T("Задание принято!"), tourText, C, new Vector2(0, 50), new Vector2(700, 70), 54, Ui.Gold);
-            Ui.Label(q.Title, tourText, C, new Vector2(0, -4), new Vector2(620, 50), 36, Color.white);
-            Ui.Label(q.Text, tourText, C, new Vector2(0, -52), new Vector2(600, 50), 24, Ui.Cream, TextAnchor.MiddleCenter, false);
+            Ui.Label(Lang.T("Задание принято!"), Notice(QuestFace(q), 30, q.Title, q.Text, q.Crystals), C, new Vector2(0, 2), new Vector2(400, 50), 32, Color.white);
             if (OnSound != null) OnSound("accept");
+        }
+
+        /// <summary>Табличка облёта: слева лицо того, к кому летит камера, справа название и что сделать. gift — сколько кристаллов обещано, меньше нуля — табличка без ленты и награды. Возвращает ленту.</summary>
+        Transform Notice(string face, float down, string title, string text, int gift)
+        {
+            const float Wide = 652, Tall = 156;
+            Transform plate = Ui.Pic("hud_plate", tourText, C, new Vector2(0, -down), new Vector2(Wide, Tall), Color.white, 1.9f).transform;
+            Ui.Icn(face, plate, new Vector2(0, 0.5f), new Vector2(82, 0), Ui.Framed(face) ? 146 : 112);
+            Ui.Label(title, plate, C, new Vector2(76, 30), new Vector2(456, 50), title.Length > 18 ? 30 : 36, Ui.Gold);
+            Ui.Label(text, plate, C, new Vector2(76, -26), new Vector2(456, 64), 25, Ui.Cream, TextAnchor.MiddleCenter, false);
+            if (gift < 0) return null;
+            if (gift > 0)
+            {
+                Transform pill = Ui.Pic("hud_pill", plate, new Vector2(1, 0), new Vector2(-92, -4), new Vector2(136, 46), Color.white, 1.6f).transform;
+                Ui.Icn("crystal", pill, new Vector2(0, 0.5f), new Vector2(20, 1), 48);
+                Ui.Label("+" + Ui.Num(gift), pill, C, new Vector2(18, 0), new Vector2(92, 40), 26, Color.white);
+            }
+            return Ui.Pic("kit_ember2", plate, new Vector2(0.5f, 1), new Vector2(76, 14), new Vector2(424, 62), Color.white, 1.9f).transform;
+        }
+
+        /// <summary>Картинка на табличке задания: портрет в рамке крупнее, простой значок мельче.</summary>
+        void SetMark(string mark)
+        {
+            questIcon.sprite = Ui.Icon(mark);
+            questIcon.rectTransform.sizeDelta = Vector2.one * (Ui.Framed(mark) ? 73 : 54);
+        }
+
+        /// <summary>Чья картинка сейчас на табличке задания: житель, который ждёт разговора, Титан у алтаря, подсказка подготовки или цель.</summary>
+        string QuestMark()
+        {
+            if (world.GemsReady) return "titan";
+            if (world.Waiting != null) return "folk_" + Story.Folk[world.Waiting.Folk].Id;
+            return PrepBar ? PrepIcon() : QuestFace(world.CurrentQuest);
+        }
+
+        /// <summary>Кого показать на табличке задания: зверя или босса, пленника клетки, питомца, а у очага хозяина этого огня.</summary>
+        string QuestFace(QuestDef q)
+        {
+            if (q == null) return "quest";
+            switch (q.Kind)
+            {
+                case QuestKind.KillAny: return "who_rabbit";
+                case QuestKind.KillId: return q.Target.StartsWith("cage_", System.StringComparison.Ordinal) ? "hero_" + q.Target.Substring(5) : FoeFace(Content.Enemy(q.Target));
+                case QuestKind.LightHearth: foreach (FolkDef f in Story.Folk) if (f.Hearth.ToString() == q.Target) return "folk_" + f.Id; break;
+                case QuestKind.EnterPortal: return "portal";
+                case QuestKind.PetLevel: if (world.Buddy != null) return "pet_" + world.Buddy.Def.Id; break;
+            }
+            return "quest";
         }
 
         /// <summary>Нажали на табличку задания: камера показывает, куда идти, и возвращается. Время при этом стоит.</summary>
@@ -227,9 +272,7 @@ namespace Ember.Game
             if (world.InCombat) { Toast("melee", questTitle.text, Lang.T("Покажу дорогу после боя")); return; }
             Asked = true;
             Tour(true, goal);
-            Ui.Pic("panel", tourText, C, new Vector2(0, 6), new Vector2(600, 122), new Color(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.72f), 1.6f);
-            Ui.Label(questTitle.text, tourText, C, new Vector2(0, 34), new Vector2(560, 50), 34, Ui.Gold);
-            Ui.Label(questText.text, tourText, C, new Vector2(0, -16), new Vector2(560, 60), 24, Ui.Cream, TextAnchor.MiddleCenter, false);
+            Notice(QuestMark(), 16, questTitle.text, questText.text, -1);
         }
 
         /// <summary>Игрок уже нажимал на табличку задания: учить этому больше не нужно.</summary>

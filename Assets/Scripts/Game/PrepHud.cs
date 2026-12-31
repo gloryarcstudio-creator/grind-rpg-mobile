@@ -38,7 +38,7 @@ namespace Ember.Game
         string PrepIcon()
         {
             StepDef s = world.Errand;
-            if (s == null) return "quest";
+            if (s == null) return QuestFace(world.CurrentQuest);
             switch (s.Kind)
             {
                 case StepKind.Rout: return "den";
@@ -68,7 +68,7 @@ namespace Ember.Game
             }
             Lines(false);
             if (!prepOn) { prepNote.text = ""; return; }
-            questIcon.sprite = Ui.Icon(PrepIcon());
+            SetMark(QuestMark());
             questText.text = world.Errand != null ? world.Errand.Text : q.Text;
             int need = world.Errand != null ? world.Errand.Count : q.Count;
             string count = need > 1 ? (world.Errand != null ? world.ErrandCount : world.QuestCount) + "/" + need : "";
@@ -82,7 +82,7 @@ namespace Ember.Game
         void Lines(bool two)
         {
             questTitle.gameObject.SetActive(!two);
-            questText.rectTransform.anchoredPosition = new Vector2(209, two ? -40 : prepOn ? -54 : -66);
+            questText.rectTransform.anchoredPosition = new Vector2(217, two ? -40 : prepOn ? -54 : -66);
         }
 
         void TickPrep(float dt)
