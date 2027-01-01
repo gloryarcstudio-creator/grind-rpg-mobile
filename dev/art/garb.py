@@ -89,10 +89,12 @@ def iskra(H):
     f.both(lambda sd,q:[f.L[sd].strap([(y,91) for y in np.linspace(.92,.47,7)],.012,.006,gold)])
     f.boots(0x5A3224,0x2A1A18,.385,lea,.062,straps=2,strapc=lea2,buckle=gold,toe=lea2);return f.done()
 def ridge(a,w=26,at=0.): return lambda U,T:a*np.exp(-((((T-at)+180)%360-180)/w)**2)
-def cuirass(f,y0,y1,col,trim,off=.022,rise=.012,waist=1.10,tw=.016,edge=None):
+def cuirass(f,y0,y1,col,trim,off=.022,rise=.012,waist=1.10,tw=.016,edge=None,plain=False):
     """кираса: ребро посередине, расширение к груди, кант по краям и у горловины"""
     T=f.T;R_=ridge(rise,20);g=lambda U,t:off+R_(U,t)*smooth(y1+.01,y1-.10,U)+.010*smooth(waist+.04,y0,U)
-    return f.add(T.shell(np.r_[y0,waist,1.17,1.24,1.31,1.37,y1],20,col,g,lit(y0,1.36,.84,1.10),rim=.012,crease=30),T.band(y0+.004,tw,off+.023,trim,20),T.band(y1-.004,tw,off+.004,trim,20),T.strap([(y0+.03,0),(1.20,0),(1.30,0),(y1-.03,0)],[.014,.020,.026,.034],off+rise+.006,edge or trim))
+    b=(T.shell(np.r_[y0,waist,1.17,1.24,1.31,1.37,y1],20,col,g,lit(y0,1.36,.84,1.10),rim=.012,crease=30),T.band(y0+.004,tw,off+.023,trim,20))
+    if plain: return f.add(*b)          # без канта у горла и планки: их место займёт чешуя
+    return f.add(*b,T.band(y1-.004,tw,off+.004,trim,20),T.strap([(y0+.03,0),(1.20,0),(1.30,0),(y1-.03,0)],[.014,.020,.026,.034],off+rise+.006,edge or trim))
 def tassets(f,y0,y1,col,trim,off=.040,spans=((14,58),(62,112)),n=3):
     """набедренные пластины в три чешуи"""
     o=[]
@@ -214,11 +216,13 @@ def collar(H,y0,y1,r0,r1,col,trim,open0=5.,open1=24.,flare=.010,lining=None,z0=-
     return web(H,np.array(G),np.array(C),lambda v:table(H,np.asarray(v)[:,1],{1.48:dict(Chest=1.),1.60:dict(Chest=.55,Neck=.45)}),ref=[(0,g[:,1].mean(),z0) for g in G],cols=False)
 def bulat(H):
     rd=0x9A2C20;rd2=0x7E241C;rl=0xB23A26;dk=0x3A2A32;dk2=0x241C24;gold=0xF0B63C;bn=0xEBDCB8
-    f=Fit(H,False,1.14,1.14,ak=1.12,lk=1.08);T=f.T;f.trunk(lambda u,t:dk if u>.96 else dk2);cuirass(f,1.085,1.42,rd2,gold,.022,.018)
+    f=Fit(H,False,1.14,1.14,ak=1.12,lk=1.08);T=f.T;f.trunk(lambda u,t:dk if u>.96 else dk2);cuirass(f,1.085,1.42,0x5A1210,gold,.018,.004,plain=True)
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,rd2 if i%2 else rd,lambda U,t,i=i:.028-.002*i+.010*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
-    # грудь чешуёй
-    import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.040,.0315,(0x741812,0x821E14,0x60120E,0x7A1A12),off=.028,lift=.010,sharp=True))
-    f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),boss(T,1.425,0,.030,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
+    # грудь чешуёй: ровные ряды крупных щитков, поверх дуга каймы, круглая бляха и планка до пояса
+    import scutes;f.add(*scutes.coat(T,[(1.122+.0425*i,[(k-(5 if i%2 else 4.5))*18. for k in range(11 if i%2 else 10)]) for i in range(7)],18.,.0405,(0x921A1A,0xA2221E,0x841618,0x9A1E1C),off=.024,lift=.013))
+    f.add(T.shell([1.392,1.404,1.425,1.455,1.480,1.497],24,0x37313A,lambda U,t:.016+.026*smooth(1.435,1.396,U)+.006*smooth(1.480,1.497,U),rim=.008,crease=40,em=5/255))      # горжет: воронёная сталь
+    for s_ in(-1,1): f.add(T.strap([(1.424,s_*3),(1.418,s_*14),(1.422,s_*28),(1.436,s_*44),(1.456,s_*62)],[.020,.018,.018,.018,.016],.040,gold))
+    f.add(T.strap([(1.090,0),(1.17,0),(1.26,0),(1.34,0),(1.415,0)],[.030,.030,.031,.033,.036],.050,gold),boss(T,1.420,0,.034,gold,.040));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
     f.belt(1.0,.050,dk2,gold,.044,buckle=(.036,.030))
     f.sleeve(dk,k=9);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,rd,lambda U,t:.012+.020*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
     f.bracer(.385,.560,rd,gold,.013,flare=.014,bump=.006);f.hands(dk2,glove=True,plate=(rd2,rd))

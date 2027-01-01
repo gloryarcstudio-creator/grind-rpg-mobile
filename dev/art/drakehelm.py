@@ -1,104 +1,142 @@
 """Булат: голова дракона, как на портрете. Череп, пасть и рога отлиты формулой (forge.cast), поверх уложена чешуя: каждая чешуйка отдельная пластина, острым концом назад.
 helm(H) отдаёт готовую вещь, её зовёт fire.py. Посмотреть отдельно: python drakehelm.py ПАПКА (env/crown_dragon)."""
 import numpy as np,forge,crowns as C
-from sculpt import solid,hexc
+from sculpt import solid,hexc,loft
 from kiln import *
 from armory import VOID
+from polish import GLOSS,METAL
 K,Y0,P_,low=C.K,C.Y0,C.P_,C.low
-DARK,RED_,EDGE=0x560E12,0x8E1816,0xB8331F
-def scene(m):
-    m.update(red=Mat(cloudy(0xA02018,0x5E1018,4),shine=.5,edge=.35,rise=lambda p:.010*fbm(p[0]*9,p[1]*9,p[2]*9)),jaw=Mat(cloudy(0x4A3436,0x20161A,4),shine=.6,metal=False,edge=.8,rise=lambda p:.014*fbm(p[0]*7,p[1]*7,p[2]*7)),void=VOID,hot=C.bright(lambda p:mix(rgb(0x1A0A0C),rgb(0xD0501C),sm(.42,.10,p[2])[:,None]),.45),
-        eye=C.bright(lambda p:mix(rgb(0xFF7A10),rgb(0xFFF7B0),sm(.105,.020,np.hypot(abs(p[0])-.275,(p[1]-.190)*1.7))[:,None]),1.),bone=BONE,gold=GOLD,
-        horn=C.hornmat(0x2A1C1A,0x7E5C3C,0xE2CCA0,lambda p:p[1]-abs(p[0])*.2,.40,1.85),spike=C.hornmat(0x1C1620,0x3A2C34,0xEAD8B4,lambda p:abs(p[0])*1.0-p[2]*.8,.62,1.22),crest=C.hornmat(0x1C1620,0x54404A,0xE6D2AC,lambda p:p[1],.72,1.10),nose=C.hornmat(0x2A2024,0xA88C66,0xF0E2C0,lambda p:p[1],.17,.40))
-    T=[(.014,.246,.021,.0112),(.032,.232,.032,.0146),(.046,.202,.021,.0120),(.057,.170,.027,.0128),(.066,.138,.018,.0104),(.073,.108,.014,.0088)]
-    P=[(.088,1.850,-.012),(.158,1.915,-.050),(.212,2.004,-.108),(.216,2.105,-.158),(.176,2.200,-.170)];Rh=[.057,.053,.043,.027,.002]
-    from scipy.interpolate import PchipInterpolator as Pc
-    t=np.linspace(0,1,41);Hc=np.stack([Pc(np.linspace(0,1,5),np.array(P)[:,k])(t) for k in range(3)],1);Hr=np.interp(t,np.linspace(0,1,5),Rh)
-    def s(i):
-        E_,R_=i.egg,i.rod
-        hd=blend(E_((0,1.778,-.045),(.118,.112,.148)),E_((.074,1.735,.010),(.054,.060,.094),True),.10)
-        sn=blend(rod((i.p[0],i.p[1]*1.16-.02,i.p[2]),P_((0,1.768,.09)),P_((0,1.748,.210)),.076/K,.046/K),E_((0,1.750,.226),(.055,.030,.036)),.05);sn=blend(sn,E_((.034,1.768,.234),(.021,.018,.026),True),.03)
-        hd=blend(hd,sn,.09);hd=blend(hd,R_((0,1.806,.190),(0,1.878,.040),.014,.030),.05)
-        hd=blend(hd,E_((0,1.826,.062),(.082,.050,.096)),.07)                                   # лоб
-        # надбровье нависает над глазом: от переносицы к рогам
-        hd=blend(hd,low(R_((.018,1.792,.190),(.060,1.808,.156),.015,.022,True),R_((.060,1.808,.156),(.120,1.836,.040),.022,.020,True)),.050)
-        hd=blend(hd,R_((.050,1.752,.196),(.104,1.752,.070),.014,.026,True),.04)                       # скула
-        hd=cut(hd,low(E_((.036,1.766,.262),(.0105,.0085,.020),True),E_((.075,1.784,.152),(.041,.023,.048),True)));hd=cut(hd,low(E_((0,1.690,.190),(.096,.032,.125)),E_((0,1.640,.10),(.13,.050,.17))))
-        jw=blend(rod((i.p[0]*.92,i.p[1]*1.32+.106,i.p[2]),P_((0,1.658,.04)),P_((0,1.640,.198)),.068/K,.034/K),E_((.086,1.694,.010),(.034,.060,.066),True),.04);jw=blend(jw,R_((0,1.604,.070),(0,1.613,.206),.008,.012),.030);jw=blend(jw,R_((.046,1.652,.196),(.082,1.664,.060),.010,.014,True),.025);jw=cut(jw,E_((0,1.704,.165),(.056,.044,.102)))
-        pl=np.maximum(E_((.086,1.690,.016),(.028,.050,.060),True),-E_((.078,1.690,.016),(.024,.044,.054),True)) ;nk=E_((0,1.675,-.055),(.116,.100,.100))
-        tt=low(*[i.thorn((a,1.720+np.interp(b,[.10,.17,.21,.25],[.012,.010,.011,.014]),b),(a*1.05,1.720-l,b+.006),r,True) for a,b,l,r in T],*[i.thorn((a*.84,1.650,b-.004),(a*.90,1.658+l,b),r*.96,True) for a,b,l,r in((.022,.220,.030,.0122),(.042,.196,.024,.0112),(.054,.160,.021,.0102),(.062,.126,.016,.0088))])
-        h=i.horn(P,Rh,12,True)+.0011/K*np.sin((i.y-abs(i.x)*.4)*190)*sm(1.93,1.99,i.y)*sm(2.17,2.08,i.y);rg=[]
-        for k in(4,8,13): c=Hc[k];d=Hc[k+1]-Hc[k-1];d/=np.linalg.norm(d);v=[abs(i.x)-c[0],i.y-c[1],i.z-c[2]];l=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];q=np.sqrt(np.maximum(v[0]**2+v[1]**2+v[2]**2-l*l,0))-Hr[k];rg.append((np.sqrt(np.maximum(abs(q)-.003,0)**2+np.maximum(abs(l)-(.007 if k!=8 else .004),0)**2)-.0035)/K*.9)
-        sp=low(*[i.horn([(.106,y,z),(.106+L*.66,y+.008-.012*k,z-L*.42),(.106+L*1.02,y+.050-.034*k,z-L*1.12)],[r,r*.74,.0016],6,True) for k,(y,z,L,r) in enumerate(((1.812,-.055,.120,.026),(1.750,-.050,.108,.024),(1.690,-.045,.086,.020)))])
-        cr=low(*[i.thorn((0,1.900-.085*u*u*1.25,.070-.245*u),(0,1.985-.012*u-.085*u*u*1.25,.012-.270*u),.026-.006*u) for u in np.linspace(0,1,6)],*[i.thorn((.040,1.892-.085*u*u*1.25,.040-.22*u),(.058,1.946-.012*u-.085*u*u*1.25,-.012-.250*u),.017,True) for u in(.08,.36,.64)])
-        nh=i.horn([(0,1.772,.208),(0,1.812,.236),(0,1.868,.230)],[.025,.016,.0012],6);ch=low(i.horn([(0,1.630,.192),(0,1.590,.210),(0,1.550,.204)],[.021,.014,.0012],6),*[i.horn([(a,1.640,b),(a+.016,1.614,b-.004),(a+.026,1.588,b-.014)],[.0130,.0090,.0010],6,True) for a,b in((.040,.160),(.050,.118))] if 0 else [9*np.ones_like(i.x)])
-        return [(hd,'red'),(jw,'jaw'),(pl,'jaw'),(nk,'jaw'),(E_((0,1.690,.075),(.062,.022,.085)),'hot'),(tt,'bone'),(ch,'bone'),(nh,'nose'),(h,'horn'),(sp,'spike'),(cr,'crest'),(low(*rg),'gold')]
-    return s
-def plate(rng,p,n,d,w,l,lift,c,ridge=.07):
-    """чешуйка: щиток с ребром, корень утоплен, острый конец приподнят. Точки и цвет по точкам"""
-    s=np.cross(n,d);b=p-d*l*.42-n*.003;L=p-s*w*.5-n*.002;R=p+s*w*.5-n*.002;m=p+n*w*ridge-d*l*.05;l2=p-s*w*.40+d*l*.26+n*lift*.35;r2=p+s*w*.40+d*l*.26+n*lift*.35;t=p+d*l*.62+n*lift
-    v=[b,L,R,m,l2,r2,t,l2-n*(lift*.35+.004),r2-n*(lift*.35+.004),t-n*(lift+.003)-d*l*.12];f=[(0,3,1),(0,2,3),(1,3,4),(3,2,5),(4,3,6),(3,5,6),(4,6,7),(7,6,9),(6,5,8),(6,8,9)];D,B,E=[hexc(x) for x in c];k=rng.uniform(.86,1.12)
-    return v,f,np.array([D,mix_(D,B,.45),mix_(D,B,.45),mix_(B,E,.35),mix_(B,E,.25),mix_(B,E,.25),E,D*.7,D*.7,D*.7])*k
+EYE=(.0790,1.7700,.1300)          # середина глаза, по ней же его красит skins.py
 mix_=lambda a,b,t:a*(1-t)+b*t
-def lay(H,ps,rng,cols):
-    V_=[];F_=[];C_=[];k=0
-    for p,n,d,w,l,h in ps: v,f,c=plate(rng,p,n,d,w,l,h,cols(p));V_+=v;F_+=[tuple(a+k for a in t[::-1]) for t in f];C_.append(c);k+=len(v)
-    v=np.array(V_);f=np.array(F_);c=np.concatenate(C_);a=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);ref=np.repeat(np.array([x[1] for x in ps]),10,0)
-    m=solid(H,v,f,0xFFFFFF,'Head',0,52);cc=np.clip(c[m.f if len(m.f)==len(f) else f],0,1);m.cc=cc;m.fc=cc.mean(1);return m
+# горн рога: изгиб и толщина
+P_H=[(.090,1.852,-.012),(.160,1.918,-.050),(.214,2.006,-.108),(.218,2.105,-.158),(.178,2.198,-.170)];R_H=[.057,.054,.044,.028,.002]
+from scipy.interpolate import PchipInterpolator as Pc
+t_=np.linspace(0,1,41);HC=np.stack([Pc(np.linspace(0,1,5),np.array(P_H)[:,k])(t_) for k in range(3)],1);HR=np.interp(t_,np.linspace(0,1,5),R_H)
+real=lambda p:(p[0]*K,p[1]*K+Y0,p[2]*K)
+# щиты черепа: на портрете темя гладкое и разбито трещинами на несколько крупных пластин
+SEED=np.array([(0,1.915,-.010),(.046,1.870,.072),(.070,1.900,-.010),(0,1.846,.128),(.030,1.905,-.085),(.095,1.850,-.090)])
+SEED=np.vstack([SEED,SEED[SEED[:,0]>0]*[-1,1,1]])
+def crack(p):
+    """борозда между щитами: 1 на дне, 0 на щите. Работает только выше глаз, ниже кожа цельная"""
+    x,y,z=[np.asarray(v,float) for v in real(p)];w=.004*np.stack([np.sin(z*95+y*60),np.sin(x*80+z*70),np.sin(y*90+x*75)]);q=np.stack([x+w[0],y+w[1],z+w[2]],-1)
+    d=np.full(x.shape,9.);e=np.full(x.shape,9.)
+    for c in SEED: r=np.sqrt(((q-c)**2).sum(-1));e=np.where(r<d,d,np.minimum(e,r));d=np.minimum(d,r)
+    return np.exp(-((e-d)/.0034)**2)*sm(1.800,1.822,y+.20*np.maximum(0,z-.10))
+def hide(p):
+    """алая шкура: светлее сверху, темнее в бороздах и снизу"""
+    c=cloudy(0xA6221E,0x74181A,4)(p);x,y,z=real(p);g=crack(p);return c*(1-.58*g)[...,None]*(1+.12*sm(1.74,1.88,y))[...,None]
+def hornpaint(p):
+    """рог: у корня тёмная обмотка, дальше кость с годовыми кольцами, к концу светлее"""
+    x,y,z=real(p);q=np.stack([abs(x),y,z],-1).reshape(-1,3);from scipy.spatial import cKDTree
+    f=np.linspace(0,1,241);k=np.stack([np.interp(f,t_,HC[:,a]) for a in range(3)],1);t=f[cKDTree(k).query(q)[1]].reshape(np.shape(x));bone=mix(mix(rgb(0x7C5A3A),rgb(0xC9A676),sm(.24,.60,t)[...,None]),rgb(0xF0DDB4),sm(.60,.96,t)[...,None])*(1-.20*np.maximum(0,np.sin(t*95))**3*sm(.26,.32,t)*sm(.95,.80,t))[...,None]
+    return mix(rgb(0x2B1E20)*(1+.22*np.sin(t*150))[...,None],bone,sm(.245,.262,t)[...,None])
+def scene(m):
+    m.update(red=Mat(hide,shine=.5,edge=.35,rise=lambda p:-.012*crack(p)+.008*fbm(p[0]*7,p[1]*7,p[2]*7)),jaw=Mat(cloudy(0x40363A,0x241C20,4),shine=.6,metal=False,edge=.9,rise=lambda p:.012*fbm(p[0]*7,p[1]*7,p[2]*7)),void=VOID,hot=C.bright(lambda p:mix(rgb(0x1A0A0C),rgb(0x8A2C14),sm(.42,.10,p[2])[:,None]),.12),
+        bone=BONE,gold=GOLD,horn=Mat(hornpaint,shine=.5,rise=lambda p:.004*fbm(p[0]*9,p[1]*9,p[2]*9)),spike=C.hornmat(0x201618,0x3C2A28,0xEAD8B4,lambda p:abs(p[0])*1.0-p[2]*.8,.62,1.22),crest=C.hornmat(0x201618,0x6A4C3C,0xE6D2AC,lambda p:p[1],.62,1.06),nose=C.hornmat(0x3A2A26,0xB89A70,0xF6EACC,lambda p:p[1],.10,.36),chin=C.hornmat(0xB89A70,0xE0C89A,0xF6EACC,lambda p:-p[1],.52,.80))
+    def s(i):
+        E_,R_=i.egg,i.rod;dn=lambda c:(c[0],c[1]-.135*max(0,c[2]-.010),c[2]);Ej=lambda c,q,two=False:i.egg(dn(c),q,two);Rj=lambda a,b,ra,rb=None,two=False:i.rod(dn(a),dn(b),ra,rb,two)
+        hd=blend(E_((0,1.786,-.045),(.117,.108,.146)),E_((.078,1.728,.020),(.048,.056,.088),True),.10)
+        # морда: широкая, опущена, сверху спинка, спереди нос с крупными ноздрями
+        mz=blend(R_((.026,1.748,.090),(.027,1.722,.196),.056,.040,True),R_((0,1.800,.070),(0,1.756,.196),.036,.026),.05);mz=blend(mz,E_((.029,1.731,.220),(.030,.028,.028),True),.045);mz=blend(mz,E_((0,1.730,.226),(.026,.024,.024)),.05)
+        mz=blend(mz,low(R_((0,1.700,.236),(.044,1.699,.216),.0135,.0135),R_((-.044,1.699,.216),(0,1.700,.236),.0135,.0135),R_((.044,1.699,.216),(.078,1.702,.140),.0135,.0125,True),R_((.078,1.702,.140),(.096,1.716,.055),.0125,.0110,True)),.030)      # верхняя губа валиком
+        hd=blend(hd,mz,.07)
+        hd=blend(hd,R_((0,1.776,.150),(0,1.852,.030),.036,.060),.05)                                   # лобный щит
+        hd=blend(hd,low(R_((.022,1.780,.178),(.064,1.804,.148),.0190,.0300,True),R_((.064,1.804,.148),(.124,1.846,.026),.0300,.0300,True)),.040);hd=blend(hd,R_((.040,1.832,.110),(.086,1.866,.010),.022,.030,True),.045)      # бровь: тяжёлый валик от переносицы к рогу
+        hd=blend(hd,R_((.052,1.742,.182),(.112,1.746,.060),.0120,.0230,True),.030)                       # скула
+        hd=cut(hd,E_((EYE[0]+.001,EYE[1]-.001,EYE[2]+.022),(.0405,.0215,.044),True))
+        hd=blend(hd,low(R_((.046,1.7530,.176),(.078,1.7505,.150),.0045,.0060,True),R_((.078,1.7505,.150),(.112,1.7640,.090),.0060,.0045,True)),.014)      # нижнее веко
+        hd=cut(hd,E_((.0385,1.7365,.2490),(.0120,.0090,.0200),True));hd=blend(hd,R_((.0240,1.7455,.2420),(.0520,1.7440,.2300),.0050,.0060,True),.012)          # ноздря под складкой
+        hd=cut(hd,low(E_((0,1.668,.165),(.120,.0285,.150)),E_((0,1.640,.10),(.14,.050,.17))))
+        # челюсть: воронёное железо, по верхнему краю губа, сбоку щёчная пластина
+        jw=blend(Rj((.084,1.668,.020),(.046,1.634,.168),.036,.026,True),Rj((.028,1.630,.196),(0,1.630,.204),.025,.025,True),.05);jw=blend(jw,Ej((0,1.628,.095),(.072,.026,.120)),.05);jw=blend(jw,Rj((.096,1.706,.004),(.088,1.652,.004),.024,.036,True),.05);jw=blend(jw,Rj((0,1.634,.204),(0,1.600,.194),.024,.013),.04)
+        jw=cut(jw,low(Ej((0,1.676,.120),(.066,.036,.110)),Rj((0,1.676,.120),(0,1.676,.32),.021,.022)))
+        jw=blend(jw,low(Rj((0,1.6520,.2200),(.030,1.6530,.2080),.0070,.0075,True),Rj((.030,1.6530,.2080),(.060,1.6600,.1500),.0075,.0080,True),Rj((.060,1.6600,.1500),(.0900,1.6860,.0850),.0080,.0090,True),Rj((.0900,1.6860,.0850),(.1080,1.7240,.0400),.0090,.0080,True)),.012)
+        pl=blend(Rj((.100,1.706,.002),(.095,1.650,.000),.036,.043,True),Rj((.095,1.655,.010),(.071,1.642,.092),.043,.034,True),.03);pl=np.maximum(pl,(.060/K-abs(i.p[0])))
+        pl=np.maximum(pl,(K*i.p[2]-.108+.55*(K*i.p[1]+Y0-1.66))/K*.8);nk=E_((0,1.675,-.055),(.112,.096,.096))
+        h=i.horn(P_H,R_H,12,True);rg=[]
+        for k,w in((3,.0066),(8,.0066)): c=HC[k];d=HC[k+1]-HC[k-1];d/=np.linalg.norm(d);v=[abs(i.x)-c[0],i.y-c[1],i.z-c[2]];l=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];q=np.sqrt(np.maximum(v[0]**2+v[1]**2+v[2]**2-l*l,0))-HR[k]-.001;rg.append((np.sqrt(np.maximum(abs(q)-.003,0)**2+np.maximum(abs(l)-w,0)**2)-.0035)/K*.9)
+        sp=low(*[i.horn([(.106,y,z),(.106+L*.66,y+.008-.012*k,z-L*.42),(.106+L*1.02,y+.050-.034*k,z-L*1.12)],[r,r*.74,.0016],6,True) for k,(y,z,L,r) in enumerate(((1.812,-.055,.120,.026),(1.750,-.050,.108,.024),(1.690,-.045,.086,.020)))])
+        cr=low(*[i.thorn((0,1.892-.080*u*u*1.25,.062-.235*u),(0,1.990-.020*u-.085*u*u*1.25,.010-.270*u),.031-.011*u) for u in np.linspace(0,1,6)],*[i.thorn((.042,1.884-.085*u*u*1.25,.022-.22*u),(.062,1.944-.012*u-.085*u*u*1.25,-.024-.250*u),.018,True) for u in(.08,.36,.64)])
+        nh=i.horn([(0,1.758,.196),(0,1.800,.220),(0,1.860,.214)],[.026,.017,.0012],8);ch=i.horn([dn(c) for c in((0,1.612,.196),(0,1.572,.210),(0,1.536,.206))],[.019,.013,.0012],8)
+        return [(hd,'red'),(jw,'jaw'),(pl,'jaw'),(nk,'jaw'),(E_((0,1.690,.060),(.060,.030,.085)),'hot'),(ch,'chin'),(nh,'nose'),(h,'horn'),(sp,'spike'),(cr,'crest'),(low(*rg),'gold')]
+    return s
+# ---------------------------------------------------------------- чешуя
+TS=(0,.34,.68,1.);WS=(.74,1.,.74,.0)
+def scute(p,n,d,w,l,lift,c,dome=.085,thick=True):
+    """щиток: выпуклый, с остриём назад. Корень утоплен, у кромки светлее. Отдаёт точки, грани, цвет по точкам"""
+    s=np.cross(n,d);D,B,E=[hexc(x) for x in c];V=[];Q=[];F_=[];A=np.linspace(-1,1,5)
+    for t,g in zip(TS[:-1],WS[:-1]):
+        for a in A: V.append(p+d*l*(t-.36)+s*a*w*g*.5+n*(dome*w*(1-a*a)+lift*t-(.006 if t==0 else .0015)*(1 if abs(a)>.9 or t==0 else 0)));Q.append(mix_(D,B,[.15,.75,1.][TS.index(t)])*(1-.22*abs(a)**3)*(1.06 if a==0 else 1.))
+    V.append(p+d*l*.64+n*lift);Q.append(E);k=len(V)-1
+    for r in(0,5):
+        for a in range(4): F_+=[(r+a,r+a+1,r+a+6),(r+a,r+a+6,r+a+5)]
+    for a in range(4): F_.append((10+a,11+a,k))
+    if thick:          # кромка вниз, чтобы у приподнятого острия не было видно пустоты
+        e=[0,5,10,k,14,9,4];b=len(V)
+        for a in e: V.append(V[a]-n*(lift*[0,0,0,0,0,0,0][0]+.0035+lift*.5)-(d*l*.05 if a==k else 0));Q.append(Q[a]*.45)
+        for a in range(6): F_+=[(e[a],b+a+1,b+a),(e[a],e[a+1],b+a+1)]
+    return V,F_,np.array(Q)
+def lay(H,ps,cols,rng):
+    V_=[];F_=[];C_=[];k=0;R=[]
+    for p,n,d,w,l,h in ps:
+        v,f,c=scute(p,n,d,w,l,h,cols(p));v=np.array(v);f=np.array(f);g=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])[:20]
+        if (g@n).sum()<0: f=f[:,::-1]
+        V_.append(v);F_.append(f+k);C_.append(c*rng.uniform(.88,1.12));k+=len(v)
+    v=np.concatenate(V_);f=np.concatenate(F_);c=np.concatenate(C_);m=solid(H,v,f,0xFFFFFF,'Head',GLOSS,48);cc=np.clip(c[m.f if len(m.f)==len(f) else f],0,1);m.cc=cc;m.fc=cc.mean(1);return m
 def scales(H,b,seed=5):
-    """чешуя по красной шкуре: мелкая на морде, крупная на темени и щеках, вокруг глаз и ноздрей чисто"""
+    """чешуя рядами: шипастая кромка брови, щёки от мелкой к крупной, бахрома за щекой, крупные щиты на затылке. Темя, нос и губа остаются гладкими"""
+    from scipy.spatial import cKDTree
     rng=np.random.default_rng(seed);v,f=b.v,b.f;c=b.fc;t=v[f];q=t.mean(1);n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);A=np.linalg.norm(n,axis=1);n/=np.maximum(A,1e-12)[:,None]
-    ok=(c[:,0]>2.1*c[:,1])&(c[:,0]>.16)&(c[:,2]<c[:,0]*.7)&(b.em.reshape(len(f),-1).max(1)<.05)&(q[:,1]>1.700)
-    i=rng.choice(np.nonzero(ok)[0],16000,p=A[ok]/A[ok].sum());u=rng.random((16000,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);P=t[i,0]+(t[i,1]-t[i,0])*u[:,:1]+(t[i,2]-t[i,0])*u[:,1:];N=n[i];o=[]
-    size=lambda p:np.interp(p[2],[-.12,.02,.09,.15,.18],[.046,.040,.031,.022,.018])
-    eye=lambda p:np.hypot((abs(p[0])-.074)/.036,np.hypot((p[1]-1.782)/.021,(p[2]-.140)/.050));nos=lambda p:np.linalg.norm([abs(p[0])-.036,p[1]-1.766,p[2]-.258])
-    # надбровье и лоб: ровные ряды вдоль гребня, как черепица, а не россыпь
-    A_=np.array([(.018,1.792,.190),(.060,1.808,.156),(.120,1.836,.040)]);L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A_,axis=0),axis=1))];ln=lambda t:np.array([np.interp(t*L_[-1],L_,A_[:,k]) for k in range(3)])
-    def row(sd,phi,off,n,rad,w,l,lift):
-        for k in range(n):
-            t=.10+(k+off)*.90/n;q=ln(t);a=ln(min(t+.06,1.05))-ln(t-.06);a/=np.linalg.norm(a);up=np.array([-.25,1,.15]);up-=a*(up@a);up/=np.linalg.norm(up);sde=np.cross(a,up);sde*=np.sign(sde[0]);e=up*np.cos(phi)+sde*np.sin(phi);g=.62+.50*t;S_=np.array([sd,1,1]);o.append(((q+e*rad*(.80+.25*t))*S_,e*S_,a*S_,w*g,l*g,lift*g))
-    for sd in(-1,1):
-        for phi,off,n in((1.55,.35,8),): row(sd,phi,off,n,.0205,.028,.042,.0060)      # кромка брови: острые чешуи наружу, дальше россыпь
-    def near(p):
-        q=np.array([abs(p[0]),p[1],p[2]])
-        for a,b in zip(A_[:-1],A_[1:]):
-            t=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1)
-            if np.linalg.norm(q-a-(b-a)*t)<.0235 and (q-a)@np.array([.75,-.66,0])>.008: return True
-        return False
-    for p,m in zip(P,N):
-        if near(p): continue
-        s=size(p)
-        if eye(p)<1. or nos(p)<.017 or m[1]<-.55 or(p[1]<1.735 and p[2]>.10) or p[2]>.168+.012*np.sin(p[0]*90) : continue
-        if any(((p-a[0])**2).sum()<(s*.67)**2 for a in o): continue
-        g=np.array([np.sign(p[0])*(.25+.5*(abs(p[0])>.05)),.16+.25*(p[2]<.02),-1.]);d=g-m*(g@m);d/=np.linalg.norm(d)+1e-9;o.append((p,m,d,s*rng.uniform(.96,1.14),s*rng.uniform(1.25,1.5),s*rng.uniform(.05,.085)))
-    big=[]
-    for sd in(-1,1):          # шипастые пластины: бровь и бахрома на щеке
-        for a,l,w,dr in(((.116,1.808,.070),.054,.036,(1,.10,-.9)),((.120,1.776,.050),.060,.040,(1,-.05,-.9)),((.120,1.742,.040),.060,.040,(1,-.20,-.9)),((.112,1.712,.034),.052,.036,(1,-.40,-.8)),((.128,1.792,.000),.066,.044,(1,.12,-.8)),((.128,1.752,-.006),.066,.044,(1,-.05,-.8)),((.120,1.716,-.010),.058,.040,(1,-.30,-.8))):
-            d=np.array(dr,float)*(sd,1,1);d/=np.linalg.norm(d);p=np.array(a)*(sd,1,1);m=np.array([sd*.8,.45,.35]);m-=d*(m@d);m/=np.linalg.norm(m);big.append((p+d*l*.2,m,d,w,l,.004))
-    pal=lambda p:(DARK,RED_ if p[2]>-.02 else 0x98201A,EDGE)
-    return [lay(H,o,rng,pal),lay(H,big,rng,lambda p:(0x4A0C10,0x941A15,0xBC3420))],len(o)
+    ok=(c[:,0]>2.1*c[:,1])&(c[:,0]>.10)&(c[:,2]<c[:,0]*.75)&(b.em.reshape(len(f),-1).max(1)<.05);Q=q[ok];N=n[ok];W=A[ok];T=cKDTree(Q)
+    def onto(p,k=10):
+        d,i=T.query(p,k=k);w=W[i]/(d+.004);m=(N[i]*w[:,None]).sum(0);m/=np.linalg.norm(m);o=(Q[i]*w[:,None]).sum(0)/w.sum();return np.array(p)+m*((o-p)@m),m
+    brow=[];cheek=[];back=[]
+    def put(o,p,dr,w,l,lift):
+        for sd in(1,-1):
+            a,m=onto(np.array(p)*[sd,1,1]);d=np.array(dr,float)*[sd,1,1];d=d-m*(d@m);d/=np.linalg.norm(d);o.append((a,m,d,w*rng.uniform(.95,1.05),l*rng.uniform(.95,1.05),lift))
+    A_=np.array([(.026,1.798,.180),(.066,1.832,.146),(.104,1.858,.082),(.134,1.874,.018)]);L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A_,axis=0),axis=1))];ln=lambda t:np.array([np.interp(t*L_[-1],L_,A_[:,k]) for k in range(3)])
+    for k in range(7): t=(k+.35)/7;put(brow,ln(t),(.50,.50,-.66),.036+.014*t,.046+.022*t,.011+.008*t)                 # верхняя кромка: острия вверх и назад
+    for k in range(6): t=(k+.80)/7;put(brow,ln(t)+[.014,-.022,.006],(.66,.26,-.66),.040+.014*t,.050+.016*t,.0035)
+    for k in range(5): t=(k+.60)/6;put(brow,ln(t)+[-.018,.016,-.014],(.30,.42,-.80),.036+.012*t,.046+.014*t,.0035)        # лицо брови
+    for r,(y,z0,z1,m_) in enumerate(((1.744,.130,.030,6),(1.729,.138,.020,6),(1.714,.120,.020,5))):                       # щека под глазом
+        for k in range(m_): u=(k+.5*(r%2))/m_;z=z0+(z1-z0)*u;put(cheek,(.10+.02*u,y+.010*u,z),(.35,.03+.05*(1-r),-1.),.017+.014*u,.024+.020*u,.0035+.003*u)
+    for y,z,w,l,dy in((1.806,.046,.040,.066,.16),(1.778,.030,.042,.074,.04),(1.750,.018,.042,.074,-.08),(1.724,.014,.038,.064,-.24)): put(back,(.124,y,z),(.85,dy,-.80),w,l,.016)      # бахрома за щекой
+    for y,z,w,l,dy in((1.822,-.010,.046,.070,.10),(1.786,-.022,.048,.074,.0),(1.750,-.030,.046,.070,-.12)): put(back,(.126,y,z),(.50,dy,-.90),w,l,.012)
+    for r,(z,y) in enumerate(((-.090,1.872),(-.130,1.838),(-.160,1.796),(-.172,1.752),(-.160,1.712))):                    # затылок: крупные щиты
+        for x in((.0,.056,.100) if r%2 else (.028,.082)):
+            if x==0: a,m=onto((0,y,z));d=np.array([0,-.75,-.66]);d-=m*(d@m);d/=np.linalg.norm(d);back.append((a,m,d,.058,.066,.006))
+            else: put(back,(x,y-.010*(x>.07),z+.55*x*x/.1),(.12,-.75,-.62),.058,.066,.006)
+    for z,y in((.158,1.790),(.136,1.812)): a,m=onto((0,y,z));d=np.array([0,.4,-1.]);d-=m*(d@m);d/=np.linalg.norm(d);brow.append((a,m,d,.030,.036,.004))
+    o=brow+cheek+back;return [lay(H,o,lambda p:(0x581014,0xA02220,0xCC4A3C),rng)],len(o)
+# зубы: x, z у корня, длина, толщина. Точёные конусы с изгибом внутрь, отдельно от литья, иначе острия выходят тупыми
+UP=[(.0155,.2370,.040,.0115),(.0425,.2220,.052,.0145),(.0640,.1900,.036,.0118),(.0775,.1540,.045,.0130),(.0870,.1180,.030,.0108),(.0935,.0860,.022,.0090)]
+LO=[(.0285,.2070,.050,.0135),(.0500,.1820,.032,.0108),(.0650,.1470,.038,.0115),(.0780,.1110,.026,.0095)]
+def teeth(H):
+    o=[]
+    def fang(a,y,b,l,r,up):
+        A=np.arange(8)*2*np.pi/8;R=[];out=np.array([a,0,b-.06]);out/=np.linalg.norm(out)
+        for t,g in((0,1.06),(.18,1.),(.48,.74),(.78,.36),(1.,.02)): c=np.array([a,y,b])+out*(.10*l*np.sin(t*np.pi)-.10*l*t*t)+np.array([0,up*l*t,0]);R.append(np.c_[c[0]+np.cos(A)*r*g,np.full(8,c[1]),c[2]+np.sin(A)*r*g])
+        if up>0: R=R[::1]
+        return loft(H,R if up>0 else R[::-1],[0xB99E74,0xD9C498,0xEADCB8,0xF6ECD2] if up>0 else [0xF6ECD2,0xEADCB8,0xD9C498,0xB99E74],'Head',cap=True,crease=50)
+    for sd in(1,-1):
+        for a,b,l,r in UP: o.append(fang(a*sd,1.7000+np.interp(b,[.08,.15,.24],[.013,.005,.002]),b,l,r,-1))
+        for a,b,l,r in LO: o.append(fang(a*.95*sd,1.6385+np.interp(b,[.10,.15,.21],[.022,.008,.001])-.135*(b-.010),b-.004,l+.004,r,1))
+    return o
+def varnish(b):
+    """алая шкура блестит как лак: метка для шейдера (polish.GLOSS). Что светится, остаётся как было"""
+    c=b.fc;y=b.v[b.f].mean(1);iron=(y[:,1]<1.735)&(y[:,2]>-.035)&(c.max(1)>.07)&(c.max(1)<.40)&(c.min(1)>.55*c.max(1));red=(c[:,0]>1.9*c[:,1])&(c[:,0]>.05)&(c[:,2]<c[:,0]*.8);e=b.em.reshape(len(b.f),-1);e=np.where(red[:,None]&(e<.012),GLOSS,np.where(iron[:,None]&(e<.012),METAL,e));b.em=e if b.em.ndim>1 else e[:,0]
 def extras(H):
-    """глаза (гладкие, горят целиком) и воронёная броня на челюсти с заклёпками"""
+    """глаза: гладкие, горят целиком. Заклёпки на щёчной пластине"""
     import trimesh;o=[];ico=trimesh.creation.icosphere(subdivisions=2)
     for sd in(-1,1):
-        ax=np.array([.66*sd,.29,-.70]);ax/=np.linalg.norm(ax);n=np.array([.62*sd,.10,.62]);n-=ax*(n@ax);n/=np.linalg.norm(n);u=np.cross(n,ax);v=ico.vertices;w=v*[.031,.0165,.018];w[:,1]*=np.where(v[:,1]*u[1]>0,.50,1.);p=np.array([.0745*sd,1.783,.124])+w[:,:1]*ax+w[:,1:2]*u+w[:,2:]*n
+        ax=np.array([.66*sd,.26,-.70]);ax/=np.linalg.norm(ax);n=np.array([.62*sd,.06,.62]);n-=ax*(n@ax);n/=np.linalg.norm(n);u=np.cross(n,ax);v=ico.vertices;w=v*[.0335,.0185,.018];w[:,1]*=np.where(v[:,1]*u[1]>0,.62,.92);p=np.array(EYE)*[sd,1,1]+w[:,:1]*ax+w[:,1:2]*u+w[:,2:]*n
         t=np.hypot(v[:,0]*.8,v[:,1]*1.0)[:,None];t=np.clip((t-.18)/.62,0,1);c=np.clip(hexc(0xFFF9C8)*(1-t)**1.5+hexc(0xFFB41C)*(1-(1-t)**1.5)*(1-t**3)+hexc(0xFF5A08)*(1-(1-t)**1.5)*t**3,0,1);m=solid(H,p,ico.faces,0xFFFFFF,'Head',EYE_EM,60);m.cc=c[m.f if len(m.f)==len(ico.faces) else ico.faces];m.fc=m.cc.mean(1);o.append(m)
-        Z=[(-.034,1.716),(.004,1.728),(.040,1.722),(.066,1.698),(.092,1.682),(.142,1.670),(.156,1.652),(.140,1.634),(.080,1.620),(.020,1.612),(-.040,1.636)];X=lambda z,y:np.interp(z,[-.05,.03,.10,.20,.22],[.116,.134,.112,.078,.060])-.25*max(0,1.645-y)
-        q=np.array([(X(z,y)*sd,y,z) for z,y in Z]);c=q.mean(0);out=np.array([sd*.95,-.05,.30]);k=len(q);inn=c+(q-c)*[1,.84,.92]+out*.0065;v=np.vstack([q-out*.012,q+out*.003,inn,[inn.mean(0)+out*.004]]);f=[]
-        for a in range(k):
-            b=(a+1)%k
-            for r0 in(0,1): f+=[(r0*k+a,r0*k+b,(r0+1)*k+b),(r0*k+a,(r0+1)*k+b,(r0+1)*k+a)]
-            f.append((2*k+a,2*k+b,3*k))
-        f=np.array(f);t=v[f];g=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);f=f if (g@out).sum()>0 else f[:,::-1]
-        cc=[0x2A242E]*(2*k)+[0]*0;col=[]
-        for a in range(k): col+=[0x16131A,0x16131A,0x5C5260,0x5C5260,0x2C2730]
-        o.append(solid(H,v,f,col,'Head',5/255,24))
-        for z,y in((.000,1.690),(.098,1.652)):
-            s_=trimesh.creation.icosphere(subdivisions=1);o.append(solid(H,s_.vertices*[.0055,.0085,.0085]+[(X(z,y)+.012)*sd,y,z],s_.faces,0xC8A050,'Head',5/255,60))
-    return o
+        for x,y,z in((.1365,1.702,.004),(.1095,1.642,.076)):
+            s_=trimesh.creation.icosphere(subdivisions=1);o.append(solid(H,s_.vertices*[.0055,.0080,.0080]+[x*sd,y,z],s_.faces,0xC8A050,'Head',5/255,60))
+    return o+teeth(H)
 EYE_EM=1.
-def helm(H,tris=8600):
-    m={};g=scene(m);b=forge.cast(H,'Head',lambda p:g(C.In(p)),m,(np.eye(3)*K,np.array([0,Y0,0])),P_((-.27,1.54,-.26)),P_((.27,2.22,.30)),tris,.0145,.03,up=(0,1,0));s,n=scales(H,b);helm.log=(len(b.f),n,sum(len(x.f) for x in s));return [b]+s+extras(H)
+def helm(H,tris=10500):
+    m={};g=scene(m);b=forge.cast(H,'Head',lambda p:g(C.In(p)),m,(np.eye(3)*K,np.array([0,Y0,0])),P_((-.27,1.50,-.26)),P_((.27,2.22,.30)),tris,.0135,.03,relief=('red',),up=(0,1,0));s,n=scales(H,b);varnish(b);helm.log=(len(b.f),n,sum(len(x.f) for x in s));return [b]+s+extras(H)
 if __name__=='__main__':
     import sys,os,props,gear
     from make_heroes import hrig,human

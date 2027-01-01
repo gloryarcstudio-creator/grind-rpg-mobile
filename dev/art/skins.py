@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from scipy.interpolate import RBFInterpolator
-import lean,muffler,smelt
+import lean,muffler,smelt,drakehelm
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';GAME=os.environ.get('SKINS') or HERE+'/../UnityProject/Assets/Resources/Skins'
@@ -448,6 +448,8 @@ def paint(h):
     if ice.any():          # лёд: в глубине синий, к острым краям и кверху почти белый, внутри косые трещины
         st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);az=np.arctan2(nn[:,0],nn[:,2]);fac=.5+.5*np.sin(az*3.1+3.9*nn[:,1]+1.);hh=sm(1.80,1.90,q[:,1])*(q[:,1]>1.70)+sm(1.45,1.62,y)*(q[:,1]<=1.70);a_=mix(mix(np.tile(hexc(0x46B4EA),(len(p),1)),np.tile(hexc(0xB4E4F8),(len(p),1)),hh),np.tile(hexc(0xF2FCFF),(len(p),1)),np.clip(.62*sm(.24,.50,bulge)+.42*fac*(.35+.65*hh)+.10*sm(.04,.0,st),0,1));col[ice]=a_[ice]
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
+    drake=(k==3)&(q[:,1]>1.60)&(c0[:,0]>1.9*c0[:,1]) if h=='bulat' else np.zeros(len(p),bool)          # голова дракона Булата
+    if drake.any(): import scutes;col[drake]=scutes.lizard(q[drake],nn[drake],c0[drake],bulge[drake]);print('   шкура дракона',int(drake.sum()))
     # --- металл: пятна, царапины, тёмная патина в углах
     f=k==2;col[f]=smelt.metal(p[f],nn[f],c0[f],seed=len(h)*7)
     # --- волосы
@@ -458,7 +460,7 @@ def paint(h):
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
     wear=sm(.30,.62,bulge);kk=np.isin(k,(2,3,4));col=np.where(kk[:,None],mix(col,np.clip(col*1.5+.10,0,1),wear*np.where(k==2,.75,.42)*(.55+.45*sm(-.3,.4,mid))),col);col=np.where((k==0)[:,None],mix(col,np.clip(col*1.22+.03,0,1),wear*.40),col)
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,np.where(silk,.12,.42));col=col*(1-seam[:,None])
-    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),np.where(silk,.34,0.));air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
+    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),np.where(silk,.34,0.));air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.55*drake+.45*((k==2)&(y<1.45)&(y>1.05)&(np.abs(p[:,0])<.2))) if h=='bulat' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
     if h=='voron': S3=1-c0.min(1)/np.maximum(c0.max(1),.02);air=np.maximum(air,.78*((c0.min(1)>.45)&(S3<.34)&(y>1.50)&(y<1.90)&(q[:,2]>-.02)))          # кость маски без грязных разводов: тень от клюва даёт сама сцена
     ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;sh_=ao*ac*np.clip(light,0,1.12);was=col;col=tint(col,sh_)
     if silk.any(): w_=np.clip(was,.02,1)**1.55;w_=w_/w_.mean(1,keepdims=True)*was.mean(1,keepdims=True);col[silk]=(mix(w_,was,sm(.45,.95,sh_))*sh_[:,None])[silk]          # тень ткани гуще цветом, а не серая
@@ -483,8 +485,8 @@ def paint(h):
     for j,g in glass: col[j]=np.clip(g*1.08,0,1)          # янтарные стёкла светятся, тень полей на них не ложится
     if h=='vikhr': f=(al==97)&(p[:,1]>1.75);col[f]=jewel(p[f],nn[f]);print('   камень',int(f.sum()))
     if h=='bulat':          # глаз дракона горит целиком, без зрачка: белый жар в середине, рыжий край
-        c_=np.c_[np.sign(q[:,0])*.0745,np.tile([1.781,.124],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.66,np.tile([.29,-.70],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.030,v_/.0130)
-        eye_=mix(mix(np.tile(hexc(0xFFF8C8),(len(q),1)),np.tile(hexc(0xFFC83C),(len(q),1)),sm(.20,.65,r_)),np.tile(hexc(0xF06A0C),(len(q),1)),sm(.65,1.10,r_));f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
+        c_=np.c_[np.sign(q[:,0])*drakehelm.EYE[0],np.tile([drakehelm.EYE[1]-.001,drakehelm.EYE[2]],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.66,np.tile([.26,-.70],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.0325,v_/.0145)
+        eye_=mix(mix(np.tile(hexc(0xFFF8C8),(len(q),1)),np.tile(hexc(0xFFB424),(len(q),1)),sm(.12,.52,r_)),np.tile(hexc(0xE8540A),(len(q),1)),sm(.50,.98,r_));f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True
