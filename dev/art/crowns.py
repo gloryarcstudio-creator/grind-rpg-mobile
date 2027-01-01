@@ -184,16 +184,16 @@ def diadem(m):
 # ================================================================ Лиса: капюшон с ушами
 @crown('foxhood',(-.28,1.43,-.28),(.28,2.11,.23),7000,cell=.0155)
 def foxhood(m):
-    m.update(fox=cloth(0xE67428,0xB84E18,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xF6D8A0,shine=.2),pale=fur(0xC08A5A,0x7E4C2C,16,.06),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
+    m.update(fox=cloth(0xE67428,0xB84E18,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xD8AE70,shine=.1),pale=fur(0x8E6040,0x5C3A24,16,.05),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
     def s(i):
-        x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.738,-.006),(.184,.182,.196)),i.egg((0,1.585,-.010),(.204,.126,.166)),.22),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
-        up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);W0=.137;q=np.hypot(x/W0,up);face=(q-1)*W0/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
-        lin=np.maximum(np.maximum(O+.009/K,-(O+.016/K)),-face-.002/K);lin=np.maximum(lin,-(y-1.495)/K);rim=np.maximum(np.hypot((q-1.03)*W0,np.clip(O*K+.004,-9,9))-.0150,-(z-.0))/K*.72;rim=np.maximum(rim,-(y-1.490)/K)
-        t=np.where(y>1.690,np.arctan2(x/W0,(y-1.690)/.172),np.sign(x)*(np.pi/2+(1.690-y)/W0));k=np.round(t/.21)*.21;st=np.sqrt(((q-1.22)*W0*.55)**2+((t-k)*.14)**2*2.6+(O*K-.0005)**2)-.0040;st=np.maximum(st,-(z-.02))/K*.8
+        x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.738,-.006),(.184,.186,.196)),i.egg((0,1.590,-.012),(.214,.150,.182)),.34),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
+        up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);W0=.137;top_=np.maximum(up,0);q=np.where(y>1.690,(np.abs(x/W0)**1.55+top_**1.55)**(1/1.55),np.hypot(x/W0,up));face=(q-1)*W0/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
+        lin=np.maximum(np.maximum(O+.009/K,-(O+.016/K)),-face-.002/K);lin=np.maximum(lin,-(y-1.495)/K);rim=np.maximum(np.hypot((q-1.03)*W0,np.clip(O*K+.004,-9,9))-.0082,-(z-.0))/K*.80;rim=np.maximum(rim,-(y-1.490)/K)
+        t=np.where(y>1.690,np.arctan2(x/W0,(y-1.690)/.172),np.sign(x)*(np.pi/2+(1.690-y)/W0));k=np.round(t/.15)*.15;st=np.sqrt(((q-1.17)*W0*1.25)**2+((t-k)*.14*.42)**2+(O*K-.0003)**2)-.0026;st=np.maximum(st,-(z-.02))/K*.8
         # уши: раковина из двух конусов
         e0=np.array([.112,1.838,-.012]);ax=np.array([.42,1.,-.10]);ax/=np.linalg.norm(ax);fr=np.array([.22,0,1.]);fr-=ax*(fr@ax);fr/=np.linalg.norm(fr);sd=np.cross(ax,fr);d=[abs(x)-e0[0],y-e0[1],z-e0[2]];U_=sum(d[j]*sd[j] for j in range(3));V_=sum(d[j]*ax[j] for j in range(3));W_=sum(d[j]*fr[j] for j in range(3));l=.222
         v=np.clip(V_/l,0,1);w=.078*(1-v)**.72*(1+.35*v)+.002;out=np.sqrt((U_/1.)**2+((W_)/.62)**2)-w;out=np.maximum(np.maximum(out,V_-l),-V_-.05);inn=np.sqrt((U_/1.)**2+((W_-.022*(1-v)-.004)/.62)**2)-w*.80;shell=np.maximum(out,-inn)/K*.6;pl=np.maximum(np.maximum(out+.004,inn-.006),V_-l*.92)/K*.6;tp=np.maximum(out-.0016,-(V_-l*.70)+.012*np.sin(U_*240)*.4)/K*.6;tp=np.maximum(tp,-inn/K*.6)
-        return [(sh,'fox'),(lin,'lin'),(rim,'hem'),(st,'st'),(shell,'ear'),(pl,'pale'),(tp,'tip')]
+        return [(sh,'fox'),(lin,'lin'),(rim,'hem'),(shell,'ear'),(pl,'pale'),(tp,'tip')]
     return s
 # ================================================================ Вереск: остроконечная шляпа
 @crown('witch',(-.36,1.70,-.36),(.36,2.22,.36),6200,cell=.0165)

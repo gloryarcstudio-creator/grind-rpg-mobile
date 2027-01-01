@@ -1,5 +1,5 @@
 from hero_defs import *
-import sys,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush
+import sys,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush,pelage
 from concurrent.futures import ProcessPoolExecutor
 SK='Skin'
 STRUNG=dict(lisa='.L',klyk='.R')      # у кого гнётся тетива
@@ -35,7 +35,7 @@ def tilt(m,z,x,p):
 def lisa(H,S):
     h=S['h'];g=0x4F8A4C;fox=0xE77E2E
     b=garb.lisa(H)
-    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');hood=[crowns.make(H,'foxhood')]+coifs.tufts(H)
+    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');fox_=crowns.make(H,'foxhood');hood=[fox_]+coifs.seam(H,fox_)+coifs.tufts(H)
     tail=onhead(capes.tail(H))
     cowl_=TL.scarf(H,(0,1.462,.016),(.104,.096),.050,(0x477C3C,0x264A2A),loops=2,rows=32,n=13,sag=.050,amp=.16,gap=.034,tilts=(.14,-.12),seed=14)      # мягкий зелёный ворот, как на портрете
     H2=H
@@ -54,7 +54,7 @@ def klyk(H,S):
     b=garb.klyk(H)
     hd=kin.head(H,'klyk')
     st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.733+np.cos(q)*.036+dy,np.sin(q)*.122+.0] for q in[np.arange(20)*2*np.pi/20] for dy in(-.010,.010)],0x120C0A,'Head',cap=False)]
-    col=TL.pelt(H,(0,1.506,-.022),(.168,.134),.074,((0x827B76,0xA69F99,0xC8C2BB),(0x746D68,0x979089,0xB8B1AA),(0x8D8681,0xB3ACA6,0xD4CEC8)),drop=.070)
+    col=pelage.coat(H,'klyk',(0,1.506,-.022),(.168,.134),.074,((0x827B76,0xA69F99,0xC8C2BB),(0x746D68,0x979089,0xB8B1AA),(0x8D8681,0xB3ACA6,0xD4CEC8)),drop=.070)
     pads=[[TL.pauldron(H,s,sd,(.200,1.452,.012),(.098,.064,.102),lt,0x7A5A44,low=[0x2C2022,lt,0x2C2022],rivets=6,ridge=.08,u=(.170,.300),off=.022),[TL.thorn(H,V(s*(.165+.052*k),1.500-.016*k,.012),V(s*(.30+.35*k),1,0),.088-.010*k,.019,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
     cp=capes.wear(H,'klyk',0x66242C,0x3A1C1E,0x2A1418,bot=.55,w0=.17,w1=.29,jag=.17,seed=11,at=.86,R=.20,cord=0xC8954A,dots=0xD8C49A)
     return M.join([b,hd,st,col,pads,cp,onhead(capes.quiver(H,(-.02,1.21,-.290),24,'claw')),weapons.shooter(H,'crossbow')]),springs(True)
@@ -64,7 +64,7 @@ def sever(H,S):
     hd=kin.head(H,'sever')
     cr=[crowns.make(H,'frost')]
     sk=robe(H,ice,lt,(0xE8FBFF,0xBDEBFA),top=1.06,bot=.14,r0=.165,r1=.33,seed=9,inner=dk,dz=.86,k=10);cp=capes.wear(H,'sever',0x2670A4,0xE8FBFF,0x16344F,bot=.2,w0=.2,w1=.36,z1=-.365,seed=12,at=.90,R=.21,cord=0xC8DCF0,dots=0x58C8FF)
-    col=TL.pelt(H,(0,1.522,-.026),(.186,.144),.078,((0xB0C0D2,0xD2DEEA,0xEEF4FA),(0xA2B4C8,0xC6D4E2,0xE6EEF6),(0xBECCDC,0xDEE8F1,0xF6FAFD)),L=.122,drop=.066,back=.045,seed=4)
+    col=pelage.coat(H,'sever',(0,1.522,-.026),(.186,.144),.078,((0x8CA0B8,0xA9BCD2,0xC6D6E6),(0x8296B0,0x9DB2CA,0xBCCEE0),(0x98ACC2,0xB6C8DA,0xD2E0EE)),L=.096,drop=.066,back=.045,seed=4)
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):
         for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x86D0F6,'Shoulder'+sd,5,em=.36))

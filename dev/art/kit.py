@@ -131,6 +131,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         q=(1+.20*dab+.13*big+.07*mid+.13*grain_)[:,None]*(1-.52*cut)[:,None];col[f]=mix(c0*q,np.clip(c0*1.38+.07,0,1),np.clip(.55*lip+.40*chip,0,1))[f]
     f=k==MOSS;tuft=noise(p,190.)-.5;col[f]=(col*(1+.34*mid+.62*tuft+.20*big)[:,None])[f]
     f=k==ICE            # лёд: у корня густой и синий, к кончику белее, внутри облака и светлые трещины
+    if n.startswith('star_sever') and f.any():          # лёд Севера как на портрете: в глубине голубой, к острым краям и кверху почти белый
+        t=np.clip(.26+.36*np.clip(nn[:,1],-.2,1)+.60*sm(.22,.55,bulge)+.20*mid+.34*np.clip(rel[:,1],0,1),0,1)[:,None];t=t*.86;a_=np.array([.10,.50,.92])*(1-t)+np.array([.78,.95,1.])*t;col[f]=(col*.12+a_*.88)[f]
     t=np.clip(rel[:,1],0,1);cr=np.abs(fbm(p,17.,3));v=.76+.34*t+.30*big+.16*mid;col[f]=np.clip(mix(col*v[:,None]*mix(np.tile([.80,.93,1.06],(len(p),1)),one,sm(.0,.7,t)),np.clip(col*1.4+.16,0,1),(.75*sm(.05,.0,cr)*sm(.35,.6,noise(p+4,11.)))),0,1)[f]
     f=k==GLASS;b=fbm(p@np.array([[.8,.6,0],[-.6,.8,0],[0,0,1.]]).T,(9.,1.2,3.),2);col[f]=np.clip(mix(col*(.86+.18*big)[:,None],np.clip(col*1.25+.22,0,1),sm(.12,.40,b)*.8),0,1)[f]
     f=k==FIRE;t=np.clip(rel[:,1]+.16*fbm(p,(30,8,30),3),0,1);col[f]=np.clip(col*(1.14-.34*t)[:,None]*mix(np.tile([1.06,1.06,.74],(len(p),1)),np.tile([1.02,.74,.44],(len(p),1)),sm(.15,1.,t)),0,1)[f]

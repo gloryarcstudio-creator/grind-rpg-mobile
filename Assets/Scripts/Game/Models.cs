@@ -51,6 +51,8 @@ namespace Ember.Game
         public float Lands = 0.74f;
         /// <summary>За сколько секунд до удара начинать замах.</summary>
         public float Lead = 0.35f;
+        /// <summary>Навершие посоха так широко, что на помосте закрывает тенью лицо: там посох тени не бросает.</summary>
+        public bool Lofty;
         /// <summary>Бьёт голыми кулаками такой длины: след тянется прямо за ними.</summary>
         public float Fists;
         /// <summary>Как вздрагивает от удара. У великанов из своей стойки, а не из человеческой.</summary>
@@ -220,7 +222,7 @@ namespace Ember.Game
             { "lisa", new Look { File = "hero_lisa", Idle = "GuardArcher", Hurt = "HitArcher", Gait = "Archer", Manner = "Bow", Attacks = new[] { "Loose", "Snipe", "Loose", "Vault" }, Special = "Fan", Lead = 0.42f } },
             { "veresk", new Look { File = "hero_veresk", Gait = "Leaf", Manner = "Leaf", Idle = "GuardLeaf", Hurt = "HitLeaf", Attacks = new[] { "Uproot", "Strew", "Sow" }, Special = "Bless", Lead = 0.45f } },
             { "klyk", new Look { File = "hero_klyk", Gait = "Arbalest", Manner = "Bolt", Idle = "GuardArbalest", Hurt = "HitArbalest", Attacks = new[] { "Quarrel", "Hipshot" }, Special = "Burst", Lead = 0.4f } },
-            { "sever", new Look { File = "hero_sever", Gait = "Boreal", Manner = "Elder", Idle = "GuardBoreal", Hurt = "HitBoreal", Attacks = new[] { "Spike", "Glaze" }, Special = "Hail", Lead = 0.46f } },
+            { "sever", new Look { File = "hero_sever", Gait = "Boreal", Manner = "Elder", Idle = "GuardBoreal", Hurt = "HitBoreal", Attacks = new[] { "Spike", "Glaze" }, Special = "Hail", Lead = 0.46f, Lofty = true } },
             { "yara", new Look { File = "hero_yara", Gait = "Lance", Manner = "Spear", Bored = new[] { "LookSpear", "RollSpear" }, Idle = "GuardLance", Hurt = "HitLance", Attacks = new[] { "Pierce", "Lash", "Swoop" }, Special = "Impale", Lead = 0.32f } },
             { "vikhr", new Look { File = "hero_vikhr", Idle = "GuardRings", Hurt = "HitRings", Gait = "Rings", Manner = "Rings", Attacks = new[] { "Sling", "Skim", "Twirl" }, Special = "Gale", Lead = 0.41f } },
             { "zola", new Look { File = "hero_zola", Gait = "Pyre", Manner = "Fire", Idle = "GuardPyre", Hurt = "HitPyre", Attacks = new[] { "Fling", "Scorch", "Wreath" }, Special = "Eruption", Lead = 0.43f } },
@@ -416,7 +418,7 @@ namespace Ember.Game
         }
 
         /// <summary>Кто ходит в своём уборе и у кого под ним отдельные волосы или лицо: их видно, когда вместо убора надет шлем.</summary>
-        static readonly HashSet<string> hats = new HashSet<string> { "grom", "lisa", "veresk", "sever", "yara", "vikhr", "zola", "bulat", "mara", "voron" }, unders = new HashSet<string> { "vikhr", "bulat" }, brims = new HashSet<string> { "veresk", "voron" };
+        static readonly HashSet<string> hats = new HashSet<string> { "grom", "lisa", "veresk", "sever", "yara", "vikhr", "zola", "bulat", "mara", "voron" }, unders = new HashSet<string> { "vikhr", "bulat" }, brims = new HashSet<string> { "veresk", "voron", "sever" };
 
         public static Look Hero(string id)
         {
@@ -503,7 +505,7 @@ namespace Ember.Game
                 string bone, key = hero + (i + 1);
                 if (!starOwn.TryGetValue(key, out bone)) bone = starBones[i];
                 if (helmet && bone == "Head") continue;
-                to.Add(new Worn { Model = Env("star_" + hero + "_" + (i + 1)), Bone = bone, Fitted = true });
+                to.Add(new Worn { Model = Env("star_" + hero + "_" + (i + 1)), Bone = bone, Fitted = true, Brim = hero == "sever" && (i == 1 || i == 3) });
             }
         }
 

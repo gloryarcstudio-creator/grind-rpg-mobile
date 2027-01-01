@@ -261,7 +261,7 @@ def branch2(m):
     return s
 @arm('frostaff2',(-.28,.54,-.28),(.28,1.26,.28),2400)
 def frostaff2(m):
-    m.update(ice=ice(0x2A86C8,0x7CD8F8,0xF0FDFF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4),sil=Mat(0xBFE2F6,metal=True,rise=hammered(.8),rough=.2))
+    m.update(ice=ice(0x2E92D8,0x78CCFA,0xF0FBFF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4),sil=Mat(0xBFE2F6,metal=True,rise=hammered(.8),rough=.2));m['ice'].lit=.42
     def s(i):
         a=i.fold(5,.2);b=i.fold(5,.2+np.pi/5);C=low(a.crystal((.045,.640,0),(.235,.880,0),.0370,6,.42,.2,.30),b.crystal((.050,.625,0),(.215,.700,0),.0270,6,.45,.2,.25),b.crystal((.045,.680,0),(.125,1.010,0),.0290,6,.45,.4,.25),i.crystal((0,.700,0),(0,1.235,0),.0560,6,.40,.2,.30))
         rm=low(i.torus(.618,.0800,.0120),i.torus(.652,.0820,.0130))-(.010*fbm(i.p[0]*9,i.p[1]*9,i.p[2]*9,2)-.005)/K*2;return [(C,'ice'),(rm,'rime'),(a.horn([(.050,.585,0),(.105,.590,0),(.140,.640,0),(.150,.710,0)],[.0130,.0150,.0110,.0012],8),'sil')]

@@ -114,7 +114,7 @@ def bulat(m): return batwing(m,(.390,.500),[(.460,.980),(.860,.780),(.965,.340),
 # ================================================================ Север: ледяные крылья
 @wing('sever',(-.06,-.42,-.30),(.94,1.00,.12),3600)
 def sever(m):
-    m.update(ice=ice(0x2A86C8,0x7CD8F8,0xF0FDFF),deep=ice(0x1A5CA8,0x4AB0EE,0xC8F2FF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4))
+    m.update(ice=ice(0x2A86C8,0x7CD8F8,0xF0FDFF),deep=ice(0x1A5CA8,0x4AB0EE,0xC8F2FF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4));m['ice'].lit=.42
     def s(i):
         i=swept(i,.22);A=[];B=[];C=[]
         for k,(a,l,r) in enumerate(((10,.86,.056),(30,.94,.060),(50,.88,.056),(70,.74,.050),(90,.58,.043),(110,.42,.036))): a=np.radians(a);d=np.array([np.sin(a),np.cos(a),0]);c=np.array([.055+.020*k,.060-.020*k,0]);A.append(i.crystal(c,c+d*l,r,6,.34,k*.5,.42,1.))

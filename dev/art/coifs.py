@@ -129,15 +129,28 @@ def lisa(r,c=(0x6E2A14,0xA84A22,0xF3D9B0)):
     for s in(-1,1): o+=plait(r,[V(s*.098,1.640,.036),V(s*.122,1.560,.086),V(s*.122,1.465,.134),V(s*.112,1.368,.158),V(s*.102,1.275,.158)],.0460,[b,0x94401C,g],n=7,bone=B,end=0x4F8A4C,tip=[m,b,g],out=(0,1.40,-.05))
     for i,az in enumerate(np.linspace(100,260,6)): o.append(lock(r,[on(az,70,-.002),on(az,34,.004),on(az,-8,.008),V(np.sin(np.radians(az))*.080,1.625,np.cos(np.radians(az))*.088-.010)],.038,[a,m,b],n=7,t=.32,shape=(.5,1.,1.05,1.,.8,.4),leaf=.11,seed=20+i))
     return o,[]
+def seam(r,hood,col=0xE8BE80,step=.0215,long=.0128,w=.0019,q=1.15):
+    """строчка вдоль края лисьего капюшона: стежки лежат на ткани. Раньше их лепили вместе с капюшоном, и они торчали шипами"""
+    import trimesh
+    m=trimesh.Trimesh(hood.v,hood.f,process=False);W0=.137;a=np.linspace(0,np.pi/2,60);c,s_=np.cos(a),np.sin(a);k=q/(c**1.55+s_**1.55)**(1/1.55);top=np.c_[W0*k*c,1.690+.172*k*s_];y=np.linspace(1.520,1.688,40);side=np.c_[W0*np.sqrt(np.maximum(q*q-((y-1.690)/.90)**2,.01)),y];L=np.vstack([side,top]);o=[]
+    for s in(1,-1):
+        l=L*[s,1];d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))];t=np.arange(step*.5,d[-1],step);A=np.c_[np.interp(t-long/2,d,l[:,0]),np.interp(t-long/2,d,l[:,1])];B=np.c_[np.interp(t+long/2,d,l[:,0]),np.interp(t+long/2,d,l[:,1])];Q=np.vstack([A,(A+B)/2,B]);h,i,f=m.ray.intersects_location(np.c_[Q,np.full(len(Q),.5)],np.tile([0,0,-1.],(len(Q),1)),multiple_hits=False);P=np.full((len(Q),3),np.nan);P[i]=h;N=np.zeros((len(Q),3));N[i]=m.face_normals[f];n=len(A)
+        for j in range(n):
+            p0,p1,p2=P[j],P[j+n],P[j+2*n]
+            if np.isnan([p0,p1,p2]).any() or np.linalg.norm(p2-p0)>long*2.2: continue
+            z=unit_(N[j+n]);x=unit_(np.cross(z,p2-p0));v=[];c_=np.array([col>>16&255,col>>8&255,col&255])/255.
+            for p,e in((p0,.45),(p1,1.),(p2,.45)): v+=[p-x*w*e+z*.0006,p+z*(.0006+.0016*e),p+x*w*e+z*.0006]
+            v=np.array(v);f_=np.array([[0,1,4],[0,4,3],[1,2,5],[1,5,4],[3,4,7],[3,7,6],[4,5,8],[4,8,7]]);f_=f_ if np.cross(v[1]-v[0],v[4]-v[0])@z>0 else f_[:,::-1];nn=np.array([unit_(z-x*.5),z,unit_(z+x*.5)]*3);o.append(M(v,f_,np.tile(c_,(8,1)),wrow(r,9,'Head'),None,80,nn[f_],np.tile(c_,(8,3,1))))
+    return o
 def tufts(r,l=.222):
     """мех в ушах капюшона: светлые пряди растут от основания веером и выходят за край раковины, сбоку две рыжие"""
-    e0=V(.112,1.838,-.012);ax=unit_(V(.42,1.,-.10));fr=V(.22,0,1.);fr=unit_(fr-ax*(fr@ax));sd=np.cross(ax,fr);wd=lambda v:.078*(1-v)**.72*(1+.35*v);o=[];c=[0x8E5C36,0xC89A66,0xE6C898,0xF4E2C0]
+    e0=V(.112,1.838,-.012);ax=unit_(V(.42,1.,-.10));fr=V(.22,0,1.);fr=unit_(fr-ax*(fr@ax));sd=np.cross(ax,fr);wd=lambda v:.078*(1-v)**.72*(1+.35*v);o=[];c=[0xB0825A,0xDDBE96,0xF2E0C4,0xFCF4E4]
     for s in(-1,1):
         P=lambda u,v,h:(e0+sd*(u*wd(min(v,.98)))+ax*(l*v)+fr*h)*[s,1,1]
-        rows=[(u*.78,-.06+.02*(n%2),u*(1.12-.10*(n%2)),.74-.44*abs(u)-.13*(n%2)+.05*np.sin(n*2.3),.030+.012*(n%2),.0098) for n,u in enumerate(np.linspace(-.92,.92,13))]+[(u*.5,-.10,u*.95,.42-.16*abs(u)-.08*(n%2),.050,.0100) for n,u in enumerate(np.linspace(-.8,.8,8))]          # частый тонкий мех: редкие широкие пряди читались зубами
+        rows=[(u*.80,-.07+.02*(n%2),u*(1.02-.10*(n%2)),.86-.50*abs(u)**1.4-.10*(n%3)*.5+.05*np.sin(n*2.3),.034+.008*(n%2),.0084) for n,u in enumerate(np.linspace(-.96,.96,19))]+[(u*.62,-.10,u*.92,.62-.26*abs(u)-.10*(n%2),.044,.0084) for n,u in enumerate(np.linspace(-.9,.9,14))]+[(u*.42,-.12,u*.80,.38-.14*abs(u)-.06*(n%2),.054,.0080) for n,u in enumerate(np.linspace(-.9,.9,9))]          # три слоя: длинный у стенки, короче, самый короткий у основания
         for i,(u0,v0,u1,v1,h,w) in enumerate(rows):
-            m=(u0+u1)/2;q=(v0+v1)/2;o.append(lock(r,[P(u0,v0,h*.55),P(m*.95,q,h),P(u1,v1,h*.72)],w,c,n=7,t=.34,shape=(.62,1.,1.05,.96,.78,.48,.05),leaf=.045,out=tuple(P(0,.3,-.10)),seed=200+i+20*(s>0)))
-    return hair(r,o,2600)
+            m=(u0+u1)/2;q=(v0+v1)/2;o.append(lock(r,[P(u0,v0,h*.55),P(m*.97,q,h),P(u1+.05*np.sin(i*1.7),v1,h*.66)],w,c,n=7,t=.34,shape=(.66,1.,1.05,.98,.84,.56,.05),leaf=.045,out=tuple(P(0,.3,-.10)),seed=200+i+50*(s>0)))
+    return hair(r,o,4200)
 def veresk(r,c=(0xC27E36,0xE8B450,0xFFE4A4)):
     """густые золотые волны до груди: пробор сбоку, одна прядь падает к щеке, тяжёлые волны лежат на плечах спереди"""
     a,b,d=c;m=0xD69A40;o=[cap_(r,m,40,1.60)];pt=-24

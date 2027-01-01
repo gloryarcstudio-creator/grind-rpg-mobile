@@ -87,7 +87,7 @@ def klyk(m):
 # ================================================================ Север: корона ледника
 @regal('sever',(-.30,1.75,-.26),(.30,2.20,.28),3200)
 def sever(m):
-    m.update(ice=ice(0x2A86C8,0x9CE4FA,0xF8FFFF),deep=ice(0x1450A0,0x3AA0F0,0xC8F2FF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4))
+    m.update(ice=ice(0x2A86C8,0x9CE4FA,0xF8FFFF),deep=ice(0x1450A0,0x3AA0F0,0xC8F2FF),rime=Mat(cloudy(0xFFFFFF,0xD0ECFA,5),shine=.4));m['ice'].lit=.42
     G=[(k-4,(.330,.270,.235,.200,.170)[abs(k-4)],.0290-.0022*abs(k-4)) for k in range(9)]
     def s(i):
         A=[];B=[]
