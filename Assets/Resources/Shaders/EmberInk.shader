@@ -35,7 +35,7 @@ Shader "Ember/Ink"
                 float3 world = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz + outward * 0.015;
                 float4 at = mul(UNITY_MATRIX_VP, float4(world, 1));
                 float2 way = mul((float3x3)UNITY_MATRIX_VP, outward).xy * _ScreenParams.xy;
-                float wide = max(1.1, _ScreenParams.y * (_Who > 2.5 ? 0.0027 : 0.0016)) * step(0.999, _Tint.a) * step(_Wind.z, 0.5);
+                float wide = max(1.1, _ScreenParams.y * (_Who > 2.5 ? 0.0018 : 0.0016)) * step(0.999, _Tint.a) * step(_Wind.z, 0.5);
                 at.xy += way / max(length(way), 0.0001) * (2 * wide * at.w) / _ScreenParams.xy;
                 float4 back = mul(UNITY_MATRIX_VP, float4(world - normalize(_WorldSpaceCameraPos - world) * 0.3, 1));
                 at.z = back.z / back.w * at.w;

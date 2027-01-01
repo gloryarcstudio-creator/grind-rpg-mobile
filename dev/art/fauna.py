@@ -2,13 +2,14 @@
 Чертёж каждого зверя в метрах при росте z=1, крупнее он становится сдвигом place; внутри формы считаются вдвое крупнее (K), чтобы тени и потёртость были того же порядка, что у боссов."""
 from colossi import *
 from colossi import _one
-import colossi
+import colossi,os
 from tyrants import mirror,g_
 from ursine import ramp,V3,BONE_
 from fur import hue,unit
 K=2.2
 X_=lambda p:(np.abs(p[0]),p[1],p[2])
 from scipy.spatial.transform import Rotation as Rot_
+SOFT=int(os.environ.get('SOFT','1'))
 def rc(h): return rgb(h) if isinstance(h,int) else np.asarray(h,F)
 def zoom(m):
     """материал, нарисованный в метрах, на увеличенном чертеже"""
@@ -76,7 +77,7 @@ def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A24
         br=low(horn(q,[(.014,.988,1.022),(.040,1.000,1.010),(.076,1.008,.982),(.108,1.000,.932),(.124,.990,.890)],[.006,.0145,.0165,.0130,.002],12),horn(q,[(.040,1.004,.998),(.074,1.024,.962),(.100,1.042,.910)],[.005,.0125,.0015],8))
         return [(d,'sk'),(no,'no'),(lp,'lp'),(gum,'gu'),(te,'bo'),(br,'br')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,64,18)-.5;c=mix(D_,M_,np.clip(.55+1.1*s+.3*sm(1.02,.94,y),0,1)[:,None])
+        x,y,zz=X_(p_);s=(streak(p_,64,18)-.5)*.35;c=mix(D_,M_,np.clip(.55+1.1*s+.3*sm(1.02,.94,y),0,1)[:,None])
         w=sm(.945,.915,y+.030*s+.020*sm(1.0,1.12,zz))*sm(.90,.99,zz+.2*x)+sm(.070,.100,x)*sm(.965,.925,y);c=mix(c,W_*(.94+.16*s)[:,None],np.clip(w,0,1)[:,None])
         c=mix(c,D_*.80,(mask*np.clip(1-ball((x,y,zz),(.082,.963,.985),0)/.056,0,1)**.55)[:,None]);c=mix(c,D_*.9,(.6*g_(x,.017)*sm(.99,1.06,zz)*sm(.925,.945,y))[:,None])
         dots=sm(.35,.75,np.sin(zz*330)*np.sin(y*330+1.))*g_(zz-1.140,.026)*g_(y-.893,.010)*sm(.02,.034,x);return c*(1-.55*dots)[:,None]
@@ -92,7 +93,8 @@ def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A24
             A.append(([tuple(b-u*.02+V3(0,0,.010)),tuple(b+u*.012+dr*l*k*.25),tuple(b+u*.016+dr*l*k*.64),tuple(b+u*.004+dr*l*k*1.04+V3(0,-.012,.004))],[w*.72,w,w*.72,.0014]))
     f2=lambda p_:[(fused([horn(X_(p_),P,R_,6) for P,R_ in A],.016),'fu')]
     def fuc(p_): x,y,zz=X_(p_);r=np.hypot(x,(y-.945)/.9);t=np.clip((r-.085)/.11+(.93-zz)*.9,0,1);s=streak(p_,66,22)-.5;c=mix(D_*.85,M_*1.05,np.clip(t+.7*s,0,1)[:,None]);b=sm(.985,.915,y+.04*s);return mix(c,mix(L_*.62,T_,np.clip(t*1.15+.5*s,0,1)[:,None]),b[:,None])
-    o.append(piece(H,'Head',f2,dict(fu=hairy(fuc,.75,.0050,66,22)),(-.24,.74,.70),(.24,1.10,.99),int(1200*tris),.0068,z,relief=('fu',),colour=.06))
+    if face and SOFT: mug(((0,.927,1.196),(.034,.024,.024)),((.082,.966,.990),(.036,.029,.040)),lipL,.075,skc,z)
+    o.append(soft(H,'Head',A,fuc,z) if SOFT else piece(H,'Head',f2,dict(fu=hairy(fuc,.75,.0050,66,22)),(-.24,.74,.70),(.24,1.10,.99),int(1200*tris),.0068,z,relief=('fu',),colour=.06))
     # челюсть
     lj=[(0,.866,1.180),(.022,.866,1.170),(.035,.868,1.130),(.042,.872,1.060),(.054,.880,.985)];TJ=[(1.150,.0300,.0078,.032),(1.172,.010,.0048,.012),(1.166,.020,.0050,.013),(1.095,.0345,.0062,.015),(1.060,.0385,.0066,.016),(1.025,.043,.0066,.016)]
     def j(p_):
@@ -176,8 +178,22 @@ def fused(ds,k):
     d=ds[0]
     for e in ds[1:]: d=blend(d,e,k)
     return d
-def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,top=(),**k):
+def soft(H,bone,A,col,z=1.,shift=(0,0,0),seed=3,k=(.84,1.,1.12)):
+    """баки, чёлки и бороды мягкими остроконечными клоками fur.fleece вместо литых прядей (версия 376): A тот же чертёж, что у tufts. Между соседями встаёт ещё по клоку, у корней второй ряд покороче"""
+    from fur import fleece,WARM,COOL;from sculpt import M as M_,wrow;rng=np.random.default_rng(seed);I=[(np.array(P,float),max(R_)) for P,R_ in A];I+=[((a+b)/2,(u+w)/2) for (a,u),(b,w) in zip(I,I[1:]) if a.shape==b.shape and np.linalg.norm(a[0]-b[0])<5.5*max(u,w)];C=np.mean([P[0][1] for P,_ in I]);vs=[];fs=[];cs=[];ns=[];cc=[];q=0
+    for P,w in I:
+        for sd in((1,-1) if P[:,0].max()>w*.35 else (1,)):
+            P_=P*[sd,1,1];d=P_[-1]-P_[0];l=np.linalg.norm(d);d/=l;n=sum(e-d*(e@d) for e in(P_[1]-P_[0],P_[2]-P_[0]));n=unit(n) if np.linalg.norm(n)>.10*l else unit(np.array([P_[0][0]*2,P_[0][1]-C,.02])+1e-6);n=unit(n-d*(n@d)+1e-9)
+            for back,sc in((-.30,.80),(.0,.94)):
+                h=1+rng.uniform(-.06,.06);d_=unit(d+rng.normal(size=3)*.10);p=P_[0]+d*l*back+n*w*(.10 if back<0 else .30);m=P_[0]+d*l*(back+.55*sc);c=np.asarray(col(tuple(np.array([t]) for t in m)),float)[0];L_=l*sc*rng.uniform(.92,1.14);o=fleece((p+np.array(shift))*z,n,d_,L_*z,w*1.16*z,.20*rng.uniform(.8,1.25),c,COOL if c[2]>c[0]*1.02 else WARM,tuple(x*h for x in k),sink=.05,even=.45,tip=.35)
+                vs+=o[0];fs+=[[a+q for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];q+=len(o[0])
+    return M_(vs,fs,cs,wrow(H,len(vs),bone),None,80,np.array(ns),np.array(cc))
+def mug(nose,eye,lip,size,skc,z=1.,shift=(0,0,0),**k):
+    """нарисованный мех на морде: см. fur.faced и fur.portrait. Числа в метрах чертежа"""
+    import fur;t=lambda a:tuple((np.array(a,float)+np.array(shift))*z);fur.FACE.clear();fur.FACE.update(nose=(t(nose[0]),tuple(np.array(nose[1])*z)),eye=(t(eye[0]),tuple(np.array(eye[1])*z)),lip=[t(a) for a in lip],size=size*z,paint=lambda p:skc(tuple(p[i]/z-shift[i] for i in range(3))),**k)
+def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,top=(),hard=False,**k):
     """отлитые клочья по обе стороны: A = [(точки, толщины)]"""
+    if SOFT and not hard: return soft(H,bone,A+list(top),col,z,k.get('shift',(0,0,0)))
     k_=.62*float(np.mean([max(R_) for P,R_ in A]));return piece(H,bone,lambda p_:[(low(*[fused([horn(X_(p_),P,R_,8) for P,R_ in G],q) for G,q in((A,k_),(top,k_*.30)) if len(G)]),'fu')],dict(fu=hairy(col,.75,up,66,22)),lo,hi,tris,cell,z,relief=('fu',),colour=.06,**k)
 def fan(g,C,R0,z0,l,w,angs,squash=.9,back=.62,drop=.34,out=.62,size=lambda a:1.):
     """баки веером: C — середина (y), корни на круге R0, ложатся назад и вниз"""
@@ -234,11 +250,12 @@ def swine(H,p,z=1.,main=0x6E4A38,dark=0x3A2622,light=0xC08E60,disc=0xC98A7C,tusk
         br=low(horn(q,[(.050,.858,1.000),(.095,.862,.992),(.140,.848,.955),(.172,.828,.890)],[.008,.021,.019,.002],9),horn(q,[(.070,.872,.985),(.118,.886,.945),(.160,.880,.880)],[.007,.018,.002],7))
         wt=low(egg(q,(.112,.700,1.012),(.018,.016,.018)),egg(q,(.102,.640,1.075),(.013,.012,.013)));return [(d,'sk'),(D,'di'),(lp,'lp'),(br,'br'),(wt,'wt')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,58,16)-.5;t=np.clip(.62+1.7*s-.45*sm(.76,.86,y)+.35*sm(.70,.62,y),0,1);c=mix(D_,M_*1.12,t[:,None]);c=mix(c,L_*.92,(.60*sm(.62,.54,y+.05*s)*sm(.86,.98,zz))[:,None]);c=mix(c,rc(disc)*.80,(.75*sm(1.13,1.18,zz))[:,None]);sc=(zz-1.0)*.86-(y-.70)*.5
+        x,y,zz=X_(p_);s=(streak(p_,58,16)-.5)*.35;t=np.clip(.62+1.7*s-.45*sm(.76,.86,y)+.35*sm(.70,.62,y),0,1);c=mix(D_,M_*1.12,t[:,None]);c=mix(c,L_*.92,(.60*sm(.62,.54,y+.05*s)*sm(.86,.98,zz))[:,None]);c=mix(c,rc(disc)*.80,(.75*sm(1.13,1.18,zz))[:,None]);sc=(zz-1.0)*.86-(y-.70)*.5
         c=c*(1-.35*sm(.1,-.9,np.sin(sc*86))*g_(sc-.155,.060)*sm(.60,.63,y))[:,None];return mix(c,D_*.55,(.80*np.clip(1-ball((x,y,zz),(.128,.806,.965),0)/.062,0,1)**.6)[:,None])
     def dic(p_): X,Y,Z_=fr(p_);n=fbm(p_[0]*30,p_[1]*30,p_[2]*30,2);c=mix(rc(disc)*.82,rc(disc)*1.10,n[:,None]);return mix(c,rc(0x3A1A1C),np.clip(1-egg((np.abs(X),Y,Z_),(.036,.006,.022),(.0105,.0165,.030))/.004,0,1)[:,None])
     IV=lambda y1,y2:Mat(lambda p_:mix(rc(0x9A7440),rc(tusk),sm(y1,y2,p_[1]+.02*noise(p_[0]*60,p_[1]*60,p_[2]*60))[:,None]),shine=.65)
     m=dict(sk=hairy(skc,.35,.0040,52,16),di=Mat(dic,shine=.55),lp=Mat(0x2C1A1C,shine=.5),br=hairy(lambda p_:mix(D_*.7,M_,np.clip(streak(p_,60,20)*1.2,0,1)[:,None]),.6,.007,60,22),wt=hairy(lambda p_:D_*1.1+0*p_[0][:,None],.4,.002),bo=IV(.45,.53),fu=None)
+    if SOFT: mug(((0,.548,1.198),(.095,.080,.050)),((.128,.806,.972),(.038,.031,.042)),[(0,.489,1.180),(.036,.492,1.168),(.062,.502,1.130),(.076,.527,1.070),(.092,.562,.995),(.106,.592,.950)],.095,skc,z)
     solo=[piece(H,'Head',f,{k:v for k,v in m.items() if v is not None},(-.215,.44,.68),(.215,.94,1.26),1900,.0074,z)]
     up_=[([(.060,.520,1.110),(.098,.512,1.128),(.126,.545,1.140),(.128,.590,1.138)],[.016,.0165,.012,.0015])]
     solo.append(piece(H,'Head',lambda p_:[(low(*[horn(X_(p_),P,R_,8) for P,R_ in up_]),'bo')],dict(bo=IV(.50,.545)),(-.16,.48,1.08),(.16,.61,1.17),130,.0056,z))
@@ -281,10 +298,11 @@ def cervid(H,p,z=1.,main=0xB06A3A,dark=0x5A3322,light=0xF4E4C6,nose=0x2A1E1E,hor
         lp=horn(q,[(0,1.486,1.036),(.028,1.484,1.024),(.046,1.488,.985),(.058,1.497,.930),(.068,1.508,.885)],[.0052,.0060,.0064,.0062,.002],10)
         br=horn(q,[(.070,1.768,.850),(.100,1.776,.838),(.126,1.762,.800),(.136,1.735,.760)],[.004,.0105,.0100,.002],8);return [(d,'sk'),(no,'no'),(lp,'lp'),(br,'br')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,64,18)-.5;c=mix(M_*.80,M_*1.10,np.clip(.55+1.2*s,0,1)[:,None]);h=y-(1.728-.72*(zz-.82));c=mix(c,D_,(soot*1.3*sm(.050,.024,x+.02*s)*sm(.86,.93,zz)*sm(-.06,-.02,h)).clip(0,1)[:,None]);c=mix(c,D_*.9,(.65*sm(1.78,1.82,y+.03*s)*sm(.80,.72,zz))[:,None])
+        x,y,zz=X_(p_);s=(streak(p_,64,18)-.5)*.35;c=mix(M_*.80,M_*1.10,np.clip(.55+1.2*s,0,1)[:,None]);h=y-(1.728-.72*(zz-.82));c=mix(c,D_,(soot*1.3*sm(.050,.024,x+.02*s)*sm(.86,.93,zz)*sm(-.06,-.02,h)).clip(0,1)[:,None]);c=mix(c,D_*.9,(.65*sm(1.78,1.82,y+.03*s)*sm(.80,.72,zz))[:,None])
         w=sm(.955,.985,zz+.018*s-.25*(y-1.55))*sm(1.030,1.010,zz-.4*(y-1.55)*0);c=mix(c,L_*(.95+.15*s)[:,None],np.clip(w,0,1)[:,None]);c=mix(c,L_*.95,(.85*sm(1.600,1.560,y+.03*s+.2*(zz-.9))*sm(.80,.86,zz))[:,None])
         e=ball((x,y,zz),(.116,1.704,.820),0);c=mix(c,L_*.92,(.75*sm(.066,.050,e+.010*s))[:,None]);c=mix(c,D_*.45,sm(.046,.036,e)[:,None]);t=np.hypot(y-1.655+.55*(zz-.885),0*x);return mix(c,D_*.5,(.7*g_(t,.008)*sm(.935,.90,zz)*sm(.850,.870,zz)*sm(.06,.08,x))[:,None])
     m=dict(sk=hairy(skc,.35,.0030,60,18),no=Mat(lambda p_:mix(rc(nose),rc(nose)*2.3+.05,sm(1.580,1.600,p_[1])[:,None]),shine=.8),lp=Mat(0x2A1A1A,shine=.5),br=hairy(lambda p_:mix(M_*.7,D_*.8,np.clip(streak(p_,66,22)*1.3,0,1)[:,None]),.5,.004,66,22))
+    if SOFT: mug(((0,1.568,1.034),(.040,.030,.028)),((.116,1.704,.822),(.030,.034,.044)),[(0,1.486,1.036),(.028,1.484,1.024),(.046,1.488,.985),(.058,1.497,.930),(.068,1.508,.885)],.068,skc,z)
     solo=[piece(H,'Head',f,m,(-.165,1.455,.58),(.165,1.840,1.075),1700,.0066,z)]
     def j(p_):
         q=X_(p_);x,y,zz=q;d=rod((x,1.480+(y-1.480)/.80,zz),(0,1.530,.800),(0,1.464,.990),.066,.034)*.80;d=np.maximum(d,y-y0(zz)+.010);lp=horn(q,[(0,1.474,1.020),(.022,1.474,1.010),(.034,1.478,.975),(.046,1.488,.920)],[.0048,.0052,.0056,.002],8);to=horn(q,[(.006,1.478,.90),(.006,1.484,.96),(.005,1.480,1.000)],[.018,.018,.006],6);te=low(*[box(q,(a,1.485,1.012-a*.35),(.0052,.0085,.004),.002) for a in(.0055,.0165)]);return [(d,'jw'),(lp,'lp'),(to,'to'),(te,'te')]
@@ -335,8 +353,9 @@ def leporid(H,p,z=.5,main=0xB98A60,dark=0x5A3A28,light=0xF3E4CC,inner=0xE2A08E,n
         lp=horn(q,[(0,.985,.862),(.034,.977,.852),(.060,.975,.815),(.080,.982,.755),(.094,.996,.710)],[.0065,.0075,.0078,.0076,.002],9);te=low(*[box((np.abs(p_[0]),y,zz),(.0125,.962,.842),(.0105,.024,.007),.004)]);br=horn(q,[(.090,1.185,.700),(.135,1.196,.665),(.168,1.178,.610)],[.005,.013,.002],7)
         return [(d,'sk'),(no,'no'),(lp,'lp'),(te,'te')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,40,12)-.5;c=mix(M_*.80,M_*1.14,np.clip(.55+1.2*s,0,1)[:,None]);c=mix(c,D_*1.25,(.55*sm(1.17,1.25,y+.04*s)*sm(.70,.58,zz))[:,None]);w=sm(1.050,1.010,y-.22*(zz-.76)+.04*s)*sm(.56,.66,zz);w=np.maximum(w,sm(.795,.825,zz+.03*s)*sm(1.075,1.045,y));c=mix(c,L_*(.95+.18*s)[:,None],np.clip(w,0,1)[:,None])
+        x,y,zz=X_(p_);s=(streak(p_,40,12)-.5)*.35;c=mix(M_*.80,M_*1.14,np.clip(.55+1.2*s,0,1)[:,None]);c=mix(c,D_*1.25,(.55*sm(1.17,1.25,y+.04*s)*sm(.70,.58,zz))[:,None]);w=sm(1.050,1.010,y-.22*(zz-.76)+.04*s)*sm(.56,.66,zz);w=np.maximum(w,sm(.795,.825,zz+.03*s)*sm(1.075,1.045,y));c=mix(c,L_*(.95+.18*s)[:,None],np.clip(w,0,1)[:,None])
         e=ball((x,y,zz),(.150,1.118,.655),0);c=mix(c,L_*.95,(.85*sm(.112,.088,e+.018*s))[:,None]);c=mix(c,D_*.45,sm(.072,.060,e)[:,None]);dots=sm(.35,.75,np.sin(zz*150)*np.sin(y*150+1.))*g_(zz-.815,.035)*g_(y-1.010,.024)*sm(.03,.05,x);return c*(1-.4*dots)[:,None]
+    if SOFT: mug(((0,1.050,.850),(.028,.030,.022)),((.150,1.122,.655),(.050,.060,.066)),[(0,.985,.862),(.034,.977,.852),(.060,.975,.815),(.080,.982,.755),(.094,.996,.710)],.110,skc,z)
     m=dict(sk=hairy(skc,.35,.0060,40,12),no=Mat(nose,shine=.6),lp=Mat(0x5A3028,shine=.4),te=Mat(0xFFF6E0,shine=.6),br=hairy(lambda p_:mix(M_*.7,L_,np.clip(streak(p_,40,16)*1.2,0,1)[:,None]),.5,.006,40,16));solo=[piece(H,'Head',f,m,(-.225,.93,.33),(.225,1.275,.90),1500,.0105,z)]
     def j(p_): q=X_(p_);x,y,zz=q;d=blend(egg(q,(0,.968,.745),(.062,.034,.085)),egg(q,(0,.962,.800),(.044,.028,.036)),.02);d=np.maximum(d,y-y0(zz)+.010);lp=horn(q,[(0,.966,.836),(.026,.964,.826),(.046,.966,.790),(.064,.974,.730)],[.0058,.0066,.0068,.002],7);return [(d,'jw'),(lp,'lp')]
     solo.append(piece(H,'Maw',j,dict(jw=hairy(lambda p_:L_*(.90+.2*(streak(p_,40,12)-.5))[:,None],.3,.005,40,12),lp=m['lp']),(-.10,.91,.63),(.10,.995,.87),190,.0100,z))
@@ -383,10 +402,11 @@ def caprid(H,p,z=1.,main=0x4A3530,dark=0x2A1E1E,light=0xD9C5A4,muz=0xE8DCC4,inne
         lp=horn(q,[(0,1.203,1.026),(.024,1.204,1.018),(.042,1.212,.985),(.052,1.228,.935),(.060,1.244,.885)],[.0062,.0074,.0076,.0072,.002],10)
         br=horn(q,[(.052,1.442,.832),(.084,1.450,.818),(.110,1.438,.782),(.122,1.412,.738)],[.004,.0120,.0115,.002],9);return [(d,'sk'),(lp,'lp'),(br,'br')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,62,18)-.5;c=mix(D_,M_*1.12,np.clip(.62+1.3*s,0,1)[:,None]);w=sm(.965,.995,zz+.02*s-.12*(y-1.27));c=mix(c,W_*(.95+.15*s)[:,None],w[:,None]);c=mix(c,W_*.9,(.8*sm(1.262,1.225,y+.03*s+.25*(zz-.9))*sm(.80,.86,zz))[:,None])
+        x,y,zz=X_(p_);s=(streak(p_,62,18)-.5)*.35;c=mix(D_,M_*1.12,np.clip(.62+1.3*s,0,1)[:,None]);w=sm(.965,.995,zz+.02*s-.12*(y-1.27));c=mix(c,W_*(.95+.15*s)[:,None],w[:,None]);c=mix(c,W_*.9,(.8*sm(1.262,1.225,y+.03*s+.25*(zz-.9))*sm(.80,.86,zz))[:,None])
         t=np.clip((zz-.80)/.19,0,1);ln=np.hypot(x-(.090-.050*t),y-(1.400-.112*t));c=mix(c,L_*(.96+.2*s)[:,None],(stripe*sm(.026,.013,ln+.006*s)*sm(.815,.835,zz))[:,None])
         e=ball((x,y,zz),(.093,1.394,.790),0);c=mix(c,L_*.9,(stripe*.8*sm(.060,.048,e+.010*s))[:,None]);c=mix(c,D_*.45,sm(.044,.035,e)[:,None]);n=horn((x,y,zz),[(.010,1.262,1.046),(.022,1.268,1.040),(.040,1.284,1.022),(.050,1.300,1.0)],[.010,.014,.012,.004],7);c=mix(c,rc(0x8A5A54),(.75*sm(.010,.0,n))[:,None]);return mix(c,rc(0x201418),sm(.0,-.006,n)[:,None])
     m=dict(sk=hairy(skc,.35,.0032,60,18),lp=Mat(0x3A2428,shine=.5),br=hairy(lambda p_:mix(D_*.9,M_*1.1,np.clip(streak(p_,66,22)*1.3,0,1)[:,None]),.5,.004,66,22))
+    if SOFT: mug(((0,1.275,1.035),(.046,.030,.030)),((.093,1.394,.790),(.026,.031,.042)),[(0,1.203,1.026),(.024,1.204,1.018),(.042,1.212,.985),(.052,1.228,.935),(.060,1.244,.885)],.066,skc,z,shift)
     solo=[piece(H,'Head',f,m,(-.160,1.180,.585),(.160,1.490,1.062),1500,.0068,z,**S)]
     def j(p_):
         q=X_(p_);x,y,zz=q;d=rod((x,1.212+(y-1.212)/.80,zz),(0,1.236,.850),(0,1.192,.985),.060,.036)*.80;d=np.maximum(d,y-y0(zz)+.010);lp=horn(q,[(0,1.188,1.018),(.022,1.189,1.010),(.036,1.197,.978),(.046,1.214,.925)],[.0056,.0062,.0064,.002],8);te=low(*[box(q,(a_,1.200,1.004-a_*.35),(.0058,.0100,.0045),.002) for a_ in(.006,.0185)]);to=horn(q,[(.006,1.212,.89),(.006,1.206,.95),(.005,1.200,.990)],[.019,.018,.006],6);return [(d,'jw'),(lp,'lp'),(te,'te'),(to,'to')]
@@ -430,9 +450,10 @@ def camelid(H,p,z=1.,main=0xD2A25F,dark=0x9A6A38,light=0xEFD4A2,inner=0xC98C70,h
         w1=np.abs((zz-1.232)+.30*(y-1.80))-.0135;st=np.maximum(sk0-.0085,w1);w2=np.abs((zz-1.020)+.10*(y-1.86))-.0125;st=low(st,np.maximum(sk0-.0085,w2));cs=np.maximum(np.maximum(sk0-.0080,np.abs(y-1.822-.18*(zz-1.12))-.0110),np.maximum(1.020-zz,zz-1.232));st=np.maximum(low(st,cs),-(sk0+.006))
         rr=low(*[ring((q[0]-F(a_),q[1]-F(b_),q[2]-F(c_)),(0,0,0),.021,.0052,0) for a_,b_,c_ in((.086,1.840,1.224),)]);return [(d,'sk'),(lp,'lp'),(br,'br'),(la,'la'),(st,'st'),(rr,'go')]
     def skc(p_):
-        x,y,zz=X_(p_);s=streak(p_,50,15)-.5;c=mix(M_*.82,M_*1.12,np.clip(.55+1.2*s,0,1)[:,None]);c=mix(c,D_,(.60*sm(1.900,1.955,y+.03*s)*sm(1.12,1.02,zz))[:,None]);w=sm(1.270,1.335,zz+.02*s-.2*(y-1.78));c=mix(c,L_*(.95+.15*s)[:,None],w[:,None]);c=mix(c,L_*.92,(.7*sm(1.80,1.755,y+.03*s+.25*(zz-1.14)))[:,None])
+        x,y,zz=X_(p_);s=(streak(p_,50,15)-.5)*.35;c=mix(M_*.82,M_*1.12,np.clip(.55+1.2*s,0,1)[:,None]);c=mix(c,D_,(.60*sm(1.900,1.955,y+.03*s)*sm(1.12,1.02,zz))[:,None]);w=sm(1.270,1.335,zz+.02*s-.2*(y-1.78));c=mix(c,L_*(.95+.15*s)[:,None],w[:,None]);c=mix(c,L_*.92,(.7*sm(1.80,1.755,y+.03*s+.25*(zz-1.14)))[:,None])
         e=ball((x,y,zz),EY,0);c=mix(c,L_,(.65*sm(.070,.054,e+.012*s))[:,None]);c=mix(c,D_*.40,sm(.050,.040,e)[:,None]);n=horn((x,y,zz),[(.014,1.800,1.424),(.028,1.814,1.412),(.046,1.822,1.384),(.056,1.818,1.356)],[.010,.014,.012,.006],7);return mix(c,rc(0x5A3426),(.9*sm(.008,-.004,n))[:,None])
     LE=Mat(cloudy(0xB23A32,0x7A2226,26),shine=.35,edge=.9);m=dict(sk=hairy(skc,.35,.0035,50,15),lp=Mat(0x6A4232,shine=.35),br=hairy(lambda p_:mix(D_*.9,M_*1.05,np.clip(streak(p_,56,20)*1.3,0,1)[:,None]),.5,.004,56,20),la=Mat(0x2E1C18,shine=.3),st=LE,go=GOLD)
+    if SOFT: mug(((0,1.800,1.400),(.050,.040,.040)),(EY,(.028,.030,.044)),[(0,1.714,1.412),(.026,1.713,1.408),(.047,1.723,1.375),(.057,1.745,1.300),(.066,1.772,1.200)],.080,skc,z)
     solo=[piece(H,'Head',f,m,(-.200,1.680,.850),(.200,1.985,1.455),2300,.0080,z)]
     def j(p_):
         q=X_(p_);x,y,zz=q;d=rod((x,1.735+(y-1.735)/.82,zz),(0,1.768,1.120),(0,1.698,1.340),.064,.040)*.82;d=blend(d,egg(q,(0,1.694,1.375),(.036,.027,.032)),.016);d=np.maximum(d,y-y0(zz)+.012);lp=horn(q,[(0,1.700,1.404),(.026,1.701,1.394),(.040,1.708,1.360),(.050,1.728,1.290)],[.0066,.0074,.0074,.002],8);te=low(*[box(q,(a_,1.716,1.384-a_*.3),(.0068,.0120,.0050),.002) for a_ in(.007,.0215)]);to=horn(q,[(.006,1.735,1.20),(.006,1.726,1.28),(.005,1.712,1.345)],[.022,.022,.007],6);return [(d,'jw'),(lp,'lp'),(te,'te'),(to,'to')]
@@ -521,7 +542,7 @@ def kid(H,p,S,z=1.):
         if S.get('tongue'): r.append((horn(q,*S['tongue'],9)+.0018*g_(x,.0035),'to'))
         return r
     lo,hi=S['jbox'];solo.append(piece(H,'Maw',j,dict(jw=hairy(lambda p_:L_*(.90+.2*(streak(p_,60,20)-.5))[:,None],.3,.002,60,20),lp=m['lp'],to=Mat(0xF08A98,shine=.6)),lo,hi,330,.0050,z))
-    if S.get('crown'): solo.append(tufts(H,'Head',S['crown'],lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),*S['cbox'],S.get('ctris',300),.0058,z,.004))
+    if S.get('crown'): solo.append(tufts(H,'Head',S['crown'],lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),*S['cbox'],S.get('ctris',300),.0058,z,.004,hard=True))
     if S.get('bare'): return S,solo,[(S.get('earbone','Ear1'),S['cast'](H) if S.get('cast') else conch(H,*S['ear'],**S['earkw']))]          # щёки и чуб приклеит fur.fuzz
     A=fan(g,*S['fan'][:5],np.linspace(-2.75,-.60,S['fan'][5]),.92,back=.74,drop=.40);lo,hi=S['fbox'];solo.append(tufts(H,'Head',A,lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),lo,hi,S.get('ftris',620),.0062,z,.004,top=S.get('locks',[])))
     pair=[(S.get('earbone','Ear1'),conch(H,*S['ear'],**S['earkw']))] if S.get('ear') else []

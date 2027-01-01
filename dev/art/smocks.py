@@ -24,7 +24,7 @@ def zigzag(sf,u0,u1,n,w,col,off,t0=0.,t1=360.):
     """вышивка ломаной лентой"""
     ts=np.linspace(t0,t1,n*2+1);return sf.strap([(u0 if i%2 else u1,t) for i,t in enumerate(ts)],w,.004,col,off)
 def miron(H):
-    co=0x64763C;cd=0x4C5A2D;su=0x9A6A40;li=0xDCC79C;ve=0x7A4A2C;le=0x5A3622;br=0xD9A441;sk=0xDBA277;pa=0x5E4632
+    co=0x535F2C;cd=0x3E4A20;su=0x7A4E2C;li=0xCDB68A;ve=0x62391F;le=0x4C2C1A;br=0xD9A441;sk=0xAE7249;pa=0x50392A
     f=Fit(H,False,1.0,1.03,belly=.014,baggy=.026,tuck=.42);T=f.T;f.trunk(lambda u,t:li if u>.985 else pa,fold=both(creases(.003,1.5,.4,1.14,.08,1.),creases(.003,1.2,2.,1.40,.05,1.)))
     # замшевый жилет на пуговицах, под ним рубаха
     f.add(T.shell(np.r_[.985,1.06,1.14,1.22,1.29,1.345],20,ve,off=lambda U,t:.012+.006*smooth(1.04,.98,U),shade=lit(1.0,1.33,.86,1.10),t0=4,t1=356,rim=.010,crease=46),T.strap([(.99,0),(1.12,0),(1.25,0),(1.34,0)],.016,.016,rgb(ve,1.3)),*[T.stud(y,3,.011,.011,br,7,.022) for y in(1.10,1.17,1.24,1.31)])

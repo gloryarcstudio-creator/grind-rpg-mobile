@@ -169,7 +169,7 @@ def faced(m,nm,b,far,N,D,S,M):
     return np.where(on[:,None],e,D),np.where(on,s,S),np.where(on,w*FACE.get('deep',.8),M),on*1.
 def portrait(m,own,on,M_):
     """роспись морды точками гуще, чем вершины: пятна сходятся зубцами меха, а не расплываются по редким граням (версия 375)"""
-    f=m.f[on[m.f].all(1)];i=np.bincount(own[on]).argmax();k=own[f[:,0]]==i;A=np.linalg.norm(np.cross(m.v[f[:,1]]-m.v[f[:,0]],m.v[f[:,2]]-m.v[f[:,0]]),axis=1);rng=np.random.default_rng(3);j=rng.choice(len(f),60000,p=A/A.sum());u=rng.random((60000,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);w=np.c_[1-u.sum(1),u]
+    f=m.f[on[m.f].all(1)];e_=(np.array(FACE['nose'][0],float)+np.array(FACE['eye'][0],float))/2;r_=np.linalg.norm(np.array(FACE['nose'][0],float)-np.array(FACE['eye'][0],float))*.5;i=np.bincount(own[on&(np.linalg.norm(m.v*[1,1,1]-e_,axis=1)<r_)]).argmax();k=own[f[:,0]]==i;A=np.linalg.norm(np.cross(m.v[f[:,1]]-m.v[f[:,0]],m.v[f[:,2]]-m.v[f[:,0]]),axis=1);rng=np.random.default_rng(3);j=rng.choice(len(f),60000,p=A/A.sum());u=rng.random((60000,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);w=np.c_[1-u.sum(1),u]
     col=np.repeat(m.fc[:,None],3,1) if m.cc is None else np.where(np.isnan(m.cc),m.fc[:,None],m.cc);p=(m.v[f[j]]*w[...,None]).sum(1);c=(col[on[m.f].all(1)][j]*w[...,None]).sum(1);h=k[j];d=np.asarray(FACE['paint'](tuple(p[h].T)),float)
     if os.environ.get('LOG'): print('морда',h.sum(),'краска к вершинам',np.round(np.median(d/(c[h]+1e-3),0),2))
     c[h]=d;return dict(mug=on&(own==i),FQ=p.astype('f4'),FC=c.astype('f4'))

@@ -287,7 +287,7 @@ void main(){vec3 objectNormal=normal,transformed=position;
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec3 out_=normalize(mat3(modelMatrix)*objectNormal),w=(modelMatrix*vec4(transformed,1.)).xyz+out_*.015;vec4 at=projectionMatrix*viewMatrix*vec4(w,1.);mat4 vp=projectionMatrix*viewMatrix;vec2 way=(mat3(vp)*out_).xy*uView.xy;
-float wide=max(1.1,uView.y*${who>2?'.0027':'.0016'})*step(uWind.z,.5);at.xy+=way/max(length(way),.0001)*(2.*wide*at.w)/uView.xy;
+float wide=max(1.1,uView.y*${who>2?'.0018':'.0016'})*step(uWind.z,.5);at.xy+=way/max(length(way),.0001)*(2.*wide*at.w)/uView.xy;
 vec4 back=vp*vec4(w-normalize(cameraPosition-w)*.3,1.);at.z=back.z/back.w*at.w;gl_Position=at;}`,fragmentShader:`uniform vec4 uWind;void main(){float beat=.5+.5*sin(uWind.x*4.);gl_FragColor=${who>2?'vec4(1.,.80+.10*beat,.22+.33*beat,.96)':who>1?'vec4(.17,.035,.03,.85)':'vec4(.03,.045,.13,.85)'};}`}));
 inks[4]=veil('.55,.82,1.,.9','0.',1);inks[5]=veil('1.,.45,.36,.85','0.',1);
 function line(m,slot,who,at){let o=m[slot];if(!who){if(o)o.visible=false;return;}

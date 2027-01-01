@@ -35,7 +35,7 @@ def under_hat(r,azs,y,w,cols,el=30,top=True,wave=0.,low=1.62):
     return o
 def both(f): return [x for s in(-1,1) for x in flatl([f(s)])]
 FACES_=dict(
-    miron=(0xF4C29A,dict(hair=0xF0ECE4,iris=0x5A8FB8,sock=.20,old=1.,brow=1.9,browy=-.001,arch=.9,tilt=-6,nose=1.34,bridge=1.12,tip=-.002,fat=.5,smile=1.1,blush=1.1,low=20.,lid=21.)),
+    miron=(0xF4C29A,dict(hair=0xF0ECE4,iris=0x5A8FB8,sock=.20,old=1.,brow=1.9,browy=.001,arch=1.2,tilt=-4,nose=1.30,bridge=1.12,tip=-.002,fat=.6,smile=1.35,blush=1.4,low=20.,lid=22.)),
     rada=(0xEDB48C,dict(fem=1,hair=0x3A1E18,iris=0x5FA84A,sock=.22,smile=.35,tilt=7,arch=.7,brow=.92,eyes=1.02,lid=20.,slant=2.6,jaw=.98,chin=1.05,wide=1.03,bone=.005,cheek=1.08,fat=.25,nose=.86,bridge=.96,mouth=.96,lips=.90,long=.25,blush=.55,wing=.9)),
     marta=(0xF0B48C,dict(fem=1,hair=0x8A3E1C,iris=0x4F9AD0,sock=.20,smile=1.3,tilt=-5,arch=1.2,brow=.85,eyes=1.08,fat=1.35,jaw=1.03,chin=1.12,wide=1.06,long=-.5,nose=.96,bridge=1.12,tip=.004,mouth=1.08,lips=.82,old=.12,frec=16,blush=1.35)),
     toivo=(0xF2BE98,dict(hair=0xB96A2A,iris=0x4A9AD0,sock=.18,nose=1.06,bridge=.95,smile=.8,brow=1.35,tilt=4,blush=1.2,jaw=1.02,cheek=1.05)),
@@ -87,8 +87,8 @@ def tiers(r,at,z,c,g,l,w=.041,end=1.02,am=.055):
     return o
 def miron(r):
     """длинная белая борода широкими волнами сходит на конус, пышные усы, седые волосы до плеч"""
-    z,a,b,d=0x8C8272,0xB4AA98,0xD2C9B8,0xE8E1D2;c=[z,a,b,d,b];g=[a,b,d,d,b];at=pelt(r,1.318,(.080,.102,.106,.095,.074,.048,.020),(.030,.043,.063,.084,.104,.120,.130),(.074,.083,.084,.073,.056,.037,.020))
-    o=[base_(r,z,1.05)]+tiers(r,at,[z,z,a,a],c,g,[b,d,d],w=.043,end=1.05,am=.075)+chinlocks(r,(-.017,0,.017),1.470,.176,.0220,g)+swoop(r,((.100,1.560,.120,.0260,.004),(.066,1.528,.156,.0220,.0)),[a,b,d,d],70)
+    z,a,b,d=0x8A7252,0xB09A78,0xCFBC9A,0xE8D9BE;c=[z,a,b,d,b];g=[a,b,d,d,b];at=pelt(r,1.318,(.080,.102,.106,.095,.074,.048,.020),(.030,.043,.063,.084,.104,.120,.130),(.074,.083,.084,.073,.056,.037,.020))
+    o=[base_(r,z,1.05)]+tiers(r,at,[z,z,a,a],c,g,[b,d,d],w=.043,end=1.05,am=.075)+chinlocks(r,(-.017,0,.017),1.470,.176,.0220,g)+swoop(r,((.146,1.640,.088,.0240,-.020),(.126,1.612,.110,.0260,-.014),(.096,1.588,.132,.0250,-.006)),[b,d,d,d],70)
     return [face(r,'miron')]+[hang(r,x) for x in o]+mop(r,(66,86,110,136,162,188,214,238,262,286),lambda q:1.490 if 100<q<260 else 1.535,.041,c)
 def toivo(r):
     """рыжая борода широкими прядями расходится на две пухлые косы с серебряными кольцами, густые усы с поднятыми концами"""

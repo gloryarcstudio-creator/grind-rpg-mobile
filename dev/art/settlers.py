@@ -59,7 +59,7 @@ def pinch(i,top,w,d,front=.0):
     D=blend(i.egg((0,top-.095,-.006),(w,.100,w*1.05)),i.egg((0,1.790,-.004),(w+.016,.050,(w+.016)*1.04)),.10);D=cut(D,i.rod((0,top+.010,.080),(0,top+.004,-.080),d,d*.9));return cut(D,i.egg((w*.70,top-.034,w*.88),(.034,.050,.050),True))
 @hat('bush',(-.32,1.70,-.32),(.33,2.12,.32),6000,cell=.0145)
 def bush(m):
-    m.update(felt=felt(0xC08A54,0x8E5C34),under=felt(0x80543A,0x5E3A26),hem=hide(0x6A4226,0x42281A),braid=hide(0x7A4A2A,0x4A2C1A),gold=brass(),thr=THREAD,red=feather_mat(0xF05A36,0xA82A20),pale=feather_mat(0xFFF0CC,0xD8A650),quill=Mat(0xFFF6E0,shine=.3))
+    m.update(felt=felt(0xA8713E,0x744722),under=felt(0x6E4428,0x4C2C1A),hem=hide(0x6A4226,0x42281A),braid=hide(0x7A4A2A,0x4A2C1A),gold=brass(),thr=THREAD,red=feather_mat(0xF05A36,0xA82A20),pale=feather_mat(0xFFF0CC,0xD8A650),quill=Mat(0xFFF6E0,shine=.3))
     def s(i):
         a=np.arctan2(i.x,i.z);r=np.hypot(i.x,(i.z+.004)/1.04);t=np.clip((r-.135)/.12,0,1.25);H_=1.768+t**1.5*(.050*np.sin(a)**2-.014)+.007*np.sin(a*3+1.)*t;R_=.264+.010*np.sin(a*2+.8)+.006*np.sin(a*5)
         br=np.maximum((abs(i.y-H_)-.0065)*.75,(r-R_)*.95)/K;un=np.maximum((abs(i.y-H_+.0062)-.0042)*.75,(r-R_+.010)*.95)/K;ed=(np.hypot(r-R_,i.y-H_)-.0098)/K*.72;st=dashes(np.hypot(r-R_+.020,i.y-H_-.0070),a*.25,.0205,.0058,.0026)/K*.7
