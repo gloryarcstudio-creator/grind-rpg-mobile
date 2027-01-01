@@ -68,7 +68,8 @@ def bulat(H,Sr):
     # лицо под шлемом: смуглый, с тёмной бородой
     under(mo.get({'Head'},{SK:0xB9805A,'Hair_White':0x2A2026,'Eyebrows':0x1E161A,'Face':dict(iris=0x8A5A2A,tilt=9,brow=1.4,jaw=1.1,ridge=1.2,nose=1.15,stub=.4,scars=[([(.030,1.745),(.040,1.722),(.052,1.668),(.050,1.650)],.0022,0x8A4A3C)])},HD,skip=('Gold',)),sculpt(H,[ell((0,1.60,.070),(.098,.062,.066),0x2A2026,'Head',k=.04),cone((0,1.585,.095),(0,1.47,.135),.070,.016,0x3A2A2E,'Head',k=.05),cone((0,1.645,.130),(.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012),cone((0,1.645,.130),(-.085,1.605,.110),.020,.009,0x3A2A2E,'Head',k=.012)],.014,320))
     for sd,s in SDS:      # наплечники в три чешуи с шипами
-        o+=TL.pauldron(H,s,sd,(.200,1.494,.008),(.126,.078,.132),rd,GOLD,tilt=20,low=[0x7E241C,rd,0x7E241C],ridge=.18,ak=1.12,u=(.165,.302))
+        o+=TL.pauldron(H,s,sd,(.200,1.494,.008),(.126,.078,.132),rd,GOLD,tilt=20,low=[0x7E241C,rd,0x7E241C],ridge=.06,ak=1.12,u=(.165,.302))
+        o.append(FG.arc(H,(s*.200,1.494,.008),(.126,.078,.132),GOLD,'Shoulder'+sd,E(0,0,-s*20),at=-s*.60))
         for k in range(3): o.append(TL.thorn(H,V(s*(.148+.055*k),1.560-.022*k,.010),V(s*(.25+.22*k),1,-.18),.150-.018*k,.028,[dk,0xA8906A,bn_,0xFFF8E6],'Shoulder'+sd,(s*.10,0,-.25)))
         o+=[rod(H,[V(s*(.42+.05*k),1.480,.014),V(s*(.41+.05*k),1.525,.0),V(s*(.385+.05*k),1.555,-.01)],[.020,.014,.001],[dk,bn_],'LowerArm'+sd,4,crease=15) for k in range(2)]
     cp=capes.wear(H,'bulat',0xB83A20,0xFFB03A,0x5A1A16,top=1.47,z0=-.172,wrap=.10,bot=.26,w0=.20,w1=.40,jag=.20,seed=21,at=.95,R=.22,cord=0xFFCF5A,dots=0x8E1E18);o.append(cp)

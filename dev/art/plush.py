@@ -99,6 +99,21 @@ def quill(r,a,d,up,L,w,cols,b,em=0,seg=4,tip=.0,bend=0,prof=None,one=False):
             if not one: f+=[[x[0],x[2],x[1]] for x in q4];side+=[-1,-1];e+=[g,g]
     v=np.array(v);f=np.array(f);N=np.array(N);K=np.array(K);side=np.array(side);z=np.cross(v[f[0][1]]-v[f[0][0]],v[f[0][2]]-v[f[0][0]])@n
     return M(v,f,K[f].mean(1),wrow(r,len(v),b),np.array(e),80,N[f]*(side*(1 if z>0 else -1))[:,None,None],K[f])
+def vane(r,a,d,up,L,w,cols,b,edge=None,bend=0,cuts=(),em=0,one=True,sweep=0,wide=(.34,.78,1.,1.,.86,.52,0.)):
+    """острое перо: опахало сходится в кончик, по краю разрывы бородок (cuts: сторона и место), кромка светлее стержня. sweep уводит кончик вбок, bend отгибает его от тела"""
+    a=V(*a);d=V(*d);d=d/np.linalg.norm(d);s=np.cross(d,V(*up));s/=np.linalg.norm(s);n=np.cross(s,d);C=np.array([hexc(x) for x in cols]);ed=C*1.5 if edge is None else np.array([hexc(x) for x in np.atleast_1d(edge)])
+    at=np.linspace(0,1,len(wide));R=[(t,1.,1.) for t in(0,.14,.32,.52,.72,.88,1.)]
+    for sd,t in cuts: R=[q for q in R if abs(q[0]-t)>.045 or q[0] in(0,1)]+[(t-.004,1.,1.),(t+.004,.58 if sd<0 else 1.,.58 if sd>0 else 1.)]
+    R.sort();v=[];N=[];K=[]
+    for t,l,g in R:
+        p=float(np.interp(t,at,wide));q=a+d*L*t+n*bend*L*t*t+s*sweep*L*t*t;c,e=[np.array([np.interp(t*(len(Z)-1),np.arange(len(Z)),Z[:,i]) for i in range(3)]) for Z in(C,ed)]
+        for x,h,k in((-l,-.04,e),(0,.24,c),(g,-.04,c*.55+e*.25)): v.append(q+s*w*p*x+n*w*h*min(1,p*1.3));y=n+s*np.sign(x)*.50;N.append(y/np.linalg.norm(y));K.append(np.clip(k,0,1))
+    f=[];side=[]
+    for i in range(len(R)-1):
+        for k in(0,1):
+            p=i*3+k;q4=[[p,p+1,p+4],[p,p+4,p+3]] if i<len(R)-2 else [[p,p+1,i*3+4]];f+=q4;side+=[1]*len(q4)
+            if not one: f+=[[x[0],x[2],x[1]] for x in q4];side+=[-1]*len(q4)
+    v=np.array(v);f=np.array(f);N=np.array(N);K=np.array(K);side=np.array(side);return M(v,f,K[f].mean(1),wrow(r,len(v),b),np.full(len(f),float(em)),80,N[f]*side[:,None,None],K[f])
 def horn(r,P,rs,cols,bone,n=8,rings=7,wave=.05):
     """рог по кривой: сечение не перекручивается, даже когда рог закручен назад, валики мягкие, к кончику светлеет"""
     from scipy.interpolate import CubicSpline

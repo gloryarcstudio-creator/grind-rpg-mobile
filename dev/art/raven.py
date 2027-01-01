@@ -1,10 +1,10 @@
 """Ворон: стрелок в вороньей маске и его птицы. raven.py собирает героя и снаряд shot_voron."""
-import sys,garb,crowns,weapons,capes
+import sys,garb,crowns,weapons,capes,plates
 from dead import *
 from dress import *
 from make_heroes import tilt
 from props import S as St,RG,B
-from plush import quill as feather
+from plush import quill as feather,vane
 import tailor as TL
 CO=0x33415E;CD=0x232D44;MU=0xD9A02C;GD=0xD29A3E;BO=0xE6DAC0;BO2=0xBFAF90;BK=0x222838;BK2=0x161A26;SH=0x4C6AA8;LE=0x432C22;EY=0xFFC23A
 def onbone(m,i): m.w[:]=0;m.w[:,i]=1;return m
@@ -12,11 +12,13 @@ def corvid(r,c,bone,k=1.,yaw=0,eye=EY,wing=0.):
     """сидящий ворон: тело, голова с массивным клювом, сложенные крылья, хвост. Смотрит на +z, c — где лапы"""
     q=E(0,yaw,0);p=lambda x,y,z:V(*c)+q.apply(V(x,y,z)*k);v=lambda x,y,z:q.apply(V(x,y,z));ro=lambda a,b,g:q*E(a,b,g);o=[]
     o.append(sculpt(r,[ell(p(0,.105,-.012),(.054*k,.060*k,.094*k),BK,bone,ro(-34,0,0),k=.02*k),ell(p(0,.176,.050),(.037*k,.036*k,.045*k),BK,bone,k=.022*k),ell(p(0,.136,.050),(.036*k,.044*k,.032*k),0x232A3A,bone,k=.02*k),ell(p(0,.172,.088),(.017*k,.015*k,.022*k),BK2,bone,k=.012*k)],.0085*k,900,crease=80,smooth=.005*k,jit=0.))
-    o+=[rod(r,[p(0,.173,.080),p(0,.175,.104),p(0,.171,.128),p(0,.160,.150),p(0,.143,.166)],[.0165*k,.0160*k,.0130*k,.0080*k,.001],[0x23262F,0x33384A,0x4A5064,0x5E657C],bone,10,crease=50,sy=1.15),rod(r,[p(0,.160,.084),p(0,.156,.140)],[.0115*k,.002*k],0x23262F,bone,8,crease=50)]+[feather(r,p(.020*np.sin(a),.128-.010*j,.072-.004*j),v(np.sin(a)*.5,-1,.32),v(np.sin(a),.2,1),.050*k,.013*k,[BK,0x2C3550],bone,seg=2,tip=.2,prof=[.7,1,.5]) for j in range(2) for a in(-1.0,-.35,.35,1.0)]
+    o+=[rod(r,[p(0,.173,.080),p(0,.175,.104),p(0,.171,.128),p(0,.160,.150),p(0,.143,.166)],[.0165*k,.0160*k,.0130*k,.0080*k,.001],[0x1C1E26,0x262A36,0x323746,0x444A5C],bone,10,crease=50,sy=1.15),rod(r,[p(0,.160,.084),p(0,.156,.140)],[.0115*k,.002*k],0x23262F,bone,8,crease=50)]+[feather(r,p(.020*np.sin(a),.128-.010*j,.072-.004*j),v(np.sin(a)*.5,-1,.32),v(np.sin(a),.2,1),.050*k,.013*k,[BK,0x2C3550],bone,seg=2,tip=.2,prof=[.7,1,.5]) for j in range(2) for a in(-1.0,-.35,.35,1.0)]
     for s in(-1,1):
         o.append(glow(rock(r,p(s*.0315,.184,.066),(.0085*k,.0085*k,.0085*k),eye,bone,3,j=0,sub=1)))
         for i,(y,L,w) in enumerate(((.142,.150,.034),(.124,.175,.030),(.106,.190,.024))): o.append(feather(r,p(s*(.046-.004*i),y,.034-.012*i),v(s*(-.10),-.46,-1),v(s*1.,.5,0),L*k,w*k,[0x323E60 if i==0 else BK,BK2],bone,seg=4,tip=.25,prof=[.7,1,.9,.3]))
-        o.append(rod(r,[p(s*.022,.056,.010),p(s*.024,.004,.020)],[.008*k,.006*k],0x5A5F70,bone,4))
+        # лапы: пушистое бедро, короткая цевка, три пальца вперёд и один назад
+        o.append(rod(r,[p(s*.021,.074,-.004),p(s*.023,.046,.010),p(s*.024,.026,.014)],[.020*k,.017*k,.007*k],[BK,BK,BK2],bone,7,crease=60));o.append(rod(r,[p(s*.024,.030,.014),p(s*.024,.008,.018)],[.0058*k,.0062*k],0x4A4450,bone,5,crease=60))
+        for a in(-32,0,32,180): u=np.radians(a+s*8);o.append(rod(r,[p(s*.024,.010,.018),p(s*.024+np.sin(u)*.016,.011,.018+np.cos(u)*.018),p(s*.024+np.sin(u)*.027,.000,.018+np.cos(u)*.030)],[.0060*k,.0054*k,.0012*k],[0x4A4450,0x4A4450,0x1C1A22],bone,5,crease=60))
     for a in(-14,0,14): o.append(feather(r,p(0,.082,-.076),v(np.sin(np.radians(a)),-.42,-1),v(0,1,0),.135*k,.026*k,[BK,BK2],bone,seg=2,tip=.7,prof=[.8,1,.9]))
     return o
 def musket(r):
@@ -45,20 +47,21 @@ def tricorn(r):
     c=V(.112,1.822,.060)
     return [tilt(x,5,-5,V(0,1.79,0)) for x in [crowns.make(r,'tricorn')]+[feather(r,c+V(-.004*i,.004*i,-.014*i),V(.50+.10*i,.82-.24*i,-1.0),V(-.6,1,.2),.40-.05*i,.046-.004*i,cs,'Head',seg=5,tip=.10,bend=-.22,prof=[.4,.9,1.05,.9,.12]) for i,cs in enumerate(([0x4A5F92,0x6C8AC4,0xA6C2EC],[BK2,BK,SH],[BK,0x4A5F92,0x8FAEDF]))]]
 def plumage(r):
-    """воронья накидка: перья рядами по плечам"""
-    o=[];rng=np.random.default_rng(6)
-    for k,(rr,y,L,w,nn) in enumerate(((.205,1.430,.165,.036,17),(.170,1.468,.150,.034,15),(.125,1.500,.135,.031,13))):
+    """воронья накидка, как на портрете: четыре ряда острых чёрных перьев от шеи до середины плеча, кончики торчат наружу"""
+    o=plates.mantle(r,'mantle',(.196,1.462,-.004),27,.92);rng=np.random.default_rng(6)
+    for k,(rr,y,L,w,nn,out,bend) in enumerate(((.196,1.470,.215,.0360,19,.80,-.16),(.158,1.500,.185,.0340,17,1.1,-.20),(.112,1.524,.150,.0300,14,1.5,-.22))):
         for i in range(nn):
             t=(i+.5)/nn*2*np.pi+k*.2;x,zz=np.sin(t),np.cos(t)
-            if abs(np.sin(t/2))<(.30,.36,.42)[k]: continue       # спереди камзол открыт
-            wide=1.06+.20*abs(x);p=V(x*rr*wide,y-.030*abs(x)**3,zz*rr*.70-.018);d=V(x*.62,-1,zz*.55-.10);col=[0x34436C if (i+k)%4==0 else BK,BK if i%2 else 0x283048,BK2];o.append(feather(r,p,d,V(x,.35,zz),L*rng.uniform(.88,1.12),w,col,'Shoulder.L' if x>.55 else 'Shoulder.R' if x<-.55 else 'Chest',seg=3,tip=.12,prof=[.75,1.05,.95,.2]))
+            if abs(np.sin(t/2))<(.36,.38,.42)[k] or(k==0 and abs(x)>.62): continue       # спереди камзол открыт, на плечах свои ряды
+            wide=1.06+.22*abs(x);p=V(x*rr*wide,y-.034*abs(x)**3,zz*rr*.72-.018)+V(*rng.normal(0,.004,3));d=V(x*out+rng.normal(0,.06),-1,zz*.55-.10+rng.normal(0,.06));m=rng.choice(3,p=(.45,.35,.2))
+            o.append(vane(r,p,d,V(x,.45,zz),L*rng.uniform(.88,1.14),w*rng.uniform(.9,1.1),[(0x0E111C,0x1E2640,0x182038),(0x10131F,0x2A3658,0x202A4A),(0x0C0F18,0x171C2E,0x11151F)][m],'Shoulder.L' if x>.55 else 'Shoulder.R' if x<-.55 else 'Chest',edge=[(0x2A3350,0x40548C,0x5670AE),(0x2C3860,0x5069A4,0x6E8CC8),(0x20283E,0x323F64,0x40507E)][m],bend=bend*rng.uniform(.8,1.2),sweep=rng.normal(0,.05),cuts=[(rng.choice((-1,1)),rng.uniform(.40,.56)),(rng.choice((-1,1)),rng.uniform(.66,.80))]))
     return o
 def cloak(H):
     """плащ и два ряда перьев поверх него"""
     capes.wear(H,'voron',CD,BK2,0x6A4E1E,bot=.46,w0=.16,w1=.31,jag=.20,seed=61,cols=11,at=.98,R=.17,cord=0xE0A83A,hem=False);onhead(capes.crest(H,'plumage',at=.66));return []
 def voron(H,Sr):
     b=garb.voron(H)
-    return M.join(flatl([b,mask(H),hat(tricorn(H)),plumage(H),cloak(H),corvid(H,(.205,1.440,-.030),'Shoulder.L',1.42,yaw=52),onhead(weapons.make(H,'musket'))])),springs(True)
+    return M.join(flatl([b,mask(H),hat(tricorn(H)),plumage(H),cloak(H),corvid(H,(.190,1.478,-.022),'Shoulder.L',1.30,yaw=52),onhead(weapons.make(H,'musket'))])),springs(True)
 def shot():
     """свинцовая пуля с огненным хвостом"""
     A=V(0,0,1);s=St();ms=[glow(rod(RG,[-A*.62,-A*.30,-A*.04,A*.10,A*.17],[.002,.022,.046,.048,.004],[0xFF7A1E,0xFFB43A,0xFFE9A8,0xFFFFFF],B,7),.95),glow(rock(RG,A*.09,(.055,.055,.062),0xFFF6D8,B,3,j=.05),1.)]

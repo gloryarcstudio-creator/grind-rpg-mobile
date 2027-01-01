@@ -2,6 +2,7 @@
 Оси чертежа: x от шеи наружу, y вверх от плеча, z вперёд; начало в середине пластины, размеры в метрах.
 Новая пара: функция под @plate(герой, границы, треугольники на одно плечо, где стоит, наклон)."""
 import numpy as np,forge,crowns
+from plush import vane
 from kiln import *
 from armory import LEATHER,VOID,scale_mat
 from crowns import bright,hornmat,cloth,K,low,IRON,SILVER
@@ -33,6 +34,7 @@ def make(H,name):
     for s,sd in((1,'.L'),(-1,'.R')):
         m={};g=f(m);A=np.stack([[s*np.cos(t),-np.sin(t),0],[s*np.sin(t),np.cos(t),0],[0,0,1.]],1)*K
         o.append(forge.cast(H,kw.get('bone','Shoulder')+sd,lambda p:g(Sh(p)),m,(A,np.array([s*at[0],at[1],.006])),Sh.P(lo),Sh.P(hi),tris,kw.get('cell',.0145),kw.get('colour',.03),relief=kw.get('relief',()),up=(s*np.sin(t),np.cos(t),0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')}))
+        R_=A/K;o+=plumes(H,name,s,sd,lambda q:np.array([s*at[0],at[1],.006])+R_@np.array(q,float),lambda q:R_@np.array(q,float))
     return o
 # ================================================================ Искра: синяя эмаль и три языка пламени
 def quilt(k=1.75,deep=.010):
@@ -93,11 +95,10 @@ def sever(m):
 @plate('yara',(-.16,-.17,-.24),(.33,.22,.24),3300,relief=('gold',))
 def yara(m):
     ray=lambda p:.007*fbm(p[0]*6,p[1]*6,p[2]*6,3)      # гладкий кованый купол, как на портрете
-    m.update(gold=Mat(0xFFB836,metal=True,rise=ray,rough=.2),rim=GOLD,cream=Mat(cloudy(0xF6EAD0,0xD8C49A,4),shine=.4),tq=gem(0x22D8C4),f1=feather_mat(0x2AC4B4,0x0E7A78),f2=feather_mat(0xFF9A3C,0xD8541E),f3=feather_mat(0xFBF2DC,0xDCC79A))
-    def row(i,n,y,r,L,w,up,sp): return low(*[i.feather((r*np.cos(a)*.9,y,r*np.sin(a)),(np.cos(a),up,np.sin(a)*1.1),(.1*np.cos(a),1,.1*np.sin(a)),L*(1-.16*abs(a/sp)),w,.55) for a in np.linspace(-sp,sp,n)])
+    m.update(gold=Mat(0xFFB836,metal=True,rise=ray,rough=.2),rim=GOLD,cream=Mat(cloudy(0xF6EAD0,0xD8C49A,4),shine=.4),tq=gem(0x22D8C4))
     def s(i):
-        D,bl,st,L,e=i.shell(.118,.076,.030,.026,20,8)
-        return [(D,'gold'),(bl,'cream'),(st,'rim'),(e,'rim'),(row(i,5,-.028,.070,.185,.0330,-.05,1.15),'f1'),(row(i,4,-.052,.065,.215,.0350,-.30,.90),'f2'),(row(i,5,-.078,.060,.225,.0350,-.62,1.05),'f3')]
+        D,bl,st,L,e=i.shell(.126,.084,.030,.017,20,8)
+        return [(D,'gold'),(bl,'cream'),(st,'rim'),(e,'rim'),(L,'gold')]
     return s
 # ================================================================ Вихрь: завиток ветра
 @plate('vikhr',(-.16,-.13,-.17),(.25,.22,.17),2800,relief=('cream',))
@@ -121,10 +122,10 @@ def zola(m):
         return [(D,'iron'),(low(bl,e),'rim'),(low(ck,st),'hot'),(L,'dark'),(low(*C),'obs'),(f,'fire')]
     return s
 # ================================================================ Булат: чешуя и рога
-@plate('bulat',(-.19,-.17,-.20),(.29,.30,.21),3500,(.225,1.540),18)
+@plate('bulat',(-.19,-.17,-.20),(.29,.30,.21),3500,(.222,1.524),18)
 def bulat(m):
     """гладкий алый купол в широкой золотой кайме, из него растут три рога, как на портрете"""
-    m.update(red=enamel(0xD02A20,0x7E1012),gold=GOLD,horn=hornmat(0x4A3226,0xB08E60,0xF0DFB8,lambda p:p[1],.40,1.35),gem=gem(0xFFB02E),dark=enamel(0xA82420,0x5E0E12))
+    m.update(red=enamel(0xD02A20,0x7E1012),gold=GOLD,horn=hornmat(0x6A4C34,0xD0B88C,0xF8ECD2,lambda p:p[1],.40,1.35),gem=gem(0xFFB02E),dark=enamel(0xA82420,0x5E0E12))
     def s(i):
         D,bl,st,L,e=i.shell(.156,.094,.034,.034,24,16);D=np.maximum(D,(-.006-i.y)/K);cr=i.crest(.156,.094,.034,.0100,.007);H=[]
         for k in range(3): x=-.038+.058*k;y=.082-.013*k;z=.036-.036*k;H.append(i.horn([(x,y-.012,z),(x+.022+.012*k,y+.052,z-.004),(x+.044+.026*k,y+.112-.014*k,z-.014),(x+.058+.044*k,y+.182-.034*k,z-.030)],[.0320,.0270,.0165,.0015],12))
@@ -142,14 +143,34 @@ def mara(m):
         return [(D,'pu'),(low(bl,e),'sil'),(st,'soul'),(L,'dark'),(b*G,'bone'),(gl*G,'soul'),(H,'horn')]
     return s
 # ================================================================ Ворон: перья и янтарь
-@plate('voron',(-.17,-.20,-.23),(.31,.17,.23),3300,(.240,1.488),32)
+@plate('voron',(-.17,-.20,-.23),(.31,.17,.23),3300,(.205,1.462),27)
 def voron(m):
-    m.update(gold=GOLD,am=gem(0xFFA826),f1=feather_mat(0x2C3550,0x10131F),f2=feather_mat(0x44588C,0x1A2340),f3=feather_mat(0x20273C,0x0C0E18))
-    def row(i,n,y,r,L,w,up,sp,z0=0.): return low(*[i.feather((r*np.cos(a)*.9,y,r*np.sin(a)),(np.cos(a),up,np.sin(a)*1.1),(.1*np.cos(a),1,.1*np.sin(a)),L*(1-.20*abs(a/sp)),w,.60) for a in np.linspace(-sp,sp,n)])
+    """янтарная застёжка на плече, под накидкой героя ещё два ряда длинных перьев с золотыми кончиками (plumes)"""
+    m.update(gold=GOLD,am=gem(0xFFA826))
     def s(i):
-        D=i.egg((.0,-.010,.0),(.112,.070,.112));o,g=stud(i,(-.066,.058,.066),(-.3,.8,.55),.0250)
-        return [(low(D,row(i,5,.052,.018,.150,.0340,.02,1.35)),'f3'),(o,'gold'),(g,'am'),(row(i,5,.018,.050,.170,.0370,-.16,1.25,),'f1'),(row(i,4,-.018,.070,.190,.0385,-.40,.95),'f2'),(row(i,6,-.056,.066,.215,.0385,-.72,1.25),'f1')]
+        o,g=stud(i,(-.016,-.026,.126),(-.05,.35,1.),.0240);return [(o,'gold'),(g,'am')]
     return s
+def plumes(H,name,s,sd,put,turn_,k=1.):
+    """перья поверх литой пластины: острые, с разрывами по краю (plush.vane), рядами от кромки вверх"""
+    rng=np.random.default_rng(4 if s>0 else 9);o=[]
+    def row(n,y,r,L,w,up,sp,cols,edge,bend=.16,one=True,ph=0.):
+        for j,a in enumerate(np.linspace(-sp,sp,n)+ph):
+            c,e=cols[j%len(cols)],edge[j%len(edge)];g=rng.normal(0,.05,3);o.append(vane(H,put((r*np.cos(a)*.92,y+rng.normal(0,.003),r*np.sin(a))),turn_((np.cos(a)+g[0],up+g[1],np.sin(a)*1.08+g[2])),turn_((.35*np.cos(a),1,.35*np.sin(a))),L*k*(1-.18*abs(a/sp))*rng.uniform(.92,1.10),w*k,c,'Shoulder'+sd,edge=e,bend=-bend*rng.uniform(.7,1.3),sweep=rng.normal(0,.04),cuts=[(rng.choice((-1,1)),rng.uniform(.42,.58)),(rng.choice((-1,1)),rng.uniform(.68,.82))],one=one))
+    if name=='mantle':
+        C=[(0x0E111C,0x1E2640,0x182038),(0x10131F,0x2A3658,0x202A4A),(0x0C0F18,0x171C2E,0x11151F)];E=[(0x2A3350,0x40548C,0x5670AE),(0x2C3860,0x5069A4,0x6E8CC8),(0x20283E,0x323F64,0x40507E)]
+        row(8,-.040,.074,.270,.0400,-.95,1.50,C,E,one=False);row(8,-.022,.076,.235,.0385,-.66,1.55,C[1:]+C[:1],E[1:]+E[:1],one=False,ph=.11);row(7,.004,.068,.190,.0350,-.38,1.55,C[2:]+C[:2],E[2:]+E[:2],one=False);row(6,.026,.052,.145,.0310,-.16,1.60,C,E,one=False,ph=.14)
+    if name=='voron':
+        D1,D2,G1,G2=(0x0E111C,0x1B2238,0x1E2640),(0x0C0F18,0x171C2E,0x1A2034),(0xD8962A,0xF2B848),(0xFFD27A,0xFFE6A8);C=[D1+(0x1E2640,0x1E2640)+G1];E=[(0x2A3350,0x40548C,0x40548C,0x4A609A,0x4A609A)+G2]
+        row(9,-.040,.082,.335,.0400,-.80,1.50,C,E,one=False);row(8,-.022,.082,.285,.0385,-.48,1.50,[D1,D2],[(0x2A3350,0x40548C,0x6E8CC8),(0x2C3860,0x5069A4,0x86A8EC)],one=False,ph=.11)
+    if name=='yara':
+        C=[(0x0E6E6C,0x1FA99C,0x2AC4B4),(0xD8C49A,0xF6EAD0,0xFBF2DC),(0xB4461A,0xE8782E,0xFFA848)];E=[(0x22A094,0x4ADCCC,0x8CF4E4),(0xF0E2BE,0xFFF8E6,0xFFFFFF),(0xE07030,0xFFB060,0xFFD490)]
+        row(9,-.046,.080,.150,.0235,-.95,1.35,C,E,one=False)
+    return o
+def mantle(H,name,at,tilt,k=1.):
+    """те же перья без литой пластины: накидка самого героя"""
+    o=[];t=np.radians(tilt)
+    for s,sd in((1,'.L'),(-1,'.R')): R_=np.stack([[s*np.cos(t),-np.sin(t),0],[s*np.sin(t),np.cos(t),0],[0,0,1.]],1);o+=plumes(H,name,s,sd,lambda q:np.array([s*at[0],at[1],at[2]])+R_@(np.array(q,float)*k),lambda q:R_@np.array(q,float),k)
+    return o
 # ================================================================ Лиса: листва в три ряда
 @plate('lisa',(-.15,-.15,-.21),(.29,.17,.21),2900,(.205,1.500),20)
 def lisa(m):

@@ -108,6 +108,10 @@ def vial(f,u,t,col,cork=0x8A5A34,off=.02,em=.6,h=.030):
     T=f.T;c,x,y,z=T.frame(u,t,off);p=c+z*.014;m=M.join([rod(f.H,[p-y*h,p-y*h*.75,p+y*h*.25,p+y*h*.55,p+y*h*.8],[.006,.014,.014,.006,.007],col,'Chest',6,em=em,crease=50),rod(f.H,[p+y*h*.78,p+y*h*1.15],[.0075,.0065],cork,'Chest',5)]);m.w=np.tile(T.w(c[None]),(len(m.v),1));return m
 def gem(T,u,t,r,col,rimc,off=0.,em=1,sy=1.3):
     c,x,y,z=T.frame(u,t,off);q=np.arange(8)*np.pi/4;d=np.cos(q)[:,None]*x+np.sin(q)[:,None]*y*sy;ms=loft(T.H,[c+d*r*1.45-z*.004,c+d*r*1.35+z*.007,c+d*r*1.0+z*.008],rimc,'Chest',crease=30);g=loft(T.H,[c+d*r*1.02+z*.004,c+d*r*.62+z*(.006+r*.42),c+d*r*.02+z*(.006+r*.46)],col,'Chest',em=em,crease=20);return T.put(M.join([ms,g]))
+def boss(T,u,t,r,col,off=0.):
+    """круглая литая бляха: валик по краю, в середине выпуклый щит"""
+    c,x,y,z=T.frame(u,t,off);q=np.arange(20)*np.pi/10;d=np.cos(q)[:,None]*x+np.sin(q)[:,None]*y;g=lambda k,h:c+d*r*k+z*h
+    return T.put(M.join([loft(T.H,[g(1.12,-.006),g(1.16,.006),g(1.08,.013),g(.92,.013),g(.84,.006)],col,'Chest',cap=False,crease=50),loft(T.H,[g(.86,.004),g(.80,.007),g(.55,.013),g(.02,.016)],rgb(col,.86),'Chest',crease=60)]))
 def lisa(H):
     g=0x447A3E;dg=0x2F5A32;lea=0x7A5230;lea2=0x5B3A21;dark=0x4A3A2C;gold=0xE0B04A;fox=0xE77E2E;cord=0xE8D2A0
     f=Fit(H,True,puff=.004,baggy=.016,tuck=.44);T=f.T;f.trunk(lambda u,t:g if u>.985 else dark,fold=creases(.0035,1.6,1.4,1.40,.06,1.))
@@ -213,8 +217,8 @@ def bulat(H):
     f=Fit(H,False,1.14,1.14,ak=1.12,lk=1.08);T=f.T;f.trunk(lambda u,t:dk if u>.96 else dk2);cuirass(f,1.085,1.42,rd2,gold,.022,.018)
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,rd2 if i%2 else rd,lambda U,t,i=i:.028-.002*i+.010*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
     # грудь чешуёй
-    import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.033,.0245,(rd,rl,rd2,0xA6341F),off=.030,lift=.013))
-    f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),gem(T,1.425,0,.022,0xFFD35A,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
+    import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.040,.0315,(rd,rl,rd2,0xA6341F),off=.028,lift=.010,sharp=True,edge=1.12))
+    f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),boss(T,1.425,0,.030,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
     f.belt(1.0,.050,dk2,gold,.044,buckle=(.036,.030))
     f.sleeve(dk,k=9);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,rd,lambda U,t:.012+.020*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
     f.bracer(.385,.560,rd,gold,.013,flare=.014,bump=.006);f.hands(dk2,glove=True,plate=(rd2,rd))

@@ -177,9 +177,10 @@ def pauldron(H,s,sd,c,h,col,trim,tilt=24,low=(),rivets=5,ridge=.10,n=16,rim=True
     """наплечник: купол с валиком и заклёпками на Shoulder, под ним пластины low на UpperArm. c, h — место и полуразмеры купола, u — откуда докуда по руке идут пластины"""
     from hero_defs import E;import body
     return (lames(body.arm(H,sd,fem,ak),u[0],u[1],list(low),ltrim if ltrim is not None else trim,off) if len(low) else [])+spaulder(H,(s*c[0],c[1],c[2]),h,col,trim,'Shoulder'+sd,E(0,0,-s*tilt),rivets,ridge,n,rim)
-def scales(T,rows,h,w,cols,off=.026,lift=.012,seed=1,edge=1.28):
+def scales(T,rows,h,w,cols,off=.026,lift=.012,seed=1,edge=1.28,sharp=False):
     """чешуя: rows — [(высота, [углы])], верхний ряд накрывает нижний. h и w — полувысота и полуширина чешуйки. Снизу она круглая и приподнята"""
     out=[(-.86,.62),(-1.,.05),(-.90,-.42),(-.55,-.82),(0,-1.),(.55,-.82),(.90,-.42),(1.,.05),(.86,.62)];rng=np.random.default_rng(seed);o=[];m=len(out)
+    if sharp: out=[(-.80,.70),(-1.,.28),(-.97,-.14),(-.66,-.62),(0,-1.16),(.66,-.62),(.97,-.14),(1.,.28),(.80,.70)]      # щиток с остриём, как на портрете Булата
     for j,(u,ts) in enumerate(rows):
         for i,t in enumerate(ts):
             c,x,y,z=T.frame(u,t,off);g=1+rng.uniform(-.05,.05);col=rgb(cols[(i+2*j)%len(cols)])*g;v=[];N=[];C=[]

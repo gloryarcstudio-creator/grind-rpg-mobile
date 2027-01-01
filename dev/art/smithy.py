@@ -113,11 +113,18 @@ def spaulder(r,c,h,col,trim,b,rot=None,rivets=5,ridge=0.,n=20,rim=True):
     """наплечник: выпуклая пластина с ребром посередине, внизу валик, по нему заклёпки. h — полуразмеры, rot — наклон"""
     c=V(*c);h=V(*h);Q=rot.as_matrix() if rot is not None else np.eye(3);t=np.arange(n)*2*np.pi/n;o=[]
     def rg(y,q,k=0): return c+(np.c_[np.cos(t)*q,y+ridge*k*np.exp(-(np.abs(np.sin(t))/.16)**2),np.sin(t)*q]*h)@Q.T
-    Y=[-.50,-.46,-.30,-.05,.22,.48,.70,.87,.97,1.0];Z=[.86,.985,1.0,.985,.925,.80,.63,.42,.20,.015];m=loft(r,[rg(y,q,min(1,(1-q)*1.6+.35) if i>1 else 0) for i,(y,q) in enumerate(zip(Y,Z))],col,b,crease=60);y=(m.v-c)@Q[:,1]/h[1];o.append(grade(m,(y+.5)/1.5,[tint(col,.55),tint(col,.86),col,tint(col,1.22),tint(col,1.42)]))
+    Y=[-.50,-.46,-.30,-.05,.22,.48,.70,.87,.97,1.0];Z=[.86,.985,1.0,.985,.925,.80,.63,.42,.20,.015];m=loft(r,[rg(y,q,min(1,(1-q)*1.6+.35) if i>1 else 0) for i,(y,q) in enumerate(zip(Y,Z))],col,b,crease=60);y=(m.v-c)@Q[:,1]/h[1];pale=lambda g:tint(col,min(g,1/hexc(col).max()));o.append(grade(m,(y+.5)/1.5,[tint(col,.55),tint(col,.86),col,pale(1.22),pale(1.42)]))      # золото не желтеет от пересвета
     if rim: k=loft(r,[rg(y,q) for y,q in((-.50,.90),(-.56,1.02),(-.46,1.085),(-.32,1.075),(-.25,.995))],trim,b,cap=False,crease=60);y=(k.v-c)@Q[:,1]/h[1];o.append(grade(k,(y+.56)/.31,[tint(trim,.60),trim,tint(trim,1.30)]))
     for i in range(rivets):
-        a=np.pi*2*(i+.5)/rivets;d=V(np.cos(a),0,np.sin(a));p=c+Q@(V(d[0],-.12,d[2])*h*.985);u=Q@unit(V(d[0]*h[2],.18*h[1],d[2]*h[0]));w=h.min()*.13;o.append(rod(r,[p-u*w*.3,p+u*w*.55,p+u*w*.85],[w,w*.85,w*.3],tint(trim,1.3),b,6,crease=60))
+        a=np.pi*2*(i+.5)/rivets;d=V(np.cos(a),0,np.sin(a));p=c+Q@(V(d[0],-.12,d[2])*h*.985);u=Q@unit(V(d[0]*h[2],.18*h[1],d[2]*h[0]));w=h.min()*.13;o.append(rod(r,[p-u*w*.3,p+u*w*.30,p+u*w*.62,p+u*w*.80],[w,w*.92,w*.60,w*.06],tint(trim,min(1.2,1/hexc(trim).max())),b,8,crease=70))
     return o
+def arc(r,c,h,trim,b,rot,at=-.58,w=.17,lift=.05):
+    """широкая полоса каймы через весь купол наплечника (spaulder) поперёк плеча, место at от -1 до 1 вдоль плеча"""
+    c=V(*c);h=V(*h);Q=rot.as_matrix();Y=[-.50,-.46,-.30,-.05,.22,.48,.70,.87,.97,1.0];Z=[.86,.985,1.0,.985,.925,.80,.63,.42,.20,.015];L=[]
+    for x in(at-w/2,at+w/2):
+        top=np.interp(abs(x),Z[:1:-1],Y[:1:-1]);y=np.r_[-.48,-.30,-.05,.20,.42,.60,.72,.82,.90]*(top+.0);y=np.r_[-.48,-.32,np.linspace(-.1,1,9)*top];q=np.interp(y,Y,Z);z=np.sqrt(np.maximum(q*q-x*x,0));z[-1]=0;P=np.c_[np.full(len(y),x),y,z];L.append(np.r_[P,(P*[1,1,-1])[:-1][::-1]])
+    A,D=L;N=lambda P:P/np.linalg.norm(P*[1,1,1],axis=1)[:,None];f=lambda P,k:c+(P+N(P)*k)*h@Q.T;g=(D-A)*.12;rings=[np.array([f(A[i:i+1],-.02)[0],f(A[i:i+1],lift)[0],f((A+g)[i:i+1],lift*1.25)[0],f((D-g)[i:i+1],lift*1.25)[0],f(D[i:i+1],lift)[0],f(D[i:i+1],-.02)[0]]) for i in range(len(A))]
+    return loft(r,rings,trim,b,crease=35)
 def thorn(r,a,d,L,q,cols,b,bend=(0,0,0),n=7):
     """шип или рог: гладкий конус с лёгким изгибом"""
     a=V(*a);d=unit(d);B=V(*bend);t=np.array([0,.25,.5,.75,1.]);m=rod(r,[a+d*L*x+B*L*x*x for x in t],q*np.array([1.,.86,.62,.34,.015]),cols[0],b,n,crease=80);return along(m,a,a+d*L+B*L*.8,cols)

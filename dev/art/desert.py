@@ -175,7 +175,7 @@ def yara(H,Sr):
     sh=[]     # белый платок на плечах и золотые наплечники
     sh+=TL.scarf(H,(0,1.488,.008),(.096,.088),.044,(cr,0xB9A284),loops=3,rows=32,n=13,sag=.034,amp=.17,gap=.036,tilts=(.14,-.12,.10),seed=4)
     for sd,s in(('.L',1),('.R',-1)):
-        sh+=TL.pauldron(H,s,sd,(.193,1.470,.010),(.094,.060,.098),GOLD,cr,low=[0xD8A030,0x1C8A80],ridge=.14,rivets=0,fem=True,ak=1.04,u=(.165,.252),off=.020)
+        sh+=TL.pauldron(H,s,sd,(.203,1.474,.010),(.112,.078,.114),GOLD,cr,low=[0xD8A030,0x1C8A80],ridge=.05,rivets=0,fem=True,ak=1.04,u=(.165,.252),off=.020)
     ap=[feather(H,V(x,1.0,z),V(x*.9,-1,z*.5),V(0,0,1 if z>0 else -1),L,.075,[t,0x1FA99C,GOLD],'Body',seg=4,tip=.55,prof=[1,1.05,1.1,1,.6]) for x,z,L in((0,.135,.50),(0,-.135,.52))]+[feather(H,V(s*.12,1.0,z),V(s*.40,-1,z*.8),V(s,0,z*2),.36,.065,[cr,0xDDCBA2,GOLD],'Body',seg=3,tip=.5,prof=[1,1.05,1,.6]) for s in(-1,1) for z in(.06,-.06)]
     cp=capes.wear(H,'yara',t,GOLD,0x0C4F4B,bot=.66,w0=.12,w1=.25,jag=.06,wrap=.05,seed=5,at=.95,R=.18,cord=0xFFCF5A,dots=0x0E8078)
     return M.join([b,hd,hat(band),sh,ap,cp,spear(H)]),springs(True,True,.16)
