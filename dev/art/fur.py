@@ -152,11 +152,13 @@ def velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix,hem=
     up=np.clip(N[:,1],-1,1);C=np.clip(C*(1+.06*up)[:,None],0,1);m.v,m.f,m.w,m.fc,m.em=v,f,w,C[f].mean(1),em;m.cr=np.full(len(f),80.);m.nn=N[f];m.cc=C[f]
     D=np.array([G(nm[b[i]],v[i],N[i]) for i in range(len(v))],float);D=D-N*(D*N).sum(1)[:,None];D=unit_(soft(unit_(D),3));D=unit_(D-N*(D*N).sum(1)[:,None]);VEST.clear();VEST.update(r=r,G=G,P=v,N=N,D=D,S=np.where(fat>0,L*sz[b],L*.5),L=L)
     tb=[x for x in nm if x[:4] in('Tors','Back')];z1=max([r.pos[nm.index(x)][2] for x in nm if x=='Neck1'] or [9.]);z0=min([r.pos[nm.index(x)][2] for x in tb] or [0.]);front=z0+(z1-z0)*.72;Q=bones(r);low={x:Q[y+x[-2:]][1] for x in nm for z_,y in(('FrontLower','FF'),('BackLower','FFB')) if x.startswith(z_)};knee={x:Q[x.replace('Upper','Lower')][1]+L*.55 for x in nm if x.replace('Upper','Lower') in Q and 'Upper' in x}
-    S=spots(m,n,lambda p,b,q:L*sz[b]*gap*.70,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (hem(nm[b],p,q,front) if hem else fringe(nm[b],p,q,front,knee.get(nm[b],-9.))) and (ok is None or ok(p,nm[b],q)),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0;T=cKDTree(v);old=tone;tone=tuple(1+(x-1)*.45 for x in tone);SUN[tone]=SUN[old]      # клок того же цвета, что нарисованная шкура рядом
+    S=spots(m,n,lambda p,b,q:L*sz[b]*gap*.70,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (hem(nm[b],p,q,front) if hem else fringe(nm[b],p,q,front,knee.get(nm[b],-9.)) or SOW[0]>0 and dice(p)<SOW[0] and nm[b]!='Head') and (ok is None or ok(p,nm[b],q)),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0;T=cKDTree(v);old=tone;tone=tuple(1+(x-1)*.45 for x in tone);SUN[tone]=SUN[old]      # клок того же цвета, что нарисованная шкура рядом
     for p,q,w_,c,b_ in S:
-        l=L*sz[b_]*rng.uniform(.78,1.08)*(1. if nm[b_][:4]=='Tail' else .80);c=C[T.query(p)[1]];g=1+rng.uniform(-mix,mix)*.5;d=unit(unit(G(nm[b_],p,q))+rng.normal(size=3)*stray*.8);o=fleece(p,q,d,l,l*W*.95,lift*1.15,c,tone,(.90*g,1.*g,1.07*g),sink=.02,even=.5)
+        l=L*sz[b_]*rng.uniform(.78,1.08)*(1. if nm[b_][:4]=='Tail' else .80);c=C[T.query(p)[1]];g=1+rng.uniform(-mix,mix)*.5;s_=SOW[0]>0;l*=1.14 if s_ else 1.;d=unit(unit(G(nm[b_],p,q))+rng.normal(size=3)*stray*.8);o=fleece(p,q,d,l,l*W*(.72 if s_ else .95),lift*1.15,c,tone,((.96*g,1.*g,1.045*g) if SOW[0]>0 else (.90*g,1.*g,1.07*g)),sink=.02,even=.5)
         vs+=o[0];fs+=[[a+z for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];ws+=[w_]*len(o[0]);z+=len(o[0])
     return M(vs,fs,cs,np.array(ws),None,crease,np.array(ns),np.array(cc))
+SOW=[float(os.environ.get('SOW','.07'))]          # какая доля гладких мест всё же получает клок: у детёнышей редкие мягкие клоки по всему телу (версия 383)
+dice=lambda p:(np.sin(p[0]*911.+p[1]*577.+p[2]*733.)*43758.5)%1.
 unit_=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
 FACE={}          # лицо зверя с пушистой мордой (версия 375): nose середина носа и его полуоси, eye глаз и полуоси, lip линия губ, size длина пряди на щеке. Заполняет fauna.kid
 def faced(m,nm,b,far,N,D,S,M):
