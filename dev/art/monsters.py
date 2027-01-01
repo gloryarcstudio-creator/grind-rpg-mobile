@@ -35,6 +35,7 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if m is not None and n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
     if cast: m=M.join(([] if m is None else [m])+cast)
     import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
+    if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
 def cracks(r,b,pts,w=.012,col=0xFF6A1E):
     o=[]
@@ -83,7 +84,7 @@ def yeti(H,S):
         if b_=='Head': return V(q[0]*5,.35 if u[2]>.2 else -.4,-1.)
         return V(q[0]*.4,-1,0)
     fur=SB.coat(r,b,h,fl)
-    o=[b,fur]+eyes_at(r,h+V(.0690,.0300,.1900)*1.10,.0400,0x7FE6FF,out=12,up=3,glow=.85,lid=0x2C3074,frown=26,open_=22,pupil=(12,21),white=0xD8F4FF);SB.yeti(r,h,p);return r,(M.join(o),SB.ST.pour()),2.55,{}
+    o=[b,fur]+eyes_at(r,h+V(.0690,.0300,.1900)*1.10,.0400,0x7FE6FF,out=12,up=3,glow=.85,lid=0x2C3074,frown=26,open_=22,pupil=(12,21),white=0xD8F4FF);o+=SB.mane(r,h,p);SB.yeti(r,h,p);return r,(M.join(o),SB.ST.pour()),2.55,{}
 def frost(H,S):
     r=hum(H,1.6,1.,1.02,1.08,1.28,1.12,1,.04);m=S['m'];nv=0x22355A;ic=0x9FE8FF;st=0x5B7FA8
     import rogues;b=reshape(H,r,rogues.frostlord(H));p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.13,.02);o=[b]

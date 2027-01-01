@@ -17,7 +17,7 @@ def grouse():
     import critters
     from pets import feather
     b=sculpt(r,[ell((0,.42,.0),(.165,.175,.245),0x242E38,'Body',k=.06),ell((0,.40,.13),(.128,.148,.128),0x145A52,'Body',k=.05),cone((0,.50,.15),(0,.72,.205),.098,.064,0x1C2A36,'Neck1',k=.06),ell((0,.36,-.16),(.10,.10,.12),0x2A3640,'Body',k=.04)],.020,900)
-    K_,head=critters.grouse(r);m=M.join([b]+K_+critters.grouseplumes(r,b)+critters.grousewings(r,feather)+[gaze(r,head,(.052,.803,.272),.0285,0xF0982E,out=60,up=2,lid=0x24333F,frown=8,open_=48,pupil=(22,22))])
+    K_,head=critters.grouse(r);m=M.join([b]+K_+critters.grouseplumes(r,b)+critters.grousewings(r,feather)+[gaze(r,head,(.052,.803,.272),.0285,0xF0982E,out=60,up=2,lid=0x24333F,frown=8,open_=48,pupil=(22,22),fine=True)])
     def walk(u,k=1.,flap=0):
         a=s_(u)*32*k;return (0,.018*abs(c_(u))*k,0),dict(LegL=EU(a),LegR=EU(-a),Neck1=EU(8*s_(2*u)+4),Head=EU(-8*s_(2*u)-4),Body=EU(4*k,0,3*s_(u)),TailF=EU(6*s_(2*u)),WingL=EU(0,0,flap*(30+30*s_(3*u))),WingR=EU(0,0,-flap*(30+30*s_(3*u))))
     def idle(u):

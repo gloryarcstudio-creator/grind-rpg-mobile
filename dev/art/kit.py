@@ -80,7 +80,7 @@ def mob(n,k,H,S,V,al,size,plain,glow,skin,high):
         if n=='sheep': k[f&(S<.34)&(V>.30)]=WOOL
     if kin=='bird': f=mat&(k!=GEM);k[f&(size<.20)]=FEATH;k[f&(size>=.20)]=TUFT
     if n=='pet_owl': k[mat&warm&(S>.72)&(size>.08)]=CLOTH
-    if n=='pet_fire': k[glow&(k!=GEM)]=FEATH
+    if n=='pet_fire': k[glow&((k!=GEM)|(al<150)&((H<62)|(H>340)))]=FEATH
     if kin=='bug':
         k[(al!=250)&~glow&(k!=HORN)&(k!=GEM)]=ROCK if n in('beetle','lavabeetle') else SHELL
         if n=='beetle': k[glow&(H>20)&(H<62)&(k!=GEM)]=ICE

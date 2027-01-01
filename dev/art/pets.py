@@ -107,7 +107,7 @@ def fire():
     r0=mkrig(d);r=hinge(r0,True,Maw=('Head',(0,.592,.285)));re=0xD8331A;o1=0xFF7A1E;y=0xFFC63A;w=0xFFF2B8;dk=0x9E1F14
     o=[sculpt(r,[ell((0,.35,.0),(.118,.118,.196),re,'Body',k=.05),ell((0,.33,.10),(.098,.098,.098),o1,'Body',k=.04),cone((0,.40,.14),(0,.56,.205),.083,.056,re,'Neck1',k=.05),cone((0,.32,-.15),(0,.32,-.28),.085,.03,o1,'TailA',k=.04)]+[ell((s*.052,.235,-.045),(.038,.045,.042),re,'LegL' if s>0 else 'LegR',k=.02) for s in(-1,1)],.0165,560,noise=.001,nf=30,crease=40)]
     for s,b in((1,'L'),(-1,'R')): o.append(sculpt(r,[cone((s*.08,.41,.03),(s*.34,.43,.045),.050,.036,re,'Wing'+b,k=.03,flat=(1,.6,1)),cone((s*.34,.43,.045),(s*.60,.43,.0),.036,.020,re,'Mid'+b,k=.02,flat=(1,.6,1)),cone((s*.60,.43,.0),(s*.74,.43,-.05),.020,.008,o1,'Tip'+b,k=.02,flat=(1,.6,1))],.014,200,crease=40))
-    b=M.join(o);K_,head=whelps.fire(r);m=M.join([b]+whelps.fireplumes(r,b)+whelps.firewings(r,feather)+K_+[kideyes(r,head,(.050,.626,.270),.0345,0xFFA02A,0xC83020,out=34,glow=.3,pupil=(27,30),sink=.24),scarf(r,(0,.455,.155),(.090,.088),'Neck1',38,.7,tail=False)])
+    b=M.join(o);K_,head=whelps.fire(r);m=M.join([b]+whelps.fireplumes(r,b,head)+whelps.firewings(r,feather)+K_+[kideyes(r,head,(.050,.626,.270),.0345,0xFFA02A,0xC83020,out=34,glow=.3,pupil=(27,30),sink=.24),scarf(r,(0,.452,.150),(.094,.090),'Neck1',30,.72,tail=False,bib=plumage.puffed(b,.012))])
     def fly(u,k=1.,lean=0):
         f=lambda q,a:a*c_(u-q)*k;rot=dict(Body=EU(lean+3*s_(u)),Neck1=EU(-lean*.5-3*s_(u)),Head=EU(-lean*.4),TailA=EU(-lean*.6+7*s_(u-.1)),TailB=EU(8*s_(u-.25)),TailC=EU(9*s_(u-.4)),LegL=EU(30),LegR=EU(30))
         for s,b in((1,'L'),(-1,'R')): rot['Wing'+b]=EU(0,0,s*(f(0,34)+12));rot['Mid'+b]=EU(0,0,s*(f(.12,24)-6));rot['Tip'+b]=EU(0,0,s*(f(.24,22)))

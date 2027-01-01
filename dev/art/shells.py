@@ -11,9 +11,9 @@ def hedgehog():
     r0=mkrig(dict(Body=(None,(0,.26,0)),Head=('Body',(0,.27,.24)),LegFL=('Body',(.12,.15,.15)),LegFR=('Body',(-.12,.15,.15)),LegBL=('Body',(.12,.15,-.16)),LegBR=('Body',(-.12,.15,-.16))));r=hinge(r0,True,Maw=('Head',(0,.246,.36)))
     import critters
     b=sculpt(r,[ell((0,.28,-.03),(.222,.202,.276),0x2E211C,B,k=.05),ell((0,.195,.02),(.190,.125,.262),0xD9B88C,B,k=.05,bias=.014)],.020,520,noise=0,nf=30,crease=60)
-    o,head=critters.hedgehog(r);o+=critters.spikes_of(r)+[b,critters.ruff(r,head),gaze(r,head,(.066,.330,.352),.0335,0x4A2A1A,out=44,up=6,lid=0x4A3024,frown=-8,open_=46,pupil=(32,34))]
+    o,head=critters.hedgehog(r);o+=critters.spikes_of(r)+[b,critters.ruff(r,head),gaze(r,head,(.066,.330,.352),.0335,0x94582A,out=44,up=6,lid=0x4A3024,frown=-8,open_=50,pupil=(26,28),fine=True)]
     # тёплый мех по краю шубы и на пузе
-    o.append(pelt(r,b,.068,.40,.12,.60,EVEN,calm=0.,piece=critters.lock3,ok=lambda q,b_,u:q[1]<.262 and u[1]>-.92 and q[2]<.22,k=(.66,1.,1.12),under=.84,flow=lambda b_,q,u:V(q[0]*.6,-.75,-.8),paint=lambda q,b_,u,c_:hexc(0xE6C89A)*(.80+.9*np.clip(q[1]-.10,0,.16))))
+    import fur;o.append(pelt(r,b,.074,.36,.16,.52,WARM,calm=0.,piece=fur.fleece,hem=lambda b_,p,u,front:p[1]>.135 and u[1]>-.75,ok=lambda q,b_,u:q[1]<.262 and q[2]<.22,k=(.80,1.,1.12),under=.84,flow=lambda b_,q,u:V(q[0]*.6,-.75,-.8),paint=lambda q,b_,u,c_:hexc(0xE6C89A)*(.80+.9*np.clip(q[1]-.10,0,.16))))
     if os.environ.get('LOG'): print('части',[len(M.join([x]).f) for x in o])
     m=M.join(o)
     def gait(u,k=1.): a=s_(u)*34*k;return (0,.014*abs(c_(u))*k,0),dict(LegFL=EU(a),LegBR=EU(a),LegFR=EU(-a),LegBL=EU(-a),Body=EU(0,3*s_(u),4*s_(u)*k),Head=EU(5*s_(2*u)))

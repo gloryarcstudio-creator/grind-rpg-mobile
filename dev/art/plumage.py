@@ -12,14 +12,14 @@ def along(P,u):
     """точка и направление на ломаной, u от 0 до 1"""
     from scipy.interpolate import PchipInterpolator as I
     l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];l/=l[-1];f=[I(l,P[:,i]) for i in range(3)];u=np.clip(u,0,1);return np.array([g(u) for g in f]),unit([g(u,1) for g in f])
-def blade(p,n,d,L,W,c,t,bend=.16,k=(.66,.96,1.14),edge=None,seed=0,back=.55,nick=1.):
+def blade(p,n,d,L,W,c,t,bend=.16,k=(.66,.96,1.14),edge=None,seed=0,back=.55,nick=1.,grad=None):
     """длинное острое перо: стержень, два крыла с зазубринами, лёгкий изгиб; видно с обеих сторон"""
     rng=np.random.default_rng(seed);d=unit(d-n*(d@n));x=np.cross(n,d);c=np.asarray(c,float);ed=c if edge is None else np.asarray(edge,float);v=[];C=[];N=[];f=[];U=(0,.16,.34,.52,.68,.82);R_=(.42,.86,1.,.90,.70,.42)
     for i,(u,w) in enumerate(zip(U,R_)):
         m=p+d*L*u+n*L*bend*u*u;z=k[0]+(k[2]-k[0])*u
         for s in(-1,0,1):
-            g=(1-.20*nick*rng.random()*(i>1))*w;e=d*L*(.075*nick*(1+rng.random()) if s and i>1 else 0);v.append(m+x*W*g*s+e-n*W*.22*abs(s));C.append(hue(c*.35+ed*.65 if s and i>1 else c,z*(1.06 if s==0 else .97),t));N.append(unit(n*1.3+x*s*.55))
-    v.append(p+d*L*1.06+n*L*bend*1.1);C.append(hue(ed,k[2]*1.04,t));N.append(unit(n+d*.4))
+            g=(1-.20*nick*rng.random()*(i>1))*w;e=d*L*(.075*nick*(1+rng.random()) if s and i>1 else 0);v.append(m+x*W*g*s+e-n*W*.22*abs(s));g_=c if grad is None else np.array([np.interp(u+.10*abs(s),np.linspace(0,1,len(grad)),[k_[a] for k_ in grad]) for a in range(3)]);C.append(hue(g_ if grad is not None else c*.35+ed*.65 if s and i>1 else c,z*(1.06 if s==0 else .97),t));N.append(unit(n*1.3+x*s*.55))
+    v.append(p+d*L*1.06+n*L*bend*1.1);C.append(hue(ed if grad is None else np.asarray(grad[-1],float),k[2]*1.04,t));N.append(unit(n+d*.4))
     for i in range(5):
         for j in(0,1): a=3*i+j;f+=[[a,a+3,a+4],[a,a+4,a+1]]
     f+=[[15,18,16],[16,18,17]];q=f[0]

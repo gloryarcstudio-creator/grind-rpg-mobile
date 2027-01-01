@@ -227,7 +227,6 @@ def fire(r):
         t=np.zeros(len(q[0]));b_=np.full(len(t),1e9)
         for a,d,l,w in CS: a=V3(*a);d=N_(d);b=a+d*l;k=ball(q,tuple(b+d*w*.7),0);j=k<b_;b_[j]=k[j];t[j]=(k/w)[j]
         return mix(FR(np.full(len(t),.86)),FR(np.clip(.74-.36*np.clip(t-.6,0,1.4),0,1)),sm(.25,.85,t)[:,None])
-    dm=Mat(dc,shine=.2);dm.lit=.85;L.append(('=',piece(r,'Head',cres,dict(st=Mat(0xF28A22,shine=.3),dr=dm),(-.18,.64,-.10),(.18,.95,.27),760,.0042)))
     # хвост: глазки из колец на концах пяти перьев
     TP=[(-.07,1.),(.07,1.),(0,1.18),(-.13,.8),(.13,.8)];E_=[]
     for x,l in TP: e=V3(x*1.7,.28,-.72);dv=N_(V3(x*1.4,-.06,-1));E_.append((e,dv,.30*l,.078))
@@ -242,14 +241,33 @@ def fire(r):
     gm=glowgem(0x0E7FA0,0x3AD0E8,0xD8FFFA,.55);fm=Mat(fc,shine=.2,edge=.7);L.append(('=',piece(r,'TailC',tail,dict(fe=fm,gm=gm,ri=Mat(0xFFD24A,shine=.6,edge=.6)),(-.42,.20,-1.12),(.42,.34,-.66),1500,.0058)))
     L.append(('Leg',talon(r,'LegL',(.055,.165,-.085),.046,0xFFC24A,0x5A2618,.070,tris=260,cell=.0032)))
     return both(r,L)
-def fireplumes(r,b):
-    """перья: на груди золото, на спине киноварь"""
-    from fur import pelt,WARM
-    from functools import partial
-    def col(q,b_,u,c_):
-        if b_[:3] in('Win','Mid','Tip'): return rgb(0xC42A18).astype(float)
-        t=.18+.55*np.clip(-u[1]*.5+.5*np.clip((q[2]+.05)/.22,0,1)*(.7-.3*u[1]),0,1)+(.10 if b_=='TailA' else 0);return FR(np.array([t]))[0].astype(float)
-    return [pelt(r,b,.058,.42,.17,.47,WARM,calm=0.,n=12000,k=(.58,.98,1.25),under=.62,mix=.10,crease=30,piece=partial(plume,edge=rgb(0xFFB040).astype(float)),stray=.06,seed=3,short={'Neck1':.80,'Mid':.86,'Tip':.72,'Wing':.95},long={'TailA':1.35},ok=lambda q,b_,u:b_!='Head' and not(b_[:3] in('Win','Mid','Tip') and (u[1]<-.3 or u[2]>.30)),flow=lambda b_,q,u:V3(0,0,-1.) if b_[:3] in('Win','Mid','Tip') else V3(q[0]*.3,-1.,-.25) if b_=='Neck1' else V3(q[0]*.3,-.35,-1.),order=lambda q,b_:q[2],paint=col)]
+def fireplumes(r,b,head):
+    """перья рядами внахлёст (версия 378): грудь золотая, к хвосту киноварь; голова в мелких перьях назад от клюва, золотая щека с бахромой, над глазами золотые брови"""
+    import plumage as P,trimesh;from fur import WARM,fleece
+    F_=lambda t:np.asarray(FR(np.array([float(np.clip(t,0,1))]))[0],float);rng=np.random.default_rng(8)
+    body=lambda p:(F_(.24+.36*sm(-.04,.15,p[2])*sm(.45,.28,p[1])+.10*sm(-.10,-.24,p[2])+.03*np.sin(p[2]*90)),WARM)
+    neck=lambda p:(F_(.24+.36*sm(.10,.22,p[2])*sm(.56,.44,p[1])+.03*np.sin(p[1]*120)),WARM)
+    hd=lambda p:(F_(.17+.14*sm(.58,.52,p[1])+.03*rng.random()),WARM)
+    o=[P.rows(r,'Body',b,(0,.35,-.01),(0,.25,1),(0,1,0),(172,164,155,146,136,126,115,104,92,80,68,56,44,32,21,11),.066,.56,body,rad=.15,ok=lambda p,n:abs(p[0])<.122 and p[2]>-.235,tip=.2,lift=.12,gap=.74,seed=3),
+       P.rows(r,'Neck1',b,(0,.462,.158),(0,.92,.38),(0,0,1),(128,112,96,80,66,54,43,33),.052,.56,neck,rad=.085,ok=lambda p,n:p[1]>.405 and p[2]>.055,tip=.25,lift=.13,gap=.72,seed=5)]
+    fc=lambda p:p[2]>.250 and p[1]>.565 or p[2]>.285 or np.hypot(abs(p[0])-.052,0)<.05 and np.hypot(p[1]-.626,(p[2]-.272)*.9)<.040
+    o.append(P.rows(r,'Head',M.join([head,b]),(0,.606,.225),(0,-.10,1),(0,1,0),(172,158,144,130,117,104,92,80,69,58),.036,.56,hd,rad=.082,ok=lambda p,n:not fc(p) and p[1]>.535,tip=.35,lift=.14,gap=.72,seed=6))
+    Q=[];t=trimesh.Trimesh(head.v,head.f,process=False)
+    def at(p,c=(0,.606,.225)):
+        c=np.array(c,float);u=np.array(p,float)-c;u/=np.linalg.norm(u);h,_,_=t.ray.intersects_location([c],[u]);return (h[np.linalg.norm(h-c,axis=1).argmax()] if len(h) else np.array(p,float)),u
+    for i in range(9):          # золотая щека расходится назад и вниз
+        a_=-2.5+2.3*i/8
+        for k_,(R_,L_) in enumerate(((.026,.034),(.014,.030))): p,n=at((.046+.1*0+np.cos(a_)*-R_*.4,.590+np.sin(a_)*R_*.5-.002,.282-.012*(1-k_)-np.cos(a_)*0-.016*(i<7)));d=np.array([.55,np.sin(a_)*.75-.1,-.95]);Q.append(fleece(p,n,d+rng.normal(size=3)*.08,L_,L_*.42,.16,F_(.60+.08*rng.random()),WARM,(.90,1.,1.12),sink=.02,even=.4,tip=.5))
+    for i in range(6): u=i/5;p,n=at((.020+.050*u,.664+.012*np.sin(u*2.6),.292-.075*u));Q.append(fleece(p+n*.003,n+np.array([0,.2,.3]),np.array([.65,.38-.15*u,-.80])+rng.normal(size=3)*.06,.046+.014*u,.016,.20,F_(.66-.16*u),WARM,(.86,1.,1.12),sink=.02,even=.35,tip=.6))
+    lit=lambda m_,e:(setattr(m_,'em',np.full(len(m_.f),e)),m_)[1]          # перо светится само: ночью и в тени жар-птица не гаснет
+    o=[lit(m_,.46) for m_ in o];m=lit(P.bunch(r,'Head',Q),.62);from fur import twin;v=twin(m,r,'Head');v.calm=0.;v.cast=True;o+=[m,lit(v,.62)]
+    A=[];G=[F_(t_) for t_ in(.16,.28,.44,.62,.80)]          # хохолок: языки пламени от киновари к золоту, самый высокий посередине
+    for i,(x,y,z,d,l,w_) in enumerate(((0,.655,.236,(0,1.,-.42),.185,.030),(.018,.653,.228,(.36,1.,-.52),.150,.027),(-.018,.653,.228,(-.36,1.,-.52),.150,.027),(.010,.655,.204,(.20,.86,-.90),.165,.028),(-.010,.655,.204,(-.20,.86,-.90),.165,.028),(.034,.646,.214,(.80,.80,-.62),.110,.023),(-.034,.646,.214,(-.80,.80,-.62),.110,.023),(.0,.652,.186,(0,.55,-1.2),.150,.027),(.012,.660,.246,(.25,1.,-.15),.088,.019),(-.012,.660,.246,(-.25,1.,-.15),.088,.019))):
+        for nn in((d[0]*.3,.35,1.),(1. if x>=0 else -1.,.1,.45)): A.append(P.blade(np.array((x,y,z-.004*(nn[2]<1))),P.unit(np.array(nn)),np.array(d,float),l*(1 if nn[2]==1. else .86),w_,G[2],WARM,seed=i,back=.9,bend=-.22 if nn[2]==1. else .05,grad=G,k=(.92,1.,1.10)))
+    o.append(lit(P.bunch(r,'Head',A),.70))
+    for s in(-1,1):
+        g='L' if s>0 else 'R';up=[F_(.20),F_(.24),F_(.30),F_(.40)];dn=[F_(.44),F_(.38),F_(.34)];o+=[lit(m_,.46) for m_ in P.coverts(r,s,('Wing'+g,.085,.350,(.421,.036),(.029,.046)),('Mid'+g,.335,.620,(.430,.022),(.020,.032)),up,dn,WARM,z=.86)]
+    return o
 def firewings(r,feather):
     """маховые: от киновари к белому золоту, концы горят; рулевые к глазкам"""
     o=[];re,o1,y,w,dk=0xC42A18,0xFF7A1E,0xFFC63A,0xFFF2B8,0x8E1A14

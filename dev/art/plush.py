@@ -67,7 +67,7 @@ def napkin(r,skin,ring,front,k,cols):
         for j,v in enumerate(np.linspace(0,1,nv)):
             x=e[0]*(1-.99*v**1.35);y=e[1]+(top[1]-L-.012-e[1])*v-.004*k
             h,_,_=t.ray.intersects_location([[x,y,9.*front]],[[0,0,-1.*front]]);zs=(h[:,2]*front).max() if len(h) else -9.;z=e[2]*front
-            z=max(z*(1-min(1,v*3))+zs*min(1,v*3) if zs>-9 else -9.,z if v<.2 else -9.,(last-.012*k) if last is not None else -9.);last=z;fold=.0045*k*np.sin(u*8+1.1*np.sin(v*3))*(1-v*.6)*np.sin(np.pi*min(1,v*1.3+.12))+.0070*k*np.sin(v*15-2.6*u*u+.5)*(1-v)**.7*min(1,v*5)*(1-abs(u)**3)          # дуги провисшей ткани от плеча к плечу
+            z=max(z*(1-min(1,v*3))+zs*min(1,v*3) if zs>-9 else -9.,z if v<.2 else -9.,(last-.019*k) if last is not None else -9.);last=z;fold=.0045*k*np.sin(u*8+1.1*np.sin(v*3))*(1-v*.6)*np.sin(np.pi*min(1,v*1.3+.12))+.0070*k*np.sin(v*15-2.6*u*u+.5)*(1-v)**.7*min(1,v*5)*(1-abs(u)**3)          # дуги провисшей ткани от плеча к плечу
            
             P[j,i]=V(x,y,front*(z+.018*k+.022*k*min(1,v*3)+fold));C[j,i]=a*(1.03+12.*fold/k-.14*(1-v)*(v<.25))
     w=skin.w[T.query(P.reshape(-1,3))[1]];o=[]

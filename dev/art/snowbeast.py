@@ -29,7 +29,7 @@ def yetiface(m):
         te=low(i.horn([(.062,-.080,.206),(.066,-.118,.214),(.062,-.158,.206)],[.0165,.0135,.0012],8,True),*[i.horn([(a,-.084,q),(a,-.084-l,q+.002)],[w,.0030],4,True) for a,q,l,w in((.014,.232,.026,.0120),(.038,.224,.030,.0120),(.088,.180,.034,.0130))]);ro=np.maximum(i.egg((0,-.094,.120),(.104,.012,.105)),(lips(i)+.002-y)/K)
         B=[]
         for a_,yy,zz,l in((.014,.074,.228,.070),(.040,.080,.236,.098),(.068,.088,.230,.112),(.098,.098,.208,.104),(.126,.106,.176,.090)): B.append(([(a_,yy-.012,zz-.004),(a_+l*.26,yy+l*.32,zz+.004),(a_+l*.62,yy+l*.72,zz-.018),(a_+l*.92,yy+l*.98,zz-.052)],[.0150,.0190,.0130,.0012]))
-        return [(d,'sk'),(no,'no'),(te,'tooth'),(ro,'ro'),(low(*[i.horn(P,R,8,True) for P,R in B]),'br'),(low(*[i.horn(P,R,8,True) for P,R in MN]),'mn')]
+        return [(d,'sk'),(no,'no'),(te,'tooth'),(ro,'ro'),]
     return s
 @thing('yetijaw',(-.17,-.43,-.03),(.17,.04,.335),5600,cell=.0122,relief=())
 def yetijaw(m):
@@ -40,7 +40,7 @@ def yetijaw(m):
     def s(i):
         x=abs(i.x);y,z=i.y,i.z;d=blend(i.egg((0,-.128,.110),(.118,.050,.112)),i.egg((0,-.140,.186),(.070,.036,.048)),.04);d=np.maximum(d,(y-lips(i)+.006)/K);d=cut(d,i.egg((0,-.098,.120),(.084,.020,.088)));lp=i.horn([(0,-.106,.230),(.044,-.104,.220),(.086,-.092,.180),(.112,-.076,.120)],[.0080,.0095,.0085,.0040],12,True)
         te=low(i.horn([(.078,-.100,.196),(.090,-.062,.214),(.088,-.018,.210)],[.0180,.0145,.0012],8,True),*[i.horn([(a,-.106,q),(a,-.106+l,q+.004)],[w,.0030],4,True) for a,q,l,w in((.016,.222,.024,.0115),(.044,.214,.028,.0115))]);to=blend(i.egg((0,-.112,.120),(.046,.012,.080)),i.egg((0,-.108,.178),(.032,.010,.026)),.01)
-        return [(d,'sk'),(lp,'lip'),(te,'tooth'),(to,'to'),(lockset(i,A),'mn'),(low(*[i.crystal(a,b,r,5,.55,k*1.3,.15) for k,(a,b,r) in enumerate(C[::2])]),'ice'),(low(*[i.crystal(a,b,r,5,.55,k*1.7,.15) for k,(a,b,r) in enumerate(C[1::2])]),'pale')]
+        return [(d,'sk'),(lp,'lip'),(te,'tooth'),(to,'to'),(low(*[i.crystal(a,b,r,5,.55,k*1.3,.15) for k,(a,b,r) in enumerate(C[::2])]),'ice'),(low(*[i.crystal(a,b,r,5,.55,k*1.7,.15) for k,(a,b,r) in enumerate(C[1::2])]),'pale')]
     return s
 @thing('yetihorns',(-.50,.02,-.16),(.50,.62,.16),5600,cell=.0150)
 def yetihorns(m):
@@ -127,7 +127,24 @@ def coat(r,b,h,fl):
     print('клоков',len(f.v)//15,'тело',len(q.f));
     if q.w.shape[1]>nb: b.v,b.f,b.fc,b.em,b.cr,b.nn,b.cc=q.v,q.f,q.fc,q.em,q.cr,q.nn,q.cc;b.w=q.w[:,nb:]*1e4;b.w/=np.maximum(b.w.sum(1,keepdims=True),1e-9)
     from fur import CLUMP as n;A=f.v.reshape(-1,n,3)[:,[0,1] if n==15 else [0,10,17]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
+def mane(r,h,P):
+    """грива, борода, воротник и брови мягкими острыми клоками (версия 378): у корня лиловые, концы в инее. Раньше это были литые дольки"""
+    from fur import fleece,COOL,unit;import plumage as PL;g=np.random.default_rng(5);T=lambda c:rgb(c).astype(float);V_,L_,W_=T(0x7C6CD8),T(0xB4A8F4),T(0xF4F4FF);Q=dict(Head=[],Maw=[],Chest=[])
+    def add(bone,p,n,d,l,w,c,lift=.16,tip=.55,k=(.74,.98,1.20)): Q[bone].append(fleece(np.array(p,float),unit(np.array(n,float)),unit(np.array(d,float)+g.normal(size=3)*.07),l*g.uniform(.90,1.10),l*w,lift,c*g.uniform(.94,1.05),COOL,k,sink=.03,even=.4,tip=tip))
+    for s in(-1,1):
+        for j,(rx,ry,z,l,n,c,bk) in enumerate(((.178,.196,-.055,.270,10,V_,-.62),(.166,.184,-.010,.235,11,V_*.45+L_*.55,-.46),(.154,.170,.040,.190,11,L_,-.30),(.146,.160,.086,.140,10,L_*.35+W_*.65,-.16))):          # грива вокруг лица, сзади длиннее и темнее
+            for i in range(n):
+                t=-1.95+3.05*(i+.5*(j%2))/n+g.normal()*.03;u=np.array([np.cos(t),np.sin(t),0]);low_=np.clip(-u[1],0,1)
+                add('Head',h+np.array([s*(.022+u[0]*rx),.034+u[1]*ry,z+.02*low_])*1.10,[s*u[0]*.55,u[1]*.5,.75],[s*(u[0]+.10),u[1]*.72-.32,bk],l*(1+.25*low_),.40,c,.20)
+        for i in range(8):          # брови вразлёт
+            u=i/7;add('Head',h+np.array([s*(.010+.122*u),.076+.028*u+.006*np.sin(np.pi*u),.236-.055*u*u])*1.10,[s*.25*u,.55,.8],[s*(.32+.5*u),.66-.18*u,-.42],.082+.055*np.sin(np.pi*min(1,u*1.2)),.36,W_*.96,.24,.5,(.80,1.,1.12))
+    for yy,zz,l,n,w in((-.126,.100,.215,9,.118),(-.146,.150,.235,8,.098),(-.154,.190,.200,6,.066)):          # борода за ледяными сосульками
+        for i in range(n): x=((i+.5)/n-.5)*2;add('Maw',h+np.array([x*w,yy+.030*x*x,zz-.050*x*x])*1.10,[x*.6,.12,1.],[x*.30,-1.,.06],l*(1-.28*abs(x)),.30,L_*.5+W_*.5,.14)
+    c=P('Chest')+np.array([0,.215,.030])
+    for j,(rr,yy,l,n,am,cl) in enumerate(((.235,.030,.300,13,1.75,V_*.6+L_*.4),(.215,.075,.290,12,1.65,L_),(.190,.115,.260,11,1.55,L_*.5+W_*.5),(.165,.150,.215,9,1.40,W_*.8+L_*.2))):          # воротник по груди и плечам
+        for i in range(n): a=((i+.5)/n-.5)*2*am;u=np.array([np.sin(a)*1.14,0,np.cos(a)]);add('Chest',c+(u*rr+[0,yy-.01*np.cos(a),.0])*1.06,u+[0,.30,0],u*.55+[0,-1.05+.30*abs(np.sin(a)),0],l,.36,cl,.20)
+    return [PL.bunch(r,b_,q) for b_,q in Q.items()]
 def yeti(r,h,P):
-    put(lay,r,'Head','yetiface',h,1.10);put(lay,r,'Maw','yetijaw',h,1.10);put(lay,r,'Head','yetihorns',h+np.array([0,.012,-.02]),1.02);c=P('Chest');put(lay,r,'Chest','yetiruff',c+np.array([0,.215,.030]),1.06);put(lay,r,'Chest','frostspine',c+np.array([0,.235,-.195]),1.05)
+    put(lay,r,'Head','yetiface',h,1.10);put(lay,r,'Maw','yetijaw',h,1.10);put(lay,r,'Head','yetihorns',h+np.array([0,.012,-.02]),1.02);c=P('Chest');put(lay,r,'Chest','frostspine',c+np.array([0,.235,-.195]),1.05)
     for s,sd in((1,'.L'),(-1,'.R')):
         S=np.diag([s*1.,1,1]);w,f,a=P('Wrist'+sd),P('Foot'+sd),P('UpperArm'+sd);put(lay,r,'Wrist'+sd,'yetihand',w+np.array([s*.02,-.005,0]),1.0,S);put(lay,r,'Foot'+sd,'yetifoot',f+np.array([0,.045,.01]),1.0,S);put(lay,r,'Shoulder'+sd,'frostpad',a+np.array([s*.03,.175,-.02]),1.0,S)
