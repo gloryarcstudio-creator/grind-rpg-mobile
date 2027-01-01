@@ -43,7 +43,7 @@ def mask(name,a,b,c,d):
     f,lo,hi,tris,kw=crowns.ITEMS['veil'];HATS[name]=(swap(f,dict(ind=cloth(a,b,4.),hem=cloth(c,d,4.))),lo,hi,tris,kw)
 mask('mask_red',0xC23A2C,0x7E1E1A,0x8E2420,0x5A1412);mask('mask_tan',0xCDB588,0x8E7850,0x8A7448,0x5E4C2C);mask('mask_wine',0xA83A34,0x661C1C,0xE8D8B8,0xB8A070)
 # ================================================================ лучник: капюшон, на нём листья и гнездо
-def cowl(name,a,b,l,h): f,lo,hi,tris,kw=crowns.ITEMS['foxhood'];HATS[name]=(swap(f,dict(fox=cloth(a,b,3.,.12),lin=cloth(*l,4.),hem=cloth(*h,5.,.2)),('ear','pale','tip','st')),lo,(.24,1.95,.21),4200,kw)
+def cowl(name,a,b,l,h): f,lo,hi,tris,kw=crowns.ITEMS['foxhood'];HATS[name]=(swap(f,dict(fox=cloth(a,b,3.,.12),lin=cloth(*l,4.),hem=cloth(*h,5.,.2)),('ear','pale','tip','st','back','lace')),lo,(.24,1.95,.21),4200,kw)
 cowl('cowl',0x8E3A24,0x5A2016,(0x4A2018,0x2A100C),(0xC98A3A,0x8A5418))
 AUTUMN=((0x6E1812,0xC83A22,0xF06A34),(0x7E2A10,0xE06A22,0xFFA244),(0x8A4A0C,0xF0A028,0xFFD468),(0x5A1414,0xA82A24,0xE05038),(0x3E5A1E,0x86A03C,0xC8D468),(0x7A3A10,0xD88028,0xFFC058))
 def leafage(H,L,seed=1,bone='Head'):

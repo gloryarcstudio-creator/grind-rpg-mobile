@@ -239,7 +239,7 @@ def bellows(m):
 f_,lo_,hi_,t_,k_=THINGS['goggles'];THINGS['forgegog']=(swap(f_,dict(cop=GOLD_(),ln=bright(lambda p:mix(rgb(0xFF7A14),rgb(0xFFF0A0),sm(-.02,.10,(p[1]*K-1.445)*2+.02)[:,None]),.7),le=hide(0x5E3826,0x301A14))),lo_,hi_,t_,k_)
 def smith(r,h,g,z,x,bn,P):
     """h — середина головы, g, z, x — хват молота, P — места костей"""
-    put(lay,r,'Head','smithface',h,1.);put(lay,r,'Maw','forgebeard',h,1.);A=rx(-24);k=1.17;put(lay,r,'Head','forgegog',h+np.array([0,.098,-.020])-A@np.array([0,1.445,0])*k,k,A)
+    put(lay,r,'Head','smithface',h,1.);A=rx(-24);k=1.17;put(lay,r,'Head','forgegog',h+np.array([0,.098,-.020])-A@np.array([0,1.445,0])*k,k,A)
     put(lay,r,bn,'forgehammer',g,1.,np.stack([x,z,np.array([0,1.,0])],1))
     a=P('UpperArm.L');put(shoulder,r,1,'dark',4,3,.14,1.62,(abs(a[0])+.030,a[1]+.066,a[2]),-14);a=P('UpperArm.R');put(shoulder,r,-1,'sooty',3,0,.13,1.52,(abs(a[0])+.030,a[1]+.060,a[2]),-14)
     a,e,w=P('UpperArm.L'),P('LowerArm.L'),P('Wrist.L');put(plate_,r,'UpperArm.L',a+(e-a)*.34,e,(0,1,-.1),1.34,.175,.082,.076,1.05,0);put(plate_,r,'LowerArm.L',e+(w-e)*.02,w,(0,1,-.1),1.40,.215,.080,.070,1.08,1)

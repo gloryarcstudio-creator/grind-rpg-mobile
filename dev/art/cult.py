@@ -28,7 +28,7 @@ def smith(H,Sr):
     o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.130,.115,sk,'Neck',k=.045)],.024,160,crease=36));o+=eyes_at(r,h+V(.0520,.0125,.1190),.0290,0xFFB02A,out=12,up=2,glow=.55,lid=0x7E4630,frown=18,open_=21,pupil=(11,20),white=0xF0E0C4)
     # бронзовый знак с огнём
     o.append(rod(r,[c+V(0,-.07,.262),c+V(0,-.07,.284)],[.075,.066],BRONZE,'Chest',9,crease=24));o.append(flame(r,c+V(0,-.112,.290),(0,1,-.05),.105,.026,'Chest',(LAVA,HOT,SUN),(1,0,0),.14))
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.36;CT.smith(r,h,g,z,x,bn,p)
+    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.36;CT.smith(r,h,g,z,x,bn,p);import outlaws;o+=outlaws.anvilbeard(r,h)
     return r,(M.join(flatl(o)),CT.pour()),2.42,{}
 # ---------- снаряд и постройки ----------
 def shot():

@@ -466,3 +466,9 @@
 - `cutgems.py` делает `env/titan_gem0..6`, их развёртку и лист `Skins/gems.jpg`; огранку и свет берёт у `jewels.py`, поэтому значок и камень в мире одинаковые. Потом `press.py env/titan_gem0 ... env/titan_gem6`. Около 70 с.
 - `monolith.eyes`: цвет жара идёт от белого в середине к рыжему, свечение вершин должно быть 0, иначе у `EmberFlat` они прозрачные.
 - Мох: `matter.py` ставит зелёным подушкам на камне породу 1, остальное делает `EmberMoss`. После `matter.py` жать только те модели, у которых `.mat` изменился.
+
+## Вид со спины, овцы, кузнец и джинн (версия 371)
+
+- Проверять героя надо и со спины: `SAVE=saves/necro.txt PORT=8797 DPR=4 TEAM=a,b,c,d node back.js ИМЯ -3,16` в `tools`. Темя под короной закрывает `coifs.sweep`: полосы ото лба к затылку поверх корней остальных прядей.
+- Овца: `quads.py sheep` → `lean.py` → `kit.py` → `press.py`. `fauna.fluff` вздувает гладкое тело барашками и отдаёт их середины, `quads.py` кладёт их в `models/skin/curls/sheep.npy`, по ним `kit.ringlets` рисует улитки. Отдельные купола (`fauna.puff`) пересекались по прямым рёбрам и читались булыжниками.
+- Кузнец: `cult.py smith` → `lean.py` → `hem.py` → `lean.py again` → `kit.py` → `press.py`. Джинн: `souls.py djinn` → `lean.py` → `kit.py` → `press.py`. Бороды на кости челюсти: `shovel` (поверхность), `cascade` (ряды прядей), пометка волос `HAIRY`.

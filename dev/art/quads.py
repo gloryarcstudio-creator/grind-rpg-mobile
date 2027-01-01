@@ -164,14 +164,15 @@ def sheep():
     ps=[ell((0,.77,-.30),(.335,.285,.25),w,'Back',k=.10),ell((0,.77,-.02),(.355,.295,.31),w,'Torso',k=.12),ell((0,.79,.27),(.31,.275,.22),w,'Torso3',k=.12),ell((0,.90,.50),(.155,.165,.15),w,'Neck2',k=.08),ell((0,1.02,.68),(.075,.075,.075),w,'Head',k=.03),ell((0,1.092,.650),(.110,.060,.095),w,'Head',k=.03),ell((0,.80,-.60),(.075,.10,.07),w,'Tail1' if 'Tail1' in r.names else 'Back',k=.03)]
     for sd,sg in(('.L',1),('.R',-1)): A,M_=(r.pos[r.i(n+sd)] for n in('FrontUpperLeg','FrontLowerLeg'));B_,U,L_=(r.pos[r.i(n+sd)] for n in('BackLeg','BackUpperLeg','BackLowerLeg'));ps+=[cone(A+V(0,.02,0),M_+V(0,.02,0),.090,.066,w,'FrontUpperLeg'+sd,k=.05),ell(B_+V(0,-.02,-.01),(.095,.120,.140),w,'BackLeg'+sd,k=.06),cone(U,U+(L_-U)*.6,.090,.056,w,'BackUpperLeg'+sd,k=.04)]
     b=sculpt(r,ps,.030,1000);K_,head=fauna.caprid(r,lambda k:r.pos[r.i(k)],1.,main=0x5A4642,dark=0x2C2226,light=0x7A6259,muz=0x8E7468,inner=0xC98C80,horny=0x231C1E,horns=None,beard=None,shift=SH,seed=4,stripe=.35,legs_=((.056,.038,.038),(.070,.056,.046,.036,.038),1.22),wool=True)
-    dye=hexc(0x4A78AE);top=hexc(0xF8EDD8);low=hexc(0xDCC8A4)
+    dye=hexc(0x4A78AE);top=hexc(0xD6C7AC);low=hexc(0xB49C78)
     far=lambda q:np.hypot(q[0]*1.05,(q[2]+.30)*.9)
     def tint(q,b_,u,c_): c=low+(top-low)*np.clip((q[1]-.52)/.36,0,1);return c+(dye-c)*(np.clip((.25-far(q))/.10,0,1) if q[1]>.88 else 0)*.86
-    F=pelt(r,b,.190,1.,.22,.59,EVEN,piece=fauna.puff,skip=('FF',),short={'Head':.66,'Neck':.80,'Tail':.80,'FrontUpper':.60,'BackUpper':.58,'BackLeg':.84},under=.70,n=16000,k=(.58,.98,1.08),stray=.05,paint=tint,ok=lambda q,b_,u:(b_!='Head' or q[1]>1.055 and q[2]<.76) and (b_[:4]!='Neck' or q[2]<.66))
+    soft=dict(Head=.52,Neck=.76,Tail=.80,FrontUpper=.60,BackUpper=.58,BackLeg=.84);small=lambda b_:next((z for k_,z in soft.items() if b_.startswith(k_)),1.)
+    F,curls=fauna.fluff(r,ps,.118,small,lambda q,b_,u:(b_!='Head' or q[1]>1.055 and q[2]<.76) and (b_[:4]!='Neck' or q[2]<.66),tint)
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(F.f))
-    gold=0xE8B53C;N=V(0,.900,.575);ax=unit(V(0,.62,.78));x=V(1,0,0);y=np.cross(ax,x);col=[N+(x*np.cos(a)*.168+y*np.sin(a)*.176) for a in np.linspace(0,2*np.pi,19)]
-    band=rod(r,col,[.028]*19,0xB5382E,'Neck2',8,crease=60);c=N-y*0+V(0,-.178,.100);bell=[rod(r,[c+V(0,.05,0),c+V(0,.040,0),c+V(0,.015,0),c+V(0,-.020,0),c+V(0,-.048,0),c+V(0,-.056,0)],[.010,.032,.044,.048,.060,.034],[gold,gold,0xF6D676,gold,gold,0x8A5F1E],'Neck2',14,crease=40),rod(r,[c+V(0,-.046,0),c+V(0,-.078,0)],[.018,.014],0x5A3A1C,'Neck2',8)]
-    m=M.join([b,F]+K_+[gaze(r,head,V(.093,1.394,.790)+V(*SH),.0345,0xE0B452,out=54,sink=-.05,up=4,lid=0x33262A,frown=-6,open_=44,pupil=(30,10)),band,*bell]);return save('sheep',r,m,clips(g,s,r,STAG,.21),1.25)
+    gold=0xE8B53C;N=V(0,.900,.575);ax=unit(V(0,.62,.78));x=V(1,0,0);y=np.cross(ax,x);col=[N+(x*np.cos(a)*.196+y*np.sin(a)*.206) for a in np.linspace(0,2*np.pi,19)]
+    band=rod(r,col,[.031]*19,0xB5382E,'Neck2',8,crease=60);c=N-y*0+V(0,-.196,.128);bell=[rod(r,[c+V(0,.05,0),c+V(0,.040,0),c+V(0,.015,0),c+V(0,-.020,0),c+V(0,-.048,0),c+V(0,-.056,0)],[.010,.032,.044,.048,.060,.034],[gold,gold,0xF6D676,gold,gold,0x8A5F1E],'Neck2',14,crease=40),rod(r,[c+V(0,-.046,0),c+V(0,-.078,0)],[.018,.014],0x5A3A1C,'Neck2',8)]
+    m=M.join([F]+K_+[gaze(r,head,V(.093,1.394,.790)+V(*SH),.0345,0xE0B452,out=54,sink=-.05,up=4,lid=0x33262A,frown=-6,open_=44,pupil=(30,10)),band,*bell]);D_=os.environ.get('CURLS',os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/curls'));os.makedirs(D_,exist_ok=True);np.save(f'{D_}/sheep.npy',curls);return save('sheep',r,m,clips(g,s,r,STAG,.21),1.25)
 def goat(n='goat'):
     """козёл, горный баран и пепельный козёл: одна порода, разные рога, масть и длина шерсти"""
     import fauna

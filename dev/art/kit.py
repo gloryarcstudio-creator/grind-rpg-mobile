@@ -162,6 +162,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     barb=np.sin((rel[:,0]*1.0+side*.012)*620+3*fbm(p,40.,1));v=.82+.24*t+.10*sm(.13,.0,side)-.06*sm(.13,.30,side)*sm(.6,.3,side)+.09*own+.022*barb*sm(.1,.3,side)+.05*mid;col[f]=mix(col*v[:,None],np.clip(col*1.4+.06,0,1),sm(.70,1.,t)*sm(.3,.9,side)*.35)[f]
     f=k==WOOL           # руно: завитки
     curl=np.sin(fbm(p,9.,2)*15);col[f]=(tint(col,np.clip(.93+.05*curl+.05*mid+.16*sm(-.2,.7,bulge-.3),0,1),(.50,.36,.34))*(1.05+.06*big)[:,None])[f]
+    if f.any() and os.path.exists(f'{RAW}/skin/curls/{n}.npy'): q_,on=ringlets(n,p[f],np.clip(near[f],0,1));g_=col[f]*np.where(c0[f].mean(1)[:,None]>.5,1,.97);col[f]=np.where(on[:,None],q_*c0[f],g_)
     f=k==PLANT          # мякоть кактуса: пятна, светлые точки, загар на рёбрах
     col[f]=(col*(1+.20*big+.18*mid+.08*fine)[:,None]*mix(one,np.tile([1.30,1.16,.80],(len(p),1)),sm(.2,.8,big+.6*mid)*.55)*(1+.35*sm(.80,.90,noise(p,70.)))[:,None])[f]
     f=k==CUTS           # спил: годовые кольца, трещины от середины, тёмная кромка коры
@@ -179,6 +180,12 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
+def ringlets(n,p,near):
+    """завитки руна: у каждого облачка своя улитка, мягкая тёплая бороздка и пряди вдоль неё. Середины облачков записал quads.py"""
+    z=np.load(f'{RAW}/skin/curls/{n}.npy');c=z[:,:3]*[-1,1,1];N_=z[:,3:6]*[-1,1,1];D_=z[:,6:9]*[-1,1,1];R=z[:,9];d,i=cKDTree(c).query(p,k=5,workers=1);j=(d/R[i]).argmin(1);on=d[np.arange(len(p)),j]<R[i[np.arange(len(p)),j]]*1.9;i=i[np.arange(len(p)),j]
+    X=np.cross(N_[i],D_[i]);e=p-c[i];e=e-N_[i]*(e*N_[i]).sum(1)[:,None];x,y=(e*X).sum(1),(e*D_[i]).sum(1);hand=np.where(np.sin(i*12.9)>0,1.,-1.);r=np.hypot(x,y)/R[i]*(1+.10*fbm(p,14.,2));a=np.arctan2(y,x)*hand+np.sin(i*7.3)*3
+    turn=2.05+.35*np.sin(i*4.7);s=r*turn-a/(2*np.pi);q=s%1.;g=np.minimum(q,1-q);deep=sm(.20,.02,g)*sm(.06,.22,r);hair=np.sin(s*2*np.pi*5+2.2*fbm(p,30.,2));top=sm(.16,.46,g)
+    tube=np.sin(np.pi*q)**.75*sm(1.16,.86,r)+(r<.16)*.3;v=.60+.46*np.clip(tube,0,1)-.10*deep+.020*hair*top+.04*np.sin(i*3.1);return mix(np.array([.60,.46,.38])[None]*np.ones((len(p),1)),np.ones((len(p),3))*1.06,np.clip((v-.45)/.58,0,1)),on
 def lock(p,ax):
     """волоски вдоль клока"""
     a=(p*ax).sum(1);r=p-a[:,None]*ax;return np.clip(fbm(r*120+ax*(a*9)[:,None],1.,3)*1.7,-1,1)

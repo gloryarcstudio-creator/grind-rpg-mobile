@@ -113,7 +113,7 @@ def sneer(i): return -.076+1.8*i.x**2
 @thing('djinnface',(-.285,-.130,-.175),(.285,.220,.235),7000,cell=.0110)
 def djinnface(m):
     """тяжёлые веки, нос с горбинкой, острые уши с кольцами, брови чёрным пламенем, усы завитками"""
-    m.update(sk=DJIN(),go=GILT(),ha=Mat(cloudy(0x3A3050,0x100A1E,14.),shine=.45,edge=.8,rise=lambda p:.012*np.sin(p[0]*60+p[1]*50)),tooth=TOOTH,inn=Mat(cloudy(0xA84E9A,0x5E2A78,6.),shine=.35,edge=.4),so=bright(lambda p:mix(rgb(0x1CC8C0),rgb(0xD8FFF4),sm(.35,.65,fbm(p[0]*6,p[1]*6,p[2]*6,2))[:,None]),.9))
+    m.update(sk=DJIN(),go=GILT(),ha=Mat(cloudy(0x2E4684,0x121A48,14.),shine=.45,edge=.8,rise=lambda p:.012*np.sin(p[0]*60+p[1]*50)),tooth=TOOTH,inn=Mat(cloudy(0xA84E9A,0x5E2A78,6.),shine=.35,edge=.4),so=bright(lambda p:mix(rgb(0x1CC8C0),rgb(0xD8FFF4),sm(.35,.65,fbm(p[0]*6,p[1]*6,p[2]*6,2))[:,None]),.9))
     def s(i):
         X=i.x;x=abs(X);y,z=i.y,i.z;d=blend(i.egg((0,.040,-.014),(.126,.134,.138)),i.egg((0,-.056,.044),(.092,.066,.090)),.06);d=blend(d,i.egg((.078,-.018,.080),(.036,.022,.036),True),.030)
         d=blend(d,i.horn([(0,.040,.132),(.042,.046,.142),(.090,.070,.110),(.122,.098,.050)],[.016,.0240,.0195,.006],12,True),.014);no=i.horn([(0,.054,.128),(0,.032,.168),(0,.002,.188),(0,-.024,.192),(0,-.036,.178)],[.0125,.0180,.0190,.0165,.0090],14);no=blend(no,i.egg((.0200,-.022,.166),(.0150,.0125,.0180),True),.010);d=blend(d,no,.012);d=cut(d,i.egg((.0140,-.036,.176),(.0060,.0060,.0080),True))
@@ -135,7 +135,7 @@ def djinnjaw(m):
         d=blend(i.egg((0,-.104,.050),(.084,.036,.080)),i.egg((0,-.118,.098),(.036,.028,.032)),.03);d=np.maximum(d,(i.y-sneer(i)+.005)/K);d=cut(d,i.egg((0,-.086,.056),(.062,.016,.062)));lp=i.horn([(0,-.088,.137),(.030,-.084,.130),(.060,-.070,.106)],[.0085,.0085,.0030],10,True)
         te=low(*[i.horn([(a_,-.088,q),(a_,-.088+l,q+.004)],[w,.0012],4) for a_,q,l,w in((-.048,.110,.034,.0092),(-.018,.126,.014,.0080),(.018,.126,.014,.0080),(.048,.110,.034,.0092))]);be=i.horn(P,R_,26);r=[]
         for y,z,R in((-.232,.156,.0470),(-.296,.160,.0355),(-.350,.158,.0265)): r.append((np.maximum(abs(np.hypot(i.x,i.z-z)-R)-.0050,abs(i.y-y)-.0125)-.0025)/K*.85)
-        return [(d,'sk'),(lp,'lip'),(te,'tooth'),(low(be,lockset(i,S)),'ha'),(low(*r),'go')]
+        return [(d,'sk'),(lp,'lip'),(te,'tooth')]          # сама борода — широкие пряди, outlaws.wishbeard
     return s
 @thing('sultan',(-.225,.03,-.235),(.225,.56,.235),7600,cell=.0125)
 def sultan(m,a=(0xFFF3D6,0xC8AC7C),b=(0xD8362E,0x7E141C)):

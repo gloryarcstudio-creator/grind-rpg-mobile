@@ -230,6 +230,7 @@ def sever(r):
         for i,(az,x,zq,y,w,ph,f) in enumerate(((84,.128,.010,1.330,.0460,.4,.060),(104,.134,-.024,1.290,.0480,2.0,.040),(124,.120,-.054,1.300,.0460,3.6,.004))):
             h.append(lock(r,fall(s,pt,az,x,zq,y,.020,ph+(s>0)*.9,f,.030,7,76),w,c,n=15,t=.32,shape=(.35,.8,1.,1.05,1.04,1.06,1.04,1.04,.98,.90,.70,.40,.03),leaf=.090,bone=[('Head',0),('Head',.45),('Chest',.90),('Chest',1.)],seed=10+i+5*(s>0)))
     for i,(az,to) in enumerate(((-36,-142),(-14,-162),(14,162),(36,142),(0,180))): h.append(lock(r,[on(az,58,.004),on(az*1.4,80,.022),on(to,70,.026),on(to,42,.026),on(to,8,.030),V(np.sin(np.radians(to))*.10,1.62,-.142)],.0440,c,n=10,t=.28,shape=(.4,.95,1.05,1.05,1.05,1.,.9,.7,.4,.05),leaf=.11,seed=30+i))
+    from coifs import sweep;h+=sweep(r,[a,b,b,d,b,b,a],lat=(-50,-31,-12,9,29,48),fore=52,aft=158,w=.0370,h=.039,seed=97)      # темя внутри венца: волосы текут назад
     return [face(r,'sever'),fur]+[hang(r,x) for x in o]+h+mane(r,1.215,[z,a,b,d,b],.0380,off=.050)
 FOLK_=('miron','rada','marta','toivo','zarina','kuzma','savva')
 SCULPT=dict(grom=7600,klyk=6400,sever=9400,miron=6000,toivo=5400,kuzma=5600,savva=4800,rada=4400,marta=4800,zarina=3800)      # у кого волосы лепные и сколько треугольников на них; у остальных пряди лентами, их видно только издали

@@ -430,16 +430,31 @@ def camelid(H,p,z=1.,main=0xD2A25F,dark=0x9A6A38,light=0xEFD4A2,inner=0xC98C70,h
 def puff(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
     """облачко руна (версия 354): круглый купол, на макушке ямка с хвостиком, как у завитка. Края одного облачка уходят под соседние"""
     d=unit(d-n*(d@n));x=np.cross(n,d);a0=np.sin(p@np.array([91.,57.,73.]))*3.;R=L*.60;m=9;v=[];N=[];C=[];f=[];lo=1-(1-k[0])*.55
-    for r,h,z,s in((1.,-.10,lo,.9),(.94,.20,.5*lo+.5*k[1],.75),(.62,.40,k[1],.42),(.24,.43,k[2],.12)):
+    for r,h,z,s in((1.,-.10,lo,.9),(.95,.13,.5*lo+.5*k[1],.70),(.64,.29,k[1],.40),(.25,.345,k[2],.12)):
         for i in range(m):
             th=a0+i*2*np.pi/m+(r<.7)*np.pi/m;e=d*np.cos(th)+x*np.sin(th);w=1+.07*np.sin(th*3+a0*2);v.append(p+e*R*r*w+n*L*h);N.append(unit(e*s+n*(1.05-.45*s)))
             C.append(hue(c,z*(.90 if r<.7 and i<(3 if r>.3 else 6) else 1.),t))          # дуга потемнее закручивается к макушке
-    v.append(p+n*L*.385+(d*np.cos(a0)+x*np.sin(a0))*R*.06);N.append(n);C.append(hue(c,k[1]*.86,t));T=len(v)-1
+    v.append(p+n*L*.325+(d*np.cos(a0)+x*np.sin(a0))*R*.06);N.append(n);C.append(hue(c,k[1]*.86,t));T=len(v)-1
     for q in range(3):
         for i in range(m): a,b=q*m+i,q*m+(i+1)%m;f+=[[a,b,b+m],[a,b+m,a+m]]
     f+=[[3*m+i,3*m+(i+1)%m,T] for i in range(m)];a=f[0]
     if np.cross(v[a[1]]-v[a[0]],v[a[2]]-v[a[0]])@N[a[0]]<0: f=[h[::-1] for h in f]
     return v,f,[c]*len(f),[[N[h] for h in a] for a in f],[[C[h] for h in a] for a in f]
+def fluff(r,ps,R,size,ok,paint,seed=1,cell=.019,tris=12500,rise=.95,gap=1.16,n=16000):
+    """руно одной гладкой сеткой (версия 371): поверхность вздувается мягкими барашками, между ними пологие ложбины, а не рёбра, как у отдельных куполов.
+    size(кость) — во сколько раз барашек меньше, ok(p,кость,нормаль) — где растёт. Возвращает сетку и середины барашков для рисунка в kit.py"""
+    from fur import spots;from beasts import sculpt,M
+    from scipy.spatial import cKDTree
+    m=sculpt(r,ps,cell,tris,crease=80,jit=0.);nm=r.names;rng=np.random.default_rng(seed)
+    def normals(v):
+        c=np.cross(v[m.f[:,1]]-v[m.f[:,0]],v[m.f[:,2]]-v[m.f[:,0]]);q=np.zeros_like(v)
+        for k in range(3): np.add.at(q,m.f[:,k],c)
+        return q/np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-12)
+    S=spots(m,n,lambda p,b,q:R*size(nm[b])*gap,lambda p,b,q:ok(p,nm[b],q),seed);c=np.array([x[0] for x in S]);N=np.array([x[1] for x in S]);z=np.array([R*size(nm[x[4]]) for x in S])*rng.uniform(.86,1.14,len(S))
+    V_=normals(m.v);d,i=cKDTree(c).query(m.v,k=7);e=m.v[:,None]-c[i];e=e-N[i]*(e*N[i]).sum(2)[...,None];q=np.linalg.norm(e,axis=2)/(z[i]*1.12);h=z[i]*rise*np.sqrt(np.clip(1-q*q,0,1));k=R*.050;H=np.maximum(k*np.log(np.exp((h-h.max(1,keepdims=True))/k).sum(1))+h.max(1)-k*1.1,0)
+    b=m.w.argmax(1);g=np.clip(H/np.maximum(z[i[:,0]]*rise,1e-6),0,1);v=m.v+V_*H[:,None];Q=normals(v);Q=Q*.78+V_*.22;Q/=np.linalg.norm(Q,axis=1,keepdims=True)
+    col=np.array([np.asarray(paint(m.v[j],nm[b[j]],V_[j],None),float)*(.62+.42*g[j]) for j in range(len(v))]).clip(0,1);o=rng.normal(size=c.shape);o-=N*(o*N).sum(1)[:,None];o/=np.linalg.norm(o,axis=1,keepdims=True)
+    return M(v,m.f,col[m.f].mean(1),m.w,None,80,Q[m.f],col[m.f]),np.c_[c+N*(z*rise*.55)[:,None],N,o,z]
 def curl3(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
     """завиток овечьей шерсти: мягкий жгут улиткой, середина выше краёв. L — поперечник"""
     d=unit(d-n*(d@n));x=np.cross(n,d);j=np.sin(p@np.array([91.,57.,73.]));x=x*(1 if j>0 else -1);a0=j*3.;R0=L*.5;v=[];N=[];C=[];f=[];m=10;g=lambda z_:hue(c,z_,t)

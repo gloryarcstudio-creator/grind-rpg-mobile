@@ -152,7 +152,7 @@ def cactusman(body,height=1.5):
 def djinn(H,Sr):
     """джинн: торс из gaunt.py, лицо, чалма, золото и лампа из wraiths.py"""
     import brawn,gaunt,wraiths as WR
-    r=hum(H,1.12,1.05,1.05,1.12,1.05,1.,1,.05);p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.10,.015);r=jaw(r,h,1.13,-.074,.022);o=[brawn.grow(H,r,gaunt.djinn(H),1.10,1.12)];o+=WR.djinn(r,h,p)
+    r=hum(H,1.12,1.05,1.05,1.12,1.05,1.,1,.05);p=lambda n:r.pos[r.i(n)];h=p('Head')+V(0,.10,.015);r=jaw(r,h,1.13,-.074,.022);o=[brawn.grow(H,r,gaunt.djinn(H),1.10,1.12)];o+=WR.djinn(r,h,p);import outlaws;o+=outlaws.wishbeard(r,h)
     for bn,q in dict(Cape1=(0,.80,-.01),Cape2=(0,.55,-.02),Cape3=(0,.26,-.06)).items(): i=r.i(bn);r.pos[i]=V(*q);r.par[i]=0 if bn=='Cape1' else r.i('Cape1' if bn=='Cape2' else 'Cape2')
     sp={'Cape1':((0,-.24,-.02),(40,6,.5,35)),'Cape2':((0,-.29,-.04),(24,5,.6,45)),'Cape3':((0,-.24,-.03),(16,4,.6,55))};return r,(M.join(o),WR.pour()),2.42,sp
 def tomb(H,Sr):
