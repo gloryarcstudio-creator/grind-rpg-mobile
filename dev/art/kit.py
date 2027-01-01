@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
-import lean,thin,skins as K
+import lean,thin,glance,skins as K
 from skins import sm,mix,unit,hexc,fbm,noise,tint,hsv,shade,RAW,GAME,F
 TILES=RAW+'/skin/kit'
 BOSS=('bear','golem','frost','king','dragon','necro','titan')
@@ -291,7 +291,7 @@ def tile(n,DENS):
     for i in range(cnt):
         v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
         t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
-    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
+    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);eyes=glance.load(n) if n in glance.LIVE else [];ek=glance.parts(eyes,P,T,cp,cnt,C) if eyes else None;grow=grow*np.where((ek[0]>0)&(ek[0]!=2),2.4,1.)[cp] if eyes else grow;gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
     old=K.SIZE;DENS_=DENS<0
     if n in TUFTED: d_,_=cKDTree(TUFTED[n]['v']*[-1,1,1]).query(P,workers=1);wool=np.bincount(sh,d_<.0025,minlength=cnt)>.8*np.maximum(np.bincount(sh,minlength=cnt),1);print('кусков из прядей',int(wool.sum()),'из',cnt);size_=np.where(wool,9.,size)          # пряди без рисунка не остаются, сначала мелкие заклёпки
     else: size_=size
@@ -320,6 +320,7 @@ def tile(n,DENS):
     if n.startswith('folk_') or n in TUFTED or n in K.LANDS: o[s]=visage(n.replace('folk_',''),p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
+    if eyes: o[s]=glance.paint(eyes,p,o[s],c1,ct,*ek,al,n)          # глаза и веки (glance.py)
     ratio=np.clip(o/np.maximum(2*c0,.02),0,1);img=np.full((W*W,3),.5);img[i]=ratio;ok=np.zeros(W*W,bool);ok[i]=True;img=K.spread(img.reshape(W,W,3),ok.reshape(W,W))
     if gray: y,x=gray;img[max(y-2,0):y+3,max(x-2,0):x+3]=.5
     wd=min(W,int(np.ceil(uv[:,0].max()*W))+2);hg=min(W,int(np.ceil(uv[:,1].max()*W))+2)

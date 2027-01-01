@@ -533,7 +533,7 @@ def kid(H,p,S,z=1.):
         if S.get('fang'): fx,fz,fl=S['fang'];r.append((horn(q,[(fx,y0(fz)+.008,fz),(fx+.001,y0(fz)-fl*.5,fz+.002),(fx-.001,y0(fz)-fl,fz)],[.0068,.0055,.001],6),'te'))
         return r
     def skc(p_):
-        q=X_(p_);s=(streak(p_,60,20)-.5)*(.25 if S.get('hair') else .7);c=face(q,s,M_,D_,L_);e=ball(q,EC,0);return mix(c,D_*S.get('kohl',.55),(sm(ER[0]*S.get('rim',1.22),ER[0]*1.02,e))[:,None])
+        q=X_(p_);s=(streak(p_,60,20)-.5)*(.25 if S.get('hair') else .7);c=face(q,s,M_,D_,L_);e=ball(q,EC,0);return mix(c,D_*S.get('kohl',.55),(sm(ER[0]*S.get('rim',1.22),ER[0]*min(1.02,S.get('rim',1.22)-.04),e))[:,None])
     if fur.FACE: fur.FACE['paint']=skc
     m=dict(sk=hairy(skc,.35,.0028,60,20),no=Mat(lambda p_:mix(rc(S.get('nosec',0x241C22)),rc(0x6E6474),sm(NC[1]+NR[1]*.35,NC[1]+NR[1]*.95,p_[1])[:,None]),shine=.8),lp=Mat(S.get('lipc',0x4A2A2A),shine=.4),te=Mat(0xFFF4DE,shine=.6))
     lo,hi=S['box'];solo=[piece(H,'Head',f,m,lo,hi,S.get('tris',1200),S.get('cell',.0062),z)]

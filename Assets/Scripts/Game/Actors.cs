@@ -124,7 +124,7 @@ namespace Ember.Game
             // У людей и боссов веки обоих глаз на одной кости, у зверей глаза смотрят в стороны, и у каждого веко своё
             lids = model.Find("Lids");
             if (lids >= 0) wink = Look.Wink(look.File);
-            else lids = model.Find("LidsL");
+            else { lids = model.Find("LidsL"); wink = Look.Side(look.File); }
             lidsR = model.Find("LidsR");
             lips = model.Find("Mouth");
             maw = model.Find("Maw");
@@ -875,7 +875,7 @@ namespace Ember.Game
 
         /// <summary>Насколько открыт рот у говорящего, от 0 до 1.</summary>
         public float Says;
-        const float BeastLids = 55, SideLids = 66, MouthOpen = 13;
+        const float BeastLids = 55, MouthOpen = 13;
         readonly float wink = Look.Winked;
         float blinkIn = 0.6f + Random.value * 2.5f, blinkAge = 1, joyFor, shoutIn = -1, shoutWide, shut, open, mawBeat;
 
@@ -914,7 +914,7 @@ namespace Ember.Game
             else if (maw >= 0) mouth = Mathf.Max(mouth, 0.07f + 0.05f * Mathf.Sin(mawBeat += dt * 2.2f)); // тяжело дышит
             shut = Mathf.Lerp(shut, eyes, 1 - Mathf.Exp(-dt * 15));
             open = Mathf.Lerp(open, mouth, 1 - Mathf.Exp(-dt * 24));
-            float lid = (lidsR >= 0 ? SideLids : maw >= 0 ? BeastLids : wink) * Mathf.Max(blink, shut);
+            float lid = (lidsR >= 0 ? wink : maw >= 0 ? BeastLids : wink) * Mathf.Max(blink, shut);
             if (lids >= 0) SetPose(lids, model.Bones[lids].Rest * Quaternion.Euler(lid, 0, 0));
             if (lidsR >= 0) SetPose(lidsR, model.Bones[lidsR].Rest * Quaternion.Euler(lid, 0, 0));
             if (maw >= 0) SetPose(maw, model.Bones[maw].Rest * Quaternion.Euler(Look.Maw * open, 0, 0));
