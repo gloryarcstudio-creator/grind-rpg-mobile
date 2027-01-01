@@ -83,7 +83,7 @@ def extras(H):
     import trimesh;o=[];ico=trimesh.creation.icosphere(subdivisions=2)
     for sd in(-1,1):
         ax=np.array([.66*sd,.29,-.70]);ax/=np.linalg.norm(ax);n=np.array([.62*sd,.10,.62]);n-=ax*(n@ax);n/=np.linalg.norm(n);u=np.cross(n,ax);v=ico.vertices;w=v*[.031,.0165,.018];w[:,1]*=np.where(v[:,1]*u[1]>0,.50,1.);p=np.array([.0745*sd,1.783,.124])+w[:,:1]*ax+w[:,1:2]*u+w[:,2:]*n
-        t=np.hypot(v[:,0]*.8,v[:,1]*1.0)[ico.faces].mean(1)[:,None];c=np.clip(hexc(0xFFF4A8)*(1-t)+hexc(0xFF8A14)*t,0,1);m=solid(H,p,ico.faces,0xFFFFFF,'Head',EYE_EM,60);m.fc=c;o.append(m)
+        t=np.hypot(v[:,0]*.8,v[:,1]*1.0)[ico.faces].mean(1)[:,None];t=np.clip((t-.18)/.62,0,1);c=np.clip(hexc(0xFFF9C8)*(1-t)**1.5+hexc(0xFFB41C)*(1-(1-t)**1.5)*(1-t**3)+hexc(0xFF5A08)*(1-(1-t)**1.5)*t**3,0,1);m=solid(H,p,ico.faces,0xFFFFFF,'Head',EYE_EM,60);m.fc=c;o.append(m)
         Z=[(-.030,1.735),(.030,1.742),(.066,1.716),(.090,1.688),(.200,1.676),(.216,1.652),(.196,1.630),(.100,1.622),(.030,1.612),(-.040,1.640)];X=lambda z,y:np.interp(z,[-.05,.03,.10,.20,.22],[.116,.133,.110,.066,.050])-.25*max(0,1.645-y)
         q=np.array([(X(z,y)*sd,y,z) for z,y in Z]);c=q.mean(0);out=np.array([sd*.95,-.05,.30]);k=len(q);inn=c+(q-c)*[1,.80,.88]+out*.008;v=np.vstack([q-out*.012,q+out*.003,inn,[inn.mean(0)+out*.004]]);f=[]
         for a in range(k):

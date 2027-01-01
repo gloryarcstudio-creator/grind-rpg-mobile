@@ -63,26 +63,28 @@ def roll(i,c,R,r,tx=0.,tz=0.,zk=1.05,fold=5,dep=.0022,flat=.86):
 @crown('turban',(-.21,1.60,-.22),(.21,2.00,.22),6400,cell=.0125)
 def turban(m):
     """высокий тюрбан, как на портрете: широкие полосы ложатся наискось и перекрещиваются под камнем, к верху шире"""
-    m.update(cream=cloth(0xFFF6DE,0xDCC8A0,5.),pale=cloth(0xF2E4C2,0xCFB98E,5.),ind=cloth(0x3C56C4,0x24348C,5.),gold=GOLD,gem=bright(0x5CBCF4,.35))
+    m.update(cream=cloth(0xFFF6DE,0xDCC8A0,5.),pale=cloth(0xF2E4C2,0xCFB98E,5.),ind=cloth(0x3C56C4,0x24348C,5.),gold=GOLD,gem=bright(0x86D2FA,.50))
     W=lambda i,y,R,r,tx,tz,fl=1.45,fold=4,dep=.0016: roll(i,(0,y,-.008),R,r,tx,tz,1.06,fold,dep,fl)
     def s(i):
-        top=blend(i.egg((0,1.868,-.010),(.118,.092,.124)),i.egg((0,1.930,-.014),(.062,.034,.066)),.12);cap=low(i.egg((0,1.735,-.082),(.098,.115,.060)),i.egg((0,1.812,-.010),(.116,.050,.122)))
-        A=low(W(i,1.798,.106,.0265,.16,.05),W(i,1.838,.117,.0275,-.06,.34),W(i,1.900,.104,.0275,.02,-.20));C=low(W(i,1.832,.114,.0270,.02,-.36),W(i,1.872,.115,.0270,.04,.18),W(i,1.926,.066,.0270,-.02,.12,1.1))
-        B=low(W(i,1.852,.120,.0215,.02,-.30,1.25),W(i,1.888,.112,.0180,-.05,.26,1.25))
-        c=(0,1.858,.150);x,y,z=i.x,i.y-c[1],i.z-c[2];el=np.hypot(x/.82,y);oc=np.maximum.reduce([x/.82*np.cos(t+.3927)+y*np.sin(t+.3927) for t in np.arange(8)*np.pi/4])
+        top=i.egg((0,1.858,-.012),(.126,.080,.132));dm=i.egg((0,1.908,-.014),(.092,.050,.096));cap=low(i.egg((0,1.735,-.082),(.098,.115,.060)),i.egg((0,1.812,-.010),(.116,.050,.122)))
+        A=low(W(i,1.786,.115,.0255,-.02,.06),W(i,1.822,.131,.0280,-.06,.26),W(i,1.880,.106,.0280,.02,-.17));C=low(W(i,1.816,.128,.0275,.02,-.28),W(i,1.856,.128,.0280,.04,.15))
+        B=low(W(i,1.838,.1345,.0220,.02,-.24,1.20),W(i,1.872,.1275,.0195,-.05,.22,1.20),np.maximum(dm-.0012/K,(abs(.42*i.x+.91*(i.z+.012))-.030)/K))          # поверх макушки синяя лента, а не круг: сверху круг читался мишенью
+        c=(0,1.838,.166);x,y,z=i.x*1.14,(i.y-c[1])*1.14,i.z-c[2];el=np.hypot(x/.82,y);oc=np.maximum.reduce([x/.82*np.cos(t+.3927)+y*np.sin(t+.3927) for t in np.arange(8)*np.pi/4])
         bez=np.maximum(np.maximum(oc-.0520,-(oc-.0345)),abs(z)-.0105+.25*np.maximum(oc-.045,0))/K*.8;back=np.maximum(oc-.040,abs(z+.006)-.008)/K*.8
         g=np.maximum(np.maximum.reduce([x/.82*np.cos(t)+y*np.sin(t) for t in np.arange(8)*np.pi/4])-.0365+np.maximum(z-.002,0)*1.0,np.maximum(z-.021,-z-.004))/K*.62
         kn=low(*[i.horn([(.0,1.800,-.140),(s_*.030,1.770,-.172),(s_*.040,1.700,-.182)],[.026,.024,.010],6) for s_ in(-1,1)])
-        return [(low(top,A),'cream'),(B,'ind'),(low(C,cap,kn),'pale'),(low(bez,back),'gold'),(g,'gem')]
+        return [(low(top,A,dm),'cream'),(B,'ind'),(low(C,cap,kn),'pale'),(low(bez,back),'gold'),(g,'gem')]
     return s
-@crown('veil',(-.13,1.50,-.10),(.13,1.75,.20),1800,cell=.011)
+@crown('veil',(-.13,1.46,-.10),(.13,1.75,.21),2400,cell=.0095)
 def veil(m):
     m.update(ind=cloth(0x3A54C4,0x26388E,4.),hem=cloth(0x4A66D2,0x3850B0,4.))
     def base(i):
-        x,y,z=i.x,i.y,i.z;d=blend(i.egg((0,1.662,.046),(.101,.064,.108)),i.rod((0,1.640,.108),(0,1.545,.120),.050,.008),.20);d=blend(d,i.rod((0,1.700,.120),(0,1.660,.136),.022,.030),.10)
-        ang=np.arctan2(y-1.690,abs(x)+.012);f=.0030*np.sin(ang*8+abs(x)*16)*sm(.02,.07,np.hypot(x,y-1.69));return d-f/K
+        x,y,z=i.x,i.y,i.z;ax=np.sqrt(x*x+.00006);d=blend(i.egg((0,1.655,.040),(.103,.066,.106)),i.rod((0,1.680,.120),(0,1.640,.128),.013,.022),.12)
+        # косынка: два полотна сходятся ребром от переносицы к острому концу на груди
+        w=.104*sm(1.478,1.655,y)**.80+.004;zs=.151-.06*np.maximum(1.66-y,0)-.10*np.maximum(y-1.665,0)-.62*ax-2.2*ax*ax;lo=np.maximum(np.maximum(z-zs,zs-.016-z)*.80,np.maximum(ax-w,np.maximum(1.486-y,y-1.668)))/K
+        d=blend(d,lo,.09);ang=np.arctan2(y-1.700,abs(x)+.010);f=.0026*np.sin(ang*9+abs(x)*20)*sm(.02,.07,np.hypot(x,y-1.69));return d-f/K
     def s(i):
-        top=1.687-.10*np.maximum(abs(i.x)-.020,0)+.006*sm(.022,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0035/K,abs(i.y-top+.004)/K-.0075/K),bk)
+        top=1.6735-.02*np.maximum(abs(i.x)-.020,0)+.010*sm(.026,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0022/K,abs(i.y-top+.003)/K-.0048/K),bk)
         return [(body,'ind'),(hem,'hem')]
     return s
 # ================================================================ Ворон: маска и треуголка
