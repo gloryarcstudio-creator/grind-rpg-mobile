@@ -61,13 +61,14 @@ def sculpt(r,parts,cell=.035,tris=1500,crease=None,jit=0.,smooth=None,crisp=True
     m=M.join(done+([m] if m is not None else []));m.cc=corners(M(m.v,m.f,m.fc,m.w));i=np.unique(m.f);o=np.zeros(len(m.v),int);o[i]=np.arange(len(i));m.v=m.v[i];m.w=m.w[i];m.f=o[m.f];return m
 def napkin(r,skin,ring,front,k,cols):
     """треугольный угол платка на груди: лежит на шкуре skin, мягкие складки от узла"""
-    t=trimesh.Trimesh(skin.v,skin.f,process=False);a=hexc(cols[0]);nu,nv=17,10;P=np.zeros((nv,nu,3));C=np.zeros((nv,nu,3));top=ring(np.pi/2*front);from scipy.spatial import cKDTree;T=cKDTree(skin.v);span=1.12;L=.21*k
+    t=trimesh.Trimesh(skin.v,skin.f,process=False);a=hexc(cols[0]);nu,nv=19,16;P=np.zeros((nv,nu,3));C=np.zeros((nv,nu,3));top=ring(np.pi/2*front);from scipy.spatial import cKDTree;T=cKDTree(skin.v);span=1.36;L=.225*k
     for i,u in enumerate(np.linspace(-1,1,nu)):
         e=ring(np.pi/2*front+u*span);last=None
         for j,v in enumerate(np.linspace(0,1,nv)):
-            x=e[0]*(1-v**1.35);y=e[1]-(L*(1-abs(u)**1.7)+.010)*v-.004*k
+            x=e[0]*(1-v**1.55);y=e[1]-(L*(1-abs(u)**1.9)+.012)*v-.004*k
             h,_,_=t.ray.intersects_location([[x,y,9.*front]],[[0,0,-1.*front]]);zs=(h[:,2]*front).max() if len(h) else -9.;z=e[2]*front
-            z=max(z*(1-min(1,v*3))+zs*min(1,v*3) if zs>-9 else -9.,z if v<.2 else -9.,(last-.012*k) if last is not None else -9.);last=z;fold=.0085*k*np.sin(u*8+1.1*np.sin(v*3))*(1-v*.6)*np.sin(np.pi*min(1,v*1.3+.12))
+            z=max(z*(1-min(1,v*3))+zs*min(1,v*3) if zs>-9 else -9.,z if v<.2 else -9.,(last-.012*k) if last is not None else -9.);last=z;fold=.0045*k*np.sin(u*8+1.1*np.sin(v*3))*(1-v*.6)*np.sin(np.pi*min(1,v*1.3+.12))+.0070*k*np.sin(v*15-2.6*u*u+.5)*(1-v)**.7*min(1,v*5)*(1-abs(u)**3)          # дуги провисшей ткани от плеча к плечу
+           
             P[j,i]=V(x,y,front*(z+.013*k+.022*k*min(1,v*3)+fold));C[j,i]=a*(1.03+12.*fold/k-.14*(1-v)*(v<.25))
     w=skin.w[T.query(P.reshape(-1,3))[1]];o=[]
     for f in(0,1):

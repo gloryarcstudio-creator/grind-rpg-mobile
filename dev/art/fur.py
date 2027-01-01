@@ -158,15 +158,42 @@ def velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix,hem=
         vs+=o[0];fs+=[[a+z for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];ws+=[w_]*len(o[0]);z+=len(o[0])
     return M(vs,fs,cs,np.array(ws),None,crease,np.array(ns),np.array(cc))
 unit_=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
+FACE={}          # лицо зверя с пушистой мордой (версия 375): nose середина носа и его полуоси, eye глаз и полуоси, lip линия губ, size длина пряди на щеке. Заполняет fauna.kid
+def faced(m,nm,b,far,N,D,S,M):
+    """шерсть на морде растёт от носа во все стороны: у носа короткая, на щеках длиннее. Вокруг глаз, носа и губ прядей нет"""
+    if not FACE: return D,S,M,M*0
+    on=far&np.array([nm[k].startswith(('Head','Maw')) if k<len(nm) else True for k in b]);q=m.v*1.;q[:,0]=np.abs(q[:,0]);c,r=FACE['nose'];e=q-np.array(c,float)-[0,0,FACE.get('back',.0)];l=np.linalg.norm(e,axis=1);e=m.v-np.array([0,c[1],c[2]+FACE.get('back',.0)]);e=e+np.array(FACE.get('fall',(0,-.18,-.10)))*np.minimum(l,.25)[:,None]
+    e=e-N*(e*N).sum(1)[:,None];e=unit_(e);t=sm(l,.05,FACE.get('reach',.20));s=FACE['size']*(.34+.66*t);f=lambda p,a,k0,k1:sm(np.sqrt((((q-np.array(p,float))/np.array(a,float))**2).sum(1)),k0,k1)
+    w=f(FACE['eye'][0],FACE['eye'][1],1.10,1.45)*f(c,r,1.1,1.6);L=np.array(FACE['lip'],float)
+    if len(L): L=np.vstack([L[:-1]+(L[1:]-L[:-1])*t_ for t_ in np.linspace(0,1,8)]);w=w*sm(cKDTree(L).query(q)[0],.006,.018)
+    return np.where(on[:,None],e,D),np.where(on,s,S),np.where(on,w*FACE.get('deep',.8),M),on*1.
+def portrait(m,own,on,M_):
+    """роспись морды точками гуще, чем вершины: пятна сходятся зубцами меха, а не расплываются по редким граням (версия 375)"""
+    f=m.f[on[m.f].all(1)];i=np.bincount(own[on]).argmax();k=own[f[:,0]]==i;A=np.linalg.norm(np.cross(m.v[f[:,1]]-m.v[f[:,0]],m.v[f[:,2]]-m.v[f[:,0]]),axis=1);rng=np.random.default_rng(3);j=rng.choice(len(f),60000,p=A/A.sum());u=rng.random((60000,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);w=np.c_[1-u.sum(1),u]
+    col=np.repeat(m.fc[:,None],3,1) if m.cc is None else np.where(np.isnan(m.cc),m.fc[:,None],m.cc);p=(m.v[f[j]]*w[...,None]).sum(1);c=(col[on[m.f].all(1)][j]*w[...,None]).sum(1);h=k[j];d=np.asarray(FACE['paint'](tuple(p[h].T)),float)
+    if os.environ.get('LOG'): print('морда',h.sum(),'краска к вершинам',np.round(np.median(d/(c[h]+1e-3),0),2))
+    c[h]=d;return dict(mug=on&(own==i),FQ=p.astype('f4'),FC=c.astype('f4'))
+def fuzz(r,m,c,L,W,lift,gap,ok,tone=WARM,seed=1,bone='Head',k=(.90,1.,1.08),size=None,fall=(0,-.25,-.35),n=5000,stray=.14,tint=None,tip=1.):
+    """настоящие клоки по краю морды: m готовая голова, c откуда расходится шерсть (нос), ok(p,нормаль) где они растут, size(p) множитель длины"""
+    rng=np.random.default_rng(seed+7);col=np.repeat(m.fc[:,None],3,1) if m.cc is None else np.where(np.isnan(m.cc),m.fc[:,None],m.cc);V_=np.zeros((len(m.v),3));A=np.zeros(len(m.v))
+    for j in range(3): np.add.at(V_,m.f[:,j],col[:,j]);np.add.at(A,m.f[:,j],1)
+    V_/=np.maximum(A,1)[:,None];T=cKDTree(m.v);S=spots(m,n,lambda p,b,q:L*gap*(size(p) if size else 1),lambda p,b,q:ok(p,q),seed);vs=[];fs=[];cs=[];ns=[];cc=[];z=0;c=np.array(c,float)
+    for p,q,w,_,b in S:
+        l=L*(size(p) if size else 1)*rng.uniform(.82,1.15);d=unit(p-c)+np.array(fall,float)*[np.sign(p[0]) if abs(p[0])>.01 else 1,1,1]+rng.normal(size=3)*stray;g=V_[T.query(p)[1]] if tint is None else tint(p,V_[T.query(p)[1]]);h=1+rng.uniform(-.06,.06);o=fleece(p,q,d,l,l*W,lift*rng.uniform(.8,1.25),g,tone,tuple(x*h for x in k),sink=.04,even=.45,tip=tip)
+        vs+=o[0];fs+=[[a+z for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];z+=len(o[0])
+    return M(vs,fs,cs,wrow(r,len(vs),bone),None,80,np.array(ns),np.array(cc))
+def twin(m,r,bone):
+    """те же клоки с другой стороны"""
+    return M(m.v*[-1,1,1],m.f[:,::-1].copy(),m.fc.copy(),wrow(r,len(m.v),bone),None,80,(m.nn*[-1,1,1])[:,::-1].copy(),m.cc[:,::-1].copy())
 def record(n,m,folder):
     """для росписи: у каждой вершины готовой модели куда растёт шерсть и какой длины прядь"""
     if not VEST: return
     os.makedirs(folder,exist_ok=True);N=normals(m.v,m.f);d,i=cKDTree(VEST['P']).query(m.v);G=VEST['G'];nm=VEST['r'].names;b=m.w.argmax(1);import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc_
     e=np.vstack([m.f[:,[0,1]],m.f[:,[1,2]]]);_,own_=cc_(sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(m.v),)*2),directed=False);size=np.bincount(own_);skin=np.bincount(own_,d<1e-4)/size
     far=((size>CLUMP+3)&(skin<.5))[own_]|(d>VEST['L']*.9)      # голова, уши и лапы отлиты отдельно: у них своя роспись, даже если шкура рядом
-    D=VEST['D'][i];own=np.array([G(nm[b[j]] if b[j]<len(nm) else 'Head',m.v[j],N[j]) if far[j] else D[j] for j in range(len(m.v))],float);own=unit_(own-N*(own*N).sum(1)[:,None]);np.savez_compressed(f'{folder}/{n}.npz',P=m.v.astype('f4'),N=N.astype('f4'),D=own.astype('f4'),S=np.where(far,VEST['L']*.45,VEST['S'][i]).astype('f4'),far=far,**({k:VEST[k].astype('f4') for k in('Q','CQ') if k in VEST}));VEST.clear()
+    D=VEST['D'][i];own=np.array([G(nm[b[j]] if b[j]<len(nm) else 'Head',m.v[j],N[j]) if far[j] else D[j] for j in range(len(m.v))],float);own=unit_(own-N*(own*N).sum(1)[:,None]);S_=np.where(far,VEST['L']*.45,VEST['S'][i]);M_=np.where(far,0.,1.);own,S_,M_,O_=faced(m,nm,b,far,N,own,S_,M_);FQ=portrait(m,own_,O_>0,M_) if FACE.get('paint') else {};np.savez_compressed(f'{folder}/{n}.npz',P=m.v.astype('f4'),N=N.astype('f4'),D=own.astype('f4'),S=S_.astype('f4'),far=far&(M_<=0),M=M_.astype('f4'),face=O_>0,**FQ,**({k:VEST[k].astype('f4') for k in('Q','CQ') if k in VEST}));VEST.clear();FACE.clear()
 FLEECE=float(os.environ.get("FLEECE","1"));CLUMP=15 if FLEECE else 24          # точек в одном клоке
-def fleece(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.,deep=.93):
+def fleece(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.,deep=.93,tip=0.):
     """мягкий клок (версия 354): широкая волна шерсти лежит на шкуре, три округлых конца чуть приподняты и загнуты обратно. Свет почти такой же, как у тела под ней,
     корень немного темнее, конец немного светлее: видно зверя, а не ворох игл"""
     d=unit(d-n*(d@n));x=np.cross(n,d);j=np.sin(p@np.array([91.,57.,73.]));j2=np.sin(p@np.array([37.,83.,41.]));v=[];N=[];C=[];sw=.22*j2
@@ -176,7 +203,7 @@ def fleece(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.,deep=
     put(-.14,-.80,-sink,-.6,k[0]);put(-.14,.80,-sink,.6,k[0])
     put(.30,-1.06,a*.30,-1.,q*deep);put(.28,0.,a*.62+e*.16,0,q*1.02);put(.30,1.06,a*.30,1.,q*deep)
     put(.62,-.98,a*.46,-1.,q*deep);put(.60,-.40,a*.72+e*.05,-.15,q*.97);put(.62,0.,a*.92+e*.12,0,(q*2+k[2])/3);put(.60,.40,a*.72+e*.05,.15,q*.97);put(.62,.98,a*.46,1.,q*deep)
-    put(g,-.72,a*.50,-.5,(q+k[2]*2)/3);put(.90,-.24,a*.78,-.3,(q+k[2])/2);put(1.03,.03*j,a*.55,0,k[2]);put(.90,.24,a*.78,.3,(q+k[2])/2);put(h,.72,a*.50,.5,(q+k[2]*2)/3)
+    put(g,-.72*(1-.2*tip),a*.50,-.5,(q+k[2]*2)/3);put(.90,-.24*(1-.3*tip),a*.78,-.3,(q+k[2])/2);put(1.03+.24*tip,.03*j,a*.55,0,k[2]);put(.90,.24*(1-.3*tip),a*.78,.3,(q+k[2])/2);put(h,.72*(1-.2*tip),a*.50,.5,(q+k[2]*2)/3)
     f=[[0,2,3],[0,3,1],[1,3,4],[2,5,6],[2,6,3],[3,6,7],[3,7,8],[3,8,4],[4,8,9],[5,10,6],[6,11,7],[7,11,12],[7,12,13],[7,13,8],[8,14,9]]
     o=f[0]
     if np.cross(v[o[1]]-v[o[0]],v[o[2]]-v[o[0]])@n<0: f=[z[::-1] for z in f]

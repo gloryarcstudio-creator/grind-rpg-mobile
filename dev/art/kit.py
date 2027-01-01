@@ -190,7 +190,10 @@ def fells(z,p,nn,col,body=None):
     shade=.70+.42*sm(-.05,.95,u)-.14*sm(.60,1.,np.abs(v)/w)+.05*own[i];
     if 'Q' in z: TQ=cKDTree(z['Q']*X_);CQ=z['CQ'];e_,g_=TQ.query(p,workers=1);root=CQ[TQ.query(c,workers=1)[1]][i];on=(np.clip(1.6-e_/.012,0,1) if body is None else np.where(body,1.,np.clip(1.6-e_/.012,0,1)))[:,None];k_=1+(np.clip((np.where(hit[:,None],root,CQ[g_])+.01)/(col+.01),.12,2.2)-1)*on;hit_=np.ones(len(p),bool)      # масть берётся из облака точек, вершины сами по себе гладкие
     else: k_=np.clip((own_[i]+.02)/(col+.02),.42,2.2);hit_=hit
-    far=z['far'][T.query(p,workers=1)[1]];hit&=~far;shade=np.where(hit,shade,.84);return np.where(far,1.,shade),np.where((hit_&~far)[:,None],k_,1.)      # морда, уши и голые ноги отлиты со своей росписью: прядей на них нет
+    near_=T.query(p,workers=1)[1];
+    if 'FQ' in z: FT=cKDTree(z['FQ']*X_);FC=z['FC'];a_,b_=FT.query(c,workers=1);root=np.where((a_<.012)[:,None],FC[b_],own_)[i];d_,g_=FT.query(p,workers=1);flat_=FC[g_];k_=np.where(z['face'][near_][:,None]&(d_<.012)[:,None],np.clip((np.where(hit[:,None],root*.8+flat_*.2,flat_)+.01)/(col+.01),.12,2.4),k_)
+    elif 'face' in z: k_=np.where(z['face'][near_][:,None],np.clip((own_[i]+.02)/(col+.02),.42,2.2),k_)
+    far=z['far'][near_];hit&=~far;shade=np.where(hit,shade,.84);M_=z['M'][near_] if 'M' in z else np.where(far,0.,1.);shade=1+(shade-1)*M_;k_=1+(k_-1)*M_[:,None];return np.where(far,1.,shade),np.where((hit_&~far)[:,None],k_,1.)      # морда, уши и голые ноги отлиты со своей росписью: прядей на них нет
 def ringlets(n,p,near):
     """завитки руна: у каждого облачка своя улитка, мягкая тёплая бороздка и пряди вдоль неё. Середины облачков записал quads.py"""
     z=np.load(f'{RAW}/skin/curls/{n}.npy');c=z[:,:3]*[-1,1,1];N_=z[:,3:6]*[-1,1,1];D_=z[:,6:9]*[-1,1,1];R=z[:,9];d,i=cKDTree(c).query(p,k=5,workers=1);j=(d/R[i]).argmin(1);on=d[np.arange(len(p)),j]<R[i[np.arange(len(p)),j]]*1.9;i=i[np.arange(len(p)),j]
@@ -308,6 +311,7 @@ def tile(n,DENS):
     lock=np.zeros(cnt,bool);tube=None
     if (n.startswith('folk_') or n in TUFTED or n in MOB and (al==248).any()) and (k==HAIR).any():          # куски, которые почти целиком волосы: им достаётся метка LOCK и шёлковый блеск
         al_=np.round(C[:,3]);cv=sh;pl=(al_==255)&(n.startswith('folk_') or n in TUFTED)|(al_==248);lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
+    if vest is not None and 'FQ' in vest: e_,j_=cKDTree(vest['P']*[-1,1,1]).query(p,workers=1);k=np.where((k==TUFT)&(al==255)&vest['mug'][j_]&(vest['M'][j_]>0)&(cKDTree(vest['FQ']*[-1,1,1]).query(p,workers=1)[0]<.010),HAIR,k)          # морда с прядями такая же шерсть, как на боках
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
     if vest is not None: f=(k==HAIR)&(al>=236);g_,c_=fells(vest,p[f],nn[f],c1[f],(np.bincount(sh,minlength=cnt)>120)[ct][f]);o[s[f]]=np.clip(o[s[f]]*g_[:,None]*c_,0,1)
     if vest is not None and os.environ.get('LOG'): h_=(np.bincount(sh,minlength=cnt)>120)[ct][f];far_=vest['far'][cKDTree(vest['P']*[-1,1,1]).query(p[f],workers=1)[1]] if 'far' in vest else np.zeros(f.sum(),bool);q_=(o[s[f]].mean(1)/np.maximum(c1[f].mean(1),.01));print('свет: шкура %.3f клоки %.3f голова %.3f'%(np.median(q_[h_&~far_]),np.median(q_[~h_&~far_]),np.median(q_[far_]) if far_.any() else 0),np.median(c1[f][h_&~far_],0).round(2),np.median(c1[f][~h_&~far_],0).round(2));z_=~(np.bincount(sh,minlength=cnt)>120)[ct];print('мелкие куски: породы',np.bincount(k[z_]),'метки',np.unique(al[z_].round(),return_counts=True))

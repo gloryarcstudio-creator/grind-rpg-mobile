@@ -54,34 +54,28 @@ def face(H):
     def brc(p): x=np.abs(p[0]);t=np.clip((p[1]-1.77)/.20,0,1);return PELT(np.clip(.10+.42*t+.55*(fbm(p[0]*20,p[1]*44,p[2]*44,2)-.5),0,1))
     no=Mat(lambda p:mix(rgb(0x100C10),rgb(0x4A424E),sm(1.640,1.690,p[1])[:,None]),shine=.8,rise=lambda p:.004*fbm(p[0]*70,p[1]*70,p[2]*70,2));m=dict(sk=Mat(skc,shine=.1,edge=.30),no=no,lp=Mat(cloudy(0x2A1414,0x140A0C,20),shine=.55),gu=Mat(cloudy(0x9A3440,0x6A1E2A,20),shine=.55),bo=BONE_,br=Mat(brc,shine=.1,edge=.55,rise=lambda p:.012*fbm(np.abs(p[0])*16+p[1]*10,p[1]*46-np.abs(p[0])*26,p[2]*40,2)),sc=Mat(0xE0A090,shine=.4))
     o.append(shoot(H,'Head',f,m,(-.36,1.32,1.40),(.36,2.02,2.20),5600,.0125,colour=.06,only=('sk','no','lp','br','sc'),ao=.85,bury=.03,relief=('br',)));o.append(shoot(H,'Head',f,m,(-.20,1.30,1.60),(.20,1.60,2.16),1500,.0105,colour=.04,only=('gu','bo'),ao=.7))
-    # баки и загривок: пряди в три ряда расходятся от морды
-    L=[]
-    for row,(R0,z0,l,w,out) in enumerate(((.245,1.660,.200,.040,.55),(.275,1.575,.250,.046,.62),(.300,1.480,.300,.050,.66))):
-        for i,a in enumerate(np.linspace(-2.45,.92,(10,11,11)[row])+.13*(row%2)):
-            a_=a;sx,cy=np.cos(a_),np.sin(a_);b=V3(sx*R0,1.665+cy*R0*.92,z0);u=V3(sx,cy,0);k=g.uniform(.86,1.16)*(1.18 if -1.4<a_<-.2 else .86 if a_>.35 else 1.);w_=g.uniform(-.25,.25);t=V3(-u[1],u[0],0)*w_;dr=unit(u*out+t+V3(0,-.38,-.52))
-            if b[0]<.02: continue
-            L.append(([tuple(b-u*.05+V3(0,0,.02)),tuple(b+u*.030+dr*l*k*.22),tuple(b+u*.040+dr*l*k*.62+V3(0,-.010,0)),tuple(b+u*.012+dr*l*k*1.02+V3(0,-.035,.012))],[w*.70,w,w*.72,.003]))
-    for i,x_ in enumerate((.0,.055,.115,.165)): b=V3(x_,1.895-.10*x_,1.640-.2*x_);L.append(([tuple(b),tuple(b+[x_*.15,.050,-.06]),tuple(b+[x_*.35,.060,-.17]),tuple(b+[x_*.5,.030,-.27])],[.024,.038,.034,.003]))
-    def f2(p): q=X(p);return [(low(*[horn(q,P,R_,6) for P,R_ in L]),'fu')]
-    def fuc(p): x,y,z=np.abs(p[0]),p[1],p[2];r=np.hypot(x,(y-1.665)/.92);t=np.clip((r-.24)/.24+(1.60-z)*.55,0,1);st=fbm(p[0]*40,p[1]*40,p[2]*16,2);c=PELT(np.clip(.10+.80*t+.55*(st-.5)-.28*sm(1.78,1.95,y),0,1));return mix(c,ramp([(0,RUST),(1,CREAM)])(np.clip(t*1.1,0,1)),(.75*sm(1.52,1.36,y+.10*(st-.5))*sm(.35,.9,t))[:,None])
-    FU=Mat(fuc,shine=.1,edge=.75,rise=lambda p:.010*fbm(p[0]*44,p[1]*44,p[2]*14,2));o.append(shoot(H,'Head',f2,dict(fu=FU),(-.64,1.02,1.10),(.64,2.06,1.78),5700,.0150,colour=.07,relief=('fu',),ao=.9))
+    # баки и загривок: мягкий воротник, на нём клоки fur.fuzz (версия 375), раньше это были отлитые пряди и морда казалась вырезанной из дерева
+    def f2(p): q=X(p);d=egg(q,(0,1.655,1.375),(.420,.400,.215));d=blend(d,egg(q,(.20,1.52,1.45),(.20,.22,.15)),.07);return [(blend(d,egg(q,(0,1.40,1.44),(.22,.20,.14)),.07),'fu')]
+    def fuc(p): x,y,z=np.abs(p[0]),p[1],p[2];r=np.hypot(x,(y-1.665)/.92);t=np.clip((r-.24)/.24+(1.60-z)*.55,0,1);st=fbm(p[0]*40,p[1]*40,p[2]*16,2);c=PELT(np.clip(.10+.80*t+.55*(st-.5)-.28*sm(1.78,1.95,y),0,1));return mix(c,ramp([(0,RUST),(1,CREAM)])(np.clip(t*1.1,0,1)),(.75*sm(1.64,1.42,y+.10*(st-.5))*sm(.30,.85,t))[:,None])
+    global MANE;MANE=fuc;FU=Mat(lambda p:fuc(p)*.86,shine=.1,edge=.3,rise=lambda p:.006*fbm(p[0]*44,p[1]*44,p[2]*14,2));o.append(shoot(H,'Head',f2,dict(fu=FU),(-.56,1.14,1.10),(.56,2.12,1.72),1500,.0200,colour=.06,relief=('fu',),ao=.5))
     # челюсть
     lj=[(0,1.432,2.032),(.040,1.434,2.018),(.074,1.440,1.955),(.094,1.450,1.830),(.112,1.462,1.700),(.125,1.480,1.600)];TJ=[(1.955,.118,.0215,.066),(2.010,.040,.0130,.024),(2.000,.044,.0130,.046),(1.870,.046,.0145,.082),(1.812,.052,.0155,.088),(1.755,.044,.0145,.094)]
     B=[(V3(x_,1.352+.03*x_/.1,z_),l_) for x_,z_,l_ in((.0,1.965,.150),(.042,1.930,.165),(.075,1.860,.150),(.0,1.880,.180),(.050,1.800,.180),(.100,1.760,.160),(.0,1.780,.190))]
     def j(p):
         q=X(p);x,y,z=q;d=rod((x/1.10,1.40+(y-1.40)/.66,z),(0,1.395,1.58),(0,1.378,1.955),.120,.074)*.66;d=blend(d,egg(q,(0,1.378,1.985),(.066,.046,.052)),.03);d=np.maximum(d,y-1.440-.10*np.maximum(1.75-z,0));d=np.maximum(d,-egg(q,(0,1.462,1.80),(.068,.036,.200)));d=d-.004*np.sin(fbm(x*22,y*22,z*6,2)*14)
         lp=horn(q,lj,[.012,.013,.014,.014,.014,.006],14)-.0025*np.sin(z*95);te=low(*[horn(q,[(xx,1.432,z0),(xx+.006,1.432+l*.5,z0+.010),(xx-.002,1.432+l,z0-.002)],[r,r*.80,.002],7) for z0,l,r,xx in TJ]);to=low(horn(q,[(.012,1.425,1.62),(.012,1.448,1.76),(.014,1.452,1.88),(.012,1.440,1.965)],[.046,.050,.042,.014],10))+.006*g_(x,.010)
-        go=low(*[horn(q,[tuple(b+[0,.02,.01]),tuple(b+[.004,-l*.45,.012]),tuple(b+[.002,-l,-.012])],[.026,.028,.003],6) for b,l in B]);return [(d,'jw'),(lp,'lp'),(te,'bo'),(to,'to'),(go,'be')]
+        return [(d,'jw'),(lp,'lp'),(te,'bo'),(to,'to')]
     def jc(p): st=fbm(p[0]*46,p[1]*46,p[2]*9,2);return ramp([(0,WARM_),(.4,TAN),(1,CREAM)])(np.clip(.52+.5*(st-.5)-.7*sm(1.80,1.62,p[2]),0,1))
     def bc(p): return ramp([(0,COAT),(.45,RUST),(1,CREAM)])(np.clip((1.365-p[1])/.17+.4*(fbm(p[0]*40,p[1]*12,p[2]*40,2)-.5),0,1))
-    o.append(shoot(H,'Maw',j,dict(jw=Mat(jc,shine=.1,edge=.3),lp=m['lp'],bo=BONE_,to=Mat(cloudy(0xC2505A,0x8E2E3A,14),shine=.6),be=Mat(bc,shine=.1,edge=.7,rise=lambda p:.008*fbm(p[0]*44,p[1]*14,p[2]*44,2))),(-.17,1.12,1.52),(.17,1.60,2.08),3200,.0110,colour=.05,ao=.8,relief=('be',)))
+    o.append(shoot(H,'Maw',j,dict(jw=Mat(jc,shine=.1,edge=.3),lp=m['lp'],bo=BONE_,to=Mat(cloudy(0xC2505A,0x8E2E3A,14),shine=.6)),(-.17,1.22,1.52),(.17,1.60,2.08),2300,.0110,colour=.05,ao=.8))
+    global BEARD;BEARD=bc
     return o
 EAR=1.30
 def ears(H):
     c=V3(.292,1.985,1.385)
     def f(p):
         q=((p[0]-c[0])/EAR,(p[1]-c[1])/EAR,(p[2]-c[2])/EAR);d=egg(q,(0,0,0),(.128,.146,.070));d=np.maximum(d,-egg(q,(-.008,-.012,.072),(.088,.104,.066)));inn=np.maximum(egg(q,(-.006,-.010,.0),(.100,.116,.040)),-(q[2]+.05))
-        tf=low(*[horn(q,[(a,-.105,.035),(a*.9-.004,-.050,.058),(a*.7-.010,.030+l,.044)],[.022,.016,.002],6) for a,l in((-.052,-.050),(-.016,-.025),(.026,-.045))],*[horn(q,[(np.cos(a)*.100,np.sin(a)*.118,.012),(np.cos(a+w)*.128,np.sin(a+w)*.146+.006,-.024),(np.cos(a+w*2)*.142+.004,np.sin(a+w*2)*.160+l,-.075)],[.040,.032,.002],6) for a,w,l in((-.30,.10,.02),(.15,.12,.03),(.62,.10,.045),(1.10,.06,.055),(1.55,-.04,.050),(2.02,-.10,.035),(2.55,-.12,.025),(3.05,-.12,.01))]);return [(d*EAR,'fu'),(inn*EAR,'in'),(tf*EAR,'tu')]
+        tf=low(*[horn(q,[(a,-.105,.035),(a*.9-.004,-.050,.058),(a*.7-.010,.030+l,.044)],[.022,.016,.002],6) for a,l in((-.052,-.050),(-.016,-.025),(.026,-.045))]);return [(d*EAR,'fu'),(inn*EAR,'in'),(tf*EAR,'tu')]
     st=lambda p:fbm(p[0]*40,p[1]*18,p[2]*40,2)
     m=dict(fu=Mat(lambda p:PELT(np.clip(.36+.45*(st(p)-.5)+.34*sm(1.95,2.16,p[1]),0,1)),shine=.1,edge=.7),tu=Mat(lambda p:ramp([(0,WARM_),(.5,RUST),(1,TAN)])(np.clip(.38+.7*(st(p)-.5)+.40*sm(1.98,2.18,p[1])-.10*sm(1.43,1.46,p[2]),0,1)),shine=.1,edge=.9));m['in']=Mat(lambda p:mix(rgb(0xC98A66),rgb(0x5A2C22),sm(2.02,1.86,p[1])[:,None]),shine=.1)
     return [('Ear1',shoot(H,'Ear1.L',f,m,c-[.30,.30,.20],c+[.30,.33,.19],1200,.0150,colour=.06))]
@@ -197,4 +191,13 @@ def shafts(H):
         c=(0xE8502E,0xF0B030,0xE8502E)[i];FE=Mat(lambda q,a1=a1,d1=d1,x1=x1,y1=y1,c=c:mix(rgb(c),rgb(c)*.45,sm(.055,.015,np.hypot(*[loc(q,a1,d1,x1,y1)[j] for j in(0,2)]))[:,None]),shine=.1,edge=.5);o.append(shoot(H,bn,g,dict(wo=WO,fe=FE,rd=Mat(0xE8D8B0,shine=.1)),np.minimum(a1-d1*.14,a1+d1*.52)-.09,np.maximum(a1-d1*.14,a1+d1*.52)+.09,520,.0085,colour=.04))
     return o
 def bear(H,p):
-    pair=ears(H)+paws(H,p);solo=face(H)+chest(H)+irons(H,p)+forest(H)+shafts(H);R=pour([i for _,i in pair]+solo);n=len(pair);return R+[mirror(H,m,b+'.R') for (b,_),m in zip(pair,R[:n])]
+    import fur;from fur import fuzz,twin,WARM
+    pair=ears(H)+paws(H,p);solo=face(H)+chest(H)+irons(H,p)+forest(H)+shafts(H);R=pour([i for _,i in pair]+solo);n=len(pair);skull,mane,ear=R[n],R[n+2],R[0];tint=lambda f:lambda p_,c_:f(tuple(np.array([v]) for v in p_))[0]
+    fur.FACE.clear();fur.FACE.update(nose=((0,1.640,2.080),(.082,.060,.058)),eye=((.160,1.737,1.80),(.082,.068,.090)),lip=[(0,1.494,2.082),(.042,1.488,2.070),(.086,1.480,2.010),(.108,1.478,1.920),(.122,1.486,1.800),(.142,1.500,1.690),(.168,1.530,1.600)],size=.17,reach=.45,deep=.85)
+    low_=lambda y:np.clip((1.78-y)/.35,0,1);ruff=lambda p_,q_:np.hypot(p_[0],(p_[1]-1.655)/.95)>.235 and q_[2]>-.55 and not(p_[1]>1.90 and abs(p_[0])>.13)
+    F=[fuzz(H,mane,(0,1.655,1.62),.275,.235,.30,.33,ruff,WARM,3,size=lambda p_:.66+.50*low_(p_[1]),fall=(0,-.34,-.50),tint=tint(MANE),k=(.80,1.,1.12)),
+       fuzz(H,skull,(0,1.72,1.95),.17,.30,.20,.40,lambda p_,q_:p_[2]<1.70 and p_[1]>1.80 and abs(p_[0])<.17,WARM,4,fall=(0,0,-.3),k=(.86,1.,1.10)),
+       fuzz(H,skull,(0,1.63,2.0),.15,.30,.22,.42,lambda p_,q_:1.46<p_[2]<1.70 and p_[1]<1.70 and abs(p_[0])>.19,WARM,5,fall=(0,-.25,-.5),k=(.86,1.,1.10))]
+    F+=[fuzz(H,R[n+3],(0,1.56,1.84),.19,.25,.24,.34,lambda p_,q_:q_[1]<-.25 and p_[1]<1.40 and 1.60<p_[2]<2.03 and abs(p_[0])<.12,WARM,8,bone='Maw',fall=(0,-1.0,-.30),tint=lambda p_,c_:rgb(0x9A6238)*.6+rgb(0xDDB27A)*.4,k=(.80,1.,1.15))]
+    c=V3(.292,1.985,1.385);rim=fuzz(H,ear,c,.115,.40,.30,.40,lambda p_,q_:abs(q_[2])<.62 and p_[1]>1.93 and np.hypot(p_[0]-c[0],p_[1]-c[1])>.145,WARM,6,bone='Ear1.L',fall=(.1,.05,-.35),tint=lambda p_,c_:c_*.45+rgb(0xB8763E)*.55)
+    return R+[mirror(H,m,b+'.R') for (b,_),m in zip(pair,R[:n])]+F+[rim,twin(rim,H,'Ear1.R')]

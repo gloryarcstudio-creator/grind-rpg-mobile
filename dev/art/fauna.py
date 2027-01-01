@@ -8,6 +8,7 @@ from ursine import ramp,V3,BONE_
 from fur import hue,unit
 K=2.2
 X_=lambda p:(np.abs(p[0]),p[1],p[2])
+from scipy.spatial.transform import Rotation as Rot_
 def rc(h): return rgb(h) if isinstance(h,int) else np.asarray(h,F)
 def zoom(m):
     """материал, нарисованный в метрах, на увеличенном чертеже"""
@@ -162,6 +163,14 @@ def hyaenid(H,z,main=0xD9A24A,light=0xF2D9A0,dark=0x5A3620,soot=0x3A2822,seed=5)
     ea=piece(H,'Ear1.L',e,{'fu':hairy(lambda p_:mix(M_*.9,D_*.8,np.clip(sm(1.11,1.165,p_[1])+.6*(streak(p_,60,60)-.5),0,1)[:,None]),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(0xC98672),rc(0x6E3A34),sm(1.11,1.05,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:L_*rc(0xF0D2BC)*(.88+.3*(streak(p_,60,20)-.5))[:,None],.3,.003)},(.0,.985,.79),(.200,1.200,.945),420,.0060,z)
     return o,ea
 # ---------------------------------------------------------------- общее для остальных
+def saucer(H,C,R_,turn,out,ins,bone='Ear1.L',hollow=(.70,.70,.95),step=.60,tris=340,cell=.0056,z=1.,rim=.0):
+    """круглое ухо-блюдце: толстый край и мягкая ямка спереди без щелей. C середина, R_ полуоси, turn (вверх-вниз, вбок, наклон) в градусах, out(точка, 0..1 снизу вверх) цвет снаружи, ins цвет ямки"""
+    T=Rot_.from_euler('yxz',[turn[1],turn[0],turn[2]],degrees=True).as_matrix();C=np.array(C,float);a,b,c=R_;h=hollow
+    def loc(p_): d=[p_[i]-F(C[i]) for i in range(3)];return tuple(sum(d[i]*F(T[i,j]) for i in range(3)) for j in range(3))
+    def f(p_): q=loc(p_);o=egg(q,(0,0,0),(a,b,c));return [(np.maximum(o,-egg(q,(0,-b*.05,c*(step+.35)),(a*h[0],b*h[1],c*h[2]))),'fu')]
+    def col(p_):
+        q=loc(p_);s=streak(p_,60,60)-.5;k=sm(1.10,.80,np.sqrt((q[0]/(a*h[0]))**2+((q[1]+b*.05)/(b*h[1]))**2)+.35*s)*sm(-.15*c,.15*c,q[2]);e=sm(.25,.95,np.sqrt((q[0]/(a*h[0]))**2+((q[1]+b*.05)/(b*h[1]))**2));return mix(out(p_,np.clip(q[1]/b*.5+.5,0,1)),mix(rc(ins)*.62,rc(ins)*1.05,e[:,None]),k[:,None])
+    r=max(R_)*1.15;return piece(H,bone,f,dict(fu=hairy(col,.45,.002,60,60)),tuple(C-r),tuple(C+r),tris,cell,z)
 def fused(ds,k):
     """клочья срастаются у корней в общую шубу и расходятся только к концам: отдельные шипы читались когтями"""
     d=ds[0]
@@ -494,6 +503,7 @@ def mitt(H,bone,e_,col,w=.036,ln=.052,claws=None,z=1.,tris=230,cell=.0050):
 def kid(H,p,S,z=1.):
     """детёныш: большая круглая голова, щёки, короткая мордочка, улыбка, язык, уши, мягкие лапы. S — чертёж: skull, cheek, muz, bridge, puff, eye, nose, lip, jaw, tongue, ear, цвета"""
     M_,D_,L_=rc(S['main']),rc(S['dark']),rc(S['light']);g=np.random.default_rng(S.get('seed',3));my,mz_,ms=S['mouth'];y0=lambda q:my-ms*(q-mz_);EC,ER=S['eye'];NC,NR=S['nose'];face=S['face']
+    import fur;fur.FACE.clear();fur.FACE.update(nose=(NC,NR),eye=(EC,ER),lip=S['lip'],size=S.get('hair',.055)) if S.get('hair') else None          # пушистая морда: см. fur.faced
     def f(p_):
         q=X_(p_);x,y,zz=q;d=egg(q,*S['skull']);d=blend(d,egg(q,*S['cheek']),.045);a,b,ra,rb=S['muz'];d=blend(d,rod(q,a,b,ra,rb),.040);a,b,ra,rb=S['bridge'];d=blend(d,rod(q,a,b,ra,rb),.026);d=blend(d,egg(q,*S['puff']),.012)
         for c,r in S.get('extra',()): d=blend(d,egg(q,c,r),.025)
@@ -502,7 +512,8 @@ def kid(H,p,S,z=1.):
         if S.get('fang'): fx,fz,fl=S['fang'];r.append((horn(q,[(fx,y0(fz)+.008,fz),(fx+.001,y0(fz)-fl*.5,fz+.002),(fx-.001,y0(fz)-fl,fz)],[.0068,.0055,.001],6),'te'))
         return r
     def skc(p_):
-        q=X_(p_);s=(streak(p_,60,20)-.5)*.7;c=face(q,s,M_,D_,L_);e=ball(q,EC,0);return mix(c,D_*.55,(sm(ER[0]*1.22,ER[0]*1.02,e))[:,None])
+        q=X_(p_);s=(streak(p_,60,20)-.5)*(.25 if S.get('hair') else .7);c=face(q,s,M_,D_,L_);e=ball(q,EC,0);return mix(c,D_*S.get('kohl',.55),(sm(ER[0]*S.get('rim',1.22),ER[0]*1.02,e))[:,None])
+    if fur.FACE: fur.FACE['paint']=skc
     m=dict(sk=hairy(skc,.35,.0028,60,20),no=Mat(lambda p_:mix(rc(S.get('nosec',0x241C22)),rc(0x6E6474),sm(NC[1]+NR[1]*.35,NC[1]+NR[1]*.95,p_[1])[:,None]),shine=.8),lp=Mat(S.get('lipc',0x4A2A2A),shine=.4),te=Mat(0xFFF4DE,shine=.6))
     lo,hi=S['box'];solo=[piece(H,'Head',f,m,lo,hi,S.get('tris',1200),S.get('cell',.0062),z)]
     def j(p_):
@@ -510,6 +521,8 @@ def kid(H,p,S,z=1.):
         if S.get('tongue'): r.append((horn(q,*S['tongue'],9)+.0018*g_(x,.0035),'to'))
         return r
     lo,hi=S['jbox'];solo.append(piece(H,'Maw',j,dict(jw=hairy(lambda p_:L_*(.90+.2*(streak(p_,60,20)-.5))[:,None],.3,.002,60,20),lp=m['lp'],to=Mat(0xF08A98,shine=.6)),lo,hi,330,.0050,z))
+    if S.get('crown'): solo.append(tufts(H,'Head',S['crown'],lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),*S['cbox'],S.get('ctris',300),.0058,z,.004))
+    if S.get('bare'): return S,solo,[(S.get('earbone','Ear1'),S['cast'](H) if S.get('cast') else conch(H,*S['ear'],**S['earkw']))]          # щёки и чуб приклеит fur.fuzz
     A=fan(g,*S['fan'][:5],np.linspace(-2.75,-.60,S['fan'][5]),.92,back=.74,drop=.40);lo,hi=S['fbox'];solo.append(tufts(H,'Head',A,lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),lo,hi,S.get('ftris',620),.0062,z,.004,top=S.get('locks',[])))
     pair=[(S.get('earbone','Ear1'),conch(H,*S['ear'],**S['earkw']))] if S.get('ear') else []
     return S,solo,pair
