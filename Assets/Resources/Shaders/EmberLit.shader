@@ -169,7 +169,7 @@ Shader "Ember/Lit"
             }
             c = lerp(c, c * 0.6 + half3(0.4, 0.37, 0.3), (1 - smoothstep(0.05, 0.14, cut)) * (1 - _Hole)); // светлый скол по краю просвета
             c *= lerp(1, clamp(0.36 / max(max(c.r, max(c.g, c.b)), 0.03), 1, 5), bare * 0.85); // внутри кроны светлее: видны листья, а не чёрная изнанка
-            if (_Cover < 0.5) { half lift = max(_Edge.w, 0); c = c * (1 + lift) + _Edge.rgb * (0.14 * lift); edge = IN.burns > 0.99 ? 0 : EmberEdge(c, n, view); }
+            if (_Cover < 0.5) { half lift = max(_Edge.w, 0); c = c * (1 + lift) + _Edge.rgb * (0.14 * lift); edge = IN.burns > 0.99 ? 0 : EmberEdge(c, n, view) * (made > 185 && made < 196 ? 1 - 0.75 * saturate(-_Edge.w) : 1); } // на помосте кожа контрового света почти не ловит: иначе крыло носа горит полосой
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
             o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : made == 248 ? sheen * (1.12 - 1.1 * dot(c, half3(0.3, 0.55, 0.15))) * (c * 0.85 + half3(0.11, 0.09, 0.08)) * _LightColor0.rgb * 0.9 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
