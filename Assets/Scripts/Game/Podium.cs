@@ -428,7 +428,7 @@ namespace Ember.Game
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? petAlone ? AloneWide : PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
             float face = Facing;
-            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.11f, Brim * now.Look.Skull) : 0;
+            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.11f, Brim * now.Skull) : 0;
             float bust = face > 0 ? Shot.Near * now.Look.Skull : 1;
             distance = Mathf.Lerp(distance, (bust + over) / (2 * half * room), face);
             float view = 2 * half * distance; // высота кадра на расстоянии героя

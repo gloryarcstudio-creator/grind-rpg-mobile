@@ -24,8 +24,11 @@ namespace Ember.Game
         /// <summary>В кого сейчас бьёт герой.</summary>
         public Enemy Target;
         public Clip Rest { get { return (Look.Lounge != null ? model.Clips.Get(Look.Lounge) : null) ?? model.Clips.Get("Sit") ?? model.Clips.Get("Nap"); } }
-        /// <summary>Рост вместе с размером на сцене.</summary>
-        public float Tall { get { return (model.Height + Look.Growth) * size; } }
+        /// <summary>Рост вместе с размером на сцене. На помосте у героя осанка с портрета, и макушка там ниже.</summary>
+        public float Tall { get { return (model.Height + Look.Growth - Sunk) * size; } }
+        float Sunk { get { return near ? Look.Stoop : 0; } }
+        /// <summary>Во сколько раз крупнее вылепленной голова этого бойца: на помосте она меньше, чем на поле.</summary>
+        public float Skull { get { return near ? Look.Skull * Look.Bearing.x : Look.Skull; } }
         /// <summary>Стойка на помосте.</summary>
         /// <summary>Герой сидит для портрета: руки пусты и опущены, ничего не заслоняет лицо.</summary>
         public bool Bare { set { if (bare == value) return; bare = value; Fit(); } }
@@ -83,6 +86,7 @@ namespace Ember.Game
             Go.transform.SetParent(parent, false);
             Go.transform.localScale = Vector3.one * size;
 
+            Vector4 poise = near ? look.Bearing : Vector4.zero;
             int n = model.Bones.Length;
             bones = new Transform[n];
             own = new float[n];
@@ -92,9 +96,12 @@ namespace Ember.Game
                 Bone b = model.Bones[i];
                 var t = new GameObject(b.Name).transform;
                 t.SetParent(b.Parent < 0 ? Go.transform : bones[b.Parent], false);
-                t.localPosition = b.Name == "Head" ? b.At * look.Nape : b.At;
+                bool head = b.Name == "Head";
+                Vector3 set = head ? b.At * (near ? poise.z : look.Nape) : b.At;
+                if (near && b.Parent >= 0 && (head || b.Name.StartsWith("Shoulder"))) set += Quaternion.Inverse(model.Turn[b.Parent]) * new Vector3(0, head ? 0 : poise.y, head ? poise.w : 0);
+                t.localPosition = set;
                 t.localRotation = b.Rest;
-                own[i] = look.Swell(b.Name);
+                own[i] = look.Swell(b.Name) * (near && head ? poise.x : 1);
                 big[i] = (b.Parent < 0 ? 1 : big[b.Parent]) * own[i];
                 if (own[i] != 1) t.localScale = Vector3.one * own[i];
                 bones[i] = t;
@@ -261,13 +268,13 @@ namespace Ember.Game
             Wear(next);
             Crest = 0;
             foreach (var w in next.Worn)
-                if (w.Fitted) { if (!w.Own) Crest = Mathf.Max(Crest, (w.Model.Height + Look.Growth) * size); }
+                if (w.Fitted) { if (!w.Own) Crest = Mathf.Max(Crest, (w.Model.Height + Look.Growth - Sunk) * size); }
                 else if (w.Bone == "Head")
                 {
                     int head = model.Find(w.Bone);
                     float top = 0;
                     foreach (var p in w.Model.Points) top = Mathf.Max(top, (model.Turn[head] * p).y);
-                    Crest = Mathf.Max(Crest, (model.At[head].y + Look.Rise + top * Look.Skull) * size);
+                    Crest = Mathf.Max(Crest, (model.At[head].y + Look.Rise - (near ? Look.Bow : 0) + top * Skull) * size);
                 }
             strikes = Known(moves ?? Look.Attacks);
             hilt = tipOf = Vector3.zero;

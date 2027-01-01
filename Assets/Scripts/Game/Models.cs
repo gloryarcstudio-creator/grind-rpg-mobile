@@ -112,6 +112,31 @@ namespace Ember.Game
             }
         }
 
+        /// <summary>
+        /// Осанка героя на помосте: во сколько раз меньше голова, насколько подняты плечи, длина шеи и насколько голова подана вперёд.
+        /// На поле голова нарочно крупная, иначе сверху не разобрать лица, а в окне героя рядом висит портрет, и пропорции там с портрета.
+        /// Размеры в таблице Models.bearings.
+        /// </summary>
+        public Vector4 Bearing { get { return Models.BearingOf(Of != null ? Of.File : File, Nape); } }
+        /// <summary>Насколько от такой осанки макушка ниже, чем на поле.</summary>
+        public float Stoop
+        {
+            get
+            {
+                float small = Bearing.x;
+                return small == 1 ? 0 : Mathf.Max(0, Model.Height - Model.At[Model.Find("Head")].y) * Skull * (1 - small) + Bow;
+            }
+        }
+        /// <summary>Сколько из этого пришлось на шею.</summary>
+        public float Bow
+        {
+            get
+            {
+                float neck = Bearing.z;
+                return neck == Nape ? 0 : (Model.At[Model.Find("Head")].y - Model.At[Model.Find("Neck")].y) * (Nape - neck) * Bulk;
+            }
+        }
+
         float bulk;
         /// <summary>Во сколько раз плечи, грудь и руки крупнее вылепленных: на портретах герои широкие, как в сказке. Размеры в таблице Models.bulks.</summary>
         public float Bulk { get { return bulk > 0 ? bulk : bulk = Models.BulkOf(Of != null ? Of.File : File); } }
@@ -208,6 +233,21 @@ namespace Ember.Game
         {
             float s;
             return bulks.TryGetValue(file, out s) ? s : 1;
+        }
+
+        /// <summary>Осанка героев на помосте, снята с портретов: размер головы, подъём плеч, длина шеи, голова вперёд.</summary>
+        static readonly Dictionary<string, Vector4> bearings = new Dictionary<string, Vector4>
+        {
+            { "hero_iskra", new Vector4(0.86f, 0.03f, 0.4f, 0.01f) }, { "hero_lisa", new Vector4(0.84f, 0.045f, 0.2f, 0.015f) }, { "hero_grom", new Vector4(0.84f, 0.035f, 0.8f, 0.02f) },
+            { "hero_klyk", new Vector4(0.84f, 0.035f, 0.35f, 0.015f) }, { "hero_veresk", new Vector4(0.86f, 0.03f, 0.35f, 0.01f) }, { "hero_sever", new Vector4(0.92f, 0.015f, 0.9f, 0.07f) },
+            { "hero_yara", new Vector4(0.84f, 0.03f, 0.25f, 0.01f) }, { "hero_vikhr", new Vector4(0.84f, 0.035f, 0.7f, 0.015f) }, { "hero_zola", new Vector4(0.86f, 0.03f, 0.4f, 0.01f) },
+            { "hero_bulat", new Vector4(0.85f, 0.03f, 0.35f, 0.02f) }, { "hero_mara", new Vector4(0.86f, 0.03f, 0.4f, 0.01f) }, { "hero_voron", new Vector4(0.84f, 0.035f, 0.75f, 0.015f) },
+        };
+
+        public static Vector4 BearingOf(string file, float nape)
+        {
+            Vector4 b;
+            return file != null && bearings.TryGetValue(file, out b) ? b : new Vector4(1, 0, nape, 0);
         }
 
         /// <summary>У кого шея короче вылепленной.</summary>
