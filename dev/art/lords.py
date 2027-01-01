@@ -61,7 +61,7 @@ def bearbody(r):
             for j in range(3):
                 e=E_[j+1];dd=unit(E_[j+1]-E_[j]);x=unit(np.cross(dd,V(0,1,0)));fr.leaf(E_[j]-dd*.02,dd,V(0,1,0),.15*L,.016,kc*.7,V(0,1,0));w=(.13,.115,.08)[j]
                 for s_ in(1,-1): fr.leaf(e-dd*.03,dd*.75+x*s_,V(0,1,0),w,w*.27,kc*(1 if s_>0 else .9),V(0,1,0))
-    o=[b,f,th,eye,fr.mesh(r,'Torso2')]+leaves(r,f,13,(0xE8762A,0xD8452A,0xF2A63A),None,lambda q,b_,u:u[1]>-.1 and q[1]>1.15 and b_ in('Torso','Torso2','Back') and not(q[1]>1.9 and -.2<q[2]<.9))
+    o=[b,f,th,eye,fr.mesh(r,'Torso2')]+leaves(r,b,13,(0xE8762A,0xD8452A,0xF2A63A),None,lambda q,b_,u:u[1]>-.1 and q[1]>1.15 and b_ in('Torso','Torso2','Back') and not(q[1]>1.9 and -.2<q[2]<.9))
     if '-v' in sys.argv or os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
     m=M.join([x for y in o for x in (y if isinstance(y,list) else [y])]+ursine.bear(r,p));x,y,z=m.v.T;m.cv=1-.8*bib(x,y,z);return m      # на брюхе тень от земли не запекается
 def bear(): return quads.bear(bearbody)

@@ -8,11 +8,11 @@ from fur import pelt,crest,WARM,COOL,EVEN
 from maw import hinge,gaze,gape,orb,scar
 from plush import kerchief,quill
 SCARF=0xE8622E;SCARF2=0xB8431F
-def scarf(r,c,ra,b,tilt=0,k=1.,tail=True,back=-1,cols=(SCARF,0xA83A1C)):
+def scarf(r,c,ra,b,tilt=0,k=1.,tail=True,back=-1,cols=(SCARF,0xA83A1C),bib=None):
     """платок отряда: валик вокруг шеи, узел и два хвостика сзади"""
-    return kerchief(r,c,ra,b,EU(tilt),k,tail,back,cols)
+    return kerchief(r,c,ra,b,EU(tilt),k,tail,back,cols,rows=44,n=14,bib=bib)
 feather=quill
-KID=dict(frown=-9,open_=44,under=20,pupil=(32,36),shine=[(16,(-17,20)),(7,(17,-21))])
+KID=dict(fine=True,frown=-9,open_=44,under=20,pupil=(32,36),shine=[(16,(-17,20)),(7,(17,-21))])
 def kideyes(r,m,c,rad,iris,lid,out=22,up=4,**k):
     """крупные блестящие глаза с двумя бликами, садятся на шкуру m"""
     return gaze(r,m,V(*c),rad,iris,lid=lid,out=out,up=up,white=sum(int((iris>>q&255)*.14+4)<<q for q in(0,8,16)),**{**KID,**k})
@@ -45,7 +45,7 @@ def cub():
     pair+=shins(r,r,(.070,.060),(.080,.066,.060),fu)+[fauna.mitt(r,'FF.L',r.pos[r.i('FF.L')],pw,.056,.058,0xE8D8BC),fauna.mitt(r,'FFB.L',r.pos[r.i('FFB.L')],pw,.056,.058,0xE8D8BC)];K_,head=fauna.finish(r,pair,solo,0)
     b,f=kidbody(r,ps,.019,900,.098,WARM,short={'BackUpper':.72,'FrontUpper':.76,'Tail':.7,'Head':.86},ok=lambda q,b_,u:not(b_[:4]=='Neck' and q[1]>.44 and q[2]>.10) and (b_!='Head' or q[2]<.215 and q[1]>.52));b,f=quads.wear(r,b,f,[(lambda q:np.minimum(.30+.045*q.zig(5)-q.a,np.minimum(q.s-.10,.7-q.on('Head'))),0x5E3A24)])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    m=M.join([b,f]+K_+[kideyes(r,head,(.094,.656,.43),.043,0x8A5426,0x9A6640,sink=.22),scarf(r,(0,.475,.20),(.168,.148),'Neck1',22,1.05)]);return save('pet_cub',r,m,clips(g,s,r,WOLF,.18),.95)
+    m=M.join([b,f]+K_+[kideyes(r,head,(.094,.656,.43),.043,0x8A5426,0x9A6640,sink=.22),scarf(r,(0,.475,.20),(.168,.148),'Neck1',22,1.05,bib=b)]);return save('pet_cub',r,m,clips(g,s,r,WOLF,.18),.95)
 def pup():
     """снежный волчонок: белая мордочка и грудь, синяя спинка, хвост кренделем"""
     g,s,p=srcw();r=quad(s,.235,[(.36,-.21),(.38,-.08),(.39,.06),(.40,.16)],[(.44,.20),(.49,.24),(.54,.27),(.59,.30)],(.09,.30,.14),(.095,.31,-.17),foot=.035,ears=V(.10,.74,.29),tail=[(.42,-.31),(.50,-.41),(.60,-.45)]);r=hinge(r,True,Maw=('Head',V(0,.575,.375)));c=0x9DB7D8;w=0xEEF4FB;d=0x4F6E9C
@@ -61,7 +61,7 @@ def pup():
     pair+=shins(r,r,(.046,.039),(.058,.043,.038),fu)+[fauna.mitt(r,'FF.L',r.pos[r.i('FF.L')],pw,.0385,.046,0x4A5468),fauna.mitt(r,'FFB.L',r.pos[r.i('FFB.L')],pw,.0385,.046,0x4A5468)];K_,head=fauna.finish(r,pair,solo,0)
     b,f=kidbody(r,ps,.017,900,.098,COOL,short={'BackUpper':.74,'FrontUpper':.78,'BackLeg':.92,'Head':.80},long={'Tail4':1.25,'Tail6':1.35,'Tail1':1.1,'Neck1':1.22},ok=lambda q,b_,u:not(b_[:4]=='Neck' and q[1]>.475 and q[2]>.16) and (b_!='Head' or q[2]<.245 and q[1]>.55));b,f=quads.wear(r,b,f,[(lambda q:np.minimum(.30+.05*q.zig(5)-q.a,np.minimum(q.s-.06,.7-q.on('Head'))),0x4F6E9C),(lambda q:q.on('Tail6')-.35,0xEEF4FB)])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    m=M.join([b,f]+K_+[kideyes(r,head,(.078,.658,.42),.0385,0x4A94E0,0xA8C2E2,out=26,sink=.22),scarf(r,(0,.50,.215),(.138,.126),'Neck1',24,.95)]);return save('pet_pup',r,m,clips(g,s,r,WOLF,.2),.98)
+    m=M.join([b,f]+K_+[kideyes(r,head,(.078,.658,.42),.0385,0x4A94E0,0xA8C2E2,out=26,sink=.22),scarf(r,(0,.50,.215),(.138,.126),'Neck1',24,.95,bib=b)]);return save('pet_pup',r,m,clips(g,s,r,WOLF,.2),.98)
 def fawn():
     """лунный оленёнок: светящиеся рожки, пятна и месяц на лбу"""
     g,s,p=beast('stag');r=quad(s,.36,[(.60,-.25),(.60,-.10),(.61,.05),(.62,.18)],[(.67,.23),(.75,.28),(.83,.32),(.91,.36)],(.085,.44,.17),(.09,.46,-.21),foot=.045);r=hinge(r,True,Maw=('Head',V(0,.893,.43)));c=0x7680C4;l=0xE4E9FC;d=0x434A8A;gl=0xD5F1FF
@@ -79,9 +79,9 @@ def fawn():
     solo.append(fauna.piece(r,'Head',lambda p_:[(fauna.low(*[fauna.horn(fauna.X_(p_),P,R_,8) for P,R_ in HN]),'an')],dict(an=an),(-.175,1.035,.235),(.175,1.305,.410),520,.0056,1.,relief=('an',)));K_,head=fauna.finish(r,pair,solo,0)
     t=np.linspace(-1.9,1.9,9);z_=lambda x,y:.372+.128*np.sqrt(max(0,1-(x/.120)**2-((y-.962)/.113)**2));moon=rod(r,[V(x_,y_,z_(x_,y_)+.006) for x_,y_ in((.034*np.cos(x+np.pi),1.018+.034*np.sin(x+np.pi)) for x in t)],[.001,.006,.010,.013,.014,.013,.010,.006,.001],0xF4FBFF,'Head',6,em=1)
     b,f=kidbody(r,ps,.017,900,.102,COOL,short={'BackUpper':.70,'FrontUpper':.74,'Head':.80},long={'Neck':1.12},ok=lambda q,b_,u:not(b_[:4]=='Neck' and q[1]>.80) and (b_!='Head' or q[2]<.315))
-    f=fauna.fleck(f,quads.where(r,b),[(.20+.13*i+.05*j,.16+.15*j,sg) for i in range(6) for j in(0,1,2) for sg in(-1,1)],gl,glow=.55)
+    b,f=quads.wear(r,b,f,[fauna.dapple([(.20+.13*i+.05*j,.16+.15*j,sg,1.-.14*j) for i in range(6) for j in(0,1,2) for sg in(-1,1)],gl,.038,glow=.55)])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    m=M.join([b,f,moon]+K_+[kideyes(r,head,(.088,.968,.456),.0365,0x7460D0,0x7A84C6,out=36,sink=.22),scarf(r,(0,.665,.225),(.128,.120),'Neck1',34,.95)]);return save('pet_fawn',r,m,clips(g,s,r,STAG,.19),1.3)
+    m=M.join([b,f,moon]+K_+[kideyes(r,head,(.088,.968,.456),.0365,0x7460D0,0x7A84C6,out=36,sink=.22),scarf(r,(0,.665,.225),(.128,.120),'Neck1',34,.95,bib=b)]);return save('pet_fawn',r,m,clips(g,s,r,STAG,.19),1.3)
 def owl():
     r0=mkrig(dict(Body=(None,(0,.26,0)),Head=('Body',(0,.40,.02)),WingL=('Body',(.15,.34,-.01)),WingR=('Body',(-.15,.34,-.01)),TipL=('WingL',(.36,.36,-.02)),TipR=('WingR',(-.36,.36,-.02)),TailF=('Body',(0,.17,-.14)),LegL=('Body',(.07,.12,.02)),LegR=('Body',(-.07,.12,.02))));r=hinge(r0,True,Maw=('Head',(0,.448,.165)))
     c=0x6E68AC;ps=[ell((0,.27,.0),(.170,.188,.160),c,'Body',k=.05),ell((0,.245,.05),(.128,.150,.118),0xE8DCC8,'Body',k=.02,bias=.004),ell((0,.47,.022),(.182,.150,.148),c,'Head',k=.05)]+[ell((s*.07,.135,.035),(.045,.050,.048),c,'LegL' if s>0 else 'LegR',k=.02) for s in(-1,1)];b=sculpt(r,ps,.019,620,noise=.001,nf=30,crease=40);w=[sculpt(r,[ell((s*.25,.350,0),(.135,.024,.058),c,'WingL' if s>0 else 'WingR',k=.02),ell((s*.42,.358,-.005),(.105,.018,.043),c,'TipL' if s>0 else 'TipR',k=.03)],.014,170,crease=40) for s in(-1,1)];b=M.join([b]+w)

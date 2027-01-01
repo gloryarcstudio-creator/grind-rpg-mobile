@@ -53,7 +53,7 @@ def stuff(n,c,al,size,high=None):
 def boss(n,k,H,S,V,al,size,plain,glow):
     """у боссов материал виден по краске ещё точнее"""
     warm=(H<46)|(H>345)
-    if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)]=HIDE
+    if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[(k==TUFT)&(size>=.30)]=HAIR;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)&(size<.30)]=HIDE;k[plain&warm&(al==255)&(size>=.55)]=HAIR
     if n=='golem': k[plain&((H<66)|(H>340)|(S<.25))]=ROCK;k[plain&(H>16)&(H<36)&(S>.56)&(size>.40)&(size<.98)]=WOOD;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow]=CINDER;k[glow&(H>12)&(H<62)&(S<.95)&(size>.12)&(size<.98)]=ICE          # тёсаный камень, рукоять кирки и ствол, листья, янтарь
     if n=='frost': k[plain&(S<.30)&(V>.34)]=CINDER;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH;k[(al==251)&(S>=.30)&(H>170)&(H<260)&(V>.34)&(size>.10)]=ICE
     if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
@@ -78,7 +78,6 @@ def mob(n,k,H,S,V,al,size,plain,glow,skin,high):
         if n in('camel','sheep','hedgehog','rabbit','boar','deer','goat','ram'): f&=((H>10)&(H<50)&(S<.84))|(S<.42)
         k[f&(size<.17)]=TUFT;k[f&(size>=.17)]=HAIR
         if n=='sheep': k[f&(S<.34)&(V>.30)]=WOOL
-        if n=='yeti': k[f]=TUFT
     if kin=='bird': f=mat&(k!=GEM);k[f&(size<.20)]=FEATH;k[f&(size>=.20)]=TUFT
     if n=='pet_owl': k[mat&warm&(S>.72)&(size>.08)]=CLOTH
     if n=='pet_fire': k[glow&(k!=GEM)]=FEATH
@@ -311,6 +310,7 @@ def tile(n,DENS):
         al_=np.round(C[:,3]);cv=sh;pl=(al_==255)&(n.startswith('folk_') or n in TUFTED)|(al_==248);lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
     if vest is not None: f=(k==HAIR)&(al>=236);g_,c_=fells(vest,p[f],nn[f],c1[f],(np.bincount(sh,minlength=cnt)>120)[ct][f]);o[s[f]]=np.clip(o[s[f]]*g_[:,None]*c_,0,1)
+    if vest is not None and os.environ.get('LOG'): h_=(np.bincount(sh,minlength=cnt)>120)[ct][f];far_=vest['far'][cKDTree(vest['P']*[-1,1,1]).query(p[f],workers=1)[1]] if 'far' in vest else np.zeros(f.sum(),bool);q_=(o[s[f]].mean(1)/np.maximum(c1[f].mean(1),.01));print('свет: шкура %.3f клоки %.3f голова %.3f'%(np.median(q_[h_&~far_]),np.median(q_[~h_&~far_]),np.median(q_[far_]) if far_.any() else 0),np.median(c1[f][h_&~far_],0).round(2),np.median(c1[f][~h_&~far_],0).round(2));z_=~(np.bincount(sh,minlength=cnt)>120)[ct];print('мелкие куски: породы',np.bincount(k[z_]),'метки',np.unique(al[z_].round(),return_counts=True))
     if n.startswith('folk_') or n in TUFTED or n in K.LANDS: o[s]=visage(n.replace('folk_',''),p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)

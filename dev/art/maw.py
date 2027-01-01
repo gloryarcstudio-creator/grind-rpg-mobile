@@ -14,7 +14,7 @@ def hinge(r,eyes=False,**add):
     N=list(r.names);P={n:r.pos[i] for i,n in enumerate(N)};Q={n:r.rot[i] for i,n in enumerate(N)};A={n:(N[r.par[i]] if r.par[i]>=0 else None) for i,n in enumerate(N)}
     for n,(a,p) in add.items(): N.append(n);P[n]=V(*p);Q[n]=R.identity();A[n]=a
     o=Rig(N,A,P,Q);o.__dict__.update({k:v for k,v in r.__dict__.items() if k not in o.__dict__});o.base=r;return o
-def orb(r,c,s,rad,iris,out=22,up=4,slit=True,glow=.0,lid=None,open_=34,frown=10,white=None,tone=1.,lite=False,pupil=None,shine=None,under=26,bag=None):
+def orb(r,c,s,rad,iris,out=22,up=4,slit=True,glow=.0,lid=None,open_=34,frown=10,white=None,tone=1.,lite=False,pupil=None,shine=None,under=26,bag=None,fine=False):
     """один глаз: c — середина у правой (+x) стороны, s — сторона. out — насколько смотрит вбок, frown — злой прищур, lid — цвет века;
     lite — вдвое меньше треугольников, для зверей, которых в кадре много; pupil — свои полуоси зрачка в градусах; shine — блики: (размер, (вбок, вверх)); under — докуда поднято нижнее веко, bag — его цвет, если он не как у верхнего"""
     c=V(s*c[0],c[1],c[2]);T=R.from_euler('yx',[s*out,-up],degrees=True);iris=hexc(iris);o=[]
@@ -22,25 +22,25 @@ def orb(r,c,s,rad,iris,out=22,up=4,slit=True,glow=.0,lid=None,open_=34,frown=10,
         a,f,k=np.broadcast_arrays(a,f,k);a=np.radians(a);f=np.radians(f);return c+rad*k[...,None]*T.apply(np.stack([np.sin(a),np.cos(a)*np.sin(f),np.cos(a)*np.cos(f)],-1).reshape(-1,3)).reshape(np.shape(a)+(3,))
     def w(n,b='Head'): z=np.zeros((n,len(r.names)));z[:,r.i(b)]=1;return z
     def disc(rx,ry,cols,k,em=0.,n=12,mid=(0.,0.)):
-        n=max(5,round(n*.75)) if lite else n
-        q=np.arange(n+1)*2*np.pi/n;S=np.array([.02]+[(i+1)/(len(cols)-1) for i in range(len(cols)-1)]);A=mid[0]+rx*S[:,None]*np.cos(q);F=mid[1]+ry*S[:,None]*np.sin(q);C=np.array([[np.clip((hexc(x) if np.ndim(x)==0 else x)*(1-.22*max(0,np.sin(u))),0,1) for u in q] for x in cols]);o.append(sheet(r,at(A,F,k),C,w(A.size),em=em))
-    A=np.linspace(-84,84,5 if lite else 7);F=np.array([-78,-26,26,78.] if lite else [-80,-40,0,40,80.]);G,Q=np.meshgrid(A,F);b=hexc(white) if white is not None else iris*.30;o.append(sheet(r,at(G,Q,np.ones_like(G)),np.tile(b,G.shape+(1,)),w(G.size)))
+        n=round(n*2.4) if fine else max(5,round(n*.75)) if lite else n
+        q=np.arange(n+1)*2*np.pi/n;S=np.array([.02]+[(i+1)/(len(cols)-1) for i in range(len(cols)-1)]);A=mid[0]+rx*S[:,None]*np.cos(q);F=mid[1]+ry*S[:,None]*np.sin(q);C=np.array([[np.clip((hexc(x) if np.ndim(x)==0 else x)*(1-.22*max(0,np.sin(u))+(.34*max(0,-np.sin(u))-.16*max(0,np.sin(u)) if fine else 0)),0,1) for u in q] for x in cols]);o.append(sheet(r,at(A,F,k),C,w(A.size),em=em))
+    A=np.linspace(-84,84,15 if fine else 5 if lite else 7);F=np.linspace(-82,82,11) if fine else np.array([-78,-26,26,78.] if lite else [-80,-40,0,40,80.]);G,Q=np.meshgrid(A,F);b=hexc(white) if white is not None else iris*.30;o.append(sheet(r,at(G,Q,np.ones_like(G)),np.tile(b,G.shape+(1,)),w(G.size)))
     disc(46,46,[iris*1.15+.08,iris*1.0,iris*.45] if lite else [iris*1.15+.08,iris*1.05,iris*.90,iris*.45],1.03 if lite else 1.015,glow)
     big=pupil is not None and min(pupil)>26;disc(*(pupil or ((11,30) if slit else (19,19))),[0x0A0708]*(3 if big else 2 if lite else 4),1.06 if lite else 1.04,n=10)
     for q,mid in shine or [(13 if lite else 9,(-15,20))]: disc(q,q,[0xFFFFFF]*2,1.09 if big else 1.07 if lite else 1.065,1.,7,mid)
     if lid is not None:
-        L=hexc(lid)*tone;S=[0,32,62,98] if lite else [0,14,40,95];P=np.array([[at(np.array(a),np.array(open_-frown*(-a*s)/60+q),(1.23 if lite else 1.13)-.04*(q>60)) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.72 if q==0 else 1.) for a in A] for q in S]),w(P.shape[0]*P.shape[1],'Lids' if 'LidsL' not in r.names else 'LidsL' if s>0 else 'LidsR')))
-        S=[0,55] if lite else [0,12,55];P=np.array([[at(np.array(a),np.array(-under-q),(1.15 if lite else 1.09)-.03*(q>20)) for a in A] for q in S]);D=L if bag is None else hexc(bag)*tone;o.append(sheet(r,P,np.array([[D*(.82 if q==0 else .95) for a in A] for q in S]),w(P.shape[0]*P.shape[1])))
+        L=hexc(lid)*tone;S=[0,8,22,42,66,98] if fine else [0,32,62,98] if lite else [0,14,40,95];P=np.array([[at(np.array(a),np.array(open_-frown*(-a*s)/60+q),(1.23 if lite else 1.13)-.04*(q>60)) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.72 if q==0 else 1.) for a in A] for q in S]),w(P.shape[0]*P.shape[1],'Lids' if 'LidsL' not in r.names else 'LidsL' if s>0 else 'LidsR')))
+        S=[0,8,28,55] if fine else [0,55] if lite else [0,12,55];P=np.array([[at(np.array(a),np.array(-under-q),(1.15 if lite else 1.09)-.03*(q>20)) for a in A] for q in S]);D=L if bag is None else hexc(bag)*tone;o.append(sheet(r,P,np.array([[D*(.82 if q==0 else .95) for a in A] for q in S]),w(P.shape[0]*P.shape[1])))
     for q in o:        # лицом наружу от середины глаза, куда бы он ни смотрел
         x=np.cross(q.v[q.f[:,1]]-q.v[q.f[:,0]],q.v[q.f[:,2]]-q.v[q.f[:,0]])
         if (x*(q.v[q.f].mean(1)-c)).sum()<0: q.f=q.f[:,::-1];q.cc=q.cc[:,::-1]
     return o
-def gaze(r,m,c,rad,iris,out=40,up=4,sink=.42,**k):
+def gaze(r,m,c,rad,iris,out=40,up=4,sink=.42,fine=False,**k):
     """пара глаз обычного зверя: c — примерное место, сам глаз садится на шкуру m, утопленный на долю sink"""
     t=trimesh.Trimesh(m.v,m.f,process=False);o=[]
     for s,b in((1,'LidsL'),(-1,'LidsR')):
         T=R.from_euler('yx',[s*out,-up],degrees=True);d=T.apply(V(0,0,1));p=V(s*c[0],c[1],c[2]);h,_,_=t.ray.intersects_location([p+d*rad*6],[-d]);p=h[((h-p)@d).argmax()] if len(h) else p
-        e=p-d*rad*sink;i=r.i(b);r.pos[i]=e;r.rot[i]=T;o.append(orb(r,(s*e[0],e[1],e[2]),s,rad,iris,out=out,up=up,lite=True,**k))
+        e=p-d*rad*sink;i=r.i(b);r.pos[i]=e;r.rot[i]=T;o.append(orb(r,(s*e[0],e[1],e[2]),s,rad,iris,out=out,up=up,lite=not fine,fine=fine,**k))
     return o
 def fang(r,a,b,ra,bone,col=0xFFF3D6,bend=V(0,0,0)): return rod(r,[V(*a),(V(*a)+V(*b))/2+bend,V(*b)],[ra,ra*.72,.002],col,bone,5)
 def fangs(r,row,bone,col=0xFFF3D6):

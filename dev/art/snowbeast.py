@@ -70,7 +70,7 @@ def yetihand(m):
     return s
 @thing('yetifoot',(-.19,-.13,-.18),(.19,.20,.44),3000,cell=.0148)
 def yetifoot(m):
-    ic,pa=ICE();m.update(sk=SKINS(7.),cl=ic,mn=frosthair(0x5A4CB4,0x8E82E0,0xE4E0FF,(0,.16,0),.08,.24))
+    ic,pa=ICE();m.update(sk=SKINS(7.),cl=ic,mn=frosthair(0x4E40A4,0x5A4CB4,0x6455BC,(0,.16,0),.08,.24))
     def s(i):
         d=blend(i.egg((0,-.030,.060),(.128,.075,.170)),i.egg((0,.030,-.02),(.105,.110,.105)),.05);C=[]
         for x,z,r in((-.096,.185,.042),(-.034,.220,.046),(.034,.220,.046),(.096,.185,.042)): d=blend(d,i.rod((x*.7,-.030,z-.09),(x,-.055,z),r*1.02,r),.02);C.append(i.horn([(x,-.045,z+.022),(x*1.03,-.052,z+.082),(x*1.05,-.092,z+.118)],[.0290,.0200,.0016],7))
@@ -113,8 +113,19 @@ def coat(r,b,h,fl):
         f=np.clip((u[1]-.25)/.6,0,1)*(1. if b_ in('Head','Chest') or 'Shoulder' in b_ else .35);return c*(1-.72*f)+W*.72*f
     from sculpt import M
     # у таза кость Body, а на ней pelt не растит: на время роста отдаём её вес пояснице, потом каждая прядь берёт вес кожи под собой
-    N=r.names;bi,ti=N.index('Body'),N.index('Torso');q=M(b.v,b.f,b.fc,b.w.copy(),b.em,60);q.w[:,ti]+=q.w[:,bi];q.w[:,bi]=0
-    f=pelt(r,q,.285,.25,.17,.385,COOL,calm=0.,piece=lock3,skip=('Foot','Wrist'),short={'Head':.62,'LowerArm':1.0,'LowerLeg':.80},long={'Shoulder':1.18,'Chest':1.12},ok=lambda q,b_,u:not(b_=='Head' and q[2]>h[2]+.04 and q[1]<h[1]+.12),flow=fl,under=.60,k=(.44,.98,1.30),stray=.12,n=15000,paint=paint)
+    N=r.names;bi,ti=N.index('Body'),N.index('Torso');q=M(b.v,b.f,b.fc,b.w.copy(),b.em,60);q.w[:,ti]+=q.w[:,bi];q.w[:,bi]=0;nb=len(N);q.w=np.hstack([q.w,b.w*1e-4])          # настоящий вес едет в хвосте строки: раздутая шкура вернёт его телу
+    y=lambda a:r.pos[N.index(a)][1]
+    def hem(b_,p,u,front):      # настоящие клоки: плечи, локти, запястья, подол груди и живота, щиколотки; остальное нарисовано
+        if b_=='Head': return u[2]<.35
+        if 'Shoulder' in b_ or 'UpperArm' in b_: return abs(u[0])>.45 or u[1]<-.1
+        if 'LowerArm' in b_: return abs(u[0])>.72 or p[1]<y('Wrist'+b_[-2:])+.24
+        if 'LowerLeg' in b_: return p[1]<y('Foot'+b_[-2:])+.34 or abs(u[0])>.86
+        if 'UpperLeg' in b_: return abs(u[0])>.80 or p[1]<y('LowerLeg'+b_[-2:])+.20
+        if b_=='Chest': return p[1]<y('Chest')+.10 or p[1]>y('Chest')+.22
+        return u[1]<.05 and p[1]<y('Body')+.16
+    f=pelt(r,q,.285,.30,.17,.50,COOL,calm=0.,piece=lock3,skip=('Foot','Wrist'),short={'Head':.62,'LowerArm':1.0,'LowerLeg':.80},long={'Shoulder':1.18,'Chest':1.12},ok=lambda q,b_,u:not(b_=='Head' and q[2]>h[2]+.04 and q[1]<h[1]+.12),flow=fl,under=.60,k=(.44,.98,1.30),stray=.12,n=15000,paint=paint,hem=hem)
+    print('клоков',len(f.v)//15,'тело',len(q.f));
+    if q.w.shape[1]>nb: b.v,b.f,b.fc,b.em,b.cr,b.nn,b.cc=q.v,q.f,q.fc,q.em,q.cr,q.nn,q.cc;b.w=q.w[:,nb:]*1e4;b.w/=np.maximum(b.w.sum(1,keepdims=True),1e-9)
     from fur import CLUMP as n;A=f.v.reshape(-1,n,3)[:,[0,1] if n==15 else [0,10,17]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
 def yeti(r,h,P):
     put(lay,r,'Head','yetiface',h,1.10);put(lay,r,'Maw','yetijaw',h,1.10);put(lay,r,'Head','yetihorns',h+np.array([0,.012,-.02]),1.02);c=P('Chest');put(lay,r,'Chest','yetiruff',c+np.array([0,.215,.030]),1.06);put(lay,r,'Chest','frostspine',c+np.array([0,.235,-.195]),1.05)

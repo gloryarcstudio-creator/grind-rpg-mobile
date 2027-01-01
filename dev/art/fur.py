@@ -88,7 +88,7 @@ def coat(m,nm,bare,tone,ok,paint):
         p,n,q=m.v[j],vn[j],A[j];g=q if paint is None else np.asarray(paint(p,nm[vb[j]],n,q),float);g=q if np.abs(g-q).max()>.22 else g
         A[j]=hue(g,1-.26*sm(n[1],.45,.97)*(1-sm(abs(p[0]),.03,.19))+.16*sm(.35-n[1],0,.9),tone)
     m.fc[i]=A[F].mean(1);m.cc=m.own('cc').copy();m.cc[i]=A[F];m.cr=m.cr.copy();m.cr[i]=np.maximum(m.cr[i],85)
-def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,n=9000,k=(.62,.95,1.12),under=.80,ok=None,flow=None,mix=.10,cap=9999,paint=None,crease=24,piece=None,stray=.16,order=None,calm=None,fleecy=True):
+def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,n=9000,k=(.62,.95,1.12),under=.80,ok=None,flow=None,mix=.10,cap=9999,paint=None,crease=24,piece=None,stray=.16,order=None,calm=None,fleecy=True,hem=None):
     """обрастить тело. L — длина пряди; short/long: начало имени кости -> множитель длины; skip — голые кости;
     ok(p,кость,нормаль) — где растёт, paint(p,кость,нормаль,цвет) -> цвет пряди"""
     from plush import tuft as soft_
@@ -106,7 +106,7 @@ def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,
     if flat: coat(m,nm,bare,tone,ok,paint)
     fb=m.w[m.f[:,0]].argmax(1);tint={b:m.fc[(fb==b)&(m.em<=0)].mean(0) for b in np.unique(fb[m.em<=0])};base=lambda b:tint.get(b,np.array([.5,.5,.5]))
     B=bones(r);low={x:B[y+x[-2:]][1] for x in nm for z_,y in(('FrontLower','FF'),('BackLower','FFB')) if x.startswith(z_)}       # пряди голени не свисают ниже щиколотки
-    if VELVET and piece is fleece: return velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix)
+    if VELVET and piece is fleece: return velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix,hem)
     S=spots(m,n,lambda p,b,q:L*sz[b]*gap,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (not flat or edge(nm[b],p,q,front) or mark(p,nm[b],q,base(b))) and (ok is None or ok(p,nm[b],q)),seed,None,None if order is None else lambda p,b:order(p,nm[b]))[:cap];vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0
     for p,q,w,c,b in S:
         l=L*sz[b]*rng.uniform(.85,1.2);g=c if paint is None else np.asarray(paint(p,nm[b],q,c),float);c=c if flat and np.abs(g-c).max()<=.22 else g;h=calm*(.5 if sz[b]>1.1 else 1.);d=unit(G(nm[b],p,q))+rng.normal(size=3)*stray*(1-.5*h);g=1+rng.uniform(-mix,mix)*(1-.5*h)
@@ -150,7 +150,7 @@ def velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix,hem=
     C=C/np.maximum(A,1)[:,None]
     if paint is not None: C=np.array([C[i] if fat[i]<=0 else np.asarray(paint(v[i],nm[b[i]],N[i],C[i]),float) for i in range(len(v))])
     up=np.clip(N[:,1],-1,1);C=np.clip(C*(1+.06*up)[:,None],0,1);m.v,m.f,m.w,m.fc,m.em=v,f,w,C[f].mean(1),em;m.cr=np.full(len(f),80.);m.nn=N[f];m.cc=C[f]
-    D=np.array([G(nm[b[i]],v[i],N[i]) for i in range(len(v))],float);D=D-N*(D*N).sum(1)[:,None];D=unit_(soft(unit_(D),3));D=unit_(D-N*(D*N).sum(1)[:,None]);VEST.clear();VEST.update(r=r,P=v,N=N,D=D,S=np.where(fat>0,L*sz[b],L*.5),L=L)
+    D=np.array([G(nm[b[i]],v[i],N[i]) for i in range(len(v))],float);D=D-N*(D*N).sum(1)[:,None];D=unit_(soft(unit_(D),3));D=unit_(D-N*(D*N).sum(1)[:,None]);VEST.clear();VEST.update(r=r,G=G,P=v,N=N,D=D,S=np.where(fat>0,L*sz[b],L*.5),L=L)
     tb=[x for x in nm if x[:4] in('Tors','Back')];z1=max([r.pos[nm.index(x)][2] for x in nm if x=='Neck1'] or [9.]);z0=min([r.pos[nm.index(x)][2] for x in tb] or [0.]);front=z0+(z1-z0)*.72;Q=bones(r);low={x:Q[y+x[-2:]][1] for x in nm for z_,y in(('FrontLower','FF'),('BackLower','FFB')) if x.startswith(z_)};knee={x:Q[x.replace('Upper','Lower')][1]+L*.55 for x in nm if x.replace('Upper','Lower') in Q and 'Upper' in x}
     S=spots(m,n,lambda p,b,q:L*sz[b]*gap*.70,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (hem(nm[b],p,q,front) if hem else fringe(nm[b],p,q,front,knee.get(nm[b],-9.))) and (ok is None or ok(p,nm[b],q)),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0;T=cKDTree(v);old=tone;tone=tuple(1+(x-1)*.45 for x in tone);SUN[tone]=SUN[old]      # клок того же цвета, что нарисованная шкура рядом
     for p,q,w_,c,b_ in S:
@@ -161,7 +161,9 @@ unit_=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
 def record(n,m,folder):
     """для росписи: у каждой вершины готовой модели куда растёт шерсть и какой длины прядь"""
     if not VEST: return
-    os.makedirs(folder,exist_ok=True);N=normals(m.v,m.f);d,i=cKDTree(VEST['P']).query(m.v);G=grow(VEST['r']);nm=VEST['r'].names;b=m.w.argmax(1);far=d>.03
+    os.makedirs(folder,exist_ok=True);N=normals(m.v,m.f);d,i=cKDTree(VEST['P']).query(m.v);G=VEST['G'];nm=VEST['r'].names;b=m.w.argmax(1);import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc_
+    e=np.vstack([m.f[:,[0,1]],m.f[:,[1,2]]]);_,own_=cc_(sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(m.v),)*2),directed=False);size=np.bincount(own_);skin=np.bincount(own_,d<1e-4)/size
+    far=((size>CLUMP+3)&(skin<.5))[own_]|(d>VEST['L']*.9)      # голова, уши и лапы отлиты отдельно: у них своя роспись, даже если шкура рядом
     D=VEST['D'][i];own=np.array([G(nm[b[j]] if b[j]<len(nm) else 'Head',m.v[j],N[j]) if far[j] else D[j] for j in range(len(m.v))],float);own=unit_(own-N*(own*N).sum(1)[:,None]);np.savez_compressed(f'{folder}/{n}.npz',P=m.v.astype('f4'),N=N.astype('f4'),D=own.astype('f4'),S=np.where(far,VEST['L']*.45,VEST['S'][i]).astype('f4'),far=far,**({k:VEST[k].astype('f4') for k in('Q','CQ') if k in VEST}));VEST.clear()
 FLEECE=float(os.environ.get("FLEECE","1"));CLUMP=15 if FLEECE else 24          # точек в одном клоке
 def fleece(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.,deep=.93):

@@ -167,9 +167,9 @@ def fused(ds,k):
     d=ds[0]
     for e in ds[1:]: d=blend(d,e,k)
     return d
-def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,**k):
+def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,top=(),**k):
     """отлитые клочья по обе стороны: A = [(точки, толщины)]"""
-    k_=.62*float(np.mean([max(R_) for P,R_ in A]));return piece(H,bone,lambda p_:[(fused([horn(X_(p_),P,R_,6) for P,R_ in A],k_),'fu')],dict(fu=hairy(col,.75,up,66,22)),lo,hi,tris,cell,z,relief=('fu',),colour=.06,**k)
+    k_=.62*float(np.mean([max(R_) for P,R_ in A]));return piece(H,bone,lambda p_:[(low(*[fused([horn(X_(p_),P,R_,8) for P,R_ in G],q) for G,q in((A,k_),(top,k_*.30)) if len(G)]),'fu')],dict(fu=hairy(col,.75,up,66,22)),lo,hi,tris,cell,z,relief=('fu',),colour=.06,**k)
 def fan(g,C,R0,z0,l,w,angs,squash=.9,back=.62,drop=.34,out=.62,size=lambda a:1.):
     """баки веером: C — середина (y), корни на круге R0, ложатся назад и вниз"""
     A=[]
@@ -187,7 +187,7 @@ def conch(H,B,T,R_,flat,cols,z,tris=260,cell=.006,deep=.040,fringe=(),tuft=(),be
         if len(tuft): r.append((fused([horn(p_,[tuple(B+V3(*a)),tuple(B+V3(*a)+V3(*b)*.46+n*.006),tuple(B+V3(*a)+V3(*b)*.86)],[w*1.25,w*1.30,.0012],6) for a,b,w in tuft],tuft[0][2]*.9),'tu'))
         return r
     c0,c1,c2=cols;hi=np.maximum(B,T)+max(R_)*1.25;lo=np.minimum(B,T)-max(R_)*1.25;hi[ax]=max(B[ax],T[ax])+max(R_)*flat+.03;lo[ax]=min(B[ax],T[ax])-max(R_)*flat-.03;t_=lambda p_:np.clip(sum((p_[i]-F(B[i]))*F(d[i]) for i in range(3))/F(L*L),0,1)
-    return piece(H,bone,e,{'fu':hairy(lambda p_:c0(t_(p_),streak(p_,60,60)-.5),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(c1)*.42,rc(c1),sm(.05,.45,t_(p_))[:,None]),shine=.1),'tu':hairy(lambda p_:rc(c2)*(.85+.3*(streak(p_,60,20)-.5))[:,None],.6,.003)},lo,hi,tris,cell,z,shift=shift)
+    return piece(H,bone,e,{'fu':hairy(lambda p_:c0(t_(p_),streak(p_,60,60)-.5),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(c1)*.42,rc(c1),sm(.05,.45,t_(p_))[:,None]),shine=.1),'tu':hairy(lambda p_:mix(rc(c1),rc(c2),.55)*(.85+.3*(streak(p_,60,20)-.5))[:,None],.3,.003)},lo,hi,tris,cell,z,shift=shift)
 def hoof(q,k,w=1.,cl=.5,h=1.):
     """раздвоенное копыто под бабкой: q от сустава, два пальца, мякиши и поноготки сзади"""
     x,y,zz=[a/k for a in q];X=np.abs(x);t=np.clip((.004-y)/.046,0,1);c=(.0155+.004*t)*w;d=np.sqrt(((X-c)/((.0150+.0050*t)*w))**2+((zz-.006-.012*t)/(.024+.012*t))**2);d=(d-1)*.016;d=np.maximum(d,np.maximum(-(y+.046),y-.010+.35*(zz+.01)));dew=low(egg((X,y,zz),(.016*w,.016,-.032),(.0085,.0125,.0085)));return low(d,dew)*k
@@ -506,10 +506,10 @@ def kid(H,p,S,z=1.):
     m=dict(sk=hairy(skc,.35,.0028,60,20),no=Mat(lambda p_:mix(rc(S.get('nosec',0x241C22)),rc(0x6E6474),sm(NC[1]+NR[1]*.35,NC[1]+NR[1]*.95,p_[1])[:,None]),shine=.8),lp=Mat(S.get('lipc',0x4A2A2A),shine=.4),te=Mat(0xFFF4DE,shine=.6))
     lo,hi=S['box'];solo=[piece(H,'Head',f,m,lo,hi,S.get('tris',1200),S.get('cell',.0062),z)]
     def j(p_):
-        q=X_(p_);x,y,zz=q;a,b,ra,rb=S['jaw'];d=rod((x,a[1]+(y-a[1])/.72,zz),a,(b[0],a[1]+(b[1]-a[1])/.72,b[2]),ra,rb)*.72;d=np.maximum(d,y-y0(zz)+.006);lj=[(c0*.86,c1-.012,c2-.010) for c0,c1,c2 in S['lip'][:5]];lp=horn(q,lj,[.0038,.0044,.0044,.0040,.0012],9);r=[(d,'jw'),(lp,'lp')]
+        q=X_(p_);x,y,zz=q;a,b,ra,rb=S['jaw'];d=rod((x,a[1]+(y-a[1])/.72,zz),a,(b[0],a[1]+(b[1]-a[1])/.72,b[2]),ra,rb)*.72;d=np.maximum(d,y-y0(zz)-.0015);r=[(d,'jw')]
         if S.get('tongue'): r.append((horn(q,*S['tongue'],9)+.0018*g_(x,.0035),'to'))
         return r
     lo,hi=S['jbox'];solo.append(piece(H,'Maw',j,dict(jw=hairy(lambda p_:L_*(.90+.2*(streak(p_,60,20)-.5))[:,None],.3,.002,60,20),lp=m['lp'],to=Mat(0xF08A98,shine=.6)),lo,hi,330,.0050,z))
-    A=fan(g,*S['fan'][:5],np.linspace(-2.75,-.60,S['fan'][5]),.92,back=.74,drop=.40)+S.get('locks',[]);lo,hi=S['fbox'];solo.append(tufts(H,'Head',A,lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),lo,hi,S.get('ftris',620),.0068,z,.004))
+    A=fan(g,*S['fan'][:5],np.linspace(-2.75,-.60,S['fan'][5]),.92,back=.74,drop=.40);lo,hi=S['fbox'];solo.append(tufts(H,'Head',A,lambda p_:S['tuft'](X_(p_),streak(p_,62,20)-.5,M_,D_,L_),lo,hi,S.get('ftris',620),.0062,z,.004,top=S.get('locks',[])))
     pair=[(S.get('earbone','Ear1'),conch(H,*S['ear'],**S['earkw']))] if S.get('ear') else []
     return S,solo,pair
