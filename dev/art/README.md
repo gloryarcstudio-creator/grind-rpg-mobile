@@ -453,3 +453,10 @@
 - Порядок: `folk.py ИМЕНА` (Савву собирает `graves.folk_savva()`), `lean.py folk_X`, `skins.py folk_X`, `press.py folk_X`, потом `WHO="имена" bash portraits.sh ПАПКА folk`, картинки в `Icons`, напечатанные строки в `faces` в `Talk.cs`.
 - Меховые воротники: `settlers.ruffle(..., name='folk_X')` через `pelage.coat`, плашку находит `skins.coats` по этому имени. Бороды: `kin.tiers`, три ряда широких прядей, как у Севера.
 - `portraits.py`: для снимков по пояс яркость сжата плавным плечом, контур берёт тёмный вариант цвета рядом.
+
+## Враги-люди росписью героев, проверка подола (версия 369)
+
+- Список `OUTLAWS` в `skins.py`. Голова у них стоит выше и другого роста, поправку `place(h)` берёт из `skin/tufts/face_X.npz` (пишет `outlaws.keep`). Цвет кожи `HIDE`, тёмные волосы `DUSK`.
+- Воротники: `outlaws.ring(H, имя, ...)` через `pelage.coat`; если тело шире обычного, запись о валике сдвигает `outlaws.settle`. Без плашки, для `kit.py`: `outlaws.scruff`.
+- Порядок для любого человека, героя, жителя и врага: сборщик, `lean.py X`, `hem.py X`, `lean.py again X`, `skins.py`, `press.py X`. `hem.py` оставляет отпечаток в `models/skin/hem/X.txt`, без него `skins.py` останавливается с сообщением. Проверить готовую модель: `hem.py look X`, нормально до пары сотен мест.
+- Портреты только нужных врагов: `WHO="bandit chief" bash portraits.sh ПАПКА beasts`.

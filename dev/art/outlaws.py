@@ -27,9 +27,23 @@ def collar(H,c,rx,rz,w,cols,L=.09,seed=1,bone='Chest',rows=(11,15,17,14),tris=23
     m=o[1];p=m.v[m.f];a=np.arctan2((p[...,2]-c[2])/rz,(p[...,0]-c[0])/rx);k=np.stack([c[0]+np.cos(a)*rx,np.full(a.shape,c[1]-.02),c[2]+np.sin(a)*rz],-1);n=p-k;n/=np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-9);n=m.nn*(1-soft)+n*soft;m.nn=n/np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-9)
     t=hexc(cols[0])*.55+hexc(cols[2])*.45;m.cc=m.cc+(t-m.cc)*.40;m.fc=m.cc.mean(1)          # тени между клочьями мягче: рисунок волосков положит kit.py
     return M.join(mark(o))
+def ring(H,name,c,rx,rz,w,cols,L=.09,seed=1):
+    """воротник врага: гладкий валик под рисованный мех и клоки по краям (pelage.coat), как у героев и жителей. name — имя модели: по нему skins.coats находит валик"""
+    import pelage;m=M.join(pelage.coat(H,name,c,(rx,rz),w*1.18,shades(cols),'Chest',L=L*.94,W=.0092,seed=seed,drop=.045,back=.026,slope=-.016));m.calm=.5;return m
+def settle(n,d):
+    """тело врага шире обычного, и воротник уехал вместе с грудью: та же поправка для записи, где лежит валик"""
+    import json,pelage,os;f=os.environ.get('OUT','models')+f'/skin/pelt_{n}.json'
+    if not os.path.exists(f): return
+    a=json.load(open(f))
+    for g in a.values():
+        if isinstance(g,dict) and 'c' in g: g['c']=[float(x+y) for x,y in zip(g['c'],d)]
+    json.dump(a,open(f,'w'))
+def scruff(H,c,rx,rz,w,cols,L=.088,seed=6,bone='Chest'):
+    """облезлый воротник без рисованной плашки, для тех, кого красит kit.py: мягкие клоки в три пряди"""
+    m=M.join(TL.pelt(H,c,(rx,rz),w,list(shades(cols)),bone,L=L*1.05,rows=7,num=18,W=.0112,seed=seed,drop=.044,back=.022,slope=-.012));m.calm=.5;return m
 def shank(H,y,sd,cols,w=.034,L=.062,seed=3):
-    """опушка сапога"""
-    p=H.pos[H.i('LowerLeg'+sd)];return collar(H,(p[0],y,p[2]),.070,.076,w,cols,L,seed,'LowerLeg'+sd,(8,11,10),760,.0230,sag=0.,open_=0.,down=.55)
+    """опушка сапога: мягкие клоки в три пряди"""
+    p=H.pos[H.i('LowerLeg'+sd)];m=M.join(TL.pelt(H,(p[0],y,p[2]),(.066,.072),w,list(shades(cols)),'LowerLeg'+sd,L=L,rows=4,num=11,W=.0100,seed=seed,drop=.0,back=.0,slope=0.));m.calm=.5;return m
 # ---------- лица: те же черты, что были ----------
 FACE=dict(
     bandit=(0xD9A47A,dict(low_=True,hair=0x2E2018,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)),
@@ -61,7 +75,7 @@ def chief(H):
     """чёрная борода лопатой, по бокам две косицы с золотыми кольцами, усы, длинные волосы из-под шляпы"""
     z,a,b,d=0x120D0B,0x261B17,0x3E2D25,0x6A4E3E;c=[z,a,b,d,b];g=[a,b,d,b,a];B=[('Head',0),('Head',.30),('Chest',.95),('Chest',1.)]
     at=pelt(H,1.385,(.080,.104,.116,.112,.098,.076,.044),(.030,.044,.070,.096,.118,.132,.138),(.074,.084,.088,.080,.068,.050,.030))
-    o=[base_(H,a,1.1)]+waves(H,at,[z,z,a,b],c,g,[b,d,d],w=.044,end=1.03,am=.10)+chinlocks(H,(-.016,.016),1.500,.170,.0210,g)+swoop(H,((.092,1.592,.114,.0240,.008),(.066,1.560,.138,.0200,.002)),[a,b,b,d],70);R=[]
+    o=[base_(H,a,1.1)]+tiers(H,at,[z,z,a,a],c,g,[b,d,d],w=.044,end=1.03,am=.05)+chinlocks(H,(-.016,.016),1.500,.170,.0210,g)+swoop(H,((.092,1.592,.114,.0240,.008),(.066,1.560,.138,.0200,.002)),[a,b,b,d],70);R=[]
     for s in(-1,1):
         p=[at(s*.52,.30,.030),at(s*.50,.62,.040),V(s*.092,1.430,.200),V(s*.096,1.350,.208)];o+=plait(H,p,.0190,[b,d,a],n=5,tip=[b,d],out=(0,1.45,.02));R+=[bead(H,V(s*.0935,1.408,.204),V(0,1,-.1),.0175,0xE8B040,'Head',.6),bead(H,V(s*.0955,1.352,.209),V(0,1,-.1),.0150,0xE8B040,'Head',.6)]
     h=mop(H,(72,92,114,138,164,190,214,238,262,286),nape(1.475,1.520),.038,[z,a,b,d]);return [face(H,'chief')]+R+done(H,[hang(H,x) for x in o]+h,4200)
@@ -69,7 +83,7 @@ def raider(H):
     """огненная борода широкими волнами сходит в толстую косу с железным кольцом, усы вниз, волосы по плечам"""
     z,a,b,d=0x4E1C08,0x80320C,0xAC4E14,0xCC7226;c=[z,a,b,d,b];g=[a,b,d,d,b]
     at=pelt(H,1.420,(.078,.102,.110,.102,.082,.054,.030),(.030,.044,.068,.092,.114,.130,.140),(.074,.084,.086,.077,.060,.042,.026))
-    o=[base_(H,a,1.1)]+waves(H,at,[z,a,a,b],c,g,[b,d,d],w=.041,end=1.02,am=.12)+chinlocks(H,(-.017,0,.017),1.500,.170,.0210,g)+swoop(H,((.086,1.552,.126,.0225,.002),(.060,1.530,.152,.0195,.0)),[a,b,d,d],70)
+    o=[base_(H,a,1.1)]+tiers(H,at,[z,z,a,a],c,g,[b,d,d],w=.041,end=1.02,am=.065)+chinlocks(H,(-.017,0,.017),1.500,.170,.0210,g)+swoop(H,((.086,1.552,.126,.0225,.002),(.060,1.530,.152,.0195,.0)),[a,b,d,d],70)
     o+=plait(H,[V(0,1.440,.176),V(0,1.375,.200),V(0,1.300,.206),V(0,1.235,.200)],.0330,[b,0x9A4214,b],n=5,tip=[b,d,d],out=(0,1.42,0));R=[bead(H,V(0,1.418,.186),V(0,1,-.20),.0330,0xAEB9C6,'Head',.45),bead(H,V(0,1.240,.202),V(0,1,-.05),.0200,0xAEB9C6,'Head',.55)]
     h=mop(H,(74,94,118,142,168,192,218,242,266,286),nape(1.490,1.530),.037,[z,a,b,d]);return [face(H,'raider')]+R+done(H,[hang(H,x) for x in o]+h,4200)
 def widow(r):

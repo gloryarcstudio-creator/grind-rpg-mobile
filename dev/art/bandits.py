@@ -366,6 +366,7 @@ def one(n):
         for q in(m,*cast): headscale(H,q,1.08)
         r.rs=1.
     elif n not in('brute','goblin'): fit(H,r,cast)      # отлито на обычном скелете
+    outlaws.settle(n,r.pos[r.i('Chest')]-H.pos[H.i('Chest')])
     if n in outlaws.FACE: outlaws.keep(n,r.pos[r.i('Head')]-H.pos[H.i('Head')],1.08 if r is H else 1.)
     return hsave(n,r,(m,cast),h,.6,sp)
 if __name__=='__main__':

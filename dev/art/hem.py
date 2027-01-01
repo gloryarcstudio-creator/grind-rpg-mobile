@@ -194,6 +194,12 @@ def left(m,cloth,much=.1):
     return int((study(m,cloth,.004,True)[3]>much).sum())
 def report(n):
     m=Man(f'models/{n}.bytes');c=garment(m,pieces(m));return n,int(c.sum()),left(m,c) if c.any() else 0
+def stamp(path):
+    """отпечаток точек модели: hem.py меняет только веса и раздвигает слои, поэтому после него и после lean.py again он тот же"""
+    import hashlib;_,_,P,sc,*_=lean.parse(open(path,'rb').read());return hashlib.md5(np.unique(np.round(np.asarray(P,float)*sc,3),axis=0).tobytes()).hexdigest()
+def sewn(n,path):
+    """прошла ли эта сборка модели через hem.py. Спрашивает skins.py: без подола нога в бою проходит сквозь юбку"""
+    f=f'models/skin/hem/{n}.txt';return n not in WEAR or os.path.exists(f) and open(f).read()==stamp(path)
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[:1]==['look']:
@@ -202,3 +208,5 @@ if __name__=='__main__':
     else:
         with ProcessPoolExecutor(4) as ex:
             for r in ex.map(mend,a or WEAR): print('%-12s поправлено точек %5d, нога проходила у %5d, слои раздвинуты до %.3f, осталось %5d'%r)
+        os.makedirs('models/skin/hem',exist_ok=True)
+        for n in a or WEAR: open(f'models/skin/hem/{n}.txt','w').write(stamp(f'models/{n}.bytes'))

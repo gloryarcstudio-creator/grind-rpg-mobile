@@ -333,7 +333,7 @@ def mournshawl(m):
 def ghost(H,h): put(wear,H,'thornwreath');put(lay,H,'Chest','mournshawl',(0,1.455,-.006))
 # ================================================================ кто что носит (зовёт dead.py; H — скелет фигуры, h — середина головы)
 def skeleton(H,h):
-    skull(H,h,1.06,0);put(wear,H,'rusthelm');put(hold,H,'oldsword');put(armshield,H,'oldshield');put(shoulder,H,-1,'rust',3,1,.12,1.02);put(lay,H,'Chest','baldric');put(lay,H,'Hips','warbelt',(0,1.020,0));put(collar,H,(0,1.462,-.012),.126,.108,.040,(0x7A4A40,0x4A2A26,0xA86E5A),L=.088,seed=6)
+    skull(H,h,1.06,0);put(wear,H,'rusthelm');put(hold,H,'oldsword');put(armshield,H,'oldshield');put(shoulder,H,-1,'rust',3,1,.12,1.02);put(lay,H,'Chest','baldric');put(lay,H,'Hips','warbelt',(0,1.020,0));put(scruff,H,(0,1.462,-.012),.126,.108,.040,(0x7A4A40,0x4A2A26,0xA86E5A),L=.088,seed=6)
 def bonearcher(H,h):
     skull(H,h,1.02,1);put(wear,H,'gravehood');put(wear,H,'stagskull');put(RF.strung,H,'bonebow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk',QUIV);put(lay,H,'Chest','baldric',(0,0,0),1.,None,0x6A4030,0x341A16);put(lay,H,'Hips','warbelt',(0,1.020,0),1.,None,(0x6A4030,0x341A16),(0xE8B04A,0x945E20),.166,.86,False)
     put(capes.mantle,H,0xA02C42,0xE8B85A,0x3A0E1C,top=1.46,bot=.66,w0=.17,w1=.30,jag=.14,wrap=.10,z1=-.24,seed=33,cord=0xE8B85A,tris=2100)

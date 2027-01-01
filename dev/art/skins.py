@@ -14,7 +14,14 @@ from embreex.mesh_construction import TriangleMesh
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';GAME=os.environ.get('SKINS') or HERE+'/../UnityProject/Assets/Resources/Skins'
 SIZE=int(os.environ.get('SIZE') or 1024);F=np.float32
 R0=np.array([0,1.55,.01]);G=1.16
-head=lambda p:R0+(p-R0)/G          # точка в осях головы, какой её лепит mien.py
+PLACE=None          # у врагов-людей голова стоит выше и другого роста: (сдвиг, рост), иначе None
+def head(p):
+    """точка в осях головы, какой её лепит mien.py"""
+    if PLACE is not None: d,k=PLACE;c=np.array([0,1.55,.01]);p=((p*[-1,1,1]-d-c)*1.16/k+c)*[-1,1,1]
+    return R0+(p-R0)/G
+def place(h):
+    global PLACE;f=f'{RAW}/skin/tufts/face_{h}.npz';PLACE=None
+    if h in OUTLAWS and os.path.exists(f): import outlaws;MORE[h]={k:v for k,v in outlaws.FACE[h][1].items() if k!='low_'};z=np.load(f);PLACE=(z['d'],float(z['k']))
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 hexc=lambda h:np.array([h>>16&255,h>>8&255,h&255])/255.
 mix=lambda a,b,k:a+(b-a)*(k[...,None] if np.ndim(k) and np.ndim(k)<np.ndim(a) or np.ndim(k)==1 and np.ndim(a)==2 else k)
@@ -174,9 +181,10 @@ def strands(p,d0,P,D,seen,f=(135,64),steps=9,h=.0062):
 # Точки: где на модели (миллиметры вправо от носа и высота в осях головы, как видит зритель) и где это на портрете.
 # side: какая половина портрета освещена лучше, вторая половина лица берётся с неё зеркально; 0 — обе свои
 LANDS=json.load(open(HERE+'/painted/lands.json')) if os.path.exists(HERE+'/painted/lands.json') else {}
+OUTLAWS=('bandit','robber','hunter','bowman','chief','raider')          # враги-люди: модель лежит под своим именем, голова сдвинута и крупнее (outlaws.keep)
 VILLAGE=('miron','rada','marta','toivo','zarina','kuzma','savva')          # жители: модель folk_X целиком, без съёмной шапки, пряди помечены 248 (kin.py)
 LANDS.update({'folk_'+x:dict(LANDS[x],of=LANDS[x].get('of',x)) for x in VILLAGE if x in LANDS})
-file=lambda h:h if h.startswith('folk_') else 'hero_'+h
+file=lambda h:h if h.startswith('folk_') or h in OUTLAWS else 'hero_'+h
 def nap(a,b,cool=False):
     """рисунок короткого меха: к корню теплее и темнее, к концу светлее, волоски едва заметны"""
     n=lambda f,g,q:noise(np.c_[a*f+q,b*g+q*.7,np.full(len(a),q)],(1,1,1))
@@ -339,6 +347,7 @@ def b2w(S,v,b): return ((S[v][...,:4]==b)*S[v][...,4:]).sum(-1).mean(-1)/255.   
 LOCK=248          # метка волос в альфе точки: EmberLit кладёт на них шёлковый блеск
 def paint(h):
     global PAD;PAD=1
+    place(h)
     a,fa,ma=plain(file(h));b=None;folk=h.startswith('folk_')
     if os.path.exists(f'{RAW}/env/hat_{h}.bytes'): b,fb,mb=plain('env/hat_'+h)
     a['C']=retone('folk' if folk else h,a['C'],more=FOLK.get(h[5:],()) if folk else LOCKS.get(h,()));
@@ -353,7 +362,7 @@ def paint(h):
     if h=='sever': C=C.copy();C[(C[:,3]>=140)&(C[:,3]<185),:3]=(190,228,250)          # лёд одного цвета: весь рисунок на листе, иначе пятна цвета точек проступают поверх него
     P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
     lock=np.zeros(len(P),bool) if h not in HAIR else HAIR[h](*hsv(C[:,:3]/255.),P,np.round(C[:,3]).astype(int),np.arange(len(P))>=na)          # точки волос: у них в шейдере свой блеск
-    wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==(248 if folk else 255);z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<.2*np.bincount(cv))&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
+    wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==(248 if folk or h in OUTLAWS else 255);z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<.2*np.bincount(cv))&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
     wool=coats(h,P,T,cl);ring=np.zeros(len(T),bool)
     for q_ in wool: ring|=q_['tri']
     lock[T[ring].ravel()]=False
@@ -481,13 +490,13 @@ def retone(h,C,hat=False,more=()):
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
-STRAND=dict(folk_miron=.34,folk_savva=.34,folk_toivo=.55,folk_kuzma=.40,folk_rada=.50,folk_marta=.55,folk_zarina=.55,sever=.34,iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
-SOFT=dict(folk_miron=.55,folk_savva=.55,folk_toivo=.50,folk_kuzma=.50,folk_rada=.50,folk_marta=.50,folk_zarina=.50,sever=.55,veresk=.52,iskra=.50,grom=.55,lisa=.50,zola=.50,mara=.60)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
+STRAND=dict(bandit=.55,hunter=.55,bowman=.55,chief=.40,raider=.50,folk_miron=.34,folk_savva=.34,folk_toivo=.55,folk_kuzma=.40,folk_rada=.50,folk_marta=.55,folk_zarina=.55,sever=.34,iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
+SOFT=dict(bandit=.50,hunter=.50,bowman=.50,chief=.50,raider=.50,folk_miron=.55,folk_savva=.55,folk_toivo=.50,folk_kuzma=.50,folk_rada=.50,folk_marta=.50,folk_zarina=.50,sever=.55,veresk=.52,iskra=.50,grom=.55,lisa=.50,zola=.50,mara=.60)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
 DEEP=dict(folk_miron=(.62,.58,.52),folk_savva=(.56,.55,.56),sever=(.50,.64,.86),veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
-AIRY=dict(folk_miron=.80,folk_savva=.80,folk_toivo=.5,folk_kuzma=.1,folk_rada=.5,folk_marta=.5,folk_zarina=.5,grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
+AIRY=dict(bandit=.5,hunter=.5,bowman=.5,chief=.3,raider=.5,folk_miron=.80,folk_savva=.80,folk_toivo=.5,folk_kuzma=.1,folk_rada=.5,folk_marta=.5,folk_zarina=.5,grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
-DUSK=dict(folk_kuzma=.48)          # чёрная борода остаётся чёрной
-HIDE=dict(folk_miron=0xF4BE98,folk_savva=0xECB898,folk_toivo=0xDC9468,folk_kuzma=0xCC8A58,folk_zarina=0xB06C42)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
+DUSK=dict(folk_kuzma=.48,chief=.55,raider=.82,hunter=.8)          # чёрная борода остаётся чёрной
+HIDE=dict(bandit=0xD09A70,hunter=0xD0A078,bowman=0xDEAC86,chief=0xD69C72,raider=0xDAA684,folk_miron=0xF4BE98,folk_savva=0xECB898,folk_toivo=0xDC9468,folk_kuzma=0xCC8A58,folk_zarina=0xB06C42)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
     miron=((12,34,.45,.75,0,1.05,.90,'cloth'),),
     marta=((38,62,.70,1.01,0,1.,.92,None),(8,28,.72,1.01,-2,.96,.88,'soft')),
@@ -522,6 +531,7 @@ HAIR=dict(
     veresk=lambda H,S,V,p,al,hat:(al==255)&~hat&(H>24)&(H<54)&(S>.40)&(p[:,1]>1.08),
     sever=lambda H,S,V,p,al,hat:(al==255)&~hat&(S<.34)&(V>.17)&(p[:,1]>1.0))
 HAIR.update({'folk_'+x:lambda H,S,V,p,al,hat:al==248 for x in VILLAGE})
+HAIR.update({x:lambda H,S,V,p,al,hat:al==248 for x in OUTLAWS})
 def split(m,vm,ix,first,over=None):
     """та же модель, только точки на швах развёртки раздвоены"""
     order=np.unique(ix);new=np.full(ix.max()+1 if len(ix) else 1,-1);new[order]=np.arange(len(order));v=vm[order]-first;C=m['C'][v].copy()
@@ -541,6 +551,8 @@ def game(h):
         if os.path.exists(f): im.paste(Image.open(f),(i*SIZE,0))
     os.makedirs(GAME,exist_ok=True);im.save(f'{GAME}/hero_{h}.jpg',quality=78,subsampling=0)
 def main(h):
-    r=paint(h);store(r);import thin;print(thin.safe(file(h)),thin.safe('hat_'+h) if r['b'] is not None else '');im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{RAW}/skin/{file(h)}.jpg',quality=95,subsampling=0);im.save(f'{GAME}/{h}.jpg',quality=80,subsampling=0) if h.startswith('folk_') else game(h)
+    import hem;n=file(h);f=f'{RAW}/{n}.bytes';mark=f'{RAW}/skin/plain/{n}.md5';ours=os.path.exists(mark) and open(mark).read()==hashlib.md5(open(f,'rb').read()).hexdigest()          # уже расписанная: смотрим на её чистую копию
+    if not hem.sewn(n,mark[:-4]+'.bytes' if ours else f): raise SystemExit(f'{n}: сначала hem.py и lean.py again, иначе нога в бою проходит сквозь подол')
+    r=paint(h);store(r);import thin;print(thin.safe(file(h)),thin.safe('hat_'+h) if r['b'] is not None else '');im=Image.fromarray((r['img']*255+.5).astype(np.uint8));im.save(f'{RAW}/skin/{file(h)}.jpg',quality=95,subsampling=0);im.save(f'{GAME}/{h}.jpg',quality=80,subsampling=0) if h.startswith('folk_') or h in OUTLAWS else game(h)
 if __name__=='__main__':
     for h in sys.argv[1:]: main(h)

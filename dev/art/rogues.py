@@ -29,7 +29,7 @@ def robber(H,P,snow=False):
     f.add(T.shell(np.r_[1.04,1.10,1.18,1.26,1.33,1.39],14,lambda u,t:le if abs((t+180)%360-180)<70 else l2,off=lambda U,t:.013+.010*smooth(1.09,1.04,U),shade=lit(1.03,1.32,.84,1.10),rim=.010,crease=40),T.strap([(1.045,0),(1.18,0),(1.30,0),(1.385,0)],.018,.018,rgb(le,1.35)),*[T.strap([(y,-44),(y-.006,0),(y,44)],.016,.020,l2,edge=rgb(l2,1.4)) for y in(1.10,1.20,1.30)],*[T.buckle(y-.004,14,.010,.012,br,.024) for y in(1.10,1.20,1.30)])
     f.add(hem(T,.76,1.03,14,g,None,30,330,.014,.072,8,.3,.008,3,torn(8,.07,.2),legs=f.L));f.belt(1.015,.042,l2,br,off=.028,studs=0);f.add(T.pouch(.99,66,.030,.034,.018,le,l2,br,.028))
     f.sleeve(g,fold=creases(.004,1.1,.5,.325,.05,1.));f.both(lambda sd,q:[f.A[sd].shell([.125,.165,.215],8,le,lambda U,t:.012+.010*smooth(.16,.21,U),t0=-86,t1=92,rim=.009,crease=30)])
-    f.bracer(.400,.555,le,br,lace=0xE8D2A0,n=8);f.hands(0x3A2C28,glove=True)
+    f.bracer(.400,.555,le,br,lace=0xE8D2A0,n=8);f.hands(0x7A5036,glove=True)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.both(lambda sd,q:[f.L[sd].band(.70,.024,.009,l2,8)] if q>0 else [])
     f.boots(le,0x241A16,.40,wrap if snow else None,.07,straps=2,strapc=l2,buckle=br,toe=l2);return f.done()
 def chief(H):
@@ -41,7 +41,7 @@ def chief(H):
     f.add(T.band(1.046,.020,.030,go,18,-106,106),T.band(1.352,.022,.026,go,16,-106,106),*[T.strap([(1.36,s_*44),(1.42,s_*50),(1.455,s_*72)],.034,.018,le,edge=go) for s_ in(-1,1)])
     f.add(hem(T,.60,1.03,18,red,go,20,340,.018,.110,9,.3,.011,4,torn(9,.05),legs=f.L));tassets(f,.80,1.0,s2,go,.050,((18,60),(66,112)),2)
     f.belt(1.025,.056,0x2E2426,go,off=.036,buckle=(.040,.034),studs=0);f.sleeve(lambda u,t:red if u<.335 else sk,k=8,fold=creases(.005,1.1,.5,.27,.06,1.));f.both(lambda sd,q:[f.A[sd].band(.322,.032,.013,go,9)])
-    f.bracer(.395,.560,s2,go,.013,flare=.012,bump=.004,studs=go);f.hands(0x3A2A26,glove=True)
+    f.bracer(.395,.560,s2,go,.013,flare=.012,bump=.004,studs=go);f.hands(0x70452F,glove=True)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.both(lambda sd,q:[f.L[sd].shell([.49,.52,.55,.59],7,st,lambda U,t:.012+.022*np.exp(-((U-.54)/.022)**2)*np.maximum(0,np.cos(rad(t))),t0=-96,t1=96,rim=.010,crease=26)]);f.boots(le,0x1E1614,.43,0x4A382C,.07,straps=3,strapc=0x3A2620,buckle=go,toe=s2);return f.done()
 def bowman(H):
     bl=0x64708A;b2=0x4C566C;red=0xA8342A;rd=0x7A241C;le=0x6A4830;l2=0x46301F;st=0x9AA4B2;br=0xC9A24A;dk=0x40404E;sk=0xD2A07A
@@ -51,7 +51,7 @@ def bowman(H):
     # накидка-табард с кантом
     f.add(*[T.strap([(1.43,s_*22),(1.34,s_*18),(1.20,s_*17),(1.03,s_*18)],.018,.026,br) for s_ in(-1,1)],T.shell([1.02,1.12,1.22,1.32,1.43],4,red,.020,lit(1.0,1.36,.86,1.08),t0=-19,t1=19,rim=.006),hem(T,.60,1.03,5,red,br,-20,20,.028,.092,4,0,.004,4,legs=f.L),T.box(1.27,0,.030,.036,.006,br,.024,45))
     f.belt(1.005,.044,l2,br,off=.034);f.sleeve(lambda u,t:bl if int(u*100/2.8)%2 else b2,k=14,off=.007);f.both(lambda sd,q_:[f.A[sd].shell([.315,.335,.362],7,st,lambda U,t:.012+.014*np.exp(-((U-.335)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=24)])
-    f.bracer(.400,.555,le,br,n=8,studs=br);f.hands(0x4A382E,glove=True)
+    f.bracer(.400,.555,le,br,n=8,studs=br);f.hands(0x80583A,glove=True)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(le,0x241A16,.39,None,straps=3,strapc=l2,buckle=br,toe=l2);return f.done()
 def raider(H):
     bl=0x3E6288;b2=0x2C4766;fu=0xD8CDBA;st=0x9AA8BA;s2=0x6E7E94;le=0x6A4830;l2=0x44301F;br=0xB98F42;dk=0x3E4658;sk=0xE0B08C

@@ -6,7 +6,7 @@ from kiln import *
 from settlers import *
 from settlers import _run
 import settlers as ST
-from outlaws import collar,shank
+from outlaws import collar,shank,ring,scruff
 from crowns import hornmat
 from weapons import stock,along
 from sculpt import M,wrow
@@ -67,16 +67,16 @@ def leafage(H,L,seed=1,bone='Head'):
     m=M(v,f,c.mean(1),wrow(H,len(v),bone),np.zeros((len(f),3)),60,nn,np.clip(c,0,1));m.cast=True;m.calm=.3;return m
 def leafy(H,seed=4):
     """черепица из осенних листьев по капюшону; лицо открыто"""
-    g=np.random.default_rng(seed);L=[];c=np.array([0,1.735,-.020]);R=np.array([.170,.178,.172])
+    g=np.random.default_rng(seed);L=[];c=np.array([0,1.738,-.014]);R=np.array([.205,.201,.208])
     for el,m in((-22,11),(-2,13),(16,13),(34,12),(52,10),(70,7)):
         for k in range(m):
             y=np.radians((k+.5*(int(el/18)%2)+g.uniform(-.2,.2))*360/m);e=np.radians(el+g.uniform(-5,5));q=np.array([np.sin(y)*np.cos(e),np.sin(e),np.cos(y)*np.cos(e)]);p=c+q*R;ya=abs((np.degrees(y)+180)%360-180)
             if ya<(52 if el<30 else 34 if el<50 else 0) : continue
-            if el<-10: p=p+np.array([q[0]*.010,-.01,q[2]*.006-.004])
+            if el<-10: p=p+np.array([q[0]*.022,-.01,q[2]*.006-.004])
             n=un(q/R);d=np.array([q[0]*.5,-1.,q[2]*.5])+g.normal(size=3)*.34
             if el>45: d=np.array([q[0],-.35,q[2]])+g.normal(size=3)*.25
             L.append((p-n*.006,n,d,g.uniform(.074,.104),AUTUMN[int(g.integers(len(AUTUMN)))]))
-    for s,x in((1,.55),(-1,.35)): L.append((np.array([s*.10,1.895,.055]),(s*.4,.7,.6),(s*x,.25,1.),.085,AUTUMN[2 if s>0 else 1]))
+    for s,x in((1,.55),(-1,.35)): L.append((np.array([s*.112,1.908,.080]),(s*.4,.7,.6),(s*x,.25,1.),.085,AUTUMN[2 if s>0 else 1]))
     return leafage(H,L,seed)
 @hat('nest',(-.15,1.865,-.17),(.15,2.03,.13),3000,cell=.0092)
 def nest(m):
@@ -100,12 +100,17 @@ def foxface(m):
         out=np.maximum(np.maximum(np.sqrt(U_**2+(W_/.62)**2)-w,V_-l),-V_-.05);inn=np.sqrt(U_**2+((W_-.020*(1-v)-.004)/.62)**2)-w*.80;sh=np.maximum(out,-inn)/K*.6;pf=np.maximum(np.maximum(out+.004,inn-.006),V_-l*.92)/K*.6;tp=np.maximum(np.maximum(out-.0016,-(V_-l*.66)+.005*np.sin(U_*240)),-inn)/K*.6
         return [(hd,'fox'),(pl,'pale'),(low(no,ey),'dk'),(sh,'ear'),(pf,'inn'),(tp,'tip')]
     return s
-def foxcap(H):
-    """мягкая основа шапки под мех"""
-    from sculpt import sculpt
-    from hero_defs import V
-    from fiend import ell
-    c=V(0,1.752,-.004);return sculpt(H,[ell(c+V(0,.030,-.012),(.158,.140,.172),0xC8661E,'Head',k=.03),ell(c+V(0,-.066,.080),(.132,.120,.170),0xC8661E,'Head',k=.02,sub=True),ell(c+V(0,-.150,-.02),(.190,.090,.22),0xC8661E,'Head',k=.02,sub=True)],.0165,560)
+@hat('foxdome',(-.20,1.68,-.22),(.20,1.97,.20),3000,cell=.0125,relief=('fox',))
+def foxdome(m):
+    """тулья лисьей шапки: гладкий купол с мягкими прядями, край закрывает опушка"""
+    m.update(fox=fur(0xEE8430,0xB04E1A,20,.05))
+    def s(i):
+        x,y,z=i.x,i.y,i.z;a=np.arctan2(x,z);D=i.egg((0,1.782,-.014),(.162,.146,.176))-(.0030*np.sin(a*11+y*30)+.0022*np.sin(a*17-y*52))/K;low_=1.768-.046*np.cos(a)*-1;return [(np.maximum(D,(low_-y)/K*.8),'fox')]
+    return s
+def foxbrim(H):
+    """опушка шапки: спереди надо лбом, сзади на шее"""
+    import tailor as TL;from outlaws import shades
+    m=M.join(TL.pelt(H,(0,1.794,-.012),(.150,.166),.027,list(shades((0xE8782A,0xB4501A,0xFFA850))),'Head',L=.076,rows=6,num=21,W=.0106,seed=6,drop=-.016,back=-.062,slope=0.));m.calm=.5;return m
 def foxtail(H):
     """хвост шапки свисает по спине на своих пружинах"""
     m={};g=capes.brush(m,[(.140,1.835),(.215,1.835),(.285,1.755),(.305,1.620),(.285,1.480),(.300,1.390),(.350,1.310)],[.028,.044,.062,.074,.070,.046,.004]);o=forge.cast(H,'Head',lambda p:g(At(p)),m,(np.array([[0,0,1.],[0,1,0],[-1,0,0]])*K,np.array([.0,0,0])),At.P((.10,1.27,-.11)),At.P((.41,1.92,.11)),2600,.019,.03,up=(0,1,0))
@@ -301,16 +306,16 @@ def dirk(m):
 # ================================================================ кто что носит (зовёт bandits.py; H — обычный скелет, b — слепленное тело)
 FURS=dict(brown=(0x5A4232,0x3A2A20,0x7E624A),dark=(0x4A382C,0x2A1E18,0x6E5644),white=(0xF6F2EA,0xCFC6B8,0xFFFFFF),grey=(0xD8CAB6,0x9A8870,0xF2E8D8))
 def bandit(H,b):
-    put(wear,H,'bandana');put(wear,H,'mask_red');put(shoulder,H,-1,'leather',3);put(hold,H,'hatchet');put(collar,H,(0,1.472,-.006),.116,.104,.042,FURS['brown'],L=.080,seed=6);girt(H,b,1.005);put(lay,H,'Hips','satchel',(-.178,.955,.050),1.,yaw(-72));put(lay,H,'Hips','dirk',(.182,.985,.070),1.,yaw(64)@rz(-14)@rx(-10))
+    put(wear,H,'bandana');put(wear,H,'mask_red');put(shoulder,H,-1,'leather',3);put(hold,H,'hatchet');put(ring,H,'bandit',(0,1.472,-.006),.116,.104,.042,FURS['brown'],L=.080,seed=6);girt(H,b,1.005);put(lay,H,'Hips','satchel',(-.178,.955,.050),1.,yaw(-72));put(lay,H,'Hips','dirk',(.182,.985,.070),1.,yaw(64)@rz(-14)@rx(-10))
 def robber(H,b):
     put(wear,H,'cowl');put(leafy,H);put(wear,H,'nest');put(wear,H,'mask_tan');put(strung,H,'thiefbow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk')
     put(capes.mantle,H,0x9A3A24,0xD09040,0x451812,top=1.46,bot=.90,w0=.17,w1=.29,jag=.10,wrap=.10,z1=-.23,seed=9,cord=0xD8A040,tris=1900)
 def hunter(H,b):
-    put(ST.pelted,H,foxcap(H),.088,(0xE8782A,0xB4501A,0xFFA04A),lambda b_,p,q:np.array([p[0]*2.2,-.8,p[2]*2.2-.6])+q*.3,gap=.44,seed=6,ok=lambda p,b_,q:p[2]<.05 or p[1]>1.812);put(wear,H,'foxface');put(foxtail,H);put(wear,H,'mask_wine');put(strung,H,'snowbow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk',QUIV['blue'])
-    put(capes.mantle,H,0x3E62A6,0xE8EEF4,0x22325A,top=1.46,bot=.90,w0=.17,w1=.29,jag=.06,wrap=.10,z1=-.23,seed=9,cord=0x9FE4FF,tris=1900);put(collar,H,(0,1.480,-.010),.134,.112,.050,FURS['white'],L=.094,seed=17)
+    put(wear,H,'foxdome');put(foxbrim,H);put(wear,H,'foxface');put(foxtail,H);put(wear,H,'mask_wine');put(strung,H,'snowbow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk',QUIV['blue'])
+    put(capes.mantle,H,0x3E62A6,0xE8EEF4,0x22325A,top=1.46,bot=.90,w0=.17,w1=.29,jag=.06,wrap=.10,z1=-.23,seed=9,cord=0x9FE4FF,tris=1900);put(ring,H,'hunter',(0,1.480,-.010),.134,.112,.050,FURS['white'],L=.094,seed=17)
     for sd in('.L','.R'): put(shank,H,.36,sd,FURS['white'])
 def chief(H,b):
-    put(wear,H,'slouch');put(wear,H,'patch');put(cloak,H,'bones',0x9A2A22,0xD8A848,0x45120F,bot=.34,w0=.20,w1=.36,jag=.09,seed=13,z0=-.15,at=.955,R=.15,cord=0xFFD070,dots=0xFFD070,tris=2800);put(collar,H,(0,1.486,-.020),.170,.134,.056,FURS['dark'],L=.112,seed=6,rows=(13,18,20,16),W=.0290,tris=2700,front=.84,sag=.020)
+    put(wear,H,'slouch');put(wear,H,'patch');put(cloak,H,'bones',0x9A2A22,0xD8A848,0x45120F,bot=.34,w0=.20,w1=.36,jag=.09,seed=13,z0=-.15,at=.955,R=.15,cord=0xFFD070,dots=0xFFD070,tris=2800);put(ring,H,'chief',(0,1.486,-.020),.170,.134,.056,FURS['dark'],L=.112,seed=6)
     for s in(-1,1): put(shoulder,H,s,'dark',3,3,.14,1.10,(.216,1.478,.004),-13)
     put(hold,H,'greataxe');girt(H,b,1.025)
 def cloak(H,name,*a,**k):
@@ -319,7 +324,7 @@ def cloak(H,name,*a,**k):
 def bowman(H,b):
     put(wear,H,'kettle');put(lay,H,'Chest','scarf',(0,0,0),1.,None,0xC23A2C,0x7E1E1A);put(shoulder,H,1,'iron',3);put(shoulder,H,-1,'iron',2);put(strung,H,'arbalest','.R');put(lay,H,'Hips','boltcase',(.205,.955,.030),1.)
 def raider(H,b):
-    put(wear,H,'spectacle');put(wear,H,'bullhorns');put(hold,H,'waraxe');put(shieldon,H);put(collar,H,(0,1.488,-.018),.166,.130,.058,FURS['grey'],L=.116,seed=12,rows=(13,18,20,16),W=.0290,tris=2700,front=.84,sag=.020)
+    put(wear,H,'spectacle');put(wear,H,'bullhorns');put(hold,H,'waraxe');put(shieldon,H);put(ring,H,'raider',(0,1.488,-.018),.166,.130,.058,FURS['grey'],L=.116,seed=12)
     put(capes.mantle,H,0x9A8468,0xD8CAB2,0x5A4C3E,bot=.54,w0=.20,w1=.33,jag=.10,seed=15,z0=-.155,cord=0x6E5238,tris=2200)
     for sd in('.L','.R'): put(shank,H,.40,sd,FURS['grey'],.037,.070)
 @thing('paws',(-.30,-.21,-.16),(.30,.20,.10),3400,cell=.0130,relief=('fur',))
