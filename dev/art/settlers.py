@@ -182,9 +182,9 @@ def pelted(H,m,L,cols,flow,W=.36,gap=.36,lift=.26,seed=1,**k):
     o=pelt(H,m,L,W,lift,gap,EVEN,seed=seed,k=(.80,1.,1.10),calm=0.,fleecy=False,n=9000,under=.78,piece=lock3,stray=.20,mix=.08,paint=pick,flow=flow,**k);q=M.join([m,o]);q.calm=.5;return q
 from sculpt import M
 def ruffle(H,c,rx,rz,r,cols,L=.078,seed=1,bone='Chest',**k):
-    """меховой воротник: пышные мягкие клочья внахлёст, как у врагов и героев (outlaws.py)"""
-    from outlaws import collar
-    m=collar(H,c,rx,rz,r,cols,L*1.12,seed,bone,**k);m.calm=.5;return m
+    """меховой воротник: мягкий пышный мех, как у Клыка и Севера (tailor.pelt), только клоков втрое меньше"""
+    import tailor as TL;h_=lambda x,q:sum(int(max(0,min(255,((x>>s)&255)*q)))<<s for s in(16,8,0))
+    m=M.join(TL.pelt(H,c,(rx,rz),r*1.12,[(h_(x,.66),h_(x,.84),x) for x in cols],bone,L=L*1.12,rows=8,num=19,W=.0100,seed=seed,drop=.034,back=.022,slope=-.010,**k));m.calm=.5;return m
 # ================================================================ фонарь: висит вниз от начала чертежа
 @thing('lamp',(-.075,-.235,-.075),(.075,.02,.075),2400,cell=.0105)
 def lamp(m,glow=(0xFFC850,0xFF961E,0xC4480C),metal=(0xE2A83E,0x9A641C),dark=(0x4A424C,0x2A242E)):

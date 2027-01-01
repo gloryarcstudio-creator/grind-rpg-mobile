@@ -83,6 +83,31 @@ def ruff(r,c,ra,w,cols,b='Chest',L=.080,rows=(15,20,24,23,17,12),W=.0225,seed=3,
             D=unit(e*np.sin(s)-Y*np.cos(s)-Y*down*t+X*(rng.normal()*.42+open_*np.cos(a)*max(0,np.sin(a))));l=L*(1.10-.34*t)*rng.uniform(.70,1.25);h=l*rng.uniform(.30,.52)*lay;bend=X*rng.uniform(-.24,.24)*l
             z=cols[int(rng.integers(len(cols)))];o.append(Tress([p-N*.012-D*.010,p+D*l*.32+N*h*.62,p+D*l*.68+N*h*.95+bend*.5,p+D*l+N*h*rng.uniform(.75,1.35)+bend],W*rng.uniform(.86,1.18),z,t=.50,n=5,shape=shape,bone=b,out=p-N,seed=k*50+i))
     return [core,comb(r,fine(o,least,tip),tris,ring=0.)]
+def pelt(r,c,ra,w,cols,b='Chest',L=.112,rows=10,num=28,W=.0112,seed=3,drop=.050,back=.035,slope=-.03,soft=.84,down=.25,lift=.36,swirl=.55,tip=1.,flat=.45):
+    """пушистый воротник, как на портретах: толстый валик вокруг шеи, сзади и с боков выше, на груди мысом вниз. Мех бежит от шеи наружу и ложится вниз, каждый клок распадается на три пряди.
+    Свет у клоков почти такой же, как у валика под ними, поэтому мех мягкий, а не чешуя из листьев. cols — наборы (корень, середина, конец)"""
+    rng=np.random.default_rng(seed);Y=V(0,1,0);ctr=lambda a:V(*c)+V(np.cos(a)*ra[0],-drop*max(0,np.sin(a))**1.6+back*max(0,-np.sin(a))-slope*np.abs(np.cos(a))**3,np.sin(a)*ra[1]);K=30;q=np.arange(10)*np.pi/5;A=np.linspace(np.pi/2,np.pi/2+2*np.pi,K,endpoint=False)
+    thick=lambda a:w*(1+.16*max(0,np.sin(a)));G=[[ctr(a)+(V(np.cos(a),0,np.sin(a))*np.cos(s)*.92+Y*np.sin(s)*.88)*thick(a) for s in q] for a in A];core=web(r,G,np.mean([rgb(x[0])*.6+rgb(x[1])*.4 for x in cols],0)*.86,b,[ctr(a) for a in A],rows=True)
+    U=np.array([0,.34,.72,1.]);SH=np.array([.80,1.,.60,.03]);PR=((-1.,0.),(0.,flat),(1.,0.));wob=rng.uniform(0,6.28,3);vs=[];fs=[];ns=[];cc=[];z=0;F=[]
+    for i in range(3):
+        for j in range(3): a_,b_=i*3+j,i*3+(j+1)%3;F+=[[a_,b_,b_+3],[a_,b_+3,a_+3]]
+    for k in range(rows):
+        t=k/(rows-1);s0=np.radians(-66+214*t);n_=int(num*(1.14-.30*t))
+        for i in range(n_):
+            a=np.pi/2+2*np.pi*(i+.5*(k%2)+rng.uniform(-.3,.3))/n_;s=s0+rng.uniform(-.16,.16);e=V(np.cos(a),0,np.sin(a));N=e*np.cos(s)+Y*np.sin(s);X=np.cross(e,Y);h=thick(a);p=ctr(a)+e*np.cos(s)*h*.84+Y*np.sin(s)*h*.80
+            sw=swirl*(np.sin(3*a+wob[0]+2.*t)+.7*np.sin(7*a+wob[1]-3*t))/1.3+rng.normal()*.20;D=unit(e*np.sin(s)-Y*np.cos(s)+N*lift*rng.uniform(.7,1.3)+X*sw-Y*down*(1-t));l0=L*(1.04-.16*t)*rng.uniform(.66,1.25);P3=cols[int(rng.integers(len(cols)))];tone=rng.uniform(.96,1.04)*(1+.09*np.sin(5*a+wob[2]+4*t)*np.sin(2*a+6*t+wob[0]))
+            run=(D@(e*np.sin(s)-Y*np.cos(s)))/h          # клок ложится по валику: перегибается через верх и свисает
+            over=lambda L_,x_:(lambda s_:ctr(a)+(e*np.cos(s_)*.92+Y*np.sin(s_)*.88)*h)(max(s-L_*run,min(s,-.95)))-p0_+X*x_
+            p0_=ctr(a)+(e*np.cos(s)*.92+Y*np.sin(s)*.88)*h
+            for j in(-1,0,1):
+                d=unit(D+X*(j*.24*tip+rng.normal()*.05));l=l0*(1-.20*abs(j))*rng.uniform(.88,1.08);S_=unit(np.cross(d,N));bend=S_*rng.uniform(-.14,.14)*l+Y*-.05*l;o=p+S_*j*W*.75
+                sd=d@X;up_=rng.uniform(.16,.46);M_=[o+over(l*q_,l*q_*sd) for q_ in(.34,.72,1.)];out_=[unit(m_-ctr(a)) for m_ in M_];C=np.array([o-N*.010-d*.012,M_[0]+out_[0]*l*.10,M_[1]+out_[1]*l*(.10+up_*.5)+bend*.5,M_[2]+out_[2]*l*up_+bend*1.2-Y*l*.06]);w_=W*rng.uniform(.88,1.14)
+                for u,x,c_ in zip(U,SH,C):
+                    col=rgb(P3[0])+(rgb(P3[1])-rgb(P3[0]))*min(1,u*2) if u<.5 else rgb(P3[1])+(rgb(P3[2])-rgb(P3[1]))*(u*2-1)
+                    for px,py in PR: vs.append(c_+S_*px*x*w_+N*py*x*w_);ns.append(unit(unit(S_*px*.75+N*(.5+py)+d*.25*(u-.3))*(1-soft)+N*soft));cc.append(col*tone*(1.03 if py else .95))
+                fs+=[[y+z for y in g] for g in F];z+=12
+    vs=np.array(vs);fs=np.array(fs);ns=np.array(ns);cc=np.clip(np.array(cc),0,1);x=vs[fs];nn=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);ce=x.mean(1)-vs.reshape(-1,3,3).mean(1)[fs.min(1)//3];flip=(nn*ce).sum(1)<0;fs[flip]=fs[flip][:,::-1]
+    return [core,M(vs,fs,cc[fs].mean(1),wrow(r,len(vs),b),None,80,ns[fs],cc[fs])]
 def fluff(r,P,rs,cols,b,rows=9,num=9,L=.085,W=.46,seed=4,curl=.7,k=(.55,.95,1.14)):
     """пушистый хвост: ось P, толщина rs, cols от корня к концу. b(точки) даёт веса костей"""
     from scipy.interpolate import CubicSpline

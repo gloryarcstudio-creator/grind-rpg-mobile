@@ -57,7 +57,7 @@ def zola(H,Sr):
     b=garb.zola(H);hd=coifs.head(H,'zola')
     cr=[crowns.make(H,'flames')]
     sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=capes.wear(H,'zola',0x6A2436,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,at=.80,R=.17,cord=0xF09A3A,dots=0x7E1E1A)
-    fur_=TL.ruff(H,(0,1.488,-.016),(.138,.112),.058,((0x5A5557,0x6E686A,0x8A8484),(0x504A4C,0x625C5E,0x7A7475),(0x625C5E,0x7C7678,0x9C9696)),L=.090,seed=6,open_=.4)
+    fur_=TL.pelt(H,(0,1.498,-.018),(.150,.120),.060,((0x4E484B,0x686265,0x857F80),(0x454043,0x5C5659,0x767072),(0x575154,0x756F71,0x959091)),L=.096,drop=.056,num=26,W=.0100,seed=6)
     st=onhead(weapons.make(H,'brazier'))      # посох: чугунная чаша, в ней огонь
     return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]),springs(True,True,.17)
 def bulat(H,Sr):

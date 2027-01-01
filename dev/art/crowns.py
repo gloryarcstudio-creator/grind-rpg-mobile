@@ -133,8 +133,8 @@ def horned(m):
 @crown('frost',(-.225,1.705,-.225),(.225,2.09,.235),4200)
 def frost(m):
     """широкий обруч из старого льда с мысом на лбу и семь больших кристаллов, расставленных порознь: книзу и кверху острые, самый длинный посередине"""
-    m.update(ice=ice(0x147CD4,0x46B8F4,0xE6FAFF),band=Mat(cloudy(0x7CC8F6,0x2E86CC,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xB4E4FE,0x58B0E8,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.36;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
-    G=[(k*.80+(0 if k==0 else .06*np.sign(k)),(.190,.128,.150,.118)[abs(k)],(.0300,.0225,.0255,.0215)[abs(k)],(.10,.22,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((.24,.066,.0150,.16),(.62,.074,.0160,.24),(1.10,.060,.0150,.26),(1.42,.082,.0165,.22),(1.98,.066,.0155,.24),(2.24,.060,.0150,.24))]
+    m.update(ice=ice(0x2E92D8,0x78CCFA,0xF0FBFF),band=Mat(cloudy(0xA4DAFA,0x5AA6DE,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xD0EEFE,0x8AC6EE,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.42;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
+    G=[(k*.80+(0 if k==0 else .06*np.sign(k)),(.190,.128,.150,.118)[abs(k)],(.0270,.0190,.0225,.0185)[abs(k)],(.10,.22,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((.24,.066,.0150,.16),(.62,.074,.0160,.24),(1.10,.060,.0150,.26),(1.42,.082,.0165,.22),(1.98,.066,.0155,.24),(2.24,.060,.0150,.24))]
     def s(i):
         a=i.a();dip=.0190*np.exp(-(np.abs(a)/.30)**1.3);y0=1.7960-dip;Y=i.y-y0;R=np.hypot(i.x,(i.z+.004)/1.09)-.1335-.05*np.maximum(Y,0)
         w=.0030*fbm(i.p[0]*7,i.p[1]*7,i.p[2]*7,2)-.0015;box=lambda y,h,t,rn:(lambda A,B:(np.sqrt(np.maximum(A,0)**2+np.maximum(B,0)**2)+np.minimum(np.maximum(A,B),0)-rn)/K*.92)(np.abs(R)-t+rn,np.abs(y)-h+rn)

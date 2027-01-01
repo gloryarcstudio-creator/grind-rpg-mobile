@@ -162,16 +162,20 @@ def strands(p,d0,P,D,seen,f=(135,64),steps=9,h=.0062):
 # Точки: где на модели (миллиметры вправо от носа и высота в осях головы, как видит зритель) и где это на портрете.
 # side: какая половина портрета освещена лучше, вторая половина лица берётся с неё зеркально; 0 — обе свои
 LANDS=json.load(open(HERE+'/painted/lands.json')) if os.path.exists(HERE+'/painted/lands.json') else {}
+def nap(a,b,cool=False):
+    """рисунок короткого меха: к корню теплее и темнее, к концу светлее, волоски едва заметны"""
+    n=lambda f,g,q:noise(np.c_[a*f+q,b*g+q*.7,np.full(len(a),q)],(1,1,1))
+    s=.6*n(.10,1.1,5.)+.4*n(.30,2.0,17.);s=np.tanh((s-s.mean())/(s.std()+1e-6)*.8);return (1+.075*s)[:,None]*(lambda q:q+(np.array([.99,1.02,1.07] if cool else [1.03,1.03,1.03])-q)*sm(0,.8,b)[:,None])(np.array([.82,.90,1.02] if cool else [.93,.91,.90]))
 def tresses(P,T,hot):
     """пряди-трубки: у каждой середина и сечение вдоль длины, чтобы волоски бежали от корня к кончику и сходились в нём. hot: треугольники волос"""
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import dijkstra
     w=weld(P);m=w.max()+1;p=np.zeros((m,3));p[w]=P;c=comps(w,T);A={}
     for g in np.unique(c[hot]):
         t=w[T[c==g]];v,ix=np.unique(t,return_inverse=True);ix=ix.reshape(-1,3);q=p[v];n=len(v)
-        if n<14: continue
+        if n<9: continue
         e=np.r_[ix[:,[0,1]],ix[:,[1,2]],ix[:,[2,0]]];L=np.linalg.norm(q[e[:,0]]-q[e[:,1]],axis=1);G=coo_matrix((L+1e-7,(e[:,0],e[:,1])),(n,n)).tocsr();far=lambda i:np.where(np.isfinite(d:=dijkstra(G,False,i)),d,0)
         a=int(far(0).argmax());s=far(a);b=int(s.argmax());s=(s+(s[b]-far(b)))/2;long=s.max()
-        u=np.clip(s/long,0,1);ar=np.linalg.norm(np.cross(q[ix[:,1]]-q[ix[:,0]],q[ix[:,2]]-q[ix[:,0]]),axis=1);rg=np.random.default_rng(g);M=2500;ti=rg.choice(len(ix),M,p=ar/ar.sum());b1,b2=np.sqrt(rg.random(M)),rg.random(M);bw=np.c_[1-b1,b1*(1-b2),b1*b2]          # точки по площади: после упрощения сетки колец у трубки уже нет
+        u=np.clip(s/long,0,1);ar=np.linalg.norm(np.cross(q[ix[:,1]]-q[ix[:,0]],q[ix[:,2]]-q[ix[:,0]]),axis=1);rg=np.random.default_rng(g);M=2500 if n>13 else 260;ti=rg.choice(len(ix),M,p=ar/ar.sum());b1,b2=np.sqrt(rg.random(M)),rg.random(M);bw=np.c_[1-b1,b1*(1-b2),b1*b2]          # точки по площади: после упрощения сетки колец у трубки уже нет
         us=(u[ix[ti]]*bw).sum(1);qs=(q[ix[ti]]*bw[...,None]).sum(1);k=max(3,int(long/.014));at=np.linspace(0,1,k);W=np.maximum(0,1-np.abs(us[:,None]-at)*(k-1)*.7)+1e-9;mid=(W[:,:,None]*qs[:,None]).sum(0)/W.sum(0)[:,None]
         for _ in range(2): mid[1:-1]=(mid[:-2]+2*mid[1:-1]+mid[2:])/4
         tg=unit(np.gradient(mid,axis=0));o=qs[:,None]-mid;r=np.sqrt((W*(o**2).sum(-1)).sum(0)/W.sum(0));wide=np.percentile(r,80)
@@ -185,13 +189,14 @@ def tresses(P,T,hot):
 # ---------- общая роспись прядей ----------
 SLAB=(2.,.15)          # пряди-трубки берут рисунок с одной плашки: во сколько раз она шире своей высоты и какую долю листа занимает
 DENSE=3200.            # точек листа на метр поперёк пряди
+FUR=.16                # правый край плашки: мягкий рисунок для коротких клоков меха, без резких волосков
 def locks(H,wl,T,cm,n):
     """место каждой точки на пряди: доля длины, доля ширины (-1…1, перед и изнанка одинаковы, поэтому шва нет), ширина в метрах и номер пряди"""
-    w,c,A=H;m=w.max()+1;s=np.zeros(m);x=np.zeros(m);wide=np.zeros(m);g_=np.full(m,-1)
+    w,c,A=H;m=w.max()+1;s=np.zeros(m);x=np.zeros(m);wide=np.zeros(m);g_=np.full(m,-1);fur=np.zeros(m,bool)
     for g,a in A.items():
         v=a['v'];k=a['k'];t=np.clip(a['s']*(k-1),0,k-1.0001);i=t.astype(int);f=(t-i)[:,None];L=lambda q:q[i]*(1-f)+q[i+1]*f;r=a['r'][i]*(1-f[:,0])+a['r'][i+1]*f[:,0]
-        o=cm[v]-L(a['mid']);u=(o*L(a['e1'])).sum(1)/r;e=np.percentile(np.abs(u),96)+1e-6;s[v]=a['s'];x[v]=np.clip(u/e,-1,1);wide[v]=2*e*a['wide'];g_[v]=g
-    return s[wl],x[wl],wide[wl],g_[wl]
+        o=cm[v]-L(a['mid']);u=(o*L(a['e1'])).sum(1)/r;e=np.percentile(np.abs(u),96)+1e-6;s[v]=a['s'];x[v]=np.clip(u/e,-1,1);wide[v]=2*e*a['wide'];g_[v]=g;fur[v]=len(v)<14
+    return s[wl],x[wl],wide[wl],g_[wl],fur[wl]
 def blend(Sa,Sb):
     """веса посередине между двумя точками: четыре самые тяжёлые кости"""
     n=len(Sa);W=np.zeros((n,256));r=np.arange(n)
@@ -208,7 +213,9 @@ def bent(m,hot,sag,rounds):
     n0=len(m['T']);P=(m['P']*m['sc']).astype(float);N,C,S,T=m['N'],m['C'],m['S'],m['T'];hot=hot.copy()
     for _ in range(rounds):
         w,c,A=tresses(P,T,hot[T].all(1));G=w.max()+1;tg=np.zeros((G,3));g_=np.full(G,-1)
-        for g,a in A.items(): k=a['k'];t=np.clip(a['s']*(k-1),0,k-1.0001);i=t.astype(int);f=(t-i)[:,None];tg[a['v']]=unit(a['tg'][i]*(1-f)+a['tg'][i+1]*f);g_[a['v']]=g
+        for g,a in A.items():
+            if len(a['v'])<14: continue          # короткий мех и так мягкий, запас треугольников нужен волосам
+            k=a['k'];t=np.clip(a['s']*(k-1),0,k-1.0001);i=t.astype(int);f=(t-i)[:,None];tg[a['v']]=unit(a['tg'][i]*(1-f)+a['tg'][i+1]*f);g_[a['v']]=g
         p=np.zeros((G,3));p[w]=P;E=np.sort(np.r_[w[T][:,[0,1]],w[T][:,[1,2]],w[T][:,[2,0]]],1);U,inv=np.unique(E,axis=0,return_inverse=True);inv=inv.ravel();d=p[U[:,1]]-p[U[:,0]];L=np.linalg.norm(d,axis=1)+1e-9;ta,tb=tg[U[:,0]],tg[U[:,1]];al=(d*unit(ta+tb+1e-9)).sum(1)/L;bend=np.degrees(np.arccos(np.clip((ta*tb).sum(1),-1,1)))
         go=(g_[U[:,0]]>=0)&(g_[U[:,0]]==g_[U[:,1]])&(L>.008)&(np.abs(al)>.60)&(L*np.radians(bend)/8>sag*np.where(p[U[:,0],1]>1.38,1.,2.));mid=(p[U[:,0]]+p[U[:,1]])/2+(ta-tb)*(np.sign(al)*L/8)[:,None];e=inv.reshape(3,-1).T;mk=go[e]          # рёбра треугольника: 01, 12, 20
         if not go.any(): break
@@ -303,7 +310,7 @@ def paint(h):
     ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(lock[T].all(1),3.4,np.where(q[:,1]>1.60,1.7,1.))))
     HL=tresses(P,T,lock[T].all(1)) if lock.any() else None;tube=np.zeros(len(T),bool)
     if HL and HL[2]:
-        wp=np.zeros((wl.max()+1,3));wp[wl]=P;ls,lx,lw,lg=locks(HL,wl,T,wp,len(P));tube=(lg[T]>=0).all(1)
+        wp=np.zeros((wl.max()+1,3));wp[wl]=P;ls,lx,lw,lg,lf=locks(HL,wl,T,wp,len(P));tube=(lg[T]>=0).all(1)
         rest=np.where(~tube)[0];g_=grow[rest];ar=(np.linalg.norm(np.cross(x[rest,1]-x[rest,0],x[rest,2]-x[rest,0]),axis=1)/2*g_*g_).sum();hh=float(np.sqrt(SLAB[1]*ar/SLAB[0]));ww=hh*SLAB[0];base_=P.max(0)+[.5,0,0]
         P2=np.vstack([P,base_+np.array([[0,0,0],[ww,0,0],[ww,hh,0],[0,hh,0]])]);N2=np.vstack([N,np.tile([0,0,1.],(4,1))]);m_=len(P);T2=np.vstack([T[rest],[[m_,m_+1,m_+2],[m_,m_+2,m_+3]]])
         vm,ix2,uv,inf=unwrap(P2,N2,T2,np.r_[g_,1.,1.]);sl=np.array([uv[np.where(vm==m_+q)[0][0]] for q in range(4)]);ix2=ix2[:-2];ours=vm<m_;assert ours[ix2].all();re_=np.cumsum(ours)-1;ix2=re_[ix2];vm=vm[ours];uv=uv[ours]
@@ -311,7 +318,7 @@ def paint(h):
     i,t,w=raster(uv,ix2);uv,inf=crumbs(P[vm],N[vm],C[vm],ix2,uv,t,inf);src=vm[ix2[t]];t=rest[t]
     ix=np.zeros((len(T),3),int);ix[rest]=ix2
     if tube.any():          # точки прядей: окно плашки у каждой пряди своё
-        lv=np.unique(T[tube]);X0,Xa,Xb=sl[0]*SIZE,(sl[1]-sl[0])*SIZE,(sl[3]-sl[0])*SIZE;wa,wb=np.linalg.norm(Xa),np.linalg.norm(Xb);win=np.clip(lw[lv]*DENSE,36,wa*.5);off=((lg[lv]*.618034)%1.)*(wa-win-6)+3;pa=(off+(lx[lv]*.5+.5)*win)/wa;pb=(3+ls[lv]*(wb-6))/wb
+        lv=np.unique(T[tube]);X0,Xa,Xb=sl[0]*SIZE,(sl[1]-sl[0])*SIZE,(sl[3]-sl[0])*SIZE;wa,wb=np.linalg.norm(Xa),np.linalg.norm(Xb);fu=lf[lv];win=np.where(fu,np.clip(lw[lv]*DENSE*.7,14,wa*FUR*.6),np.clip(lw[lv]*DENSE,36,wa*.5));off=np.where(fu,wa*(1-FUR)+4,3)+((lg[lv]*.618034)%1.)*(np.where(fu,wa*FUR,wa*(1-FUR))-win-7);pa=(off+(lx[lv]*.5+.5)*win)/wa;pb=(3+ls[lv]*(wb-6))/wb
         luv=(X0+pa[:,None]*Xa+pb[:,None]*Xb)/SIZE;to=np.zeros(len(P),int);to[lv]=len(vm)+np.arange(len(lv));ix[tube]=to[T[tube]];vm=np.r_[vm,lv];uv=np.vstack([uv,luv]);print('   прядей',len(HL[2]),'треугольников',int(tube.sum()),'плашка',int(wa),int(wb))
     p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
@@ -371,12 +378,13 @@ def paint(h):
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True
     if tube.any():
-        yy,xx=np.mgrid[0:SIZE,0:SIZE]+.5;d_=np.c_[xx.ravel(),yy.ravel()]-X0;pa=(d_@Xa)/(wa*wa);pb=(d_@Xb)/(wb*wb);j=np.where((pa>-2/wa)&(pa<1+2/wa)&(pb>-2/wb)&(pb<1+2/wb))[0];hc=np.median(C[lv][:,:3],0)/255.;r_=comb(pa[j]*wa,np.clip(pb[j],0,1),None,hc,STRAND.get(h,1.),h=='sever')/np.maximum(2*hc,.02);r_*=.52/r_.mean();img[j]=np.clip(r_,0,1);ok[j]=True
+        yy,xx=np.mgrid[0:SIZE,0:SIZE]+.5;d_=np.c_[xx.ravel(),yy.ravel()]-X0;pa=(d_@Xa)/(wa*wa);pb=(d_@Xb)/(wb*wb);j=np.where((pa>-2/wa)&(pa<1+2/wa)&(pb>-2/wb)&(pb<1+2/wb))[0];hl_=lv[~lf[lv]];hc=np.median(C[hl_ if len(hl_) else lv][:,:3],0)/255.;r_=comb(pa[j]*wa,np.clip(pb[j],0,1),None,hc,STRAND.get(h,1.),h=='sever')/np.maximum(2*hc,.02);fr_=pa[j]>1-FUR;r_[~fr_]*=.52/r_[~fr_].mean();rf=nap(pa[j][fr_]*wa,np.clip(pb[j][fr_],0,1),h=='sever');r_[fr_]=rf*.52/rf.mean();img[j]=np.clip(r_,0,1);ok[j]=True
         # свет и тень прядей лежат в цвете точек: на общей плашке им места нет
-        wv=weld(P)[lv];tv=np.zeros(len(P),int);tv[T[tube].ravel()]=np.repeat(np.where(tube)[0],3);co=(T[tv[lv]]==lv[:,None]).astype(float);co/=co.sum(1,keepdims=True);fa_=lit.at(T[tv[lv]],co,20,.34,1);ne_=lit.at(T[tv[lv]],co,14,.035,2);ao_=np.clip(fa_*1.12,0,1)**.85*.62+.38;ac_=np.clip(ne_*1.18,0,1)**1.1*.52+.48;ai=AIRY.get(h,0.);ao_=ao_+(1-ao_)*ai;ac_=ac_+(1-ac_)*ai*.6;s_=np.bincount(wv,ao_*ac_*np.clip(.80+.34*(N[lv,1]*.5+.5),0,1.12),minlength=wv.max()+1)/np.maximum(np.bincount(wv,minlength=wv.max()+1),1)
-        cc=tint(C[lv][:,:3]/255.,s_[wv]);cc*=(C[lv][:,:3].mean()/255.)/cc.mean();C=C.copy();C[lv,:3]=np.clip(cc*255,0,255);a['C']=C[:na].copy()
+        wv=weld(P)[lv];tv=np.zeros(len(P),int);tv[T[tube].ravel()]=np.repeat(np.where(tube)[0],3);co=(T[tv[lv]]==lv[:,None]).astype(float);co/=co.sum(1,keepdims=True);fa_=lit.at(T[tv[lv]],co,20,.34,1);ne_=lit.at(T[tv[lv]],co,14,.035,2);ao_=np.clip(fa_*1.12,0,1)**.85*.62+.38;ac_=np.clip(ne_*1.18,0,1)**1.1*.52+.48;ai=np.maximum(AIRY.get(h,0.),np.where(lf[lv],.72,0.));ao_=ao_+(1-ao_)*ai;ac_=ac_+(1-ac_)*ai*.6;s_=np.bincount(wv,ao_*ac_*np.clip(.80+.34*(N[lv,1]*.5+.5),0,1.12),minlength=wv.max()+1)/np.maximum(np.bincount(wv,minlength=wv.max()+1),1)
+        cc=tint(C[lv][:,:3]/255.,s_[wv],*(((.24,.32,.66),) if h=='sever' else ()));cc*=(C[lv][:,:3].mean()/255.)/cc.mean();C=C.copy();C[lv,:3]=np.clip(cc*255,0,255);a['C']=C[:na].copy()
         if b: b['C']=C[na:].copy()
     img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))
+    if HL and HL[2]: lock=lock&~lf[:len(lock)]          # короткий мех не блестит, как шёлк
     a['C']=np.where((np.arange(4)==3)&lock[:na,None],LOCK,a['C']).astype(a['C'].dtype)
     if b: b['C']=np.where((np.arange(4)==3)&lock[na:,None],LOCK,b['C']).astype(b['C'].dtype)
     print('   волос',int(lock.sum()))

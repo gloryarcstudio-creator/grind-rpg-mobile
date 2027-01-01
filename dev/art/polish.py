@@ -68,8 +68,8 @@ def look(m,rig,who='',kind='hero',steel=None,leather=True):
         cold|=dull&((h<16)|(h>345))&(s>.6)&(v>.35)&~np.isin(bone,['Cape1','Cape2','Cape3','Body'])
     if who in('iskra','voron','vikhr','grom') and kind!='gear':                         # синяя эмаль на наплечниках и наручах
         cold|=dull&(h>198)&(h<246)&(s>.40)&(v>.24)&np.isin(bone,['Shoulder.L','Shoulder.R']+(['LowerArm.L','LowerArm.R'] if who=='iskra' and kind=='star' else []))&~((who=='voron')&(y[L]>1.55))
-    if who in('sever','frost') and kind!='gear':                                                  # ледяной доспех: светлый лёд отражает как металл
-        ice=dull&(h>175)&(h<215)&(s>.06)&(s<.62)&(v>.62)&~np.isin(bone,['Cape1','Cape2','Cape3','Body','UpperLeg.L','UpperLeg.R']);k=np.bincount(L,A*ice,minlength=len(n))/np.maximum(T,1e-12)
+    if who in('sever','frost') and kind!='gear':                                                  # ледяной доспех: светлый лёд отражает как металл, а клоки меха (по 18 треугольников) нет
+        ice=dull&(h>175)&(h<215)&(s>.06)&(s<.62)&(v>.62)&~((n[L]==18)&(bone=='Chest'))&~np.isin(bone,['Cape1','Cape2','Cape3','Body','UpperLeg.L','UpperLeg.R']);k=np.bincount(L,A*ice,minlength=len(n))/np.maximum(T,1e-12)
         cold|=ice&(k[L]>.5)&~((n[L]>=250)&np.isin(bone,['Chest'])) if kind not in('hero','foe') else ice&(k[L]>.5)&~np.isin(bone,['Head','Tail1','Tail2','Mouth','Lids','Neck'])&~((n[L]>=250)&np.isin(bone,['Chest']))
     if foe and who in('skeleton','bonearcher','graveguard','bonemage','necro'): hide&=~np.isin(bone,RAG)
     if who=='frost': cold&=~(np.isin(bone,['LowerArm.L','LowerArm.R'])&(v>.80)&(s<.22))                # меховая опушка рукавов

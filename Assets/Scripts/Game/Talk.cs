@@ -131,17 +131,17 @@ namespace Ember.Game
         {
             { "glad_kuzma", new[] { new Vector4(0.5000f, 0.5950f, 0.1600f, 0.0400f), new Vector4(0.5525f, 0.4075f, 0.4450f, 0.2450f) } },
             { "glad_marta", new[] { new Vector4(0.5025f, 0.6675f, 0.1450f, 0.0350f), new Vector4(0.4900f, 0.5400f, 0.1700f, 0.1000f) } },
-            { "glad_miron", new[] { new Vector4(0.5000f, 0.6625f, 0.1600f, 0.0450f), new Vector4(0.5450f, 0.4875f, 0.3300f, 0.2350f) } },
-            { "glad_rada", new[] { new Vector4(0.4825f, 0.6800f, 0.1550f, 0.0400f), new Vector4(0.4700f, 0.5375f, 0.1600f, 0.1250f) } },
+            { "glad_miron", new[] { new Vector4(0.5000f, 0.6600f, 0.1600f, 0.0500f), new Vector4(0.5450f, 0.4925f, 0.3300f, 0.2250f) } },
+            { "glad_rada", new[] { new Vector4(0.4825f, 0.6800f, 0.1550f, 0.0400f), new Vector4(0.4700f, 0.5525f, 0.1600f, 0.0950f) } },
             { "glad_savva", new[] { new Vector4(0.5400f, 0.6075f, 0.1600f, 0.0450f), new Vector4(0.5725f, 0.4150f, 0.3850f, 0.2900f) } },
             { "glad_toivo", new[] { new Vector4(0.4725f, 0.6875f, 0.1650f, 0.0450f), new Vector4(0.5775f, 0.4825f, 0.4550f, 0.2850f) } },
             { "glad_zarina", new[] { new Vector4(0.4550f, 0.7125f, 0.1400f, 0.0450f), new Vector4(0.4975f, 0.5800f, 0.1750f, 0.1100f) } },
             { "talk_kuzma", new[] { new Vector4(0.4550f, 0.6250f, 0.1600f, 0.0500f), new Vector4(0.4950f, 0.4625f, 0.3700f, 0.2050f) } },
             { "talk_marta", new[] { new Vector4(0.4775f, 0.6200f, 0.1250f, 0.0300f), new Vector4(0.4675f, 0.4875f, 0.1750f, 0.1050f) } },
-            { "talk_miron", new[] { new Vector4(0.4950f, 0.5900f, 0.1600f, 0.0600f), new Vector4(0.5325f, 0.4025f, 0.2750f, 0.2850f) } },
-            { "talk_rada", new[] { new Vector4(0.4900f, 0.6425f, 0.1600f, 0.0450f), new Vector4(0.5250f, 0.4975f, 0.2400f, 0.1350f) } },
+            { "talk_miron", new[] { new Vector4(0.4950f, 0.5875f, 0.1600f, 0.0550f), new Vector4(0.5325f, 0.4025f, 0.2750f, 0.2850f) } },
+            { "talk_rada", new[] { new Vector4(0.4900f, 0.6425f, 0.1600f, 0.0450f), new Vector4(0.5275f, 0.4975f, 0.2450f, 0.1350f) } },
             { "talk_savva", new[] { new Vector4(0.4925f, 0.5575f, 0.1650f, 0.0650f), new Vector4(0.5125f, 0.3875f, 0.3050f, 0.2750f) } },
-            { "talk_toivo", new[] { new Vector4(0.5150f, 0.6075f, 0.1500f, 0.0450f), new Vector4(0.5450f, 0.4175f, 0.3300f, 0.2350f) } },
+            { "talk_toivo", new[] { new Vector4(0.5150f, 0.6075f, 0.1500f, 0.0450f), new Vector4(0.5475f, 0.4175f, 0.3250f, 0.2350f) } },
             { "talk_zarina", new[] { new Vector4(0.4975f, 0.5775f, 0.1450f, 0.0550f), new Vector4(0.5775f, 0.4150f, 0.2550f, 0.1500f) } },
         };
 
