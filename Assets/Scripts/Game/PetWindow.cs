@@ -123,7 +123,8 @@ namespace Ember.Game
             }
 
             // Выбранный
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -244), new Vector2(664, 262), Color.white, 1.6f).transform;
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -244), new Vector2(664, 262));
+            Transform card = cardTone.transform;
             var name = Ui.Label("", card, corner, new Vector2(24 + 180, -34), new Vector2(360, 46), 35, Color.white, TextAnchor.MiddleLeft);
             var title = Ui.Label("", card, corner, new Vector2(24 + 180, -68), new Vector2(360, 28), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
             Transform blow = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-138, -46), new Vector2(248, 58), Color.white, 2.2f).transform;
@@ -194,6 +195,7 @@ namespace Ember.Game
                 bool mine = world.HasPet(p.Id), with = world.Buddy != null && world.Buddy.Def == p;
                 int into, level = world.PetLevel(p.Id, out into);
                 bool grown = level == Content.PetMaxLevel;
+                Ui.Tone(cardTone, Ui.RarityColor((Rarity)PetRank(p)), mine);
                 name.text = p.Name;
                 title.text = p.Title;
                 blowIcon.sprite = Ui.Icon(Ui.TypeIcon(p.Type));

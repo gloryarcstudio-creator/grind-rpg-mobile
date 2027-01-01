@@ -1,0 +1,7 @@
+// Награды босса и экран поражения: карточки в цвет редкости. node c355.js ИМЯ → ИМЯ_0 (добыча), ИМЯ_1 (что открылось), ИМЯ_2 (поражение)
+const S=require('./shots.js'),E=process.env;(async()=>{const N=process.argv[2];E.SAVE=E.SAVE||'saves/bear.txt';const g=await S.start(+E.W||720,+E.H||1558,'?test'),p=g.p;await g.step(30);
+const press=n=>p.evaluate(n=>{game.ex.Draw();return game.ex.Press(n);},n),till=async(f,n)=>{for(let i=0;i<n;i++){const s=await g.state();if(f(s))return s;await g.step(6);}return await g.state();};
+for(let i=0;i<8;i++){const s=await g.state(),n=s.window==='welcome'?'fight':s.window?'close':s.talk?'talk':0;if(!n)break;await press(n);await g.step(30);}
+await g.dbg('hp',9e9);await g.dbg('kill:'+(E.KILL||'bear'));let s=await till(s=>s.window==='spoils',200);console.log('окно',s.window);await g.step(90);await g.shot(N+'_0');await press('onward');await g.step(60);s=await till(s=>s.window==='spoils'||s.feast,150);await g.step(90);await g.shot(N+'_1');
+for(let i=0;i<12;i++){s=await g.state();const n=s.window==='spoils'?'onward':s.feast?'feast':s.unbox?'unbox done':s.window?'close':s.talk?'talk':0;if(!n)break;await press(n);await g.step(60);}
+await g.dbg('go',0,15);await g.step(20);for(let i=0;i<3;i++)await g.dbg('bring:'+(E.FOE||'yeti'),i-1,2);for(let i=0;i<60;i++){await g.dbg('hp',1);await g.step(6);s=await g.state();if(s.window&&i>3)break;}console.log('поражение',s.window,s.dead);await g.step(150);await g.shot(N+'_2');await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,500));process.exit(1)});

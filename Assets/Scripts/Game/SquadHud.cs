@@ -251,7 +251,8 @@ namespace Ember.Game
         System.Action SquadCard(Transform box, Vector2 top)
         {
             Vector2 corner = new Vector2(0, 1), side = new Vector2(0, 0.5f), right = new Vector2(1, 1);
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -336), new Vector2(664, 160), Color.white, 1.7f).transform;
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -336), new Vector2(664, 160), 1.7f);
+            Transform card = cardTone.transform;
             var name = Ui.Label("", card, corner, new Vector2(20 + 150, -28), new Vector2(300, 44), 34, Color.white, TextAnchor.MiddleLeft);
             var kind = Ui.Label("", card, corner, new Vector2(20 + 160, -58), new Vector2(320, 26), 18, Ui.Cream, TextAnchor.MiddleLeft, false);
             Transform blow = Ui.Pic("kit_well", card, right, new Vector2(-242, -40), new Vector2(200, 52), Color.white, 2.3f).transform;
@@ -286,9 +287,10 @@ namespace Ember.Game
                 HeroDef h = Content.Hero(squadPick);
                 int have = world.CopiesOf(h.Id), lit = world.StarsOf(h);
                 bool open = world.HeroOpen(h), used = world.Team.Contains(h.Id), full = world.Team.Count >= world.TeamSize;
+                Ui.Tone(cardTone, Ui.RarityColor(h.Rarity), have > 0);
                 name.text = h.Name;
                 kind.text = RarityName(h.Rarity) + ", " + KindName(h.Type);
-                kind.color = Color.Lerp(GlowOf(h), Color.white, 0.25f);
+                kind.color = Color.Lerp(GlowOf(h), Color.white, 0.6f);
                 blowIcon.sprite = Ui.Icon(Ui.TypeIcon(h.Type));
                 damage.text = Ui.Num(world.HeroDamage(h, Mathf.Max(1, have))) + Lang.T(" урон");
                 speed.text = Ui.Num(Mathf.Round(world.Reload(h) * 100) / 100) + Lang.T(" с");

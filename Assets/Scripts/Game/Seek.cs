@@ -22,8 +22,8 @@ namespace Ember.Game
             var x = Ui.Btn("back", box, new Vector2(0, 1), new Vector2(46, -44), new Vector2(64, 64), Ui.Blue, () => { Click(); Close(); back(); });
             Ui.Icn("arrow", x.targetGraphic.transform, C, Vector2.zero, 42).transform.localRotation = Quaternion.Euler(0, 0, 90);
 
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -152), new Vector2(636, 132), Color.white, 1.8f).transform;
             Color tone = Ui.RarityColor(h.Rarity);
+            Transform card = Ui.Lux(box, top, new Vector2(0, -152), new Vector2(636, 132), 1.8f, tone);
             Ui.Pic("glow", card, new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(190, 146), new Color(tone.r, tone.g, tone.b, 0.75f));
             Ui.Icn("bust_" + id, card, new Vector2(0, 0.5f), new Vector2(64, 10), 148);
             int have = world.CopiesOf(id), next = Content.NextStar(have);

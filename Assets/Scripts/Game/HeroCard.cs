@@ -260,7 +260,9 @@ namespace Ember.Game
             Text copies = Ui.Label("", box, mid, new Vector2(0, -186), new Vector2(640, 34), 21, Color.white);
 
             // Что даёт выбранная медаль
-            Transform note = Ui.Pic("kit_card", box, mid, new Vector2(0, -267), new Vector2(664, 116), Color.white, 1.7f).transform;
+            Image noteTone = Ui.Lux(box, mid, new Vector2(0, -267), new Vector2(664, 116), 1.7f);
+            Ui.Tone(noteTone, Ui.RarityColor(h.Rarity), mine);
+            Transform note = noteTone.transform;
             Image noteIcon = Ui.Icn("star", note, new Vector2(0, 0.5f), new Vector2(55, 0), 84);
             Text noteHead = Ui.Label("", note, new Vector2(0, 0.5f), new Vector2(326, 32), new Vector2(440, 40), 27, Ui.Gold, TextAnchor.MiddleLeft);
             Text noteText = Ui.Label("", note, new Vector2(0, 0.5f), new Vector2(343, -16), new Vector2(474, 56), 20, Ui.Cream, TextAnchor.MiddleLeft, false);

@@ -24,6 +24,8 @@ namespace Ember.Game
 
         static string PackIcon(Stat s) { return s == Stat.Melee ? "pack_melee" : s == Stat.Ranged ? "pack_ranged" : s == Stat.Magic ? "pack_magic" : s == Stat.Hp ? "pack_hp" : "pack_regen"; }
 
+        /// <summary>Цвет товара в лавке: удар синий, выстрел янтарный, магия лиловая, здоровье алое, лечение зелёное.</summary>
+        static Color WareOf(Stat s) { return MeshKit.Hex(s == Stat.Melee ? 0x4F86C8 : s == Stat.Ranged ? 0xC98A35 : s == Stat.Magic ? 0x8A52D0 : s == Stat.Hp ? 0xD0405A : 0x3FA45B); }
         static Color GlowOf(Stat s) { return MeshKit.Hex(s == Stat.Melee ? 0x9CC4EE : s == Stat.Ranged ? 0xF0C070 : s == Stat.Magic ? 0xB07CF0 : s == Stat.Hp ? 0xFF6A78 : 0x6FE08A); }
 
         /// <summary>Кошелёк в углу окна. Число в нём не скачет, а набегает.</summary>

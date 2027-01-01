@@ -177,7 +177,7 @@ namespace Ember.Game
         {
             Enemy foe = world.Slayer;
             var side = new Vector2(0, 0.5f);
-            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), at, new Vector2(652, 164), Color.white, 1.7f).transform;
+            Transform card = Ui.Lux(box, new Vector2(0.5f, 1), at, new Vector2(652, 164), 1.7f, MeshKit.Hex(0xB83440));
             bool close = foe != null && world.SlayerLeft <= 0.2f;
             Color halo = close ? Ui.Gold : Ui.Red;
             Transform plate = Ui.Pic("glow", card, side, new Vector2(84, 0), new Vector2(196, 196), new Color(halo.r, halo.g, halo.b, 0.7f)).transform;

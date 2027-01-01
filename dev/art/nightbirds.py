@@ -46,15 +46,17 @@ def cloak(r,b,k):
 def pinions(r,feather,k):
     """крылья: маховые в перевязях, над ними четыре ряда кроющих внахлёст; хвост веером, штаны"""
     fl=k['quill'];em=k.get('glow',0);rg=k.get('rag') or (lambda i:1.);o=[];E_=lambda x:rgb(x).astype(float);T=EVEN;rng=np.random.default_rng(4)
+    # кроющие (версия 354+): три ряда длинных мягких перьев ложатся друг на друга на две трети, рука крыла того же цвета, что передний ряд, у каждого ряда свой тон; раньше четыре ряда коротких кругляшей смотрелись чешуёй
+    ROWS=((-.018,.215,.050,8),(.026,.165,.046,9),(.078,.140,.041,11))
     for s in(-1,1):
         w,t=('WingL','TipL') if s>0 else ('WingR','TipR')
         for i in range(8): u=i/7;o.append(feather(r,(s*(.20+.42*u),.503,.0),(s*(.08+.22*u),0,-1),(0,1,0),(.31+.05*u)*rg(i*3+s),.054,fl,w,em,seg=5,prof=[.72,1,1.06,1.06,.98,.55]))
         for i in range(8): u=i/7;o.append(feather(r,(s*(.62+.27*u),.528,-.01),(s*(.3+1.5*u),0,-1+.62*u),(0,1,0),(.37+.05*u-.1*u*u)*rg(i*3+s+40),.050,fl,t,em,seg=5,prof=[.72,1,1.06,1.06,.95,.42]))
         A=[];B_=[]
-        for j,(z,L_,W_,N_f) in enumerate(((-.010,.170,.052,9),(.030,.125,.046,10),(.062,.092,.040,11),(.092,.062,.033,12))):
+        for j,(z,L_,W_,N_f) in enumerate(ROWS):
             a_,b_=k['cov'][min(j,2)]
             for i in range(N_f):
-                u=(i+.5*(j%2))/(N_f-.5);x=.155+.735*u-.05*(j==3);far=x>.60;h=(.024 if far else .034)*np.sqrt(max(.05,1-((z-(0 if far else .012))/(.080 if far else .108))**2));q=np.array([s*x,(.533 if far else .513)+h+.003+.005*j,z*(1-.35*u*u)]);n=np.array([0,1.,(.0,.25,.55,.9)[j]]);c=E_(a_)*rng.uniform(.88,1.10);(B_ if far else A).append(plume(q,unit(n),np.array([s*(.12+.5*u*u),0,-1.]),L_*(1-.25*u),W_*(1-.12*u),.12,c,T,k=(.50,.98,1.14),edge=E_(b_)*rng.uniform(.94,1.06),spot=c*.72))
+                u=(i+.5*(j%2))/(N_f-.5);x=.155+.735*u-.05*(j==3);far=x>.60;h=(.024 if far else .034)*np.sqrt(max(.05,1-((z-(0 if far else .012))/(.080 if far else .108))**2));q=np.array([s*x,(.533 if far else .513)+h+.003+.005*j,z*(1-.35*u*u)]);n=np.array([0,1.,(.0,.25,.55,.9)[j]]);c=E_(a_)*rng.uniform(.88,1.10);(B_ if far else A).append(plume(q,unit(n),np.array([s*(.12+.5*u*u),0,-1.]),L_*(1-.25*u)*rng.uniform(.92,1.06),W_*(1-.12*u)*rng.uniform(.94,1.06),.05,c,T,k=(.80,1.,1.08),edge=c+(E_(b_)-c)*.35,round_=.45))
         o+=laid(r,A,w)+laid(r,B_,t)
     for i in range(9): a=(i-4)*.21;o.append(feather(r,(.010*(i-4),.335-.004*abs(i-4),-.165),(np.sin(a),-.2,-np.cos(a)),(0,1,-.2),(.325-.012*abs(i-4))*rg(i+80),.054,fl,'TailF',em,seg=5,prof=[.55,.95,1.05,1.05,.98,.6]))
     # штаны: два ряда перьев вокруг голени
@@ -115,6 +117,6 @@ def build(n,r,rag=None):
     """всё тело совы: (куски, голова)"""
     from own import sculpt,ell
     from pets import feather
-    k=dict(KIND[n],rag=rag);D=mix(rc(k['lv']),rc(k['dp']),.6);D=int(D[0]*255)<<16|int(D[1]*255)<<8|int(D[2]*255)
-    b=sculpt(r,[ell((0,.42,-.01),(.192,.242,.192),D,'Body',k=.06),ell((0,.40,.06),(.158,.202,.153),k['cr'],'Body',k=.03,bias=.004),ell((0,.70,.08),(.183,.158,.160),D,'Head',k=.05)]+[ell((s*.38,.513,.015),(.25,.030,.082),D,'WingL' if s>0 else 'WingR',k=.02) for s in(-1,1)]+[ell((s*.74,.531,.0),(.19,.022,.060),D,'TipL' if s>0 else 'TipR',k=.03) for s in(-1,1)],.019,900,noise=0,crease=60)
+    k=dict(KIND[n],rag=rag);D=mix(rc(k['lv']),rc(k['dp']),.6);D=int(D[0]*255)<<16|int(D[1]*255)<<8|int(D[2]*255);A_=k['cov'][2][0]
+    b=sculpt(r,[ell((0,.42,-.01),(.192,.242,.192),D,'Body',k=.06),ell((0,.40,.06),(.158,.202,.153),k['cr'],'Body',k=.03,bias=.004),ell((0,.70,.08),(.183,.158,.160),D,'Head',k=.05)]+[ell((s*.38,.513,.015),(.25,.030,.082),A_,'WingL' if s>0 else 'WingR',k=.02) for s in(-1,1)]+[ell((s*.74,.531,.0),(.19,.022,.060),A_,'TipL' if s>0 else 'TipR',k=.03) for s in(-1,1)],.019,900,noise=0,crease=60)
     L=strix(r,k)+k['more'](r);R_=pour([i for _,i in L]);o=list(R_)+[mirror(r,m,b_+'R') for (b_,_),m in zip(L,R_) if b_[0]!='='];return [b]+o+cloak(r,b,k)+pinions(r,feather,k),R_[0],k

@@ -140,11 +140,15 @@ def drakeskin(r,b):
 # ================================================================ птицы
 def plume(p,n,d,L,W,lift,c,t,k=(.55,.98,1.22),sink=.04,round_=.75,spot=None,edge=None):
     """кроющее перо: круглое, выпуклое, со стержнем. spot — тёмная стрелка на стержне, edge — свой цвет каймы"""
+    from fur import FLEECE
+    if FLEECE:          # мягкое перо (версия 354): длиннее и острее, кайма и тень вдвое спокойнее, свет как у тела под ним, поэтому это оперение, а не рыбья чешуя
+        mx=lambda q,z:None if q is None else np.asarray(c,float)*(1-z)+np.asarray(q,float)*z;spot=mx(spot,.75);edge=mx(edge,.50);k=(1+(k[0]-1)*.45,1+(k[1]-1)*.5,1+(k[2]-1)*.5);L=L*1.22;W=W*1.02;lift=lift*.62;soft=.9
+    else: soft=0.
     d=unit(d-n*(d@n));x=np.cross(n,d);e=unit(d+n*lift);u=unit(np.cross(x,e));u=u if u@n>0 else -u;A=p-n*L*sink-d*L*.16;v=[];C=[];N=[];sp=c if spot is None else spot;ed=c if edge is None else edge
-    for q,w,h,z,m in((0,.50,.10,k[0],0.),(.38,.94,.17,(k[0]+k[1])/2,.0),(.72,1.,.13,k[1],1.),(.95,.62,.05,k[2],.6)):
+    for q,w,h,z,m in((0,.50,.10,k[0],0.),(.38,.98,.17,(k[0]+k[1])/2,.0),(.72,.92 if soft else 1.,.13,k[1],1.),(.95,.66 if soft else .62,.05,k[2],.6)):
         a=A+e*L*q-u*L*.10*q*q
-        for s in(-1,0,1): v.append(a+x*W*w*s+u*W*h*(1-abs(s)*1.35));b=(sp if spot is not None and s==0 and q>.3 else ed if edge is not None and (s or q>.9) and q>.5 else c);C.append(hue(b,z*(.92 if s==0 and spot is None else 1.),t));N.append(unit(u+x*s*round_+d*.18*q))
-    v.append(A+e*L*1.06-u*L*.12);C.append(hue(ed,k[2],t));N.append(unit(u+d*.6));f=[]
+        for s in(-1,0,1): v.append(a+x*W*w*s+u*W*h*(1-abs(s)*1.35));b=(sp if spot is not None and s==0 and q>.3 else ed if edge is not None and (s or q>.9) and q>.5 else c);C.append(hue(b,z*(.92 if s==0 and spot is None else 1.),t));N.append(unit(u+n*soft+x*s*round_+d*.18*q))
+    v.append(A+e*L*(1.13 if soft else 1.06)-u*L*.12);C.append(hue(ed,k[2],t));N.append(unit(u+n*soft+d*.6));f=[]
     for i in range(3):
         for j in(0,1): a=3*i+j;f+=[[a,a+3,a+4],[a,a+4,a+1]]
     f+=[[9,12,10],[10,12,11]];q=f[0]

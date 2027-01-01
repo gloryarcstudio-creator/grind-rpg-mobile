@@ -192,8 +192,10 @@ namespace Ember.Game
         Transform SpoilCard(Transform box, float y, string[] news)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform row = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, SpoilRow - 10), Color.white, 1.9f).transform;
             bool thing = news[0].StartsWith("gear_"), pet = news[0].StartsWith("pet_");
+            var size = new Vector2(624, SpoilRow - 10);
+            Transform row = thing || pet ? Ui.Lux(box, new Vector2(0.5f, 1), new Vector2(0, y), size, 1.9f, Ui.RarityColor(thing ? Content.GearItem(news[0].Substring(5)).Rarity : Rarity.Uncommon))
+                : Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(0, y), size, Color.white, 1.9f).transform;
             if (thing || pet) Ui.Pic(Ui.Cell(thing ? (int)Content.GearItem(news[0].Substring(5)).Rarity : 1), row, left, new Vector2(58, 0), new Vector2(96, 96), Color.white, 1.35f);
             Ui.Icn(news[0], row, left, new Vector2(58, 0), thing || pet ? 80 : 78);
             Ui.Label(news[1], row, left, new Vector2(366, 25), new Vector2(500, 38), Mathf.Min(28, Mathf.FloorToInt(500 / (news[1].Length * 0.62f))), Ui.Gold, TextAnchor.MiddleLeft);
@@ -248,7 +250,7 @@ namespace Ember.Game
         {
             Vector2 left = new Vector2(0, 0.5f);
             Color tone = Ui.RarityColor(h.Rarity);
-            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), Color.white, 1.7f).transform;
+            Transform card = Ui.Lux(box, new Vector2(0.5f, 1), pos, new Vector2(wide, 160), 1.7f, tone);
             // Герой по пояс стоит в карточке и чуть выглядывает из неё сверху
             Ui.Pic("glow", card, left, new Vector2(60, 4), new Vector2(184, 170), new Color(tone.r, tone.g, tone.b, 0.75f));
             Image face = Ui.Icn("bust_" + h.Id, card, left, new Vector2(58, 4), 164);
@@ -258,7 +260,7 @@ namespace Ember.Game
             float room = wide - from - 6, x = from + room * 0.5f;
             float spare = slim ? room - 36 : room; // справа от имени стоит значок
             Ui.Label(h.Name, card, left, new Vector2(x, slim ? 47 : 54), new Vector2(room, 40), Mathf.Min(31, Mathf.FloorToInt(31 * spare / Ui.Wide(h.Name, 31))), Ui.Gold, TextAnchor.MiddleLeft);
-            Ui.Label(RarityName(h.Rarity), card, left, new Vector2(x, slim ? 15 : 23), new Vector2(room, 28), 21, tone, TextAnchor.MiddleLeft);
+            Ui.Label(RarityName(h.Rarity), card, left, new Vector2(x, slim ? 15 : 23), new Vector2(room, 28), 21, Color.Lerp(tone, Color.white, 0.6f), TextAnchor.MiddleLeft);
             Ui.Icn(Ui.TypeIcon(h.Type), card, left, slim ? new Vector2(wide - 28, 48) : new Vector2(from + 11, -7), slim ? 32 : 26);
             if (!slim) Ui.Label(KindName(h.Type), card, left, new Vector2(x + sign * 0.5f, -7), new Vector2(room - sign, 28), 21, Color.white, TextAnchor.MiddleLeft);
             Enemy cage = world.Enemies.Find(e => e.Def.Static && e.Def.Hero == h.Id);

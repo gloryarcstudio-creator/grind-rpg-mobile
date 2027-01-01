@@ -135,7 +135,8 @@ namespace Ember.Game
             }
 
             // Подробности
-            var card = Ui.Pic("kit_card", goods, top, new Vector2(0, -262), new Vector2(664, 218), Color.white, 1.6f).transform;
+            Image cardTone = Ui.Lux(goods, top, new Vector2(0, -262), new Vector2(664, 218));
+            Transform card = cardTone.transform;
             gearMark = (RectTransform)card;
             const float left = 24, wide = 420;
             var name = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -28), new Vector2(wide, 42), 31, Color.white, TextAnchor.MiddleLeft);
@@ -273,6 +274,7 @@ namespace Ember.Game
                 setName.rectTransform.sizeDelta = new Vector2(room, 30);
                 setHelp.rectTransform.sizeDelta = new Vector2(room, ready ? 80 : 60);
                 setName.text = Content.Sets[(int)p.Rarity].Name + (part == slots ? Lang.T(": собран") : ": " + part + "/" + slots);
+                Ui.Tone(cardTone, Ui.RarityColor(p.Rarity), level > 0);
                 setName.color = part == slots ? Ui.Green : Ui.Gold;
                 setHelp.text = Content.Sets[(int)p.Rarity].Help;
                 all.gameObject.SetActive(ready);

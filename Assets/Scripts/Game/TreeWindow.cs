@@ -175,7 +175,8 @@ namespace Ember.Game
             var prizeText = Ui.Label("", prize, C, new Vector2(20, 0), new Vector2(60, 36), 23, MeshKit.Hex(0x7DEBEE));
 
             // Выбранный дар
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -164), new Vector2(664, 244), Color.white, 1.6f).transform;
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -164), new Vector2(664, 244));
+            Transform card = cardTone.transform;
             var cardGift = new Gift(card, corner, new Vector2(72, -65), 116);
             var name = Ui.Label("", card, corner, new Vector2(142 + 200, -36), new Vector2(400, 46), 34, Color.white, TextAnchor.MiddleLeft);
             var rank = Ui.Label("", card, corner, new Vector2(142 + 200, -72), new Vector2(400, 30), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -242,6 +243,7 @@ namespace Ember.Game
                 int at = world.BoonLevel(on.Id);
                 bool all = at == on.Max, may = world.BoonOpen(on), can = world.CanGrow(on);
                 Color c = BranchColors[boon / Content.BoonsInBranch];
+                Ui.Tone(cardTone, c, may);
                 cardGift.Show(boon, BoonIcons[boon], at, may);
                 name.text = on.Name;
                 rank.text = !world.TreeAwake ? Lang.T("Древо спит до победы над боссом: ") + Content.Enemy(Content.TreeBoss).Name

@@ -157,6 +157,15 @@ def kit():
     # плитки дел в окне «Сегодня»: босс, лагеря, меченые звери, заказы, святыни, рубка; дальше подарок, который ждёт
     for i,c in enumerate(((0xA03A48,0x3E1420),(0xA85A30,0x43200F),(0x8C7436,0x382B10),(0x3F74C2,0x162E5C),(0x2A9298,0x0C3A44),(0x4F9140,0x193A18))): forged(f'kit_deed{i}','bronze',c,w=6.6,crest=14,R=16,cut=9,wide=True)
     forged('kit_gift','gold',(0xFFC25E,0xB8480C),w=7.4,crest=17,R=16,cut=9)
+def tint(name='kit_tint',N=128,w=6.6,R=16,cut=9):
+    """Нутро цветной карточки: серая заливка, которую красит код (Ui.Lux), сверху светлее, у рамы тень. Поверх ложатся узор lace и рама kit_hem. Край 42"""
+    x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,cut);v=np.clip((y-w)/(N-2*w),0,1);g=.96-.56*sm(0,1,v);g=g*(1-.34*np.exp(-np.maximum(0,d-w)/5.)*np.clip(1.3-v,.3,1));save(name,np.stack([g,g,g],-1),aa(d-2.))
+def lace(name='lace',W=512,H=192):
+    """Узор цветной карточки: свет из левого верхнего угла, косые лучи и мелкая сетка ромбов, которая гаснет к низу. Растягивается целиком"""
+    x,y=grid(W,H);u=x/W;v=y/H;g=.34*np.exp(-((u-.10)/.34)**2-((v+.10)/.75)**2);r=(x-y*.62)/W
+    for c,w,k in((.24,.045,.085),(.335,.016,.07),(.60,.075,.075),(.74,.022,.06),(.93,.050,.07)): g=g+k*sm(w,w*.72,abs(r-c))*(1-.55*v)
+    q=18.;p=abs((x/q)%1-.5)+abs((y/q)%1-.5);net=sm(.045,.0,abs(p-.5))+.9*sm(.16,.10,p);g=g+.062*net*sm(1.15,.1,v)*(.45+.55*sm(.25,1.,u));e=np.minimum(np.minimum(x,W-x),np.minimum(y,H-y));save(name,np.ones(x.shape+(3,)),np.clip(g,0,.6)*sm(0,5,e))
+def lux(): tint();lace();forged('kit_hem','bronze',(0,0),w=6.6,crest=15,R=16,cut=9,hole=True)
 def key(name,ramp,tone,w=6.4,crest=0,N=128,R=20,cut=9,gloss=.20):
     """Кнопка: выпуклая, свет сверху, снизу темнее, вокруг тонкий кант. Цвет уже внутри"""
     x,y=grid(N,N);d=box(x-1.5,y-1.5,N-3,N-3,R,cut);c=np.zeros(x.shape+(3,));a=np.zeros(x.shape);v=np.clip((y-w)/(N-2*w),0,1);W=np.ones_like(c);K=np.zeros_like(c)
@@ -187,5 +196,5 @@ def main():
     plate('circle',64,63,3.6,4.4)
     window()
     for i,(r,g) in enumerate((('steel',0x8FB4D8),('jade',0x62E08A),('gold',0xFF8A2B),('violet',0xC58AFF),('rose',0xFFB0A0))): tile(f'tile_{i}',r,g,crest=(0,0,1,2,3)[i])
-    hud();kit();keys();rule();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
+    hud();kit();lux();keys();rule();sheen();medal('medal','bronze',(0x3A3850,0x1A1924));medal('seal','gold',(0x5BD06A,0x1F8A3C),tick=True)
 if __name__=='__main__': main()

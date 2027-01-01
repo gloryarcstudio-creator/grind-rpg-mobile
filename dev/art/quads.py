@@ -127,10 +127,10 @@ def rabbit():
     ps=[ell((0,.32,-.12),(.17,.185,.2),c,'Back',k=.06),ell((0,.33,.06),(.135,.15,.17),c,'Torso2',k=.07),ell((0,.25,.06),(.10,.10,.17),l,'Torso2',k=.04),ell((0,.42,.18),(.09,.11,.09),c,'Neck2',k=.05),ell((0,.52,.25),(.06,.06,.07),c,'Head',k=.03),ell((0,.36,-.33),(.080,.075,.070),0xFFFFFF,'Tail1',k=.015),ell((0,.38,.215),(.06,.08,.05),l,'Neck2',k=.03)]
     for sd,sg in(('.L',1),('.R',-1)): A,M_=(r.pos[r.i(n+sd)] for n in('FrontUpperLeg','FrontLowerLeg'));B_,U,L_=(r.pos[r.i(n+sd)] for n in('BackLeg','BackUpperLeg','BackLowerLeg'));ps+=[cone(A+V(0,.03,0),M_+V(0,-.01,.0),.054,.040,c,'FrontUpperLeg'+sd,k=.03),ell(B_+V(-sg*.005,-.01,-.01),(.075,.105,.105),c,'BackLeg'+sd,k=.03),cone(U,U+(L_-U)*.6,.062,.046,c,'BackUpperLeg'+sd,k=.03)]
     b=sculpt(r,ps,.018,800,crease=42);K_,head=fauna.leporid(r,lambda n:r.pos[r.i(n)],.5,c)
-    f=pelt(r,b,.108,.27,.15,.47,WARM,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.90,'BackUpper':.70,'FrontUpper':.70},long={'Tail':.96,'Neck':1.12},ok=lambda q,b_,u:q[2]<.30,under=.62,n=9000,k=(.48,.98,1.22),stray=.12)
+    f=pelt(r,b,.088,.27,.15,.47,WARM,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.90,'BackUpper':.70,'FrontUpper':.70},long={'Tail':.80,'Neck':1.12},ok=lambda q,b_,u:q[2]<.30,under=.62,n=9000,k=(.48,.98,1.22),stray=.12)
     b,f=wear(r,b,f,HIDE['rabbit'])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    m=M.join([b,f]+K_+[gaze(r,head,(.075,.559,.3275),.0275,0x7A3E1C,out=58,sink=-.05,up=6,lid=0x9A6E48,frown=-6,open_=44,pupil=(28,30))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
+    m=M.join([b,f]+K_+[gaze(r,head,(.075,.561,.3275),.0310,0x8A4A22,out=56,sink=-.05,up=6,lid=0xB98A60,frown=-10,open_=54,pupil=(31,34))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
 def bear(body):
     """скелет и движения Шатуна; тело лепит body(скелет), оно в lords.py"""
     g,s,p=srcw();r=quad(s,.8,[(1.52,-1.0),(1.56,-.45),(1.66,.15),(1.62,.72)],[(1.62,.98),(1.62,1.14),(1.62,1.28),(1.62,1.44)],(.40,1.12,.72),(.40,1.14,-.86),foot=.1,ears=V(.27,1.98,1.38),tail=[(1.4,-1.42),(1.35,-1.5),(1.3,-1.55)]);r0=r;import ursine

@@ -83,7 +83,7 @@ namespace Ember.Game
             {
                 int k = i;
                 SoulPack p = Content.SoulPacks[i];
-                Transform card = Ui.Pic("kit_card", box, top, new Vector2(i % 2 == 0 ? -158 : 158, -366 - i / 2 * 374), new Vector2(306, 362), Color.white, 1.7f).transform;
+                Transform card = Ui.Lux(box, top, new Vector2(i % 2 == 0 ? -158 : 158, -366 - i / 2 * 374), new Vector2(306, 362), 1.7f, Ui.RarityColor((Rarity)Mathf.Min(i, 5)));
                 Ui.Label(p.Souls + " " + Lang.Many(p.Souls, "душа", "души", "душ"), card, top, new Vector2(0, -34), new Vector2(290, 44), 32, Color.white);
                 Transform pic = Goods("souls" + (i + 1), card, top, new Vector2(0, -164), 200, MeshKit.Hex(0x49D6F0), 2 + i);
                 pay[i] = Ui.Btn("souls " + i, card, low, new Vector2(0, 50), new Vector2(262, 70), Ui.Green, () =>

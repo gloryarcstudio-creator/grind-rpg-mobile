@@ -161,6 +161,32 @@ namespace Ember.Game
             return box;
         }
 
+        /// <summary>Карточка в цвет редкости: окрашенное нутро, светлый узор и бронзовая рама. Цвет меняют через Ui.Tone. Картинки: lux() в art/frames.py.</summary>
+        public static Image Lux(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, float corner = 1.6f)
+        {
+            Image fill = Pic("kit_tint", parent, anchor, pos, size, Color.white, corner);
+            var mid = new Vector2(0.5f, 0.5f);
+            float rim = 14 / corner;
+            Pic("lace", fill.transform, mid, Vector2.zero, size - new Vector2(rim, rim), Color.white);
+            Pic("kit_hem", fill.transform, mid, Vector2.zero, size, Color.white, corner);
+            return fill;
+        }
+
+        /// <summary>Та же карточка, цвет которой больше не меняется.</summary>
+        public static Transform Lux(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, float corner, Color tone)
+        {
+            Image fill = Lux(parent, anchor, pos, size, corner);
+            Tone(fill, tone);
+            return fill.transform;
+        }
+
+        /// <summary>Цвет карточки Lux: закрытое остаётся тусклым.</summary>
+        public static void Tone(Image lux, Color c, bool own = true)
+        {
+            float gray = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f, keep = own ? 1 : 0.35f, deep = own ? 0.66f : 0.5f;
+            lux.color = new Color((gray + (c.r - gray) * keep) * deep, (gray + (c.g - gray) * keep) * deep, (gray + (c.b - gray) * keep) * deep + 0.03f, 1);
+        }
+
         public static Image Icn(string sprite, Transform parent, Vector2 anchor, Vector2 pos, float size) { return Pic(sprite, parent, anchor, pos, new Vector2(size, size), Color.white); }
 
         /// <summary>Знак в бронзовом кружке на углу портрета: каким оружием бьёт герой. Возвращает сам знак.</summary>

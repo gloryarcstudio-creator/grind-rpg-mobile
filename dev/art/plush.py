@@ -87,7 +87,7 @@ def quill(r,a,d,up,L,w,cols,b,em=0,seg=4,tip=.0,bend=0,prof=None,one=False):
     """перо: выпуклое опахало с закруглённым концом и стержнем посередине, цвет идёт по длине. Записывается так же, как прежняя лента"""
     a=V(*a);d=V(*d);d=d/np.linalg.norm(d);u=V(*up);s=np.cross(d,u);s/=np.linalg.norm(s);n=np.cross(s,d);prof=list(prof or [.45,1,1,.75,tip]);C=np.array([hexc(x) for x in cols]);E=np.atleast_1d(np.asarray(em,float))
     ts=list(np.linspace(0,1,seg+1));pr=list(np.interp(ts,np.linspace(0,1,len(prof)),prof))
-    if pr[-1]>.3: ts[-1]=1-.10*min(1.,w/L*3);ts.append(1+.16*min(1.,w/L*3));pr.append(pr[-1]*.42)       # срезанный конец закругляем
+    if pr[-1]>.3: ts[-1]=1-.10*min(1.,w/L*3);z=min(1.,w/L*3);ts+=[1+.05*z,1+.17*z];pr+=[pr[-1]*.80,pr[-1]*.34]       # срезанный конец закругляем
     v=[];N=[];K=[]
     for t,p in zip(ts,pr):
         q=a+d*L*t+n*bend*L*t*t;c=np.array([np.interp(min(t,1)*(len(C)-1),np.arange(len(C)),C[:,i]) for i in range(3)])

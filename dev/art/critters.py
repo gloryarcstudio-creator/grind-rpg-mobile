@@ -112,7 +112,7 @@ def grousewings(r,feather):
         B_=[]
         for z,m_,c,e,L_,W_,ou in((-.095,6,0x6A4630,0xD2AE80,.135,.050,.034),(-.015,7,0x7C5236,0xDDBB8C,.120,.046,.040),(.060,6,0x8C6040,0xE8CCA0,.105,.044,.040),(.115,4,0xF4EEE0,0xFFFFFF,.070,.036,.034)):
             for k in range(m_):
-                p,n=at(z,64-(98/(m_-1))*k+(6 if m_%2 else 0),ou);t=np.random.default_rng(int(k*7+z*900)+950).uniform(.88,1.10);B_.append(plume(p,n,np.array([0,-.16-.05*k,-1.]),L_,W_,.12,ed(c)*t,EVEN,k=(.55,.98,1.12),spot=ed(c)*.55*t,edge=ed(e)*t))
+                p,n=at(z,64-(98/(m_-1))*k+(6 if m_%2 else 0),ou);t=np.random.default_rng(int(k*7+z*900)+950).uniform(.88,1.10);B_.append(plume(p,n,np.array([0,-.16-.05*k,-1.]),L_*1.38*t,W_,.05,ed(c)*t,EVEN,k=(.78,1.,1.08),spot=ed(c)*.74*t,edge=ed(c)*.55*t+ed(e)*.45*t,round_=.5))
         v,f,c,nn=[],[],[],[];k0=0
         for a in B_: v+=a[0];f+=[[i+k0 for i in q] for q in a[1]];nn+=a[3];c+=a[4];k0+=len(a[0])
         f=np.array(f);c=np.clip(np.array(c),0,1);m=M(np.array(v),f,c.mean(1),wrow(r,len(v),bn),None,60,np.array(nn),c);m.calm=0.;m.cast=True;g=M(m.v.copy(),f[:,::-1].copy(),c.mean(1)*.5,wrow(r,len(v),bn),None,60,-np.array(nn)[:,::-1],c[:,::-1]*.5);g.calm=0.;g.cast=True;o+=[m,g]

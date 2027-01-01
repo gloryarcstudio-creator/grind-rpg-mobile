@@ -353,3 +353,8 @@
 - Порядок для зверя: сборщик в чужую папку (`OUT=/tmp/ct py/bin/python quads.py wolf`), скопировать только `wolf.bytes` в `models/`, затем `OUT=models`: `lean.py wolf`, `kit.py wolf`, `press.py wolf`. Сборщики: `quads.py` (wolf snowwolf deer boar sheep goat ram), `desert.py camel`, `fire.py hound ashgoat`, `graves.py paledeer`, `monsters.py yeti`, `lords.py bear`, `coursers.py`, `pets.py cub pup fawn`.
 - Потом портреты `portraits.sh ICONS beasts bosses pets` (снимать в чужую папку и переносить нужные), а после медведя `keyart.sh` и `keyart.py`. `PALE` в `foes.py` убавляет свет светлому зверю.
 - Посмотреть зверей в игре рядом: `WIDE=1 DPR=1.5 W=1000 H=440 SAVE=saves/necro.txt node tools/beasts.js ИМЯ 0,3 wolf,boar,deer,sheep 2.6`.
+
+## Мягкие перья и цветные карточки (версия 355)
+`whelps.plume` при `fur.FLEECE` длиннее, острее и вдвое спокойнее по тону, свет берёт от тела под ним. Крылья сов (`nightbirds.pinions`): три ряда длинных кроющих вместо четырёх рядов кругляшей, рука крыла цвета переднего ряда. `plush.quill` закругляет конец пера двумя ступенями. Рисунок пера в `kit.py` (`FEATH`) втрое тише: частые бородки на листе рябили, как вязка. Заяц: `fauna.leporid` (глаза крупнее, чёлка лежит, щёки из прядей), шкурка в `quads.rabbit`.
+Порядок: `owls.py ИМЯ`, `own.py grouse`, `pets.py owl|fire`, `quads.py rabbit` с `OUT=` в чужую папку, скопировать только `.bytes` в `models/`, потом `lean.py`, `kit.py`, `press.py` и портреты `portraits.sh ПАПКА beasts pets`.
+Цветные карточки: `lux()` в `frames.py` рисует `kit_tint`, `kit_hem` и `lace`. Проверка окон: `tools/c355.js ИМЯ` (добыча босса, что открылось, поражение; `KILL=king SAVE=saves/frost.txt`).

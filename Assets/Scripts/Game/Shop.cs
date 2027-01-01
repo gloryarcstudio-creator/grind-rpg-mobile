@@ -67,7 +67,7 @@ namespace Ember.Game
                 for (int i = 0; i < Content.KitPrice.Length; i++)
                 {
                     int size = i;
-                    var card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(-210 + i * 210, y), new Vector2(w, h), Color.white, 1.9f).transform;
+                    Transform card = Ui.Lux(box, new Vector2(0.5f, 1), new Vector2(-210 + i * 210, y), new Vector2(w, h), 1.9f, WareOf(s));
                     var sum = Ui.Label("", card, new Vector2(0.5f, 1), wide ? new Vector2(47, -46) : new Vector2(0, -20), new Vector2(wide ? 104 : w - 10, 34), 25, Color.white);
                     Transform pic = Goods(PackIcon(s) + (size + 1), card, new Vector2(0.5f, 1), wide ? new Vector2(-46, -48) : new Vector2(0, -38 - (h - 88) / 2), wide ? 92 : Mathf.Min(126, h - 84), GlowOf(s), 0);
                     var buy = Ui.Btn("kit " + s + " " + size, card, new Vector2(0.5f, 0), new Vector2(0, 27), new Vector2(w - 20, 42), Ui.Ember, () =>
@@ -237,7 +237,7 @@ namespace Ember.Game
             for (int i = 0; i < Content.Packs.Length; i++)
             {
                 PackDef p = Content.Packs[i];
-                var card = Ui.Pic("kit_card", box, top, new Vector2(-210 + i % 3 * 210, -336 - i / 3 * 338), new Vector2(202, 322), Color.white, 1.7f).transform;
+                Transform card = Ui.Lux(box, top, new Vector2(-210 + i % 3 * 210, -336 - i / 3 * 338), new Vector2(202, 322), 1.7f, Ui.RarityColor((Rarity)Mathf.Min(i, 5)));
                 Ui.Label(p.Crystals < 1000 ? p.Crystals.ToString() : p.Crystals / 1000 + (Lang.Slavic ? " " : ",") + (p.Crystals % 1000).ToString("000"), card, top, new Vector2(0, -36), new Vector2(180, 38), 31, Color.white);
                 packPics[i] = Goods(p.Id.Replace("_", ""), card, top, new Vector2(0, -130), 166, MeshKit.Hex(0x49D6DE), 2 + i / 2);
                 int gain = Purchases.Gain(p);

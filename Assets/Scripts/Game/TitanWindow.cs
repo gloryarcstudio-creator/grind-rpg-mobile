@@ -131,7 +131,8 @@ namespace Ember.Game
             Text found = Ui.Label("", tally, C, Vector2.zero, new Vector2(350, 44), 25, Ui.Gold);
 
             // Хранитель выбранного самоцвета
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(0, -132), new Vector2(664, 176), Color.white, 1.7f).transform;
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -132), new Vector2(664, 176), 1.7f);
+            Transform card = cardTone.transform;
             Image edge = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(156, 156), Color.white, 1.9f);
             Transform plate2 = Ui.Pic("panel", card, side, new Vector2(92, 0), new Vector2(146, 146), MeshKit.Hex(0x2B2A3C), 2f).transform;
             Image face = Ui.Icn("star", plate2, C, Vector2.zero, 134);
@@ -161,6 +162,7 @@ namespace Ember.Game
                 int land = Core.Map.ZoneOf(g.Home);
                 bool have = world.Gems[titanGem], shut = land > world.OpenGates;
                 found.text = world.AltarLit ? Lang.T("Все семь в алтаре") : Lang.T("Самоцветы: ") + world.GemsFound + Lang.T(" из ") + Content.GemCount;
+                Ui.Tone(cardTone, c, !shut);
                 edge.color = c;
                 face.sprite = Ui.Icon(FoeFace(d));
                 face.color = shut ? new Color(0.13f, 0.12f, 0.18f, 1) : Color.white;
@@ -173,7 +175,7 @@ namespace Ember.Game
                 bool go = !have && !shut && g.Alive;
                 float room = go ? 296 : 460, mid = left + room * 0.5f, size = 30;
                 while (size > 19 && Ui.Wide(d.Name, size) > room) size--;
-                Ui.Label(Content.GemNames[titanGem] + Lang.T(" самоцвет"), about, side, new Vector2(mid, 62), new Vector2(room, 30), 20, Color.Lerp(c, Color.white, 0.4f), TextAnchor.MiddleLeft);
+                Ui.Label(Content.GemNames[titanGem] + Lang.T(" самоцвет"), about, side, new Vector2(mid, 62), new Vector2(room, 30), 20, Color.Lerp(c, Color.white, 0.65f), TextAnchor.MiddleLeft);
                 Ui.Label(d.Name, about, side, new Vector2(mid, 32), new Vector2(room + 6, 42), (int)size, Color.white, TextAnchor.MiddleLeft);
                 Ui.Label(Story.Lands[land], about, side, new Vector2(mid, 2), new Vector2(room, 30), 19, Ui.Cream, TextAnchor.MiddleLeft, false);
                 if (go)

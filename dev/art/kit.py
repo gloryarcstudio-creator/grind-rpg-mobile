@@ -23,7 +23,7 @@ names=lambda:list(ALONE)+sorted(os.path.basename(f)[:-6] for f in glob.glob(RAW+
 # ---------- из чего вещь ----------
 FUR=('gear_bearhood','gear_cleaver','star_lisa_3','star_lisa_5');FEATHER=('star_iskra_5','star_voron_1','star_voron_3','star_voron_4','star_voron_5','star_mara_5','star_yara_1','star_yara_4','star_vikhr_4','star_grom_4');SKINNY=('star_klyk_5','star_bulat_5','gear_fang');STONE=('gear_slab','gear_tomb')
 CLOTH,GEM,METAL,HORN,WOOD,HAIR,ROCK,ICE,FIRE,MOSS,HIDE,GLASS,TUFT,SCALE,SHELL,SKIN,FEATH,WOOL,PLANT,WEAVE,CUTS,CINDER,GRILL=range(23);WORDS='ткань камень металл кость дерево мех скала лёд огонь мох шкура стекло клочья чешуя панцирь кожа перо руно растение тканое спил зола еда'.split()
-furry=lambda n:n in('yeti','bear','courser') or n in MOB and MOB[n][0]=='fur'          # у них мягкие клоки fur.fleece: рисунок волосков втрое спокойнее (версия 354)
+furry=lambda n:n in('yeti','bear','courser') or n in MOB and MOB[n][0] in('fur','bird')          # у них мягкие клоки fur.fleece: рисунок волосков втрое спокойнее (версия 354)
 def belly_(p):      # брюхо Шатуна: стоя на дыбах, он показывает его отряду, тень от земли там не нужна
     from lords import bib
     return bib(p[:,0],p[:,1],p[:,2])
@@ -151,8 +151,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     ring=np.sin(rel[:,0]/u*95+6*fbm(p,5.,2));dot=sm(.72,.86,noise(p,44.));col[f]=(col*(1+.12*ring+.24*big+.14*mid)[:,None]*mix(one,np.tile([1.5,1.35,1.18],(len(p),1)),dot*.55))[f]
     f=k==SKIN           # кожа: мягкие пятна, румянец, поры
     col[f]=(col*(1+.13*big+.12*mid+.05*fine)[:,None]*mix(one,np.tile([1.06,.90,.86],(len(p),1)),sm(.0,.6,fbm(p+7,9.,3)))*(1-.16*sm(.03,.0,np.abs(fbm(p,30.,3)))*sm(.45,.65,noise(p+3,12.)))[:,None])[f]
-    f=k==FEATH          # перо: стержень посередине, бородки наискось, тёмный корень, светлый край
-    barb=np.sin((rel[:,0]*1.0+side*.012)*620+3*fbm(p,40.,1));v=.66+.44*t+.20*sm(.16,.0,side)-.10*sm(.16,.34,side)*sm(.6,.3,side)+.10*own+.10*barb*sm(.1,.3,side)+.08*mid;col[f]=mix(col*v[:,None],np.clip(col*1.4+.06,0,1),sm(.70,1.,t)*sm(.3,.9,side)*.35)[f]
+    f=k==FEATH          # перо: стержень посередине, бородки наискось, тёмный корень, светлый край. С версии 355 втрое спокойнее: частые бородки на листе рябили, как вязка
+    barb=np.sin((rel[:,0]*1.0+side*.012)*620+3*fbm(p,40.,1));v=.82+.24*t+.10*sm(.13,.0,side)-.06*sm(.13,.30,side)*sm(.6,.3,side)+.09*own+.022*barb*sm(.1,.3,side)+.05*mid;col[f]=mix(col*v[:,None],np.clip(col*1.4+.06,0,1),sm(.70,1.,t)*sm(.3,.9,side)*.35)[f]
     f=k==WOOL           # руно: завитки
     curl=np.sin(fbm(p,9.,2)*15);col[f]=(tint(col,np.clip(.93+.05*curl+.05*mid+.16*sm(-.2,.7,bulge-.3),0,1),(.50,.36,.34))*(1.05+.06*big)[:,None])[f]
     f=k==PLANT          # мякоть кактуса: пятна, светлые точки, загар на рёбрах
@@ -166,7 +166,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where(k==TUFT,d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
