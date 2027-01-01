@@ -13,14 +13,14 @@ def iskra(H,S):
     h=S['h'];red=0xD9482A;gold=0xFFB627;hair=0xF0642B
     b=garb.iskra(H)
     hd=coifs.head(H,'iskra')
-    sc_=(0xE2AE2E,0x8E6D1D);scarf=TL.scarf(H,(0,1.502,.012),(.090,.084),.043,sc_,loops=3,rows=32,n=13,sag=.034,amp=.17,gap=.036,tilts=(.16,-.12,.10),seed=4)+TL.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
+    sc_=(0xE2AE2E,0x8E6D1D);scarf=TL.drape(H,(0,1.502,.012),(.090,.084),.044,sc_,loops=3,sag=.036,gap=.038,tilts=(.16,-.12,.10),seed=4)+TL.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
     cp=capes.wear(H,'iskra',garb.NIGHT,gold,0x16245A,bot=.62,w0=.13,w1=.25,jag=.10,wrap=.05,seed=3,at=.95,R=.15,cord=0xFFC84A,dots=0x2F56C8)
     return M.join([b,hd,scarf,cp]),springs(True,True)      # клинки — отдельные вещи из gear.py
 def grom(H,S):
     m=S['m'];a=S['a'];steel=0xAEB7C6;blue=0x3E6C8F
     b=garb.grom(H)
     hd=kin.head(H,'grom')
-    hl=[crowns.make(H,'horned')]
+    hl=[crowns.make(H,'horned')];t_=np.radians((24,54,128,156));hl+=coifs.rivets(H,hl[0],[((s*np.sin(t)*.4,1.752,np.cos(t)*.4),(0,1.752,0)) for t in t_ for s in(-1,1)]+[((0,1.772+.4*np.sin(t),np.cos(t)*.4),(0,1.772,0)) for t in np.radians((36,64,116,144))])
     sh=[]
     for sd,s in(('.L',1),('.R',-1)):
         sh+=TL.pauldron(H,s,sd,(.203,1.474,.012),(.112,.074,.116),steel,0xC9973A,low=[0x98A2B2,steel,0x98A2B2],ridge=.16,ak=1.10,u=(.165,.302))
@@ -37,7 +37,7 @@ def lisa(H,S):
     b=garb.lisa(H)
     hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');fox_=crowns.make(H,'foxhood');hood=[fox_]+coifs.seam(H,fox_)+coifs.tufts(H)
     tail=onhead(capes.tail(H))
-    cowl_=TL.scarf(H,(0,1.462,.016),(.104,.096),.050,(0x477C3C,0x264A2A),loops=2,rows=32,n=13,sag=.050,amp=.16,gap=.034,tilts=(.14,-.12),seed=14)      # мягкий зелёный ворот, как на портрете
+    cowl_=TL.drape(H,(0,1.462,.016),(.104,.096),.050,(0x477C3C,0x21422A),loops=2,sag=.050,gap=.034,tilts=(.14,-.12),seed=14)      # мягкий зелёный ворот, как на портрете
     H2=H
     mant=capes.wear(H,'lisa',0x3E7A41,0xE0B04A,0x27492C,top=1.46,bot=1.02,w0=.17,w1=.26,jag=.09,wrap=.11,z1=-.19,rows=12,seed=8,edge=.07,tris=1900,cord=0xFFCF5A,dots=0x7CC048,bones=('Chest',))
     return M.join([b,hd,hat(hood),tail,mant,*cowl_,onhead(capes.quiver(H,(.03,1.26,-.262),-28,'fox')),weapons.shooter(H,'longbow')]),springs(True)

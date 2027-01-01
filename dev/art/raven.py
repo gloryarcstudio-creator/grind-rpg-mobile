@@ -41,7 +41,7 @@ def musket(r):
 def brick_(r,c,hx,hy,hz,col,b,ax): m=garb.brick(r,c,hx,hy,hz,col,ax);m.w[:]=0;m.w[:,r.i(b)]=1;return m
 def mask(r):
     """костяная маска с клювом в суконном капюшоне и жёлтый шарф"""
-    return [TL.scarf(r,(0,1.512,.006),(.098,.090),.042,(0xE0A92E,0x8E661C),seed=12,loops=3,rows=32,n=13,sag=.030,amp=.17,gap=.034,tilts=(.15,-.12,.10))]+onhead(crowns.make(r,'beak'))
+    return [TL.drape(r,(0,1.512,.006),(.098,.090),.043,(0xE0A92E,0x7E5818),seed=12,loops=3,sag=.030,gap=.036,tilts=(.15,-.12,.10))]+onhead(crowns.make(r,'beak'))
 def tricorn(r):
     """треуголка с золотым кантом, перья назад"""
     c=V(.112,1.822,.060)

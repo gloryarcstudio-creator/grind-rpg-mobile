@@ -256,11 +256,15 @@ def bent(m,hot,sag,rounds):
             else: j=next(j for j in range(3) if z[j]<0);o=a[(j+2)%3];F+=[(z[(j+2)%3],z[(j+1)%3],o),(a[j],a[(j+1)%3],z[(j+1)%3]),(a[j],z[(j+1)%3],z[(j+2)%3])]
         keep=np.ones(len(T),bool);keep[H]=False;VA,VB=np.array(VA),np.array(VB);P=np.vstack([P,mid[VE]]);N=np.vstack([N,unit(N[VA].astype(float)+N[VB])]).astype(N.dtype);C=np.vstack([C,np.where(np.arange(4)==3,C[VA],(C[VA].astype(float)+C[VB])/2)]).astype(C.dtype);S=np.vstack([S,blend(S[VA],S[VB])]) if m['k'] else S;hot=np.r_[hot,hot[VA]&hot[VB]];T=np.vstack([T[keep],np.array(F)]).astype(T.dtype)
     m.update(P=(P/m['sc']).astype(m['P'].dtype) if np.issubdtype(m['P'].dtype,np.floating) else np.round(P/m['sc']).astype(m['P'].dtype),N=N,C=C,S=S,T=T);return m
-def comb(a,b,k,base,A_,cool=False):
-    """роспись плашки: a — точки листа поперёк, b — доля длины, base — цвет волос. Толстые пряди, волоски и редкие светлые нити, к корню темнее"""
+def comb(a,b,k,base,A_,cool=False,soft=1.,deep=(.62,.24,.32)):
+    """роспись плашки: a — точки листа поперёк, b — доля длины, base — цвет волос. Толстые пряди, волоски и редкие светлые нити, к корню темнее.
+    soft меньше единицы: волоски мягче, а форму держат широкие блики поперёк пряди, как на портретах; deep — куда уходит цвет в тени"""
     n=lambda f,g,q:(lambda t:np.tanh((t-t.mean())/(t.std()+1e-6)*.9))(noise(np.c_[(a+1.1*np.sin(b*5.+a*.02))*f+q,b*g+q*.7,np.full(len(a),q)],(1,1,1)))
     t1,t2,t3,t4=n(.045,1.3,3.),n(.13,2.0,11.),n(.34,3.2,19.),n(.20,2.4,29.);s=np.tanh(.30*A_*t1+.46*t2+.50*t3);l=base.max();sat=1-base.min()/max(base.max(),.02);pale=float(sm(.45,.80,l)*sm(.45,.20,sat));c=np.tile(base,(len(a),1))
-    d=c*(1+(.46-.14*pale)*s)[:,None]*(.84+.20*sm(0,.34,b))[:,None];d=tint(d,np.clip(1+(.46-.16*pale)*s,0,1),(.24,.32,.66) if cool else (.62,.24,.32));top=sm(.25,.95,.6*t4+.55*s)*.50;hl=np.clip(c*(1.40+.20*sat)+np.array([.13,.10,.07])*(1-.75*float(sm(.35,.75,sat)))*(.35+.65*float(sm(.12,.40,l))),0,1);return mix(d,hl,top)
+    am=(.46-.15*pale)*soft;d=c*(1+am*s)[:,None]*(.84+.20*sm(0,.34,b))[:,None];d=tint(d,np.clip(1+am*s,0,1),(.24,.32,.66) if cool else deep);top=sm(.25,.95,.6*t4+.55*s)*(.50*soft**.5);hl=np.clip(c*(1.40+.20*sat)+np.array([.13,.10,.07])*(1-.75*float(sm(.35,.75,sat)))*(.35+.65*float(sm(.12,.40,l))),0,1);d=mix(d,hl,top)
+    if soft>=1: return d
+    w=b+.045*t1+.030*t2+.018*t3;band=np.exp(-((w-.24)/.085)**2)+.75*np.exp(-((w-.60)/.075)**2)+.45*np.exp(-((w-.86)/.06)**2);gap=np.exp(-((w-.42)/.07)**2)+.8*np.exp(-((w-.74)/.05)**2)          # шёлковый блик рвётся на волосках
+    d=d*(1-.20*(1-soft)*gap)[:,None];return mix(d,np.clip(hl*1.04,0,1),np.clip(band*(.55+.25*t2+.20*t3),0,1)*.62*(1-soft))
 def along(H,p,src,w,tri,seed=0):
     """рисунок волосков в точках p (треугольник tri, углы src, веса w): крупные, средние, тонкие; третьим — где прядь не трубка"""
     wd,c,A=H;out=np.zeros((3,len(p)));ok=np.zeros(len(p),bool);cc=c[tri];loc=np.full(wd.max()+1,-1)
@@ -416,7 +420,7 @@ def paint(h):
     f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True
     if tube.any():
-        yy,xx=np.mgrid[0:SIZE,0:SIZE]+.5;d_=np.c_[xx.ravel(),yy.ravel()]-X0;pa=(d_@Xa)/(wa*wa);pb=(d_@Xb)/(wb*wb);j=np.where((pa>-2/wa)&(pa<1+2/wa)&(pb>-2/wb)&(pb<1+2/wb))[0];hl_=lv[~lf[lv]];hc=np.median(C[hl_ if len(hl_) else lv][:,:3],0)/255.;r_=comb(pa[j]*wa,np.clip(pb[j],0,1),None,hc,STRAND.get(h,1.),h=='sever')/np.maximum(2*hc,.02);fr_=pa[j]>1-FUR;r_[~fr_]*=.52/r_[~fr_].mean();rf=nap(pa[j][fr_]*wa,np.clip(pb[j][fr_],0,1),h=='sever');r_[fr_]=rf*.52/rf.mean();img[j]=np.clip(r_,0,1);ok[j]=True
+        yy,xx=np.mgrid[0:SIZE,0:SIZE]+.5;d_=np.c_[xx.ravel(),yy.ravel()]-X0;pa=(d_@Xa)/(wa*wa);pb=(d_@Xb)/(wb*wb);j=np.where((pa>-2/wa)&(pa<1+2/wa)&(pb>-2/wb)&(pb<1+2/wb))[0];hl_=lv[~lf[lv]];hc=np.median(C[hl_ if len(hl_) else lv][:,:3],0)/255.;r_=comb(pa[j]*wa,np.clip(pb[j],0,1),None,hc,STRAND.get(h,1.),h=='sever',SOFT.get(h,1.),DEEP.get(h,(.62,.24,.32)))/np.maximum(2*hc,.02);fr_=pa[j]>1-FUR;r_[~fr_]*=.52/r_[~fr_].mean();rf=nap(pa[j][fr_]*wa,np.clip(pb[j][fr_],0,1),h=='sever');r_[fr_]=rf*.52/rf.mean();img[j]=np.clip(r_,0,1);ok[j]=True
         for z_ in wool:
             Y0,Ya,Yb,ya,yb=z_['at'];E_=z_['edge'];d_=np.c_[xx.ravel(),yy.ravel()]-Y0;pa=(d_@Ya)/(ya*ya);pb=(d_@Yb)/(yb*yb);j=np.where((pa>-2/ya)&(pa<1+2/ya)&(pb>-2/yb)&(pb<1+2/yb))[0];tw,th=int(round(ya/(1+2*E_))),int(round(yb));tl=z_['draw'](tw,th,h=='sever');u_=(np.clip(pa[j],0,1)*(1+2*E_)-E_)*tw-.5;v_=np.clip(pb[j],0,1)*th-.5
             img[j]=np.clip(np.stack([nd.map_coordinates(tl[...,q],[v_,u_],order=1,mode='grid-wrap') for q in range(3)],-1)*.47,0,1);ok[j]=True;lv=np.unique(np.r_[lv,z_['pts']])
@@ -452,8 +456,10 @@ def retone(h,C,hat=False,more=()):
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
-STRAND=dict(sever=.50,iskra=.55,klyk=.85,lisa=.60,veresk=.32,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
-AIRY=dict(iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
+STRAND=dict(sever=.50,iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
+SOFT=dict(veresk=.52,iskra=.50,grom=.55,lisa=.50,zola=.50,mara=.60)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
+DEEP=dict(veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
+AIRY=dict(grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
     miron=((12,34,.45,.75,0,1.05,.90,'cloth'),),

@@ -31,6 +31,17 @@ def scarf(r,c,ra,w,cols,b='Chest',loops=2,rows=26,n=11,seed=1,sag=.016,folds=3,a
             G.append(g);C.append(h);O.append(p)
         o.append(web(r,G,C,b,O,rows=True))
     return o
+def drape(r,c,ra,w,cols,b='Chest',loops=2,rows=38,n=26,seed=1,sag=.03,pleats=6,amp=.20,flat=.90,gap=.034,tilts=(.14,-.12,.10),slip=1.6):
+    """шарф из мягкой ткани, как на портретах: вдоль витка бегут складки с узкими тёмными заломами, косо уходят под соседний виток и пропадают. Снаружи точек больше: внутри шеи складок не видно"""
+    rng=np.random.default_rng(seed);A=np.arange(rows)*2*np.pi/rows;k_=int(n*.78);q=np.r_[np.linspace(-1.9,1.9,k_),np.linspace(1.9,2*np.pi-1.9,n-k_+2)[1:-1]];L,D=rgb(cols[0]),rgb(cols[1]);o=[]
+    for l in range(loops):
+        t=l/max(1,loops-1) if loops>1 else 0.;k=1-.13*t;y=(t-.5)*gap*(loops>1);ph=rng.uniform(0,6.28,8);tilt=tilts[l%len(tilts)];G=[];C=[];O=[];way=1 if l%2==0 else -1
+        for a in A:
+            e=V(np.cos(a),0,np.sin(a));p=V(*c)+V(np.cos(a)*ra[0]*k,y+tilt*np.cos(a)*ra[0]*.55-sag*max(0,np.sin(a))**2+.005*np.sin(3*a+ph[0]),np.sin(a)*ra[1]*k);W=w*(1-.08*t)*(1+.12*np.sin(2*a+ph[1])+.05*np.sin(5*a+ph[2]))
+            f0=pleats*q*.5+way*slip*np.sin(a+ph[3])+.9*np.sin(2*a+ph[4]+q*.7)+.35*np.sin(5*a+ph[6]);rg=np.abs(np.sin(f0))**.62;on_=np.clip(.62+.55*np.sin(2*a+ph[5]+1.7*q)+.25*np.sin(3*a-2*q+ph[7]),.12,1)*np.clip(1.25+np.cos(q),0,1);f=1+amp*(rg-.62)*on_
+            G.append([p+e*np.cos(s)*W*v+V(0,1,0)*np.sin(s)*W*flat*v for s,v in zip(q,f)]);z=np.clip(1-(1-rg**1.4)*on_*1.15,0,1);C.append([(D*(1-z_)+L*z_)*(.94+.12*np.sin(s)-.14*max(0,-np.cos(s))) for s,z_ in zip(q,z)]);O.append(p)
+        o.append(web(r,G,C,b,O,rows=True))
+    return o
 def tail(T,path,w,cols,off=.012,h=.012,fringe=5,b=None,hem=None,rows=8):
     """конец шарфа лежит на груди: path — точки (u,t) на поверхности T, к концу шире, снизу бахрома"""
     P=np.array(path,float);x=np.linspace(0,1,len(P));u=np.linspace(0,1,rows);U=np.interp(u,x,P[:,0]);TT=np.interp(u,x,P[:,1]);C=T.at(U,TT,off);N=T.normal(U,TT);d=np.gradient(C,axis=0);d/=np.linalg.norm(d,axis=1)[:,None];X=np.cross(N,d);X/=np.linalg.norm(X,axis=1)[:,None];L,D=rgb(cols[0]),rgb(cols[1]);H_=rgb(hem) if hem is not None else None
