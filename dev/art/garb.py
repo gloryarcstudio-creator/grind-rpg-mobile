@@ -143,14 +143,15 @@ def veresk(H):
     f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.172,.310,11),30,p,off=puff,crease=70),f.A[sd].band(.312,.024,.013,gr,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001)]);bell(f,p,p,gr);f.hands(sk)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x5B3A66,0x2A1C30,.34,None,lace=gr,toe=dk);return f.done()
 def grom(H):
-    st=0xAEB7C6;dm=0x596274;bl=0x3E6C8F;gold=0xC9973A;lea=0x5B3A21;st2=0x8E99AC
+    st=0x8A95A6;dm=0x4A5262;bl=0x3E6C8F;gold=0xC9973A;lea=0x5B3A21;st2=0x717C8C
     f=Fit(H,False,1.10,1.12,ak=1.10,lk=1.06);T=f.T;f.trunk(lambda u,t:bl if u>.96 else dm,n=18,fold=pleat(.003,10,0,1.0,.86))
-    cuirass(f,1.085,1.425,st,gold,.020,.016)
+    cuirass(f,1.085,1.43,st,gold,.020,.016)
+    f.add(T.shell([1.395,1.410,1.430,1.458,1.482,1.499],24,st2,lambda U,t:.014+.020*smooth(1.440,1.400,U)+.006*smooth(1.482,1.499,U),rim=.008,crease=40),T.band(1.494,.0065,.020,gold,20))          # стальной ворот под бородой
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,st2 if i%2 else st,lambda U,t,i=i:.026-.002*i+.008*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
     f.add(hem(T,.745,.99,20,bl,gold,16,344,.032,.098,10,0,.009,4,lambda t:.03*np.cos(rad(t)*2),legs=f.L));tassets(f,.80,.985,st,gold,.058,((16,56),(64,112)),3)
     f.belt(.998,.044,lea,gold,.040,buckle=(.034,.027));f.add(*[T.stud(y,s_*t,.010,.008,gold,6,.024) for s_ in(-1,1) for y,t in((1.39,42),(1.36,68),(1.13,60))])
     # кольчужный рукав, пластины на плече и локте, наручи и латные рукавицы
-    f.sleeve(lambda u,t:dm if int(u*100/1.6)%2 else 0x6E788C,k=22,n=10,off=.005);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,st2,lambda U,t:.012+.016*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
+    f.sleeve(lambda u,t:dm if int(u*100/1.6)%2 else 0x5E687A,k=22,n=10,off=.005);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,st2,lambda U,t:.012+.016*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])
     f.bracer(.385,.560,st,gold,.012,flare=.012,bump=.004);f.hands(0x4A4F5C,glove=True,plate=(st,st2))
     f.legs(dm,k=9)
     f.both(lambda sd,q:[f.L[sd].shell([.60,.68,.77,.85],12,st,lambda U,t:.012+ridge(.008,24)(U,t),t0=-105,t1=105,rim=.010,crease=60),f.L[sd].shell([.485,.505,.525,.545,.580],12,st2,lambda U,t:.012+.024*np.exp(-((U-.535)/.022)**2)*np.maximum(0,np.cos(rad(t))),t0=-100,t1=100,rim=.010,crease=60),f.L[sd].band(.59,.014,.018,gold,8,-100,100),f.L[sd].shell([.10,.20,.31,.40,.47],14,st,lambda U,t:.012+ridge(.010,22)(U,t)+.008*smooth(.42,.47,U),rim=.010,crease=50),f.L[sd].band(.465,.014,.024,gold,10),shoe(H,sd,st2,0x2E3442,st,1.06,trim=gold)]);return f.done()
@@ -187,14 +188,18 @@ def yara(H):
     f.legs(dark,fold=both(creases(.006,1.0,.3,.47,.07,1.),creases(.004,.9,1.,.88,.06,2.)))
     f.boots(t_,0x2E1D1C,.39,gold,.050,straps=3,strapc=lea,toe=lea);return f.done()
 def vikhr(H):
-    cr=0xF1E3C2;cd=0xDCC898;ind=0x3A4FA8;idk=0x2A3A80;sk=0xA8683F;gold=0xF0B63C;red=0x8A3A2C;br=0xB98F58;lea=0x6E3A24
+    from padding import METAL
+    cr=0xE8DEC8;cd=0xD0C2A4;ind=0x3A4FA8;idk=0x2A3A80;sk=0xA8683F;gold=0xD09A3E;red=0x8A3A2C;br=0xB98F58;lea=0x6E3A24
     f=Fit(H,False,1.0,.98,baggy=.030,tuck=.36,puff=.006);T=f.T;f.trunk(cr,y0=.90,fold=both(creases(.0035,1.3,.4,1.16,.09,1.),creases(.003,1.2,2.,1.42,.05,1.)))
     # запах рубахи и короткий синий жилет
-    f.add(T.strap([(1.09,26),(1.18,14),(1.28,0),(1.37,-14),(1.45,-34)],.030,.010,cd),T.shell(np.r_[1.09,1.16,1.24,1.32,1.39,1.435],20,ind,off=lambda U,t:.014+.006*smooth(1.14,1.09,U),shade=lit(1.05,1.36,.84,1.12),t0=34,t1=326,rim=.010,crease=44),*[T.strap([(1.095,s_*36),(1.20,s_*35),(1.32,s_*35),(1.43,s_*42)],.018,.020,gold) for s_ in(-1,1)],T.band(1.10,.016,.026,gold,20,36,324))
+    f.add(T.strap([(1.09,26),(1.18,14),(1.28,0),(1.37,-14),(1.45,-34)],.030,.010,cd),T.shell(np.r_[1.09,1.16,1.24,1.32,1.39,1.435],20,ind,off=lambda U,t:.014+.006*smooth(1.14,1.09,U),shade=lit(1.05,1.36,.84,1.12),t0=34,t1=326,rim=.010,crease=44),*[T.strap([(1.095,s_*41),(1.20,s_*41),(1.32,s_*42),(1.43,s_*48)],.028,.020,gold,em=METAL) for s_ in(-1,1)],*[T.box(1.335,s_*57,.012,.019,.007,gold,.026,s_*-10,em=METAL) for s_ in(-1,1)],T.band(1.10,.016,.026,gold,20,36,324))
     pa=[(1.45,-58),(1.37,-40),(1.28,-17),(1.19,6),(1.12,28)];f.add(T.strap(pa,.044,.030,lea,edge=gold),*[T.box(np.interp(q,np.linspace(0,1,5),[a for a,_ in pa]),np.interp(q,np.linspace(0,1,5),[b for _,b in pa]),.010,.019,.006,gold,.032,-38) for q in np.linspace(.12,.9,5)])
     # широкий кушак с узлом
     f.add(T.shell([1.0,1.03,1.06,1.09],20,red,lambda U,t:.022+.004*np.sin(U*190),rim=.008),T.strap([(1.075,-30),(1.04,0),(1.02,34)],.022,.030,rgb(red,1.3)),T.stud(1.045,38,.024,.026,rgb(red,1.25),7,.022),hem(T,.80,1.03,4,red,gold,32,56,.034,.075,8,0,.006,4,legs=f.L),T.pouch(1.0,-66,.032,.032,.018,lea,0x54301F,gold,.026))
-    f.sleeve(lambda u,t:cr if u<.352 else sk,x1=.57,k=13,fold=lambda U,T_:.0045*np.cos(rad(T_)*5+.4)*np.exp(-((U-.23)/.07)**2));f.both(lambda sd,q:[f.A[sd].band(.340,.034,.014,cd,14),f.A[sd].band(.195,.016,.010,ind,14)])
+    f.sleeve(lambda u,t:cr if u<.352 else sk,x1=.57,k=17,n=22,fold=lambda U,T_:.0085*(np.abs(np.sin(rad(T_)*2.5+U*16+.5*np.sin(rad(T_)*2)))**.55-.62)*np.exp(-((U-.275)/.075)**2));f.both(lambda sd,q:[f.A[sd].band(.340,.034,.014,cd,14)])
+    # плечи жилета крыльями: светлая ткань лежит поверх рукава, по краю широкая синяя кайма (версия 393)
+    wing=lambda U,t:.016+.020*smooth(.09,.215,U)+.010*np.cos(rad(t))*smooth(.06,.16,U)+.0035*np.sin(rad(t)*3+.6)*smooth(.10,.20,U)
+    f.both(lambda sd,q:[f.A[sd].shell([.055,.085,.115,.145,.175,.203],16,cr,wing,lit(.05,.20,.90,1.08),t0=-112,t1=112,rim=.010,crease=50),f.A[sd].shell([.190,.198,.212,.226],16,ind,lambda U,t:wing(U,t)+.0015+.0045*smooth(.190,.200,U),t0=-112,t1=112,rim=.012,crease=50)])
     f.bracer(.405,.555,ind,gold,studs=gold,bump=.004);f.hands(sk)
     f.legs(br,k=9,fold=both(creases(.007,1.0,.3,.42,.07,1.),pleat(.004,7,0,.5,.8)));f.boots(0xD9C49A,0x4A3020,.33,None,straps=5,strapc=0x9A7A4E,point=1.,toe=0xB08D5C);return f.done()
 def bell(f,col,col2,trim,x0=.350,x1=.585,wide=.046,em=0.):

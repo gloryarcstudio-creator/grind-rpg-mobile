@@ -195,7 +195,7 @@ def jewel(p,n,hues=(0x2B8FD0,0x7FD4F6,0x1A62AC,0x4FB4E6),pale=.85):
     H_=np.array([hexc(q) for q in hues]);o=H_[(i*3+1)%4];T_=.56;j=(((a+180/N_)//(360/N_)).astype(int)*5+2)%4;Z_=lambda q:np.tile(np.asarray(q,float),(len(u),1));top=mix(mix(Z_(H_[1]),Z_([.93,.99,1.]),sm(-.55,.50,v-u*.8)*pale),H_[j],.28);o=mix(o,top,sm(T_+.015,T_-.015,r))
     e=np.maximum(sm(.10,.02,(1-w)*r*.75)*(r>T_),sm(.045,.012,np.abs(r-T_)));e=np.maximum(e,.55*sm(.06,.01,np.abs(np.abs((a%90)-45)/45*r-.02))*(r<T_));o=mix(o,Z_([.90,.98,1.]),e*.62);o=mix(o,Z_([1,1,1]),sm(.17,.06,np.hypot(u+.26,v-.34)));return np.clip(o*(1-.30*sm(.90,1.,r))[:,None],0,1)
 # камень на голове, который роспись гранит сама: цвет точек модели и четыре краски граней
-STONE=dict(vikhr=((150,214,244),(0x2B8FD0,0x7FD4F6,0x1A62AC,0x4FB4E6)),yara=((84,214,190),(0x0C8A78,0x35D8BC,0x06584F,0x1CB498),.42))
+STONE=dict(vikhr=((150,214,244),(0x58B4DE,0xA9E6FA,0x3486BE,0x84D2F2),.58),yara=((84,214,190),(0x0C8A78,0x35D8BC,0x06584F,0x1CB498),.42))
 def eyelid(skin,col,r,el,on,face,A):
     """верх века: он выезжает на глаз, когда герой моргает. Не плоский кружок, а выпуклое веко: светлая середина, складка под бровью, края переходят в краску глазницы. r: точка от центра глаза в покое, el: её угол вверх, face: (место, цвет) кожи вокруг глаза, A: на сколько градусов веко опускается"""
     from scipy.spatial import cKDTree as KD_
@@ -334,7 +334,7 @@ def marks(h,L,side,X,Y,n):
     A=dict(eye_i=B(-68,(up(-68)+dn(-68))/2),eye_o=B(68,(up(68)+dn(68))/2),iris=B(-1.5,-1.5),lid_u=B(0,up(0),1.105),lid_l=B(0,dn(0),1.078),brow_i=br(0.),brow_m=br(.5),brow_o=br(1.),tip=(0,1.6575+f['tip']),base=(0,1.6485+f['tip']*.5),ala=(.0118*ns*f['bridge']+.0062*f['bridge'],1.6535),
         mouth_c=(W,y0(1)),mouth_m=(0,y0(0)),lip_t=(0,y0(0)+.0088*f['lips']*.72),lip_b=(0,y0(0)-.0108*f['lips']),chin=(0,1.5665-.014*f['long']),c1=far(1600),c2=far(1620),c3=far(1655),c4=far(1700),fore=(0,1.786),mid=(0,1.745),glab=(0,1.7245),bridge=(0,1.697))
     return np.array([(side*A[q][0]*1000,A[q][1]*1000,*v) for q,v in L['at'].items()])
-MORE=dict(vikhr=dict(tilt=8,brow=1.2,nose=.95,rad=26.,lid=13.,low=14.,eyes=1.05))
+MORE=dict(vikhr=dict(tilt=8,brow=1.25,nose=.95,rad=26.,lid=17.,low=14.,eyes=1.10))
 def portrait(h):
     """картина и карта: где на ней кожа лица, а не волосы и фон"""
     im=np.asarray(Image.open(f'{HERE}/painted/p_{LANDS[h].get("of",h)}_1.png').convert('RGB'),float)/255;return im
@@ -437,6 +437,11 @@ def paint(h):
         f=(al>4)&(al<60);o_=p[f].mean(0);ax=np.linalg.svd(p[f][::7]-o_,full_matrices=False)[2][0];ax=ax*np.sign((ax*(o_-p[al>=60][np.argmin(np.linalg.norm(p[al>=60]-o_,axis=1))])).sum() or 1);ht=(p-o_)@ax;lo,hi=np.percentile(ht[f],(1,99.5));ra=unit(p-o_-ht[:,None]*ax);side=np.linalg.norm(np.cross(nn,ra),axis=1);t=np.clip((ht-lo)/(hi-lo),0,1.1)*.90+.34*side**2+.14*fbm(p,(26,26,26),3)-.10
         fire=mix(mix(np.tile([1.,.78,.30],(len(p),1)),np.tile([1.,.42,.05],(len(p),1)),sm(.10,.50,t)),np.tile([.80,.12,.02],(len(p),1)),sm(.50,1.05,t));col[f]=fire[f]
     glass=[]
+    if h=='grom':          # рога: кольца роста неровными штрихами и тонкие жилы вдоль, как на портрете
+        f=(q[:,1]>1.735)&(np.abs(q[:,0])>.150)&(al!=250);j=np.where(f)[0]
+        if len(j):
+            H_=np.array([(.122,1.790,0),(.160,1.795,0),(.192,1.804,0),(.222,1.830,.004),(.244,1.862,.010),(.252,1.902,.018),(.250,1.944,.026),(.240,1.972,.033),(.222,1.996,.040)]);L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(H_,axis=0),axis=1))];z_=np.linspace(0,L_[-1],200);H2=np.stack([np.interp(z_,L_,H_[:,i]) for i in range(3)],1);u_=q[j]*1.;u_[:,0]=np.abs(u_[:,0]);d_,i_=cKDTree(H2).query(u_);s_=z_[i_];r_=u_-H2[i_];an=np.arctan2(r_[:,2],r_[:,0]*.5+r_[:,1]*.5);t=s_/.0150+.22*np.sin(an*2+s_*60)+.25*fbm(u_,30.,2);e_=np.abs(t-np.round(t));w_=sm(-.10,.25,fbm(np.c_[u_[:,:2]*.4,u_[:,2:]*2.2]+np.round(t)[:,None]*.37,34.,2))
+            col[j]=col[j]*(1-.40*np.exp(-(e_/.085)**2)*w_*sm(.06,.11,s_))[:,None]*(1+.10*np.sin(an*9+2*fbm(u_,20.,2)))[:,None];print('   рога',len(j))
     if h=='voron':          # стёкла очков: сверху темнее, снизу отсвет, блик; маска в трещинах
         H_,S_,V_=hsv(c0);f=(q[:,1]>1.60)&(H_>18)&(H_<44)&(S_>.60)&(q[:,2]>.05)&(al!=250)&(np.abs(p[:,0])<.12)&(np.abs(p[:,0])>.02)
         for sd in(-1,1):
@@ -561,6 +566,7 @@ HAIR=dict(
     lisa=lambda H,S,V,p,al,hat:(al==255)&hat&(S<.42)&(V>.4)|(al==255)&~hat&((H<27)&(S>.48)&(p[:,1]>1.17)|(H<50)&(S<.5)&(p[:,1]>1.15)&(p[:,1]<1.4)&(p[:,2]>.06)|(H<50)&(p[:,1]<1.05)&(p[:,2]<-.10)),
     grom=lambda H,S,V,p,al,hat:(al==255)&~hat&(H<42)&(S>.55)&(p[:,1]>1.15),
     klyk=lambda H,S,V,p,al,hat:(al==255)&(((S<.32)&~((S>.12)&(V>.045))&(p[:,1]>1.545))|((S<.30)&(V>.22)&(p[:,1]>1.32)&(p[:,1]<1.62))),
+    vikhr=lambda H,S,V,p,al,hat:(al==255)&~hat&(V<.20)&((H>290)|(H<20))&(p[:,1]>1.60)&(p[:,2]<.085),
     yara=lambda H,S,V,p,al,hat:(al==255)&(V<.45)&((H>300)|(H<20))&(p[:,1]>1.02),
     zola=lambda H,S,V,p,al,hat:(al==255)&(S<.24)&(V>.12)&(p[:,1]>1.0),
     mara=lambda H,S,V,p,al,hat:(al==255)&~hat&(S<.42)&(V>.30)&(p[:,1]>1.02)&((p[:,2]<-.06)|(p[:,1]>1.24)&(np.abs(p[:,0])>.05)|(p[:,1]>1.70)),

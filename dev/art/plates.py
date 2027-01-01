@@ -142,6 +142,16 @@ def shield(s,r=.150,h=.100,low_=.060,rim=.027,horns=((-.038,.1),),hl=1.,hr=1.,go
     return D,G,st,low(*H),low(*B)
 def dragonmats(m):
     m.update(red=enamel(0xA01A15,0x5A0B0E),gold=GOLD,horn=hornmat(0x6A4C34,0xD0B88C,0xF8ECD2,lambda p:p[1]+.5*p[0],.42,1.25),socket=enamel(0x7C1614,0x420A0D),gem=gem(0xFFB02E),dark=enamel(0x6A1618,0x3A0A0E))
+@plate('grom_base',(-.17,-.14,-.18),(.24,.27,.18),3200,(.206,1.502),18)
+def grom_base(m):
+    """свой наплечник Грома: гладкая тёмная сталь двумя ступенями, широкая золотая кайма углом, сверху толстый золотой шип"""
+    m.update(steel=Mat(0x808B9C,metal=True,rise=hammered(.9),rough=.25),gold=GOLD)
+    def s(i):
+        D,G,st,H,B=shield(i,.146,.090,.056,.031,((.008,.006),),.5,.5,.0098);x,y,z=i.x,i.y,i.z
+        D=low(D,*[np.maximum(D-w/K,(x-q-.25*y-.9*z*z)/K*.9) for q,w in((.082,.0022),(.040,.0046))])          # ступени: верхняя пластина лежит на нижней
+        c=np.array([.006,.084,0.]);n=np.array([.13,1.,-.06]);n/=np.linalg.norm(n);sp=low(i.rod(tuple(c-n*.010),tuple(c+n*.118),.0345,.0016),i.rod(tuple(c-n*.014),tuple(c-n*.002),.0385,.0375))
+        return [(D,'steel'),(low(G,sp),'gold'),(st,'steel')]
+    return s
 @plate('bulat_base',(-.16,-.13,-.17),(.22,.20,.17),3000,(.204,1.500),18)
 def bulat_base(m):
     """свой наплечник Булата: один короткий рог; три длинных приходят с первой звездой"""

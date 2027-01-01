@@ -64,24 +64,24 @@ def roll(i,c,R,r,tx=0.,tz=0.,zk=1.05,fold=5,dep=.0022,flat=.86):
 @crown('turban',(-.065,1.772,.085),(.065,1.902,.205),900,cell=.0060)
 def turban(m):
     """камень тюрбана в восьмигранной золотой оправе. Сами полосы ткани собирает turban.py"""
-    m.update(gold=GOLD,gem=bright(0xB4EAFF,.62))
+    m.update(gold=Mat(0xC48E38,metal=True,rise=hammered(.4),rough=.25),gem=bright(0xB4EAFF,.62))
     def s(i):
         c=(0,1.834,.166);x,y,z=i.x*1.06,(i.y-c[1])*1.06,i.z-c[2];tl=.10;z=z+tl*y;oc=np.maximum.reduce([x/.82*np.cos(t+.3927)+y*np.sin(t+.3927) for t in np.arange(8)*np.pi/4])
-        bez=np.maximum(np.maximum(oc-.0520,-(oc-.0345)),abs(z)-.0105+.25*np.maximum(oc-.045,0))/K*.8;back=np.maximum(oc-.040,abs(z+.010)-.012)/K*.8
+        bez=np.maximum(np.maximum(oc-.0530,-(oc-.0355)),np.maximum(z-.0125+.62*np.abs(oc-.0440),-z-.0105))/K*.8;back=np.maximum(oc-.040,abs(z+.010)-.012)/K*.8
         g=np.maximum(np.maximum.reduce([x/.82*np.cos(t)+y*np.sin(t) for t in np.arange(8)*np.pi/4])-.0365+np.maximum(z-.002,0)*1.0,np.maximum(z-.021,-z-.004))/K*.62
         return [(low(bez,back),'gold'),(g,'gem')]
     return s
-@crown('veil',(-.13,1.46,-.10),(.13,1.75,.21),2400,cell=.0095)
+@crown('veil',(-.13,1.46,-.10),(.13,1.75,.21),4200,cell=.0075)
 def veil(m):
-    m.update(ind=cloth(0x3A54C4,0x26388E,4.),hem=cloth(0x4A66D2,0x3850B0,4.))
+    m.update(ind=cloth(0x3A54C4,0x26388E,4.),hem=cloth(0x3A54C4,0x2C44A0,4.))
     def base(i):
-        x,y,z=i.x,i.y,i.z;ax=np.sqrt(x*x+.00006);d=blend(i.egg((0,1.655,.040),(.103,.066,.106)),i.rod((0,1.680,.120),(0,1.640,.128),.013,.022),.12)
+        x,y,z=i.x,i.y,i.z;ax=np.sqrt(x*x+.00006);d=blend(i.egg((0,1.655,.040),(.0985,.066,.106)),i.rod((0,1.680,.120),(0,1.640,.128),.013,.022),.12)
         # косынка: два полотна сходятся ребром от переносицы к острому концу на груди
-        w=.104*sm(1.478,1.655,y)**.80+.004;zs=.151-.06*np.maximum(1.66-y,0)-.10*np.maximum(y-1.665,0)-.62*ax-2.2*ax*ax;lo=np.maximum(np.maximum(z-zs,zs-.016-z)*.80,np.maximum(ax-w,np.maximum(1.486-y,y-1.668)))/K
-        d=blend(d,lo,.09);ang=np.arctan2(y-1.700,abs(x)+.010);r_=np.hypot(x,y-1.690);q=np.abs(np.sin(ang*4.6+.55+x*3.));f=.0078*(q**.55-.62)*sm(.018,.060,r_)*sm(1.480,1.520,y)          # складки веером от переносицы: острые ложбины, пологие гребни (версия 380)
+        w=.104*sm(1.478,1.655,y)**.80+.004;zs=.151-.06*np.maximum(1.66-y,0)-.10*np.maximum(y-1.665,0)-.62*ax-2.2*ax*ax;lo=np.maximum(np.maximum(z-zs,zs-.0165+.0045*np.clip(ax/w,0,1)**2-z)*.80,np.maximum(ax-w,np.maximum(1.486-y,y-1.668)))/K
+        d=blend(d,lo,.09);ang=np.arctan2(y-1.700,abs(x)+.010);r_=np.hypot(x,y-1.690);q=np.abs(np.sin(ang*3.5+.35+x*3.));f=.0105*(q**.55-.62)*sm(.018,.060,r_)*sm(1.480,1.520,y)          # складки веером от переносицы: острые ложбины, пологие гребни (версия 380)
         e=np.hypot(abs(x)-.100,y-1.668);f=f+.0042*(np.abs(np.sin(e*78+.4))**.6-.62)*sm(.100,.030,e);return d-f/K
     def s(i):
-        top=1.6735-.02*np.maximum(abs(i.x)-.020,0)+.010*sm(.026,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0022/K,abs(i.y-top+.003)/K-.0048/K),bk)
+        top=1.6735-.13*np.maximum(abs(i.x)-.020,0)+.010*sm(.026,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0022/K,abs(i.y-top+.003)/K-.0048/K),bk)
         return [(body,'ind'),(hem,'hem')]
     return s
 # ================================================================ Ворон: маска и треуголка
@@ -115,12 +115,13 @@ def tricorn(m):
         return [(low(br,dome),'felt'),(bd,'band'),(ed,'gold'),(pin,'gold'),(gm,'gem')]
     return s
 # ================================================================ Гром: рогатый шлем
-@crown('horned',(-.30,1.60,-.20),(.30,2.06,.21),6200)
+@crown('horned',(-.30,1.60,-.20),(.30,2.06,.21),9000,cell=.0125)
 def horned(m):
-    m.update(steel=Mat(0xB9C4D6,metal=True,rise=hammered(1.6),rough=.25),gold=GOLD,horn=hornmat(0x7E5E38,0xC2A474,0xE8D6B0,lambda p:abs(p[0])*.7+p[1]*.5,.55,1.25))
+    hm=hornmat(0x8E7450,0xDCCBA8,0xF6ECD6,lambda p:abs(p[0])*.7+p[1]*.5,.52,1.05)
+    m.update(steel=Mat(0x98A3B4,metal=True,rise=hammered(1.1),rough=.25),gold=GOLD,horn=hm)
     def s(i):
-        x,y,z=i.x,i.y,i.z;D=i.egg((0,1.772,.0),(.138,.172,.153));dome=np.maximum(D,-(y-1.745)/K);a=i.a(0.);cross=np.minimum(abs(x)-.0170,np.maximum(abs(z)-.0155,-(abs(x)-.0)));strip=np.maximum(np.maximum(i.egg((0,1.772,.0),(.1455,.1795,.1605)),cross/K*.95),-(y-1.750)/K)
-        lp=np.abs(cross+.0045)-.0;bd=i.band(1.752,.0300,.1435,.0100,1.115,0.);lip=low(i.band(1.781,.0050,.1435,.0135,1.115,0.),i.band(1.724,.0055,.1435,.0135,1.115,0.))
+        x,y,z=i.x,i.y,i.z;D=i.egg((0,1.772,.0),(.138,.172,.153));dome=np.maximum(D,-(y-1.752)/K);a=i.a(0.);cross=np.minimum(abs(x)-.0170,np.maximum(abs(z)-.0155,-(abs(x)-.0)));strip=np.maximum(np.maximum(i.egg((0,1.772,.0),(.1455,.1795,.1605)),cross/K*.95),-(y-1.750)/K)
+        lp=np.abs(cross+.0045)-.0;fr=sm(.02,.09,z);lo=1.7420+fr*(.0075*np.exp(-((abs(x)-.058)/.034)**2)-.0150*np.exp(-(x/.017)**2)-.0040*sm(.085,.125,abs(x)));bd=np.maximum(i.band(1.764,.0300,.1435,.0100,1.115,0.),(lo-y)/K*.8);lip=low(i.band(1.7930,.0052,.1435,.0138,1.115,0.),np.maximum(i.band(1.752,.0330,.1435,.0138,1.115,0.),(abs(y-lo-.0042)-.0056)/K*.8))          # обод узкий, нижний край дугами над глазами
         nz=np.maximum(np.maximum(abs(x)-(.0135+.010*sm(1.700,1.645,y)),abs(z-.166-.05*(1.72-y)*0)-.0075-.004*np.maximum(0,1-abs(x)/.012)),np.maximum(1.640-y,y-1.775))/K*.9
         br=blend(blend(i.rod((.010,1.706,.169),(.036,1.722,.168),.0085,.0110,True),i.rod((.036,1.722,.168),(.070,1.718,.154),.0110,.0105,True),.03),i.rod((.070,1.718,.154),(.098,1.696,.126),.0105,.0060,True),.03)      # надбровья дугами вокруг глаз
         P=[(.122,1.790,0),(.192,1.804,.0),(.244,1.862,.010),(.250,1.944,.026),(.222,1.996,.040)];h=i.horn(P,[.038,.041,.034,.018,.0020],14,True);col=low(i.rod((.118,1.789,0),(.150,1.797,0),.0435,.0425,True),i.rod((.146,1.796,0),(.158,1.800,0),.0470,.0465,True),i.rod((.112,1.788,0),(.122,1.790,0),.0480,.0480,True))

@@ -13,7 +13,7 @@ namespace Ember.Game
         static readonly Dictionary<string, float> Winks = new Dictionary<string, float>
         {
             { "hero_iskra", 43 }, { "hero_lisa", 40 }, { "hero_grom", 33 }, { "hero_klyk", 37 }, { "hero_sever", 36 },
-            { "hero_yara", 39 }, { "hero_vikhr", 34 }, { "hero_zola", 40 }, { "hero_mara", 36 },
+            { "hero_yara", 39 }, { "hero_vikhr", 40 }, { "hero_zola", 40 }, { "hero_mara", 36 },
         };
         public static float Wink(string file) { float w; return file != null && Winks.TryGetValue(file, out w) ? w : Winked; }
         /// <summary>То же у зверей, где у каждого глаза своё веко. Питомцы смотрят шире диких зверей, поэтому и веку ниже опускаться.</summary>
