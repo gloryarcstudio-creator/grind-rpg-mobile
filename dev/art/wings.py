@@ -13,7 +13,8 @@ def wing(name,lo,hi,tris,**kw):
     def put(f): WINGS[name]=(f,lo,hi,tris,kw);return f
     return put
 def make(H,name):
-    f,lo,hi,tris,kw=WINGS[name];o=[]
+    import feathers
+    f,lo,hi,tris,kw=WINGS[name];o=feathers.wing(H,name)
     for s in((1,) if kw.get('whole') else (1,-1)):
         m={};g=f(m);A=np.diag([s,1.,1.])*K
         o.append(forge.cast(H,'Chest',lambda p:g(At(p)),m,(A,ORIGIN),At.P(lo),At.P(hi),tris,kw.get('cell',.030),kw.get('colour',.03),relief=kw.get('relief',()),up=(0,1,0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','whole')}))
@@ -37,14 +38,13 @@ def plumes(i,C,n,a0,a1,L0,L1,w,th,u0=1.,u1=.10,z=0.,point=0.,k=1.,bend=.0,mid=0.
 def layers(i,C,W=1.): return low(*plumes(i,C,10,18,172,.60,.40,.062*W,.0125,1.,.06,k=.92,bend=.05)),low(*plumes(i,C,9,28,176,.36,.27,.054*W,.0205,.97,.05,k=.92)),low(*plumes(i,C,8,40,182,.205,.165,.046*W,.0290,.94,.06,k=.92))
 def armbone(i,P,R,n=14): return i.horn([(a,b,0) for a,b in P],R,n)
 # ================================================================ Искра: крылья феникса
-@wing('iskra',(-.03,-.52,-.44),(.98,1.02,.09),3600)
+@wing('iskra',(-.03,-.52,-.44),(.98,1.02,.09),1100,cell=.020)
 def iskra(m):
     C=curve(ARM);g=lambda a,b,c,r0,r1,r2:(lambda p:(lambda d:mix(mix(rgb(a),rgb(b),sm(r0,r1,d)[:,None]),rgb(c),sm(r1,r2,d)[:,None]))(far(p,C)))
     m.update(f1=bright(g(0xFFB02E,0xFF6A18,0xD82A10,.16,.36,.60),.55),f2=bright(g(0xFFD45A,0xFFA02A,0xFF6A18,.06,.20,.36),.68),f3=bright(g(0xFFF6CC,0xFFE07A,0xFFB03A,.02,.10,.20),.85),gold=GOLD,gem=gem(0xFF7A1E))
     def s(i):
-        i=swept(i,.34);a,b,c=[low(*plumes(i,C,n,a0,a1,L0,L1,w,th,u0,u1,k=.92,bend=bd,point=pt)) for n,a0,a1,L0,L1,w,th,u0,u1,bd,pt in((10,14,170,.66,.40,.066,.0125,1.,.06,.09,.75),(9,26,176,.40,.27,.058,.0205,.97,.05,.06,.6),(8,40,182,.215,.165,.048,.0290,.94,.06,.03,.4))]
-        ar=armbone(i,ARM,[.034,.036,.031,.026,.012]);o,g_=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(.105,.055,.030),(0,0,1),.034);cl=i.horn([(.520,.340,0),(.566,.372,0),(.578,.430,0)],[.020,.015,.0015],8);bn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.041,.041,.043)) for u in(.42,.72)])
-        return [(a,'f1'),(b,'f2'),(c,'f3'),(low(ar,cl,o,bn),'gold'),(g_,'gem')]
+        i=swept(i,.34);ar=armbone(i,ARM,[.034,.036,.031,.026,.012]);o,g_=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(.105,.055,.030),(0,0,1),.034);cl=i.horn([(.520,.340,0),(.566,.372,0),(.578,.430,0)],[.020,.015,.0015],8);bn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.041,.041,.043)) for u in(.42,.72)])
+        return [(low(ar,cl,o,bn),'gold'),(g_,'gem')]
     return s
 # ================================================================ Лиса: шесть золотых хвостов
 @wing('lisa',(-.10,-.62,-.34),(.98,.94,.13),3600)
@@ -123,23 +123,23 @@ def sever(m):
         nz=(.012*fbm(i.p[0]*7,i.p[1]*7,i.p[2]*7,3)-.006)/K*1.6;rm=blend(i.egg((.045,.030,-.020),(.075,.105,.062)),i.egg((.120,-.050,-.020),(.055,.060,.050)),.08)-nz;return [(low(*A),'ice'),(low(*B),'deep'),(low(*C),'ice'),(rm,'rime')]
     return s
 # ================================================================ Мара: крылья из света душ
-@wing('mara',(-.03,-.60,-.44),(.98,1.02,.09),3900)
+@wing('mara',(-.03,-.60,-.44),(.98,1.02,.09),1500,cell=.020)
 def mara(m):
     C=curve(ARM);g=lambda a,b,c,r0,r1,r2:(lambda p:(lambda d:mix(mix(rgb(a),rgb(b),sm(r0,r1,d)[:,None]),rgb(c),sm(r1,r2,d)[:,None]))(far(p,C)))
     m.update(f1=bright(g(0x4A2E9A,0x9A6CF0,0x7CF8E4,.12,.36,.60),.50),f2=bright(g(0x7A54D0,0xC0A0FF,0xB8FFF2,.05,.18,.36),.55),bone=Mat(cloudy(0xF6EEDC,0xD2C4A6,4),shine=.4,rise=lambda p:.010*fbm(p[0]*8,p[1]*8,p[2]*8),edge=.6),sil=SILVER,soul=bright(0x7CFFE8,1.))
     def s(i):
-        i=swept(i,.34);a=low(*plumes(i,C,9,16,170,.66,.46,.060,.0125,1.,.06,k=.92,bend=.10,point=.85));b=low(*plumes(i,C,8,28,176,.36,.27,.050,.0205,.97,.05,k=.92,bend=.06,point=.7))
+        i=swept(i,.34);
         ar=armbone(i,ARM,[.026,.024,.022,.020,.012]);kn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.034,.034,.036)) for u in(.04,.50,.96)]);fg=low(*[i.horn([(x0,y0,0),(x0+dx*.5-dy*.05,y0+dy*.5+dx*.05,0),(x0+dx,y0+dy,0)],[.0165,.0130,.0070],7) for x0,y0,dx,dy in((.53,.34,.12,.24),(.52,.33,.24,.08),(.50,.31,.22,-.10))]);cl=i.horn([(.525,.350,0),(.520,.430,0),(.570,.490,0)],[.0190,.0140,.0012],8);sp=low(*[i.horn([(C[j][0],C[j][1]+.012,0),(C[j][0]-.014,C[j][1]+.062,0),(C[j][0]+.010,C[j][1]+.100,0)],[.0150,.0105,.0012],6) for j in(18,30,42)])
-        return [(a,'f1'),(b,'f2'),(low(blend(ar,kn,.03),fg),'bone'),(low(cl,sp),'sil')]
+        return [(low(blend(ar,kn,.03),fg),'bone'),(low(cl,sp),'sil')]
     return s
 # ================================================================ Ворон: вороньи крылья в латуни
-@wing('voron',(-.03,-.56,-.44),(.98,1.00,.09),4000)
+@wing('voron',(-.03,-.56,-.44),(.98,1.00,.09),1100,cell=.020)
 def voron(m):
     C=curve(ARM);g=lambda a,b,c,r0,r1,r2:(lambda p:(lambda d:mix(mix(rgb(a),rgb(b),sm(r0,r1,d)[:,None]),rgb(c),sm(r1,r2,d)[:,None]))(far(p,C)))
     m.update(f1=Mat(g(0x1C2850,0x34529A,0x7AB4F0,.14,.40,.62),shine=.7,edge=.6),f2=Mat(g(0x26386E,0x4A74C0,0x9ACBFF,.06,.20,.36),shine=.7,edge=.6),f3=Mat(g(0xC8862A,0xF0B840,0xFFE9A0,.02,.10,.20),shine=.6,edge=.6),gold=GOLD,am=gem(0xFFA826))
     def s(i):
-        i=swept(i,.34);a,b,c=layers(i,C);ar=armbone(i,ARM,[.034,.036,.031,.026,.012]);o,g_=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(.105,.055,.030),(0,0,1),.034);bn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.041,.041,.043)) for u in(.42,.72)]);cl=i.horn([(.520,.340,0),(.566,.372,0),(.578,.430,0)],[.020,.015,.0015],8)
-        return [(a,'f1'),(b,'f2'),(c,'f3'),(low(ar,o,bn,cl),'gold'),(g_,'am')]
+        i=swept(i,.34);ar=armbone(i,ARM,[.034,.036,.031,.026,.012]);o,g_=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(.105,.055,.030),(0,0,1),.034);bn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.041,.041,.043)) for u in(.42,.72)]);cl=i.horn([(.520,.340,0),(.566,.372,0),(.578,.430,0)],[.020,.015,.0015],8)
+        return [(low(ar,o,bn,cl),'gold'),(g_,'am')]
     return s
 # ================================================================ Гром: кольцо грозы с барабанами
 @wing('grom',(-.98,-.66,-.13),(.98,1.10,.11),6200,whole=True)

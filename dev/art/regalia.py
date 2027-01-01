@@ -15,8 +15,8 @@ def regal(name,lo,hi,tris,**kw):
     def put(f): REGALIA[name]=(f,lo,hi,tris,kw);return f
     return put
 def make(H,name):
-    f,lo,hi,tris,kw=REGALIA[name];m={};g=f(m)
-    return [forge.cast(H,kw.get('bone','Head'),lambda p:g(Hd(p)),m,(np.eye(3)*K,np.array([0,crowns.Y0,0])),P_(lo),P_(hi),tris,kw.get('cell',.0165),kw.get('colour',.03),relief=kw.get('relief',()),up=(0,1,0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')})]
+    f,lo,hi,tris,kw=REGALIA[name];m={};g=f(m);import feathers
+    return feathers.crest(H,name)+[forge.cast(H,kw.get('bone','Head'),lambda p:g(Hd(p)),m,(np.eye(3)*K,np.array([0,crowns.Y0,0])),P_(lo),P_(hi),tris,kw.get('cell',.0165),kw.get('colour',.03),relief=kw.get('relief',()),up=(0,1,0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')})]
 def lick(y0,y1): return fire_mat(y0-crowns.Y0,y1-crowns.Y0)
 def grad(f,a,b,c,r0,r1,r2,lit=0.):
     """цвет меняется с расстоянием f(p) в метрах"""
@@ -64,14 +64,13 @@ def veresk(m):
         return [(low(mo,z[0],*o),'gold'),(low(z[1],cr,pe,*M_),'mint'),(low(*Li),'lil')]
     return s
 # ================================================================ Гром: крылья на шлеме
-@regal('grom',(-.44,1.72,-.40),(.44,2.24,.22),4000,cell=.021)
+@regal('grom',(-.44,1.72,-.40),(.44,2.24,.22),2100,cell=.0165)
 def grom(m):
     m.update(f1=grad(lambda p:np.hypot(np.hypot(abs(p[0])*K-.150,p[1]*K-.050),p[2]*K+.01),0xD88414,0xFFB92E,0xFFEBAE,.05,.20,.36),f2=grad(lambda p:np.hypot(np.hypot(abs(p[0])*K-.150,p[1]*K-.050),p[2]*K+.01),0xFFC040,0xFFDE86,0xFFFFFF,.03,.10,.20),gold=GOLD,ice=bright(lambda p:mix(rgb(0x4AB8FF),rgb(0xE8FAFF),sm(.3,.7,fbm(p[0]*4,p[1]*4,p[2]*4,2))[:,None]),.55),gem=gem(0x46B0FF))
     def s(i):
         q=i.two();e1=np.array([.50,0,-.866]);e3=np.array([.866,0,.50]);j=q.turned_((.150,1.790,-.012),e1,(0,1,0),e3)
-        a=low(*[quill(j,(.010+.004*k,.010-.004*k),4+21*k,(.36,.36,.33,.28,.22)[k],.046,.0125,.25,.16,0,.05) for k in range(5)]);b=low(*[quill(j,(.006,.006),12+24*k,(.19,.19,.17,.14)[k],.038,.0200,.2,.16) for k in range(4)])
         d=q.turned_((.150,1.790,-.012),(0,0,1),(0,1,0),e3);ds=np.maximum(np.hypot(d.x,d.y)-.050,abs(d.z)-.026)/K*.9;rm=(np.hypot(np.hypot(d.x,d.y)-.050,abs(d.z)-.022)-.0085)/K*.9;gm=d.egg((0,0,.024),(.028,.028,.016));cr=i.crystal((0,1.905,.060),(0,2.080,.035),.0360,6,.5,.2,.2);cl=i.fold(1).__class__ and low(*[i.horn([(sx*.040,1.905,.060+sz),(sx*.055,1.950,.055+sz*1.4),(sx*.036,1.995,.048+sz)],[.0130,.0105,.0012],6) for sx,sz in((1,.030),(-1,.030),(1,-.034),(-1,-.034))]);ba=i.egg((0,1.905,.058),(.052,.018,.050))
-        return [(a,'f1'),(b,'f2'),(low(ds,rm,cl,ba),'gold'),(gm,'gem'),(cr,'ice')]
+        return [(low(ds,rm,cl,ba),'gold'),(gm,'gem'),(cr,'ice')]
     return s
 # ================================================================ Клык: гребень и бивни
 @regal('klyk',(-.27,1.72,-.42),(.27,2.14,.22),4000)
@@ -99,25 +98,23 @@ def sever(m):
         nz=(.010*fbm(i.p[0]*8,i.p[1]*8,i.p[2]*8,2)-.005)/K*1.4;rm=i.band(1.802,.0130,.1370,.0120,1.07,-.002)-nz;g=i.crystal((0,1.775,.158),(0,1.870,.172),.0330,6,.5,0,-.3);return [(low(*A),'ice'),(low(g,*B),'deep'),(rm,'rime')]
     return s
 # ================================================================ Яра: корона из перьев
-@regal('yara',(-.56,1.74,-.24),(.56,2.40,.20),4800,cell=.021)
+@regal('yara',(-.56,1.74,-.24),(.56,2.40,.20),2600,cell=.0150)
 def yara(m):
     r=lambda p:np.hypot(p[0]*K,p[1]*K-.06);m.update(f1=grad(r,0x0E8078,0x2AD0BC,0xD8FFF0,.16,.34,.52),f2=grad(r,0xE0481A,0xFF8A2E,0xFFE08A,.16,.34,.52),f3=grad(r,0xF0DCA8,0xFFF6DC,0xFFFFFF,.16,.34,.50),gold=GOLD,tq=gem(0x22D8C4),s1=grad(r,0xFFB02E,0xFFD45A,0xFFF0B0,.10,.18,.26))
     def s(i):
-        j=i.lean(.20,1.80);j=Hd((j.p[0],j.p[1],j.p[2]+.050/K));F={'f1':[],'f2':[],'f3':[]};E1=[];E2=[]
+        j=i.lean(.20,1.80);j=Hd((j.p[0],j.p[1],j.p[2]+.050/K));E1=[];E2=[]
         for k in range(9):
-            a=(k-4)*20.5;L=.455-.026*abs(k-4);w=np.radians(a);c=(np.sin(w)*.105,1.800+.045*np.cos(w));F[('f1','f2','f3')[abs(k-4)%3]].append(quill(j,c,a,L,.056,.0135,.10,.16,.004*(-1)**k));e=(c[0]+np.sin(w)*L*.74,c[1]+np.cos(w)*L*.74);E1.append(j.egg((e[0],e[1],0),(.0290,.0290,.0270)));E2.append(j.egg((e[0],e[1],0),(.0190,.0190,.0350)))
-        S=low(*[quill(j,(np.sin(np.radians(a))*.10,1.800+.045*np.cos(np.radians(a))),a,.200,.036,.0215,.25,.16) for a in np.linspace(-78,78,10)])
+            a=(k-4)*20.5;L=.455-.026*abs(k-4);w=np.radians(a);c=(np.sin(w)*.105,1.800+.045*np.cos(w));ez=.006*(-1)**k-.055*L+.004;e=(c[0]+np.sin(w)*L*.74+np.cos(w)*.027*L*np.sign(k-4),c[1]+np.cos(w)*L*.74-np.sin(w)*.027*L*np.sign(k-4));E1.append(j.egg((e[0],e[1],ez),(.0215,.0215,.0200)));E2.append(j.egg((e[0],e[1],ez),(.0140,.0140,.0255)))
         bd=i.band(1.800,.0150,.1320,.0100,1.06,-.003);lp=low(i.band(1.817,.0045,.1320,.0130,1.06,-.003),i.band(1.783,.0045,.1320,.0130,1.06,-.003));z=stud(i,(0,1.804,.150),(0,.1,1),.0420);bs=low(*[i.egg((np.sin(a)*.144,1.800,np.cos(a)*.1525-.003),(.0105,.0105,.0105)) for a in np.arange(-2.4,2.5,.4) if abs(a)>.3])
-        return [(low(*F[k]),k) for k in F]+[(S,'s1'),(low(bd,lp,z[0],*E1),'gold'),(low(z[1],bs,*E2),'tq')]
+        return [(low(bd,lp,z[0],*E1),'gold'),(low(z[1],bs,*E2),'tq')]
     return s
 # ================================================================ Вихрь: султан из перьев
-@regal('vikhr',(-.36,1.72,-.36),(.36,2.44,.22),3800,cell=.021)
+@regal('vikhr',(-.36,1.72,-.36),(.36,2.44,.22),1900,cell=.0160)
 def vikhr(m):
     r=lambda p:np.hypot(p[0]*K,p[1]*K-.10);m.update(f1=grad(r,0x2A56C8,0x5AB8FF,0xF0FBFF,.06,.24,.44),f3=grad(r,0xD8E4F8,0xFFFFFF,0xBFE6FF,.06,.24,.46),gold=GOLD,gem=gem(0x46B0FF),cream=Mat(cloudy(0xF6EAD0,0xDCC9A0,4),shine=.4))
     def s(i):
-        j=i.lean(.42,1.83);j=Hd((j.p[0],j.p[1],j.p[2]-.105/K));P=[(0,.505,.066,0.),(-26,.430,.058,-.10),(26,.430,.058,.10),(-52,.330,.048,-.18),(52,.330,.048,.18)];Q=[quill(j,(np.sin(np.radians(a))*.020,1.845),a,L,w,.0140,.12,.12,.010*(k%2),b) for k,(a,L,w,b) in enumerate(P)]
         z=stud(i,(0,1.842,.140),(0,.15,1),.0450);cr=i.crystal((0,1.880,.146),(0,1.975,.150),.0230,6,.6,.2,.1);t=np.linspace(-2.4,2.4,13);ch=i.horn([(np.sin(a)*.166,1.800-.020*np.cos(a*2)*0+.018*np.cos(a*3),np.cos(a)*.168-.004) for a in t],[.0105]*13,30);bs=low(*[i.egg((np.sin(a)*.166,1.800+.018*np.cos(a*3),np.cos(a)*.168-.004),(.0185,.0185,.0185)) for a in(-1.05,1.05,-2.1,2.1)])
-        return [(low(Q[1],Q[2]),'f1'),(low(Q[0],Q[3],Q[4]),'f3'),(low(z[0],ch),'gold'),(low(z[1],cr,bs),'gem')]
+        return [(low(z[0],ch),'gold'),(low(z[1],cr,bs),'gem')]
     return s
 # ================================================================ Зола: венец пожара
 @regal('zola',(-.34,1.75,-.34),(.34,2.26,.34),4200,cell=.021)
@@ -150,15 +147,15 @@ def mara(m):
         return [(low(rg,rd,sp,*B),'sil'),(so,'soul'),(low(*C),'am'),(kn,'bone')]
     return s
 # ================================================================ Ворон: веер за треуголкой
-@regal('voron',(-.52,1.78,-.34),(.52,2.34,.20),4400,cell=.021)
+@regal('voron',(-.52,1.78,-.34),(.52,2.34,.20),1700,cell=.0150)
 def voron(m):
     r=lambda p:np.hypot(p[0]*K,p[1]*K-.105);m.update(f1=grad(r,0x1C2850,0x3A5AA8,0x8CC4F8,.14,.30,.46),f2=grad(r,0xA86A1E,0xF0B840,0xFFF0B8,.14,.30,.46),gold=GOLD,am=gem(0xFFA826))
     def s(i):
-        j=i.lean(.30,1.84);j=Hd((j.p[0],j.p[1],j.p[2]+.125/K));A=[];B=[];E1=[];E2=[]
+        j=i.lean(.30,1.84);j=Hd((j.p[0],j.p[1],j.p[2]+.125/K));E1=[];E2=[]
         for k in range(9):
-            a=(k-4)*19.;w=np.radians(a);L=.400-.022*abs(k-4);c=(np.sin(w)*.070,1.845+.045*np.cos(w));(A if k%2==0 else B).append(quill(j,c,a,L,.054,.0135,.10,.16,.004*(-1)**k));e=(c[0]+np.sin(w)*L*.76,c[1]+np.cos(w)*L*.76);E1.append(j.egg((e[0],e[1],0),(.0270,.0270,.0270)));E2.append(j.egg((e[0],e[1],0),(.0175,.0175,.0350)))
-        S=low(*[quill(j,(np.sin(np.radians(a))*.06,1.845+.045*np.cos(np.radians(a))),a,.185,.034,.0215,.2,.16) for a in np.linspace(-72,72,9)]);z=stud(i,(0,1.862,.165),(0,.45,1),.0370)
-        return [(low(*A),'f1'),(low(S,*B),'f2'),(low(z[0],*E1),'gold'),(low(z[1],*E2),'am')]
+            a=(k-4)*19.;w=np.radians(a);L=.400-.022*abs(k-4);c=(np.sin(w)*.070,1.845+.045*np.cos(w));ez=.006*(-1)**k-.058*L+.004;e=(c[0]+np.sin(w)*L*.76+np.cos(w)*.029*L*np.sign(k-4),c[1]+np.cos(w)*L*.76-np.sin(w)*.029*L*np.sign(k-4));E1.append(j.egg((e[0],e[1],ez),(.0205,.0205,.0200)));E2.append(j.egg((e[0],e[1],ez),(.0135,.0135,.0255)))
+        z=stud(i,(0,1.862,.165),(0,.45,1),.0370)
+        return [(low(z[0],*E1),'gold'),(low(z[1],*E2),'am')]
     return s
 if __name__=='__main__':
     import sys,time

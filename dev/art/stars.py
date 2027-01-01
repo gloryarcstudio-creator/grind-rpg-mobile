@@ -165,14 +165,19 @@ def bone_to(m,H,b): m.w[:]=0;m.w[:,H.i(b)]=1;return m
 def base(h):
     import hero_defs as HD_;H,Sr=load();H=HD_.held(H,('.R','.L')) if h=='vikhr' else H;F=raven if h=='voron' else MH if h in('iskra','lisa','veresk','grom','klyk','sever') else DE if h in('yara','vikhr') else FI if h in('zola','bulat') else DD;m,s=getattr(F,h)(H,Sr);m=M.join([m]+HERO.HAT);S=[headscale(H,x) for x in HERO.SOLID];[L.clear() for L in(HERO.HAT,HERO.UNDER,HERO.SOLID)];return H,headscale(H,m),s,S
 def piece(H,body,h,n):
-    L=flatl([globals()[h](H,body,n)]);b=where(h,n)
+    import feathers
+    feathers.LOG.clear();L=flatl([globals()[h](H,body,n)]);b=where(h,n);Q=np.array(feathers.LOG)
     if any(getattr(x,'cast',0) for x in L):                          # отлитое по формулам приходит со своим светом и металлом
         A=[x for x in L if not getattr(x,'cast',0)];o=[x for x in L if getattr(x,'cast',0)];w=o[0].w
         if b=='Head':
             c=np.array((0,1.55,.01))
             for x in L: x.v=c+(x.v-c)*1.16
+            if len(Q): Q[:,:3]=c+(Q[:,:3]-c)*1.16;Q[:,12:14]*=1.16
+        if len(Q): os.makedirs('models/skin/feathers',exist_ok=True);np.save(f'models/skin/feathers/star_{h}_{n}.npy',Q)          # по этому списку kit.py рисует стержни и бородки
+        pens=[x for x in A if getattr(x,'pen',0)];A=[x for x in A if not getattr(x,'pen',0)]
+        if pens: q=M.join(pens);e_=q.em.copy();q.w=weights(H,body,q.v,b);q=PL.look(q,H,h,'star');q.em=e_.reshape(np.shape(q.em));q.pen=True;o.append(q)          # золотые перья остаются перьями, а не металлом
         if A: q=M.join(A);q.w=weights(H,body,q.v,b);o.append(PL.look(q,H,h,'star'))
-        cv=np.concatenate([np.full(len(x.v),.25 if getattr(x,'cast',0) else 1.) for x in o]);m=M.join(o);m.cv=cv;m.ready=True;return m
+        cv=np.concatenate([np.full(len(x.v),.25 if getattr(x,'cast',0) else .45 if getattr(x,'pen',0) else 1.) for x in o]);m=M.join(o);m.cv=cv;m.ready=True;return m
     m=M.join(L)
     if b=='Head': c=np.array((0,1.55,.01));m.v=c+(m.v-c)*1.16        # головы у героев крупнее, см. headscale
     m.w=weights(H,body,m.v,b);return m

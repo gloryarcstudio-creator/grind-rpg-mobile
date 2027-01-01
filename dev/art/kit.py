@@ -171,9 +171,12 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if n=='golem': col[f&(al<236)]=keep[f&(al<236)]
     f=k==GRILL          # еда и глазурь: мягкие пятна, зажаристые места
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
+    pen=np.zeros(len(p),bool)          # перья звёздных нарядов: стержень, косые бородки, щели между пучками (feathers.py)
+    if os.path.exists(f'{RAW}/skin/feathers/{n}.npy'):
+        import feathers;Q_=np.load(f'{RAW}/skin/feathers/{n}.npy');q_,pen=feathers.painted(p0,c0,Q_*np.r_[np.tile([-1,1,1],4),np.ones(6)]);pen&=(al!=250)&(al!=251)&(al!=97);col[pen]=q_[pen];k[pen]=HAIR;print('   на перьях точек',int(pen.sum()),'из',len(p))
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     if neat.any(): dn=np.maximum(d_,.58);col[neat]=tint(c0*(1+.06*big+.04*mid+.06*weave)[:,None],dn*np.clip(.86+.24*up,0,1.08))[neat]
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
@@ -278,6 +281,11 @@ def crumbs(P,N,T,grow,size):
         on=np.where((size>=least)&((grow>.3)|(not inner)))[0];use,b=np.unique(T[on],return_inverse=True);vm,ix,uv,lost=K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on]);vm=use[vm];u,back=np.unique(np.delete(T,on,0),return_inverse=True)
         if len(vm)+len(u)<65400: break
     full=np.zeros_like(T);full[on]=ix;off=np.ones(len(T),bool);off[on]=False;full[off]=back.reshape(-1,3)+len(vm);print(f'без рисунка то, чего не видно, и детали мельче {2*least} м') if inner else None;return np.r_[vm,u],full,np.r_[uv,np.full((len(u),2),-1.)],lost,on
+def back_(n,c,g):
+    """изнанке перьев звёздного наряда хватает половины точек листа: лицо важнее"""
+    f=f'{RAW}/skin/feathers/{n}.npy'
+    if not os.path.exists(f): return np.ones(len(c))
+    import feathers;I=feathers.nearest(c,np.load(f)*np.r_[np.tile([-1,1,1],4),np.ones(6)]);Q=np.load(f)*np.r_[np.tile([-1,1,1],4),np.ones(6)];return np.where((I>=0)&((g*Q[I,9:12]).sum(1)<0),.5,1.)
 def face_first(n,C,T,c,P):
     """у врагов с прядями (outlaws.py) на лицо и волосы идёт в полтора раза больше точек листа, чем на одежду"""
     a=np.round(C[T,3]);h=(a==248).all(1)
@@ -295,7 +303,7 @@ def tile(n,DENS):
         v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
         t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
     eyes=glance.load(n) if n in glance.LIVE else [];ek=glance.parts(eyes,P,T,cp,cnt,C,lidded(m)) if eyes else None;vis=np.where(ek[0][cp]>=3,np.maximum(vis,.5),vis) if eyes else vis          # веки спрятаны, пока глаз открыт, но красить их надо целиком
-    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);grow=grow*np.where((ek[0]>0)&(ek[0]!=2),2.4,1.)[cp] if eyes else grow;gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
+    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);grow=grow*np.where((ek[0]>0)&(ek[0]!=2),2.4,1.)[cp] if eyes else grow;grow=grow*back_(n,c,g);gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
     old=K.SIZE;DENS_=DENS<0
     if n in TUFTED: d_,_=cKDTree(TUFTED[n]['v']*[-1,1,1]).query(P,workers=1);wool=np.bincount(sh,d_<.0025,minlength=cnt)>.8*np.maximum(np.bincount(sh,minlength=cnt),1);print('кусков из прядей',int(wool.sum()),'из',cnt);size_=np.where(wool,9.,size)          # пряди без рисунка не остаются, сначала мелкие заклёпки
     else: size_=size
@@ -332,6 +340,7 @@ def tile(n,DENS):
 def lay(sizes,S):
     """раскладка кусочков на листе S на S: каждый встаёт как можно выше (линия горизонта)"""
     at={};sky=np.zeros(S,int)
+    if max(w for w,_ in sizes.values())>S: return None
     for n,(w,h) in sorted(sizes.items(),key=lambda a:(-a[1][1],-a[1][0])):
         top=np.array([sky[x:x+w].max() for x in range(0,S-w+1,2)]);x=int(np.argmin(top))*2;y=int(top[x//2])
         if y+h>S: return None
