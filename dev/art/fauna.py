@@ -84,12 +84,12 @@ def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A24
     o.append(piece(H,'Head',f,m,(-.150,.80,.76),(.150,1.075,1.24),int(1800*tris),.0058,z,only=('sk','no','lp','br')));o.append(piece(H,'Head',f,m,(-.07,.81,.98),(.07,.90,1.22),int(260*tris),.0046,z,only=('gu','bo')))
     # баки
     A=[]
-    for row,(R0,z0,l,w) in enumerate(((.092,.945,.098,.0185),(.108,.890,.128,.0215))):
+    for row,(R0,z0,l,w) in enumerate(((.088,.945,.100,.0265),(.104,.890,.128,.0300))):
         for i,a in enumerate(np.linspace(-2.55,.75,(8,8)[row])+.2*(row%2)):
             sx,cy=np.sin(-a) if a<0 else -np.sin(a),np.cos(a);sx=abs(sx);b=V3(sx*R0,.945+cy*R0*.88,z0);u=V3(sx,cy,0);k=g.uniform(.86,1.16)*(1.20 if -2.0<a<-.8 else .82 if a>.2 or a>-.4 else 1.);w_=g.uniform(-.2,.2);dr=N_(u*.62+V3(-u[1],u[0],0)*w_+V3(0,-.34,-.62))
             if b[0]<.012: continue
             A.append(([tuple(b-u*.02+V3(0,0,.010)),tuple(b+u*.012+dr*l*k*.25),tuple(b+u*.016+dr*l*k*.64),tuple(b+u*.004+dr*l*k*1.04+V3(0,-.012,.004))],[w*.72,w,w*.72,.0014]))
-    f2=lambda p_:[(low(*[horn(X_(p_),P,R_,6) for P,R_ in A]),'fu')]
+    f2=lambda p_:[(fused([horn(X_(p_),P,R_,6) for P,R_ in A],.016),'fu')]
     def fuc(p_): x,y,zz=X_(p_);r=np.hypot(x,(y-.945)/.9);t=np.clip((r-.085)/.11+(.93-zz)*.9,0,1);s=streak(p_,66,22)-.5;c=mix(D_*.85,M_*1.05,np.clip(t+.7*s,0,1)[:,None]);b=sm(.985,.915,y+.04*s);return mix(c,mix(L_*.62,T_,np.clip(t*1.15+.5*s,0,1)[:,None]),b[:,None])
     o.append(piece(H,'Head',f2,dict(fu=hairy(fuc,.75,.0050,66,22)),(-.24,.74,.70),(.24,1.10,.99),int(1200*tris),.0068,z,relief=('fu',),colour=.06))
     # челюсть
@@ -104,9 +104,9 @@ def canine(H,p,z,main,light,dark,muzzle=None,tip=None,nose=0x17141A,claws=0x2A24
     B,T=V3(.072,1.010,.862),V3(.120,1.222,.832)
     def e(p_):
         s=np.clip((p_[1]-B[1])/(T[1]-B[1]),0,1);cz=B[2]+(T[2]-B[2])*s;q=(p_[0],p_[1],cz+(p_[2]-cz)/.52);P=[tuple(B),tuple(B+(T-B)*.33+[.004,0,0]),tuple(B+(T-B)*.68+[.004,0,0]),tuple(T)];d=horn(q,P,[.050,.053,.034,.0035],10)*.6;h=horn((q[0],q[1],q[2]-.040),[tuple(B+(T-B)*.02),tuple(B+(T-B)*.34+[.003,0,0]),tuple(B+(T-B)*.66+[.003,0,0]),tuple(B+(T-B)*.90)],[.036,.040,.024,.003],10)*.6
-        d=np.maximum(d,-h);ins=np.maximum(horn((q[0],q[1],q[2]-.010),P,[.040,.043,.024,.002],10)*.6,np.maximum(-(p_[1]-.99),p_[1]-1.165));tf=low(*[horn(p_,[tuple(B+[a,-.012,.022]),tuple(B+[a+.006,.040,.034]),tuple(B+[a+.012,.085+l,.026])],[.010,.0105,.0012],6) for a,l in((-.026,-.010),(-.004,.026),(.018,.004))]);return [(d,'fu'),(ins,'in'),(tf,'tu')]
+        d=np.maximum(d,-h);ins=np.maximum(horn((q[0],q[1],q[2]-.010),P,[.040,.043,.024,.002],10)*.6,np.maximum(-(p_[1]-.99),p_[1]-1.165));tf=fused([horn(p_,[tuple(B+[a,-.012,.020]),tuple(B+[a+.006,.040,.030]),tuple(B+[a+.012,.085+l,.024])],[.0135,.0140,.0012],6) for a,l in((-.026,-.022),(-.006,.008),(.016,-.010))],.010);return [(d,'fu'),(ins,'in'),(tf,'tu')]
     ec=lambda p_:mix(M_*.8,D_*.72,np.clip(sm(1.05,1.19,p_[1])+.9*(streak(p_,60,60)-.5),0,1)[:,None])
-    o_=[('Ear1',piece(H,'Ear1.L',e,{'fu':hairy(ec,.55,.003,60,60),'in':Mat(lambda p_:mix(rc(inner),rc(inner)*.45,sm(1.10,1.02,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:W_*(.85+.3*(streak(p_,60,20)-.5))[:,None],.6,.003)},(-.005,.965,.79),(.185,1.235,.925),260,.0056,z))]
+    o_=[('Ear1',piece(H,'Ear1.L',e,{'fu':hairy(ec,.55,.003,60,60),'in':Mat(lambda p_:mix(rc(inner),rc(inner)*.45,sm(1.10,1.02,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:mix(rc(inner),W_,.55)*(.85+.3*(streak(p_,60,20)-.5))[:,None],.3,.003)},(-.005,.965,.79),(.185,1.235,.925),260,.0056,z))]
     # ноги: локоть, запястье, скакательный сустав, жилы и лапы
     q=lambda n:V3(*p(n+'.L'))/z;a,c=q('FrontLowerLeg'),q('FF');n1,n2,n3=q('BackUpperLeg'),q('BackLowerLeg'),q('FFB')
     def sock(y1,y2):
@@ -158,13 +158,18 @@ def hyaenid(H,z,main=0xD9A24A,light=0xF2D9A0,dark=0x5A3620,soot=0x3A2822,seed=5)
     C=V3(.090,1.092,.862);n=N_(V3(.46,.10,.88));u=N_(V3(.42,1.,-.18));u=N_(u-n*(u@n));w=np.cross(u,n)
     def e(p_):
         q=[p_[i]-F(C[i]) for i in range(3)];a,b,c=[sum(q[i]*F(t[i]) for i in range(3)) for t in(w,u,n)];r=np.sqrt((a/.074)**2+(b/.084)**2);cup=c-.034*np.clip(r,0,1.3)**2+.016;d=np.maximum(np.abs(cup)-.0068,(r-1)*.074)*.8;rim=(np.sqrt(((r-1)*.076)**2+(cup)**2)-.0100)*.85;d=blend(low(d,rim),egg(p_,tuple(C-u*.070-n*.004),(.042,.040,.034)),.02);ins=np.maximum(np.abs(cup-.0068)-.0030,(r-.80)*.074)*.8
-        tf=low(*[horn(p_,[tuple(C-u*.070+w*x_+n*.012),tuple(C-u*.030+w*x_*1.1+n*(.022)),tuple(C+u*l_+w*x_*1.2+n*.016)],[.0110,.0115,.0012],6) for x_,l_ in((-.034,.000),(-.012,.030),(.012,.024),(.032,-.004))]);return [(d,'fu'),(ins,'in'),(tf,'tu')]
-    ea=piece(H,'Ear1.L',e,{'fu':hairy(lambda p_:mix(M_*.9,D_*.8,np.clip(sm(1.11,1.165,p_[1])+.6*(streak(p_,60,60)-.5),0,1)[:,None]),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(0xC98672),rc(0x6E3A34),sm(1.11,1.05,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:L_*(.88+.3*(streak(p_,60,20)-.5))[:,None],.6,.003)},(.0,.985,.79),(.200,1.200,.945),420,.0060,z)
+        tf=fused([horn(p_,[tuple(C-u*.070+w*x_+n*.012),tuple(C-u*.034+w*x_*1.05+n*(.018)),tuple(C+u*(l_-.014)+w*x_*1.1+n*.014)],[.0140,.0150,.0012],6) for x_,l_ in((-.034,.000),(-.012,.022),(.012,.018),(.032,-.004))],.012);return [(d,'fu'),(ins,'in'),(tf,'tu')]
+    ea=piece(H,'Ear1.L',e,{'fu':hairy(lambda p_:mix(M_*.9,D_*.8,np.clip(sm(1.11,1.165,p_[1])+.6*(streak(p_,60,60)-.5),0,1)[:,None]),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(0xC98672),rc(0x6E3A34),sm(1.11,1.05,p_[1])[:,None]),shine=.1),'tu':hairy(lambda p_:L_*rc(0xF0D2BC)*(.88+.3*(streak(p_,60,20)-.5))[:,None],.3,.003)},(.0,.985,.79),(.200,1.200,.945),420,.0060,z)
     return o,ea
 # ---------------------------------------------------------------- общее для остальных
+def fused(ds,k):
+    """клочья срастаются у корней в общую шубу и расходятся только к концам: отдельные шипы читались когтями"""
+    d=ds[0]
+    for e in ds[1:]: d=blend(d,e,k)
+    return d
 def tufts(H,bone,A,col,lo,hi,tris,cell,z,up=.005,**k):
     """отлитые клочья по обе стороны: A = [(точки, толщины)]"""
-    return piece(H,bone,lambda p_:[(low(*[horn(X_(p_),P,R_,6) for P,R_ in A]),'fu')],dict(fu=hairy(col,.75,up,66,22)),lo,hi,tris,cell,z,relief=('fu',),colour=.06,**k)
+    k_=.62*float(np.mean([max(R_) for P,R_ in A]));return piece(H,bone,lambda p_:[(fused([horn(X_(p_),P,R_,6) for P,R_ in A],k_),'fu')],dict(fu=hairy(col,.75,up,66,22)),lo,hi,tris,cell,z,relief=('fu',),colour=.06,**k)
 def fan(g,C,R0,z0,l,w,angs,squash=.9,back=.62,drop=.34,out=.62,size=lambda a:1.):
     """баки веером: C — середина (y), корни на круге R0, ложатся назад и вниз"""
     A=[]
@@ -179,7 +184,7 @@ def conch(H,B,T,R_,flat,cols,z,tris=260,cell=.006,deep=.040,fringe=(),tuft=(),be
     def e(p_):
         s=np.clip(sum((p_[i]-F(B[i]))*F(d[i]) for i in range(3))/F(L*L),0,1);q=list(p_);c=F(B[ax])+F(d[ax])*s;q[ax]=c+(p_[ax]-c)/flat;q=tuple(q);o=horn(q,[tuple(a) for a in P],R_,10)*max(flat,.6);sh=lambda k:tuple(q[i]-F(n[i]*k) for i in range(3));lim=.90
         h=horn(sh(deep),[tuple(B+d*.02),tuple(B+d*.34+bend),tuple(B+d*.66+bend),tuple(B+d*.95)],[r*.74 for r in R_[:3]]+[.003],10)*max(flat,.6);o=np.maximum(o,-h);ins=np.maximum(horn(sh(deep*.25),[tuple(a) for a in P],[r*.80 for r in R_[:3]]+[.002],10)*max(flat,.6),(s-lim)*L);r=[(o,'fu'),(ins,'in')]
-        if len(tuft): r.append((low(*[horn(p_,[tuple(B+V3(*a)),tuple(B+V3(*a)+V3(*b)*.5+n*.012),tuple(B+V3(*a)+V3(*b))],[w,w*1.05,.0012],6) for a,b,w in tuft]),'tu'))
+        if len(tuft): r.append((fused([horn(p_,[tuple(B+V3(*a)),tuple(B+V3(*a)+V3(*b)*.46+n*.006),tuple(B+V3(*a)+V3(*b)*.86)],[w*1.25,w*1.30,.0012],6) for a,b,w in tuft],tuft[0][2]*.9),'tu'))
         return r
     c0,c1,c2=cols;hi=np.maximum(B,T)+max(R_)*1.25;lo=np.minimum(B,T)-max(R_)*1.25;hi[ax]=max(B[ax],T[ax])+max(R_)*flat+.03;lo[ax]=min(B[ax],T[ax])-max(R_)*flat-.03;t_=lambda p_:np.clip(sum((p_[i]-F(B[i]))*F(d[i]) for i in range(3))/F(L*L),0,1)
     return piece(H,bone,e,{'fu':hairy(lambda p_:c0(t_(p_),streak(p_,60,60)-.5),.55,.003,60,60),'in':Mat(lambda p_:mix(rc(c1)*.42,rc(c1),sm(.05,.45,t_(p_))[:,None]),shine=.1),'tu':hairy(lambda p_:rc(c2)*(.85+.3*(streak(p_,60,20)-.5))[:,None],.6,.003)},lo,hi,tris,cell,z,shift=shift)
@@ -232,7 +237,7 @@ def swine(H,p,z=1.,main=0x6E4A38,dark=0x3A2622,light=0xC08E60,disc=0xC98A7C,tusk
     A=fan(g,.742,.165,.905,.130,.0270,np.linspace(-2.5,-.75,6),.95)+fan(g,.742,.185,.830,.175,.0320,np.linspace(-2.6,-.55,6)+.1,.95)
     for x_,l in((.0,.115),(.045,.130),(.090,.110)): b=V3(x_,.905-.12*x_,.900-.2*x_);A.append(([tuple(b),tuple(b+[x_*.2,.040,.010]),tuple(b+[x_*.4,.062,-.050]),tuple(b+[x_*.5,.052,-l])],[.020,.027,.022,.0015]))
     def fuc(p_): x,y,zz=X_(p_);t=np.clip((np.hypot(x,y-.742)-.15)/.15+(.90-zz)*.6,0,1);s=streak(p_,60,20)-.5;c=mix(D_,M_*.95,np.clip(t+.8*s,0,1)[:,None]);return mix(c,mix(M_*.8,L_*1.12,np.clip(t*1.25+.5*s,0,1)[:,None]),sm(.76,.66,y+.05*s)[:,None])
-    solo.append(tufts(H,'Head',A,fuc,(-.36,.42,.62),(.36,1.00,1.00),1000,.0088,z))
+    solo.append(tufts(H,'Head',A,fuc,(-.36,.42,.62),(.36,1.00,1.00),1700,.0088,z))
     def j(p_):
         q=X_(p_);x,y,zz=q;d=rod((x,.505+(y-.505)/.72,zz),(0,.560,.955),(0,.468,1.150),.088,.050)*.72;d=np.maximum(d,y-y0(zz)+.012);lp=horn(q,[(0,.472,1.172),(.034,.474,1.160),(.050,.485,1.120),(.064,.510,1.055),(.078,.545,.985)],[.0065,.0075,.008,.008,.003],9)
         t=horn(q,[(.052,.478,1.082),(.112,.474,1.108),(.158,.535,1.142),(.164,.615,1.140),(.140,.690,1.112)],[.0245,.0275,.0245,.0165,.0015],12);go=low(*[horn(q,[tuple(V3(a,.475+.42*(1.12-c)*.8,c)+[0,.012,0]),tuple(V3(a,.475+.42*(1.12-c)*.8,c)+[.003,-l*.5,-.010]),tuple(V3(a,.475+.42*(1.12-c)*.8,c)+[0,-l,-.034])],[.019,.020,.0015],6) for a,c,l in((.0,1.105,.060),(.026,1.060,.075),(.0,1.020,.090),(.046,1.000,.090),(.022,.965,.100))]);return [(d,'jw'),(lp,'lp'),(t,'bo'),(go,'be')]
@@ -304,6 +309,13 @@ def fleck(f,at,places,col,size=.13,glow=0.):
     else: f.cc[i]=z;f.fc[i]=c
     if glow: f.em=np.array(f.em,float);f.em[i]=glow
     return f
+def dapple(places,col,size=.040,glow=0.):
+    """те же пятна на гладкой шкуре (версия 372): рисунок для coats.wear, край потом распадается на пряди при росписи"""
+    def f(q):
+        d=np.full(len(q.s),-9.)
+        for S,A,sd,*k in places: d=np.maximum(d,np.where(q.side==sd,size*(k[0] if k else 1.)-np.sqrt((q.s-S)**2*.75+(q.a-A)**2*1.1),-9.))
+        return d+.005*np.sin(q.s*70+q.a*41)
+    return (f,col,glow) if glow else (f,col)
 # ================================================================ заяц
 def leporid(H,p,z=.5,main=0xB98A60,dark=0x5A3A28,light=0xF3E4CC,inner=0xE2A08E,nose=0xD07A74,seed=8):
     """кролик, начерчен вдвое крупнее (z=.5): круглая голова, щёки-подушечки, резцы, уши лодочкой с тёмными концами, пушистые лапы"""

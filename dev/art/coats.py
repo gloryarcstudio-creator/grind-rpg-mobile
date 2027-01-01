@@ -52,13 +52,35 @@ def refine(m,r,f,at,rounds=2):
         nn=g(m.nn);nn/=np.maximum(np.linalg.norm(nn,axis=2,keepdims=True),1e-9)
         m=M(np.vstack([m.v,g(P).reshape(-1,3)]),np.vstack([m.f[~bad],o+np.arange(k*3).reshape(-1,3)]),rep(m.fc),np.vstack([m.w,g(W).reshape(k*3,-1)]),rep(m.em),rep(m.cr),np.concatenate([m.nn[~bad],nn]),np.concatenate([m.cc[~bad],g(m.cc)]))
     return m
+def lay(f,col,em,fur,sk,lab,keep):
+    """рисунок на настоящих клоках: каждый красится целиком по своему корню"""
+    if sk is None: return
+    on=f(sk)[lab]>0
+    if on.any(): fur.cc=fur.cc.copy();fur.fc=fur.fc.copy();fur.em=fur.em.copy();fur.cc[on]=tone(fur.cc[on],fur.fc[on].mean(0),col,keep);fur.fc[on]=hexc(col);fur.em[on]=np.maximum(fur.em[on],em)
+def cloud(r,b,marks,at,keep):
+    """гладкая шкура (версия 372) не режется по рисунку: масть хранит облако точек, по нему kit.py красит каждую прядь. Цвет вершин плавный и не темнее половины самой светлой масти рядом, дальше лист не осветлит"""
+    from fur import VEST;from scipy.spatial import cKDTree
+    n=np.zeros(len(b.v));C=np.zeros((len(b.v),3))
+    for j in range(3): np.add.at(C,b.f[:,j],b.cc[:,j]);np.add.at(n,b.f[:,j],1)
+    v,f,w=b.v,b.f,np.c_[b.w,C/np.maximum(n,1)[:,None]]
+    for _ in range(2): E=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);u,k=np.unique(E,axis=0,return_inverse=True);k=k.ravel();N=len(v);F=len(f);x,y,z=k[:F]+N,k[F:2*F]+N,k[2*F:]+N;v=np.vstack([v,(v[u[:,0]]+v[u[:,1]])/2]);w=np.vstack([w,(w[u[:,0]]+w[u[:,1]])/2]);f=np.vstack([np.c_[f[:,0],x,z],np.c_[x,f[:,1],y],np.c_[z,y,f[:,2]],np.c_[x,y,z]])
+    C=w[:,-3:].copy();q=Skin(r,M(v,f[:1],np.zeros((1,3)),w[:,:-3]),at)
+    for mk in marks:
+        if len(mk)>2 and mk[2]: continue
+        on=mk[0](q)>0
+        if on.any(): C[on]=tone(C[on],C[on].mean(0),mk[1],keep)
+    R=.30*VEST['L'];B=cKDTree(v).query_ball_point(b.v,R);S=np.array([np.maximum(C[i].mean(0),C[i].max(0)*.60) if len(i) else C[j] for j,i in enumerate(B)]);b.cc=S[b.f];b.fc=b.cc.mean(1);VEST['Q'],VEST['CQ']=v,C
 def wear(r,b,fur,marks,at=None,keep=.8):
     """marks: [(поле, цвет[, свечение])]. Поле получает Skin и возвращает число в каждой точке: где оно больше нуля, там рисунок. Прядь красится целиком по своему корню, и край выходит ворсистым"""
     at=at or where(r,b);n=plush.soft(b);b.nn=n if b.nn is None else np.where(np.isnan(b.nn),n,b.nn);b.cc=plush.melt(b,corners(b),live=b.em<=0)
     if fur is not None and len(fur.f):
         lab=trimesh.graph.connected_component_labels(pairs(fur.f),node_count=len(fur.f));first=np.full(lab.max()+1,1<<30);np.minimum.at(first,lab,fur.f.min(1));root=M(fur.v[first],np.zeros((0,3),int),np.zeros((0,3)),fur.w[first]);fur.cc=corners(fur);sk=Skin(r,root,at)
+    import fur as _f;soft=bool(_f.VEST)
+    if soft: cloud(r,b,marks,at,keep)
     for mk in marks:
-        f,col,*o=mk;em=o[0] if o else 0.;b=refine(b,r,f,at);d=f(Skin(r,b,at));d=np.where(np.abs(d)<1e-5,1e-5,d);t=np.ones(len(b.f),bool);up,lo,_=cut(b,t,d);up=[q for q in up if q is not None and len(q.f)];lo=[q for q in lo if q is not None and len(q.f)]
+        f,col,*o=mk;em=o[0] if o else 0.
+        if soft and not em: lay(f,col,em,fur,sk if fur is not None and len(fur.f) else None,lab if fur is not None and len(fur.f) else None,keep);continue
+        b=refine(b,r,f,at);d=f(Skin(r,b,at));d=np.where(np.abs(d)<1e-5,1e-5,d);t=np.ones(len(b.f),bool);up,lo,_=cut(b,t,d);up=[q for q in up if q is not None and len(q.f)];lo=[q for q in lo if q is not None and len(q.f)]
         for q in up: q.cc=tone(q.cc,q.fc.mean(0),col,keep);q.fc=np.repeat(hexc(col)[None],len(q.f),0);q.em=np.maximum(q.em,em)
         b=M.join(up+lo)
         if fur is not None and len(fur.f):

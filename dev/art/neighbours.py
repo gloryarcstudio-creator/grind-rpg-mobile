@@ -15,7 +15,7 @@ def fog(n,seed):
     g=np.random.default_rng(seed);o=np.zeros((n,n))
     for k,a in((4,1.),(8,.55),(16,.3),(32,.16)): q=nd.zoom(g.random((k+3,k+3)),n/k,order=3)[:n,:n];o+=a*(q-.5)
     return np.clip(.5+o*.75,0,1)
-def card(h,im,look=None,spot=(.52,.52,.15,.13),lit=None,mid=.40,mist=1.):
+def card(h,im,look=None,spot=(.52,.52,.15,.13),lit=None,mid=.40,mist=1.,mild=0.):
     """h — имя (от него зависит узор дымки), look — четыре цвета, spot — где лицо и какого размера, lit — сколько света ему добавить"""
     back,left,right,rim=(rgb(c) for c in look or LOOK[h]);P=np.asarray(im.convert('RGBA').resize((N,N),Image.LANCZOS),float)/255;a=P[...,3];c=P[...,:3];y,x=np.mgrid[0:N,0:N]/N;M=a>.5
     W=lambda q,s:nd.gaussian_filter(q*a,s)/np.maximum(nd.gaussian_filter(a,s),.05)
@@ -31,7 +31,7 @@ def card(h,im,look=None,spot=(.52,.52,.15,.13),lit=None,mid=.40,mist=1.):
     halo=nd.gaussian_filter(a,38);b=b*(1-.42*halo[...,None]*(1-.2*y[...,None]));g=np.random.default_rng(len(h)*7+ord(h[0]))
     for _ in range(9):      # искры в воздухе
         u,v=g.random(2)*N;r=g.uniform(1.6,3.8);k=np.exp(-((x*N-u)**2+(y*N-v)**2)/(2*r*r));b=b+rim*(k*g.uniform(.5,1.)+.16*np.exp(-((x*N-u)**2+(y*N-v)**2)/(2*(r*5)**2)))[...,None]
-    q=np.clip(c,0,1)*a[...,None]+np.clip(b,0,1)*(1-a[...,None]);wide=kuwahara(q,7);thin=kuwahara(q,3);k=np.clip(nd.gaussian_filter(np.abs(q.mean(-1)-nd.gaussian_filter(q.mean(-1),3)),3)*16,0,1)[...,None]
+    q=np.clip(c,0,1)*a[...,None]+np.clip(b,0,1)*(1-a[...,None]);wide=kuwahara(q,7);wide=wide*(1-mild)+q*mild;thin=kuwahara(q,3);k=np.clip(nd.gaussian_filter(np.abs(q.mean(-1)-nd.gaussian_filter(q.mean(-1),3)),3)*16,0,1)[...,None]
     face=np.exp(-(((x-spot[0]+.03)/(spot[2]+.02))**2+((y-spot[1]+.02)/(spot[3]+.04))**2))[...,None];k=np.maximum(k*.9,face);q=wide*(1-k)+(thin*.55+q*.45)*k;q=q*(1.04-.34*np.clip(np.hypot(x-.5,y-.46)-.28,0,1))[...,None]
     return np.clip(q,0,1)
 WOOD=(1.22,.86,.52)

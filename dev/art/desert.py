@@ -56,10 +56,10 @@ def camel():
     def skin(q,d_): H_,_,_=tm.ray.intersects_location([q],[d_]);return H_[((H_-q)@d_).argmin()] if len(H_) else q
     for i in range(15):
         u=i/14;q=V(0,1.13,.62)*(1-u)**2+2*u*(1-u)*V(0,1.02,.98)+u*u*V(0,1.72,1.00);
-        for x in((-.045,.045) if i%2 else (0,)): P=skin(q,unit(V(x*6,-.9+.6*u,.55+.3*u)));lock(P-V(0,0,.01),unit(V(x*5,-.6,.8)),V(x*2,-1,.10),.27-.05*u,.066,.18,0x8A5C32)
+        for x in((-.045,.045) if i%2 else (0,)): P=skin(q,unit(V(x*6,-.9+.6*u,.55+.3*u)));lock(P+unit(V(x*5,-.4,.9))*.018,unit(V(x*5,-.35,.9)),V(x*2,-1,.28),.27-.05*u,.066,.34,0xB98A54)
     for i in range(16):
         u=i/15;q=V(0,1.20,.86)*(1-u)+V(0,1.80,1.01)*u
-        for x in((-.030,.030) if i%2 else (0,)): P=skin(q,unit(V(x*6,.35,-1)));lock(P,unit(V(x*6,.3,-1)),V(x*3,-.75,-.45),.22,.058,.24,0x8A5C32)
+        for x in((-.030,.030) if i%2 else (0,)): P=skin(q,unit(V(x*6,.35,-1)));lock(P,unit(V(x*6,.3,-1)),V(x*3,-.75,-.45),.22,.058,.24,0xA87440)
     for i in range(24):
         a_=i*2.4;R_=.135*np.sqrt((i+.5)/24);e=V(np.cos(a_),0,np.sin(a_));k=np.clip((R_-.02)/.10,0,1)*.55;P=V(e[0]*R_,1.835-2.6*R_*R_,-.10+R_*1.2*e[2]);lock(P,unit(e*(1-.75*k)+V(0,.12+k,0)),e*(.25+1.6*k)+V(0,1.-.75*k,-.25*k),.20,.062,.12,0x9A6A38,'Torso')
     for i in range(7): a_=i/7*2*np.pi;lock(V(.018*np.cos(a_),.93,-.835+.018*np.sin(a_)),unit(V(np.cos(a_),0,np.sin(a_))),V(np.cos(a_)*.25,-1,np.sin(a_)*.25),.22,.060,.16,0x7A5028,'Back')

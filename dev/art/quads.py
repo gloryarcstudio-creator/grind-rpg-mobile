@@ -60,6 +60,7 @@ STAG=dict(Idle=('Idle',True,0),Look=('Idle_2',True,0),Walk=('Walk',True,0),Run=(
 import os;OUT=os.environ.get('OUT','out')
 from fur import strand
 def save(n,rig,m,C,height,st=.55,springs={}):
+    import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
     a=write_model(f'{OUT}/{n}.bytes',rig,m,n,height,springs,st);b=write_anims(f'{OUT}/{n}.anim.bytes',getattr(rig,'base',rig),C);return n,a,b,{k:(round(float(c['T']),2),round(c['stride'],2)) for k,c in C.items() if c['stride']}
 def srcw(k=.4): g,r,p=beast('wolf');return g,r,p
 def scaled(src,k): return Rig(src.names,{n:(src.names[src.par[i]] if src.par[i]>=0 else None) for i,n in enumerate(src.names)},{n:src.pos[i]*k for i,n in enumerate(src.names)},{n:src.rot[i] for i,n in enumerate(src.names)})
@@ -78,7 +79,7 @@ def snowwolf(): return wolf('snowwolf',0x4A66A2,0xD3DFF2,0x6FD8FF,.46)
 def deer():
     import fauna
     g,s,p=beast('stag');k=.44;r=deerhead(s,k);MAIN,DK,LT=0xB4703E,0x5A3322,0xF4E4C6;m=fauna.stagbody(r,1.,MAIN,LT,DK);K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],1.,MAIN,DK,LT)
-    f=coat_(r,m,1.,WARM,k=(.80,.98,1.08));m,f=wear(r,m,f,HIDE['deer']);f=fauna.fleck(f,where(r,m),FAWN,0xFBE9CC)
+    f=coat_(r,m,1.,WARM,k=(.80,.98,1.08));m,f=wear(r,m,f,HIDE['deer']+[fauna.dapple(FAWN,0xFBE9CC)])
     if os.environ.get('LOG'): print('тело',len(m.f),'шерсть',len(f.f))
     return save('deer',r,M.join([m,f]+K_+[gaze(r,head,V(.116,1.704,.820),.0375,0x5A3018,out=62,up=4,sink=-.05,lid=0x6A3E24,frown=-4,open_=42,pupil=(28,18))]),clips(g,s,r,STAG,k),2.2)
 def coat_(r,m,z,tone,**o):
@@ -114,9 +115,9 @@ def boar():
     f=pelt(r,b,.255,.21,.15,.43,WARM,piece=fauna.lock3,skip=('FF','Ear','Head','Tail'),short={'BackLeg':.80,'BackUpper':.62,'FrontUpper':.72,'Back':.92},long={'Neck':1.02},ok=lambda q,b_,u:q[2]<.86 and not(q[1]>.93 and abs(q[0])<.05),under=.62,n=12000,k=(.42,.92,1.16),stray=.09,paint=lambda q,b_,u,c_:c_*(1-.26*np.clip((q[1]-.80)/.25,0,1)))
     # гребень: два ряда тёмной щетины торчком от темени до крестца
     top=lambda z:b.v[(np.abs(b.v[:,2]-z)<.07)&(np.abs(b.v[:,0])<.07)][:,1].max();h=[]
-    for i in range(17):
-        u=i/16;z=.86-1.28*u;bn='Neck3' if z>.74 else 'Neck1' if z>.52 else 'Torso3' if z>.30 else 'Torso2' if z>.06 else 'Torso' if z>-.24 else 'Back';e=1.-.45*u if u>.2 else .75+1.25*u
-        for q in((-1,1) if i%2 else (0,)): P=V(q*.030,top(z)-.030,z);v_,f_,a_,n_,c_=fauna.lock3(P,V(q*.25,.45,.9),V(q*.10,.85,-.62),.255*e,.066*e,.22,hexc(0x3E2C32),WARM,(.6,1.05,1.32));h.append(M(v_,f_,a_,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
+    for i in range(29):
+        u=i/28;z=.86-1.28*u;bn='Neck3' if z>.74 else 'Neck1' if z>.52 else 'Torso3' if z>.30 else 'Torso2' if z>.06 else 'Torso' if z>-.24 else 'Back';e=1.-.45*u if u>.2 else .75+1.25*u
+        for q in(-1,1): P=V(q*.022*(1+i%2),top(z)-.030,z+q*.008);v_,f_,a_,n_,c_=fauna.lock3(P,V(q*.80,.30,.55),V(q*.10,.85,-.62),.245*e*(1. if i%2 else .84),.050*e,.10,hexc(0x3E2C32),WARM,(.6,1.05,1.32));h.append(M(v_,f_,a_,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
     b,f=wear(r,b,f,HIDE['boar'])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
     te=[clump_(r,V(0,.60,-.81),V(0,-1,-.1),.13,.030,d,'Tail4')] if False else []
@@ -203,7 +204,7 @@ socks=lambda c,k=.5:(lambda q:q.on('FrontLower','BackLower','FF')-k,c)
 HIDE=dict(goat=nannies(0x634639,0xDCC9AA)+[socks(0x3E2C28)],
     ashgoat=nannies(0x40353C,0xA09694)+[socks(0x3A3036)],
     ram=[(lambda q:.20-q.s+.10*(q.a-.3)-.03*np.sin(q.a*15),0xE6D8BE),(lambda q:np.minimum(.085+.02*q.zig(7)-q.a,np.minimum(q.s-.02,.7-q.on('Head'))),0x4A3026),(lambda q:np.minimum(q.a-.70-.03*q.zig(5),.5-q.on('Neck','Head')),0xE6D8BE),socks(0x4A3026)],
-    wolf=[(lambda q:np.minimum(np.minimum(q.a-.62-.03*q.zig(5),1.3-q.s),.5-q.on('Tail')),0x948C84),(lambda q:np.minimum(.24-q.s-.05*np.sin(q.a*13.),.5-q.on('Tail')),0x8E8882),(lambda q:np.minimum(.40+.05*q.zig(6)-q.a,np.minimum(q.s-.12,.6-q.on('Head'))),0x343A4A),(lambda q:np.minimum(np.minimum(q.s-.965,1.36-q.s),np.minimum(.72-q.a,.6-q.on('Head'))),0x737C90),(lambda q:q.on('Tail6')-.36,0x2B2E39),socks(0x948C84,.6)],
+    wolf=[(lambda q:np.minimum(np.minimum(q.a-.62-.03*q.zig(5),1.3-q.s),.5-q.on('Tail')),0x948C84),(lambda q:np.minimum(.24-q.s-.05*np.sin(q.a*13.),.5-q.on('Tail')),0x8E8882),(lambda q:np.minimum(.40+.05*q.zig(6)-q.a,np.minimum(q.s-.12,.6-q.on('Head'))),0x343A4A),(lambda q:np.minimum(np.minimum(q.s-.965,1.36-q.s),np.minimum(.72-q.a,.6-q.on('Head'))),0x62605F),(lambda q:q.on('Tail6')-.36,0x2B2E39),socks(0x948C84,.6)],
     snowwolf=[(lambda q:np.minimum(.22+.05*q.zig(6)-q.a,np.minimum(q.s-.06,1.-q.s)),0x26407E),(lambda q:np.minimum(q.on('Neck')-.35,.6-q.on('Head')),0xCBDAF0),(lambda q:np.minimum(q.s-.98,.6-q.on('Head')),0xCBDAF0),(lambda q:q.on('Tail4','Tail6')-.5,0xCBDAF0),socks(0xC4D3EA,.6)],
     boar=[(lambda q:np.minimum(.052-np.abs(q.a-.27-.02*np.sin(q.s*9)),np.minimum(q.s-.10-.05*q.zig(1),.95-q.s)),0xDDB483),(lambda q:np.minimum(.046-np.abs(q.a-.47-.02*np.sin(q.s*9+1)),np.minimum(q.s-.18,.86-q.s)),0xCFA574),(lambda q:np.minimum(.12+.02*q.zig(9)-q.a,.6-q.on('Head')),0x33242A),socks(0x33242A)],
     rabbit=[(lambda q:np.minimum(.36+.05*q.zig(4)-q.a,np.minimum(q.s-.04,.7-q.on('Head'))),0x6E523E),(lambda q:np.minimum(q.on('Ear')-.5,q.y-.80),0x4E3428)],

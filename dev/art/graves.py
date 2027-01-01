@@ -20,7 +20,7 @@ def paledeer():
     g,s,p=beast('stag');k=.46;Z=k/.44;r=QS.deerhead(s,k);MAIN,DK,LT=0x98A49C,0x465450,0xDDE6DC;m=fauna.stagbody(r,Z,MAIN,LT,DK)
     K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],Z,MAIN,DK,LT,nose=0x232A2A,horny=0x2A3230,inner=0x6E9A86,soot=.8,horns=fauna.antler(cols=(0x5E625A,0xC4BCA0,0xE4F4D8)))
     gap_=lambda q,b,u:not(-.26<q[2]<.40 and .86*Z<q[1]<1.16*Z and abs(u[0])>.4)
-    fur=QS.coat_(r,m,Z,COOL,ok=gap_,k=(.40,.92,1.22),stray=.16);m,fur=QS.wear(r,m,fur,QS.HIDE['paledeer']);fur=fauna.fleck(fur,QS.where(r,m),QS.FAWN,0x9CF0A8);o=[m,fur]+K_+[gaze(r,head,V(.116,1.704,.820)*Z,.0375*Z,0x7CFF8E,out=62,up=4,sink=-.05,glow=.9,lid=0x59625E,frown=6,open_=38,pupil=(28,18))]
+    fur=QS.coat_(r,m,Z,COOL,ok=gap_,k=(.40,.92,1.22),stray=.16);m,fur=QS.wear(r,m,fur,QS.HIDE['paledeer']+[fauna.dapple(QS.FAWN,0x9CF0A8)]);o=[m,fur]+K_+[gaze(r,head,V(.116,1.704,.820)*Z,.0375*Z,0x7CFF8E,out=62,up=4,sink=-.05,glow=.9,lid=0x59625E,frown=6,open_=38,pupil=(28,18))]
     for i,q in enumerate(tips): o.append(flame(r,q-V(0,.035,0),(0,1,-.3),.15-.006*i,.026,'Head',(GL2,GL,PALE),(1,0,0),.1))
     bk=lambda y,z:r.names[int(m.w[np.argmin(((m.v-V(.12,y,z))**2).sum(1))].argmax())]
     T=trimesh.Trimesh(m.v,m.f,process=False);zs=np.linspace(-.18,.30,5)      # рёбра проступают на боках

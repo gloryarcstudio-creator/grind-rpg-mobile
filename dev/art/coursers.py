@@ -111,4 +111,4 @@ def courser(H,Sr):
     sd_+=[thong(full,[c+V(np.sign(c[0])*.010,0,-.01),V(np.sign(c[0])*.215,c[1]+.075,c[2]-.22),V(np.sign(c[0])*.17,y+.17,.50),V(np.sign(c[0])*.05,y+.24,.34)],.011,0x8E2A24,('Head','Neck3','Neck1','Rider')) for c in ck]
     return 'courser',full,M.join([b,*sd_,m]),ridden(clips(g_,s_,ax,WOLF,K),ax)
 if __name__=='__main__':
-    H,Sr=load();n,r,m,C=courser(H,Sr);print(n,write_model(f'{OUT}/{n}.bytes',r,m,n,2.15,{},.55),write_anims(f'{OUT}/{n}.anim.bytes',r.base,C))
+    H,Sr=load();n,r,m,C=courser(H,Sr);import fur;fur.record(n,m,f'{os.path.dirname(os.path.abspath(__file__))}/models/skin/coat');print(n,write_model(f'{OUT}/{n}.bytes',r,m,n,2.15,{},.55),write_anims(f'{OUT}/{n}.anim.bytes',r.base,C))

@@ -46,7 +46,7 @@ def gilt(a):
     src,out,n=a;disc(card(n,fit(Image.open(f'{src}/{n}.png').convert('RGBA'),.07),(0x1C1206,0xA8781C,0x7A4A10,0xFFF0B8),GILT[n],.25,.44,1.4),128,None,.10).save(f'{out}/{n}.png',optimize=True)
 def make(a):
     src,out,n,land=a;boss=n in BOSS;im=fit(Image.open(f'{src}/{"boss_" if boss else ""}{n}.png').convert('RGBA'),.07)
-    q=card(n,im,LAND[BOSS[n] if boss else land],SPOT.get(n,(.50,.50,.20,.17)),LIT.get(n,.35),PALE.get(n,.38),1.55)
+    q=card(n,im,LAND[BOSS[n] if boss else land],SPOT.get(n,(.50,.50,.20,.17)),LIT.get(n,.35),PALE.get(n,.38),1.55,.65)      # мазок слабее (версия 372): шерсть и так нарисована прядями, сильный дробил её на грани
     if boss: frame(q,256,4,None).save(f'{out}/boss_{n}.png',optimize=True);disc(q,128,0xF0584A,.05).save(f'{out}/lord_{n}.png',optimize=True)
     else: frame(q,192,0,IRON).save(f'{out}/who_{n}.png',optimize=True);disc(q,112).save(f'{out}/mug_{n}.png',optimize=True)
 if __name__=='__main__':

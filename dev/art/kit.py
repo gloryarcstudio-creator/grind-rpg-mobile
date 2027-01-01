@@ -180,6 +180,18 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
+def fells(z,p,nn,col,body=None):
+    """нарисованная шерсть гладкого зверя (версия 372): мягкие пряди внахлёст вдоль роста, корень в тени соседней, кончик светлее. Прядь красится по своему корню, поэтому пятна сходятся зубцами меха. Куда растёт и какой длины, записал fur.record"""
+    X_=np.array([-1,1,1.]);P,N_,D_,S=z['P']*X_,z['N']*X_,z['D']*X_,z['S'];T=cKDTree(P);rng=np.random.default_rng(5);pk=rng.permutation(len(p))[:60000];q=p[pk];_,j=T.query(q,workers=1);R=S[j]*.27;keep=[];off=np.zeros(len(q),bool);t=cKDTree(q)
+    for i in range(len(q)):
+        if off[i]: continue
+        keep.append(i);off[t.query_ball_point(q[i],R[i])]=True
+    c=q[keep];own_=col[pk[keep]];j=j[keep];n_,d_,l=nn[pk[keep]],D_[j],S[j];d_=unit(d_-n_*(d_*n_).sum(1)[:,None]);a=rng.normal(size=len(c))*.20;x_=np.cross(n_,d_);d_=unit(d_+x_*a[:,None]);x_=np.cross(n_,d_);l=l*rng.uniform(.85,1.2,len(c));own=rng.normal(size=len(c)).clip(-1.5,1.5)
+    _,i=cKDTree(c).query(p,k=9,workers=1);e=p[:,None]-c[i];u=(e*d_[i]).sum(2)/(l[i]*.70)+.35;v=(e*x_[i]).sum(2)/(l[i]*.235);ok=(nn[:,None]*n_[i]).sum(2)>.2;w=np.where(u<.45,1.,np.sqrt(np.clip((1.02-u)/.57,0,1)))*np.clip((u+.35)*4,0,1);ins=(np.abs(v)<w)&(u>-.3)&(u<1.02)&ok;g=np.where(ins,u,-9);b=g.argmax(1);r=np.arange(len(p));hit=g[r,b]>-5;u,v,w=u[r,b],v[r,b],np.maximum(w[r,b],.05);i=i[r,b]
+    shade=.70+.42*sm(-.05,.95,u)-.14*sm(.60,1.,np.abs(v)/w)+.05*own[i];
+    if 'Q' in z: TQ=cKDTree(z['Q']*X_);CQ=z['CQ'];e_,g_=TQ.query(p,workers=1);root=CQ[TQ.query(c,workers=1)[1]][i];on=(np.clip(1.6-e_/.012,0,1) if body is None else np.where(body,1.,np.clip(1.6-e_/.012,0,1)))[:,None];k_=1+(np.clip((np.where(hit[:,None],root,CQ[g_])+.01)/(col+.01),.12,2.2)-1)*on;hit_=np.ones(len(p),bool)      # масть берётся из облака точек, вершины сами по себе гладкие
+    else: k_=np.clip((own_[i]+.02)/(col+.02),.42,2.2);hit_=hit
+    far=z['far'][T.query(p,workers=1)[1]];hit&=~far;shade=np.where(hit,shade,.84);return np.where(far,1.,shade),np.where((hit_&~far)[:,None],k_,1.)      # морда, уши и голые ноги отлиты со своей росписью: прядей на них нет
 def ringlets(n,p,near):
     """завитки руна: у каждого облачка своя улитка, мягкая тёплая бороздка и пряди вдоль неё. Середины облачков записал quads.py"""
     z=np.load(f'{RAW}/skin/curls/{n}.npy');c=z[:,:3]*[-1,1,1];N_=z[:,3:6]*[-1,1,1];D_=z[:,6:9]*[-1,1,1];R=z[:,9];d,i=cKDTree(c).query(p,k=5,workers=1);j=(d/R[i]).argmin(1);on=d[np.arange(len(p)),j]<R[i[np.arange(len(p)),j]]*1.9;i=i[np.arange(len(p)),j]
@@ -291,11 +303,14 @@ def tile(n,DENS):
     if n in TUFTED: k[wool[ct]&(al!=250)]=HAIR
     if n=='ghost': k[(np.bincount(ct,np.abs(al-189)<1,minlength=cnt)>0)[ct]]=HAIR
     D=K.flow(P,N,T) if (k==HAIR).any() else None
+    vest=np.load(f'{RAW}/skin/coat/{n}.npz') if os.path.exists(f'{RAW}/skin/coat/{n}.npz') else None
+    if vest is not None and D is not None: d_,j_=cKDTree(vest['P']*[-1,1,1]).query(P,workers=1);e_=(vest['D']*[-1,1,1])[j_];e_=unit(e_-N*(e_*N).sum(1)[:,None]);D=np.where((d_<.05)[:,None],e_,D)
     if n in CAMP: k,c1=camp(n,p,c1)
     lock=np.zeros(cnt,bool);tube=None
     if (n.startswith('folk_') or n in TUFTED or n in MOB and (al==248).any()) and (k==HAIR).any():          # куски, которые почти целиком волосы: им достаётся метка LOCK и шёлковый блеск
         al_=np.round(C[:,3]);cv=sh;pl=(al_==255)&(n.startswith('folk_') or n in TUFTED)|(al_==248);lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
+    if vest is not None: f=(k==HAIR)&(al>=236);g_,c_=fells(vest,p[f],nn[f],c1[f],(np.bincount(sh,minlength=cnt)>120)[ct][f]);o[s[f]]=np.clip(o[s[f]]*g_[:,None]*c_,0,1)
     if n.startswith('folk_') or n in TUFTED or n in K.LANDS: o[s]=visage(n.replace('folk_',''),p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)
     if n in EMBER: o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel,np.ptp(P,axis=0).max()/3.45*(.62 if n=='dragon' else 1.),EMBER[n][2],False)
