@@ -173,30 +173,32 @@ def owl(r):
         tf=[]
         for P,w in TF: u_=horn(q,P,[w*.55,w,w*.86,w*.50,.0010],12);tf.append(u_)
         bw=low(*tf[:2])-.0034*np.abs(np.sin((x*.9+y)*62+z*30));b2=low(*tf[2:])-.0034*np.abs(np.sin((x*.9+y)*62+z*30))
-        d=np.maximum(d,low(ro-.100,np.maximum(x-.070,np.abs(y-.470)-.085))*.8)
+        ed=low(ro-.106,np.maximum(x-.070,np.abs(y-.470)-.090));d=np.maximum(d+.018*sm(-.016,0,ed),ed*.8)
         return [(np.maximum(d,.045+.065*sm(.105,.150,x)-z),'fc'),(rf,'rf'),(fz,'fz'),(bw,'bw'),(b2,'b2')]
     def fcc(p_):
-        q=X_(p_);ro,a=pol(q);r_=.5+.5*np.sin(a*26);c=mix(CR*1.02,TN,(sm(.050,.088,ro)*(.45+.55*r_))[:,None]);c=mix(c,rgb(0xF2B9A0),(.5*sm(.034,.012,np.hypot(q[0]-.112,(q[1]-.418)*1.3)))[:,None]);c=mix(c,LV,sm(.094,.104,ro)[:,None]);return mix(c,DP*.7,(.85*sm(ER[0]*1.30,ER[0]*1.02,ball(q,EC,0)))[:,None])
+        q=X_(p_);ro,a=pol(q);r_=.5+.5*np.sin(a*26);c=mix(CR*1.02,TN,(sm(.050,.088,ro)*(.45+.55*r_))[:,None]);c=mix(c,rgb(0xF2B9A0),(.5*sm(.034,.012,np.hypot(q[0]-.112,(q[1]-.418)*1.3)))[:,None]);return mix(c,DP*.7,(.80*sm(ER[0]*1.62,ER[0]*1.18,ball(q,(.078,.486,.182),0))*(.25+.75*sm(.470,.500,q[1])))[:,None])
     st=lambda p_,k=60:streak((p_[0],p_[2],p_[1]),k,24)-.5
     m=dict(fc=Mat(fcc,shine=.1,edge=.3),rf=Mat(lambda p_:mix(DP*1.2,LV*1.05,np.clip(.45+.55*np.sin(pol(X_(p_))[1]*18.),0,1)[:,None]),shine=.1,edge=.7),fz=Mat(lambda p_:CR*(.95+.3*st(p_))[:,None],edge=.5),bw=Mat(lambda p_:mix(mix(TN,CR,np.clip(.5+2.4*st(p_,90),0,1)[:,None]),LV*1.1,np.clip(sm(.055,.115,np.abs(p_[0]))+.9*st(p_),0,1)[:,None]),edge=.6),b2=Mat(lambda p_:mix(LV,DP,np.clip(sm(.60,.70,p_[1])+.8*st(p_),0,1)[:,None]),edge=.6));lo,hi=(-.22,.355,-.02),(.22,.735,.225)
-    L.append(('=Head',piece(r,'Head',f,m,lo,hi,2300,.0054,only=('fc','fz'))));L.append(('=',piece(r,'Head',f,m,lo,hi,1500,.0054,only=('rf','bw','b2'))))
+    L.append(('=Head',piece(r,'Head',f,m,lo,hi,2300,.0054,only=('fc','fz'))))          # венчик, брови и ушки с версии 377 собраны из перьев: plumage.face
     BK=ramp((0xFFD06A,0xF2A032,0xB4661C,0x6A3A18))
     L.append(('=',piece(r,'Head',lambda q:[(np.maximum(horn(q,[(0,.500,.176),(0,.486,.208),(0,.455,.226),(0,.424,.220),(0,.410,.212)],[.0205,.0235,.0195,.0100,.0012],12)+.0016*g_(np.abs(q[0])-.011,.002),-(ball(X_(q),(.0095,.488,.231),.0035))),'bk')],dict(bk=Mat(lambda q:BK(np.clip((.500-q[1])/.09,0,1)),shine=.6,edge=.6)),(-.035,.40,.14),(.035,.53,.26),220,.0036)))
     L.append(('=',piece(r,'Maw',lambda q:[(horn(q,[(0,.448,.170),(0,.437,.198),(0,.424,.209)],[.0165,.0130,.0020],9),'bk'),(horn(q,[(0,.454,.170),(0,.448,.197)],[.0100,.0035],6),'to')],dict(bk=Mat(0xB4661C,shine=.6,edge=.6),to=Mat(0xE0707A,shine=.5)),(-.03,.405,.14),(.03,.475,.225),130,.0034)))
     L.append(('Leg',talon(r,'LegL',(.072,.046,.050),.066,0xEFA63C,0x3A2A34,.055)))
     return both(r,L)
 def owlplumes(r,b):
-    """перья по телу: спинка лиловая с каймой, грудь сливочная со стрелками"""
-    from fur import pelt,COOL,WARM
-    from functools import partial
-    lv,dp,cr=(rgb(x).astype(float) for x in(0x6E68AC,0x3A3468,0xF8EEDA));belly=lambda q,b_: b_=='Body' and q[2]>.055 and (abs(q[0])/.128)**2+((q[1]-.245)/.150)**2<1
-    back=lambda b_,q,u:V3(q[0]*3,.9 if q[2]>.04 and q[1]>.52 else -.6,-1.) if b_=='Head' else V3(0,0,-1.) if b_[:4] in('Wing','TipL','TipR') else V3(q[0]*.4,-1.,-.45)
-    a=pelt(r,b,.066,.42,.16,.48,COOL,calm=0.,n=9000,k=(.50,.96,1.22),under=.60,mix=.12,crease=30,piece=partial(plume,edge=rgb(0x867EC6).astype(float)),stray=.06,seed=3,short={'Head':.78,'Wing':.92,'Tip':.88},ok=lambda q,b_,u:not belly(q,b_) and not(b_=='Head' and q[2]>(.055 if abs(q[0])<.115 else .105) and (np.hypot(abs(q[0])-.080,(q[1]-.478)*.96)<.092 or abs(q[0])<.06 and q[1]<.545)) and not(b_[:4] in('Wing','TipL','TipR') and u[2]>.30) and not(b_=='Body' and q[1]>.355) and u[1]>-.80 ,flow=back,order=lambda q,b_:q[1]*(1 if b_ in('Body','Head') else 0)+q[2]*(0 if b_=='Body' else 1))
-    c=pelt(r,b,.056,.46,.15,.44,WARM,calm=0.,n=12000,k=(.70,1.,1.08),under=1.,mix=.06,crease=30,piece=partial(plume,spot=rgb(0xB48E68).astype(float)),stray=.04,seed=5,ok=lambda q,b_,u:belly(q,b_) and q[1]<.352,flow=lambda b_,q,u:V3(q[0]*.7,-1.,.1),order=lambda q,b_:q[1],paint=lambda q,b_,u,c_:cr);return [a,c]
+    """перья по телу ровными рядами внахлёст (версия 377): спинка лиловая, грудь сливочная, на голове мелкие острые, назад от лица"""
+    import plumage;from fur import COOL,WARM
+    lv,dp,cr,tn=(rgb(x).astype(float) for x in(0x6E68AC,0x3A3468,0xF8EEDA,0xE2CBA4));bl=lambda p:sm(1.12,.94,(abs(p[0])/.140)**2+((p[1]-.215)/.200)**2)*(p[2]>.02);mx=lambda a,b_,t:a*(1-t)+b_*t
+    def body(p): w=float(sm(.25,.75,bl(p)));return (mx(lv*(1.-.14*sm(.34,.12,p[1])),mx(cr,tn,.42*sm(.34,.14,p[1])),w),WARM if w>.5 else COOL)
+    def head(p): return (mx(lv*1.04,dp,.34*sm(.02,-.10,p[2])),COOL)
+    face_=lambda p:p[2]>(.060 if abs(p[0])<.115 else .100) and (np.hypot(abs(p[0])-.080,(p[1]-.478)*.96)<.098 or abs(p[0])<.06 and p[1]<.555)
+    return [plumage.rows(r,'Body',b,(0,.250,.0),(0,1,0),(0,0,1),(168,152,136,121,106,91,76,61,47,34),.078,.62,body,ok=lambda p,n:p[1]<.372 and abs(p[0])<.168,tip=.05,lift=.09),plumage.rows(r,'Head',b,(0,.470,.022),(0,.10,1),(0,1,0),(174,160,146,132,118,105,92,80,68,56,44),.062,.50,head,ok=lambda p,n:not face_(p) and p[1]>.372,tip=.3,lift=.13,seed=4)]
 def owlwings(r,feather):
     """маховые в полоску и рулевые веером"""
-    c,d,l,k_=0x6E68AC,0x37335F,0xF4E9D4,0x8A84C4;o=[]
+    from plumage import coverts
+    c,d,l,k_=0x6E68AC,0x37335F,0xF4E9D4,0x8A84C4;o=[];C_=lambda a,b,t:rgb(a).astype(float)*(1-t)+rgb(b).astype(float)*t;up=[C_(c,l,.16),C_(c,l,.06),C_(c,d,.12),C_(c,d,.22)];dn=[C_(c,l,.42),C_(c,l,.30),C_(c,l,.12)]
     for s in(-1,1):
+        A='L' if s>0 else 'R';o+=coverts(r,s,('Wing'+A,.115,.370,(.350,0.),(.024,.058)),('Tip'+A,.350,.525,(.358,-.005),(.019,.044)),up,dn)
         w,t=('WingL','TipL') if s>0 else ('WingR','TipR')
         for i in range(6): u=i/5;o.append(feather(r,(s*(.13+.21*u),.340,.004),(s*(.06+.22*u),-.03,-1),(0,1,0),.185+.03*u,.033,[d,c,d,k_,d,l],w,seg=5,prof=[.7,1,1.05,1.05,.95,.55]))
         for i in range(7): u=i/6;o.append(feather(r,(s*(.35+.15*u),.354,-.004-.006*u),(s*(.34+1.45*u),0,-1+.62*u),(0,1,0),.205+.035*np.sin(u*2.6),.030,[d,c,d,k_,d,l],t,seg=5,prof=[.7,1,1.05,1.05,.92,.45]))

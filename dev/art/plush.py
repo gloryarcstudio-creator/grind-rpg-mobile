@@ -65,18 +65,24 @@ def napkin(r,skin,ring,front,k,cols):
     for i,u in enumerate(np.linspace(-1,1,nu)):
         e=ring(np.pi/2*front+u*span);last=None
         for j,v in enumerate(np.linspace(0,1,nv)):
-            x=e[0]*(1-v**1.55);y=e[1]-(L*(1-abs(u)**1.9)+.012)*v-.004*k
+            x=e[0]*(1-.99*v**1.35);y=e[1]+(top[1]-L-.012-e[1])*v-.004*k
             h,_,_=t.ray.intersects_location([[x,y,9.*front]],[[0,0,-1.*front]]);zs=(h[:,2]*front).max() if len(h) else -9.;z=e[2]*front
             z=max(z*(1-min(1,v*3))+zs*min(1,v*3) if zs>-9 else -9.,z if v<.2 else -9.,(last-.012*k) if last is not None else -9.);last=z;fold=.0045*k*np.sin(u*8+1.1*np.sin(v*3))*(1-v*.6)*np.sin(np.pi*min(1,v*1.3+.12))+.0070*k*np.sin(v*15-2.6*u*u+.5)*(1-v)**.7*min(1,v*5)*(1-abs(u)**3)          # дуги провисшей ткани от плеча к плечу
            
-            P[j,i]=V(x,y,front*(z+.013*k+.022*k*min(1,v*3)+fold));C[j,i]=a*(1.03+12.*fold/k-.14*(1-v)*(v<.25))
+            P[j,i]=V(x,y,front*(z+.018*k+.022*k*min(1,v*3)+fold));C[j,i]=a*(1.03+12.*fold/k-.14*(1-v)*(v<.25))
     w=skin.w[T.query(P.reshape(-1,3))[1]];o=[]
     for f in(0,1):
-        m=sheet(r,P-V(0,0,front*.004*k*f),np.clip(C*(1. if not f else .62),0,1),'Neck1' if 'Neck1' in r.names else r.names[0],wrap=False,flip=bool(f));m.w=w[cKDTree(P.reshape(-1,3)).query(m.v)[1]];z=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]])[:,2].sum()*front
+        m=sheet(r,P-V(0,0,front*.010*k*f),np.clip(C*(1. if not f else .62),0,1),'Neck1' if 'Neck1' in r.names else r.names[0],wrap=False,flip=bool(f));m.w=w[cKDTree(P.reshape(-1,3)).query(m.v)[1]];z=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]])[:,2].sum()*front
         if (z<0)!=bool(f): m.f=m.f[:,::-1];m.cc=m.cc[:,::-1];m.nn=m.nn[:,::-1] if m.nn is not None else None
         if m.nn is not None: gn=np.cross(m.v[m.f[:,1]]-m.v[m.f[:,0]],m.v[m.f[:,2]]-m.v[m.f[:,0]]);m.nn=m.nn*np.where((m.nn.mean(1)*gn).sum(1)<0,-1.,1.)[:,None,None]          # нормаль смотрит туда же, куда грань: иначе уголок светится бледным краем
         o.append(m)
-    return o
+    A,B_=o;n_=len(A.v);ix=np.arange(nu*nv).reshape(nv,nu);e=np.r_[ix[0],ix[1:,-1],ix[-1,-2::-1],ix[-2:0:-1,0]];f=[];cc=[];nn=[];v=np.vstack([A.v,B_.v]);mid=v.mean(0)          # края сшиты: угол стал плотной тканью, раньше изнанка местами проступала пятнами (версия 377)
+    for i,j in zip(e,np.roll(e,-1)):
+        for t_ in((i,j,j+n_),(i,j+n_,i+n_)):
+            g=np.cross(v[t_[1]]-v[t_[0]],v[t_[2]]-v[t_[0]]);l=np.linalg.norm(g)
+            if l<1e-10: continue
+            q=v[list(t_)].mean(0)-mid;q[2]=0;t_=t_ if g@q>0 else t_[::-1];g=g if g@q>0 else -g;f.append(t_);nn.append([g/l]*3);cc.append([a*.80]*3)
+    f=np.array(f);return [M(v,np.vstack([A.f,B_.f+n_,f]),np.concatenate([A.fc,B_.fc,np.repeat(np.asarray(A.fc.mean(0)*.8)[None],len(f),0)]),np.vstack([A.w,B_.w]),None,80,np.concatenate([A.nn,B_.nn,np.array(nn)]),np.concatenate([A.cc,B_.cc,np.clip(np.array(cc),0,1)]))]
 def kerchief(r,c,ra,b,rot,k=1.,tail=True,back=-1,cols=(0xE8622E,0xA83A1C),rows=20,n=8,bib=None):
     """платок на шее: валик со складками, узел и два хвостика, которые загибаются на концах"""
     a,d=hexc(cols[0]),hexc(cols[1]);t=np.linspace(0,2*np.pi,rows+1);q=np.arange(n)*2*np.pi/n;G=[];K=[]

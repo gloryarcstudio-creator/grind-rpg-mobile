@@ -50,7 +50,7 @@ def bird(n,pal,tuft,k,height,dress=None,quill=None,glow=0,rag=None,cov=None):
     c,d,l,l2,am=pal;fl=quill or [c,d,l];rg=rag or (lambda i:1)     # спина, полосы, грудь, крапины, глаза
     r0=mkrig(dict(Body=(None,(0,.42,0)),Head=('Body',(0,.60,.07)),WingL=('Body',(.17,.50,.0)),WingR=('Body',(-.17,.50,.0)),TipL=('WingL',(.62,.53,-.02)),TipR=('WingR',(-.62,.53,-.02)),TailF=('Body',(0,.31,-.22)),LegL=('Body',(.08,.24,.02)),LegR=('Body',(-.08,.24,.02))));r=hinge(r0,True,Maw=('Head',(0,.668,.245)))
     import nightbirds
-    o,head,kd=nightbirds.build(n,r,rag);o.append(gaze(r,head,(.079,.704,.256),.054,am,out=17,up=2,bag=kd['tn'],sink=.22,glow=.5,lid=kd['dp'],frown=18,open_=42,pupil=(27,29)))
+    o,head,kd=nightbirds.build(n,r,rag);o.append(gaze(r,head,(.079,.704,.256),.054,am,out=17,up=2,bag=kd['tn'],sink=.22,glow=.5,lid=kd['dp'],frown=18,open_=46,pupil=(23,25),fine=True,shine=[(10,(-16,17)),(5,(15,-17))],white=sum(int((am>>q&255)*.14+4)<<q for q in(0,8,16))))
     if dress: o+=dress(r)
     m=M.join(o)
     def fly(u,q=1.,lean=0): a=c_(u);f=34*a*q;t=26*c_(u-.17)*q;return (0,-.07*c_(u-.02)*q,0),dict(Body=EU(18+lean+2*s_(u)),Head=EU(-18-lean*.85-2*s_(u)),WingL=EU(0,0,f+7),WingR=EU(0,0,-f-7),TipL=EU(0,0,t),TipR=EU(0,0,-t),TailF=EU(8*s_(u)-lean*.3),LegL=EU(30+lean),LegR=EU(30+lean))
