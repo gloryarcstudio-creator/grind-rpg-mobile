@@ -23,7 +23,7 @@ namespace Ember.Game
             { "iskra", new Air(0x100E16, 0xB8481A, 0xFF8A3C, 22, 0.72f) }, { "lisa", new Air(0x0A150D, 0x3C7E34, 0xDCE676, 20, 0.76f) }, { "veresk", new Air(0x150B24, 0x2C8E5C, 0x689E84, 20) },
             { "grom", new Air(0x0C1322, 0x9C5422, 0x6CA8FF, 26) }, { "klyk", new Air(0x180609, 0x92161E, 0xFF3A30, 14) }, { "sever", new Air(0x08152B, 0x2A70AC, 0x84D8FF, -10, 0.84f, 0.64f) },
             { "yara", new Air(0x0A1E20, 0xB88830, 0xFFC860, 22, 0.74f) }, { "vikhr", new Air(0x0A1128, 0xA47C4C, 0xFFDCA0, 14, 0.8f, 0.72f) }, { "zola", new Air(0x1A0709, 0xBC3C14, 0xFF7A26, 20, 0.76f) },
-            { "bulat", new Air(0x180907, 0xD86418, 0xFF8A28, 26) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x4CF0D2, 24, 0.7f, 0.98f) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0xC8BCA0, 28) }
+            { "bulat", new Air(0x180907, 0xD86418, 0xFF8A28, 26, 1.02f, 0.72f) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x4CF0D2, 24, 0.7f, 0.98f) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0xC8BCA0, 28) }
         };
 
         /// <summary>Насколько камера сейчас в портрете: 0 — герой целиком на помосте, 1 — одно лицо.</summary>

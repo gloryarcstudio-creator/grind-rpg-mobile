@@ -122,14 +122,38 @@ def zola(m):
         return [(D,'iron'),(low(bl,e),'rim'),(low(ck,st),'hot'),(L,'dark'),(low(*C),'obs'),(f,'fire')]
     return s
 # ================================================================ Булат: чешуя и рога
-@plate('bulat',(-.19,-.17,-.20),(.29,.30,.21),3500,(.222,1.524),18)
+def shield(s,r=.150,h=.100,low_=.060,rim=.027,horns=((-.038,.1),),hl=1.,hr=1.,gold=.0062):
+    """наплечник Булата, как на портрете: гладкий купол, понизу и со стороны шеи широкая плоская золотая кайма углом, заклёпки вдоль каймы, сверху рога в тёмно-алых гнёздах"""
+    x,y,z=s.x,s.y,s.z;E=s.egg((0,-.030,0),(r,h+.030,r*1.04))
+    yb=lambda x,z:-low_*.55-low_*.75*np.maximum(0,1-abs(x-.015)/(r*.95))*sm(.15*r,.75*r,abs(z))-low_*.35*sm(.55*r,r,x)
+    out=lambda x,y,z:np.maximum(-(x+r*.66+.30*(y+.03)),(yb(x,z)-y)*.86)
+    o=out(x,y,z);sh=np.maximum(E,-(E+.0085/K));D=np.maximum(sh,o/K)
+    lip=.0022*np.exp(-((o+.0035)/.0032)**2)+.0022*np.exp(-((o+rim-.003)/.0032)**2)
+    G=np.maximum(np.maximum(E-(gold+lip)/K,-(E+.0085/K)),np.maximum(o-.0025,-(o+rim))/K*.9)
+    pts=[]
+    for a in np.radians((18,52,88,124,-18,-52,-88,-124)):          # заклёпки на красном вдоль каймы
+        for t in np.linspace(.15,2.0,160):
+            q=np.array([r*np.sin(t)*np.cos(a),-.030+(h+.030)*np.cos(t),r*1.04*np.sin(t)*np.sin(a)])
+            if out(*[np.array([v]) for v in q])[0]>-(rim+.011): pts.append(q);break
+    st=low(*[(np.sqrt((x-q[0])**2+(y-q[1])**2+(z-q[2])**2)-.0066)/K for q in pts]);H=[];B=[]
+    for hx,hz in horns:
+        yy=-.030+(h+.030)*np.sqrt(max(0,1-(hx/r)**2-(hz/r/1.04)**2));n=np.array([hx/r**2,(yy+.03)/(h+.03)**2,hz/r**2]);n/=np.linalg.norm(n);n=n*[1.5,1,1];n/=np.linalg.norm(n);c=np.array([hx,yy,hz]);L=.150*hl;u=np.array([.35,.55,-.12])
+        P=[c-n*.012,c+n*L*.34,c+n*L*.68+u*L*.06,c+n*L*1.0+u*L*.20];H.append(s.horn([tuple(q) for q in P],[.0300*hr,.0240*hr,.0135*hr,.0012],12));B.append(s.rod(tuple(c-n*.030),tuple(c-n*.020),.0420*hr,.0370*hr))
+    return D,G,st,low(*H),low(*B)
+def dragonmats(m):
+    m.update(red=enamel(0xA01A15,0x5A0B0E),gold=GOLD,horn=hornmat(0x6A4C34,0xD0B88C,0xF8ECD2,lambda p:p[1]+.5*p[0],.42,1.25),socket=enamel(0x7C1614,0x420A0D),gem=gem(0xFFB02E),dark=enamel(0x6A1618,0x3A0A0E))
+@plate('bulat_base',(-.16,-.13,-.17),(.22,.20,.17),3000,(.204,1.500),18)
+def bulat_base(m):
+    """свой наплечник Булата: один короткий рог; три длинных приходят с первой звездой"""
+    dragonmats(m);f=lambda i:shield(i,.136,.084,.052,.024,((.008,.006),),.66,.86)
+    def s(i): D,G,st,H,B=f(i);return [(D,'red'),(low(G,st),'gold'),(H,'horn'),(B,'socket')]
+    return s
+@plate('bulat',(-.20,-.15,-.20),(.30,.32,.21),4600,(.214,1.520),18)
 def bulat(m):
-    """гладкий алый купол в широкой золотой кайме, из него растут три рога, как на портрете"""
-    m.update(red=enamel(0xD02A20,0x7E1012),gold=GOLD,horn=hornmat(0x6A4C34,0xD0B88C,0xF8ECD2,lambda p:p[1],.40,1.35),gem=gem(0xFFB02E),dark=enamel(0xA82420,0x5E0E12))
+    """наплечник первой звезды закрывает свой целиком: шире, рога длиннее, на кайме спереди янтарь"""
+    dragonmats(m);f=lambda i:shield(i,.166,.104,.074,.030,((-.060,.040),(.006,.006),(.074,-.032)),1.0,1.04)
     def s(i):
-        D,bl,st,L,e=i.shell(.156,.094,.034,.034,24,16);D=np.maximum(D,(-.006-i.y)/K);cr=i.crest(.156,.094,.034,.0100,.007);H=[]
-        for k in range(3): x=-.038+.058*k;y=.082-.013*k;z=.036-.036*k;H.append(i.horn([(x,y-.012,z),(x+.022+.012*k,y+.052,z-.004),(x+.044+.026*k,y+.112-.014*k,z-.014),(x+.058+.044*k,y+.182-.034*k,z-.030)],[.0320,.0270,.0165,.0015],12))
-        return [(D,'red'),(low(bl,cr,e),'gold'),(st,'gold'),(L,'dark'),(low(*H),'horn')]
+        D,G,st,H,B=f(i);o,g=stud(i,(.018,-.052,.150),(.12,.25,1.),.0225);return [(D,'red'),(low(G,st,o),'gold'),(H,'horn'),(B,'socket'),(g,'gem')]
     return s
 # ================================================================ Мара: череп-страж
 @plate('mara',(-.17,-.13,-.18),(.27,.28,.19),3800)
