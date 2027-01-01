@@ -129,24 +129,24 @@ def horned(m):
 def frost(m):
     """широкий обруч из старого льда с мысом на лбу и семь больших кристаллов, расставленных порознь: книзу и кверху острые, самый длинный посередине"""
     m.update(ice=ice(0x2E92D8,0x78CCFA,0xF0FBFF),band=Mat(cloudy(0xA4DAFA,0x5AA6DE,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xD0EEFE,0x8AC6EE,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.42;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
-    G=[(k*.80+(0 if k==0 else .06*np.sign(k)),(.190,.128,.150,.118)[abs(k)],(.0270,.0190,.0225,.0185)[abs(k)],(.10,.22,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((.24,.066,.0150,.16),(.62,.074,.0160,.24),(1.10,.060,.0150,.26),(1.42,.082,.0165,.22),(1.98,.066,.0155,.24),(2.24,.060,.0150,.24))]
+    G=[(k*.80-(0 if k==0 else .10*np.sign(k)),(.132,.100,.092,.084)[abs(k)],(.0300,.0235,.0240,.0220)[abs(k)],(.06,.12,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((1.10,.052,.0140,.20),(1.90,.050,.0140,.24))]
     def s(i):
-        a=i.a();dip=.0190*np.exp(-(np.abs(a)/.30)**1.3);y0=1.7960-dip;Y=i.y-y0;R=np.hypot(i.x,(i.z+.004)/1.09)-.1335-.05*np.maximum(Y,0)
+        a=i.a();dip=.0190*np.exp(-(np.abs(a)/.30)**1.3);y0=1.7960-dip;Y=i.y-y0;R=np.hypot(i.x,(i.z+.004)/1.10)-.1265-.05*np.maximum(Y,0)
         w=.0030*fbm(i.p[0]*7,i.p[1]*7,i.p[2]*7,2)-.0015;box=lambda y,h,t,rn:(lambda A,B:(np.sqrt(np.maximum(A,0)**2+np.maximum(B,0)**2)+np.minimum(np.maximum(A,B),0)-rn)/K*.92)(np.abs(R)-t+rn,np.abs(y)-h+rn)
         ck=np.abs(np.sin(a*5.5+3*np.sin(Y*60+a*3)))*.0025;bd=box(Y+w,.0245,.0085-0.,.003)-w/K+np.maximum(0,.0009-ck)/K;ed=low(box(Y-.0245+w,.0045,.0118,.003),box(Y+.0245+w,.0045,.0112,.003))
         L=[]
         for q,h,r,l in G:
-            d=np.array([np.sin(q)*l,1.,np.cos(q)*l]);d/=np.linalg.norm(d);yb=1.7960-.0190*np.exp(-(abs(q)/.30)**1.3);c=np.array([np.sin(q)*.1405,yb+.026,np.cos(q)*.1525-.004]);dn=c-d*(.050 if q==0 else .040)*(1.1 if h>.14 else 1.)+np.array([np.sin(q)*.0035,0,np.cos(q)*.0035]);L+=[i.crystal(c-d*.0005,c+d*h,r,6,.86,q+.52,.02),i.crystal(c+d*.0005,dn,r,6,.93,q+.52 if False else -q-.52,.02)]
+            d=np.array([np.sin(q)*l,1.,np.cos(q)*l]);d/=np.linalg.norm(d);yb=1.7960-.0190*np.exp(-(abs(q)/.30)**1.3);c=np.array([np.sin(q)*.1335,yb+.026,np.cos(q)*.1465-.004]);dn=c-d*(.050 if q==0 else .040)*(1.1 if h>.14 else 1.)+np.array([np.sin(q)*.0035,0,np.cos(q)*.0035]);L+=[i.crystal(c-d*.0005,c+d*h,r,6,.86,q+.52,.02),i.crystal(c+d*.0005,dn,r,6,.93,q+.52 if False else -q-.52,.02)]
         return [(low(*L),'ice'),(bd,'band'),(ed,'edge')]
     return s
 # ================================================================ Зола: огненный венец
-@crown('flames',(-.20,1.73,-.20),(.20,2.06,.23),4200)
+@crown('flames',(-.20,1.73,-.20),(.20,2.06,.23),5200,cell=.0085)
 def flames(m):
-    m.update(iron=IRON,gold=GOLD,out=bright(lambda p:mix(mix(rgb(0xFFF4C0),rgb(0xFFB62C),sm(.24,.46,p[1])[:,None]),rgb(0xF2500E),sm(.48,.98,p[1])[:,None]),.92),gem=gem(0xFF6A1E))
-    G=[(.02,.215,.034),(-.50,.150,.028),(.52,.165,.028),(-1.00,.160,.027),(1.02,.140,.026),(-1.52,.112,.021),(1.54,.118,.021)]
+    m.update(iron=IRON,gold=GOLD,out=bright(lambda p:mix(mix(rgb(0xFFF4C0),rgb(0xFFB62C),sm(.14,.34,p[1])[:,None]),rgb(0xF2500E),sm(.36,.82,p[1])[:,None]),.92),gem=gem(0xFF6A1E))
+    G=[(.02,.205,.0275),(-.56,.140,.0215),(.57,.152,.0220),(-1.12,.150,.0215),(1.13,.132,.0205),(-1.72,.108,.0180),(1.72,.112,.0180)]
     def tongue(i,q,h,w,s0):
         c=(np.sin(q)*.130,1.812,np.cos(q)*.139-.004);ca,sa=np.cos(q),np.sin(q);X=(i.x-c[0])*ca-(i.z-c[2])*sa;Z=(i.x-c[0])*sa+(i.z-c[2])*ca-.10*(i.y-c[1]);Y=i.y-c[1];d=[]
-        for a,b,l,e in((0,0,1.,1),(.72,.02,.56,-1),(-.66,.06,.44,1)): v=h*l;d.append(wisp(((X-a*w*.9)/K,(Y-b*h)/K,Z/K),[-.014/K,v*.20/K,v*.55/K,v/K],[0,e*s0*.005/K,-e*s0*.011/K,e*s0*.013/K],[w*l*.45/K,w*(.55+.40*l)/K,w*.50*l/K,.0],.68))
+        for a,b,l,e in((0,0,1.,1),(.62,.10,.54,-1),(-.60,.04,.42,1)): v=h*l;d.append(wisp(((X-a*w*.9)/K,(Y-b*h)/K,Z/K),[-.014/K,v*.20/K,v*.55/K,v/K],[0,e*s0*.006/K,-e*s0*.017/K,e*s0*.016/K],[w*l*.50/K,w*(.50+.46*l)/K,w*.44*l/K,.0],.68))
         return blend(blend(d[0],d[1],.04),d[2],.04)
     def s(i):
         bd=i.band(1.788,.0135,.1355,.0065,1.06,-.004,.06);at=lambda t,y,o:(np.sin(t)*(.139+o),y+.008*np.cos(t),np.cos(t)*(.147+o)-.004);pt=low(i.crystal(at(0,1.786,.002),at(0,1.850,.010),.0240,4,.97,.0,0.),i.crystal(at(0,1.788,.002),at(0,1.744,.004),.0240,4,.97,.0,0.),*[i.crystal(at(t,1.788,.0),at(t,1.836 if j%2==0 else 1.822,.006),.0165 if j%2==0 else .0125,4,.97,.0,0.) for j,t in enumerate((-.52,-.95,-1.38,-1.85,.52,.95,1.38,1.85))],*[i.egg(at(t,1.788,.004),(.0050,.0050,.0050)) for t in(-.30,.30,-.74,.74,-1.17,1.17)]);ed=low(i.band(1.7755,.0026,.1355,.0088,1.06,-.004,.06),i.band(1.8005,.0024,.1355,.0085,1.06,-.004,.06))

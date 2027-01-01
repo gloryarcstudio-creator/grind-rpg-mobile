@@ -15,7 +15,7 @@ def place(g,p):
 def tile(W,H,cool=False,seed=5,K=3,rows=10,num=7,long=(2.1,2.8),fat=(.78,1.0),sway=.34,curl=.75,hairs=26,twist=False,soft=0.):
     """плашка: шерсть бежит от шеи (верх) наружу и вниз. Ряды клоков, как черепица, но каждый из кривых штрихов: корень в тени, конец светлый. По ширине смыкается сама с собой.
     Возвращает множитель цвета со средним около 1"""
-    w,h=W*K,H*K;rng=np.random.default_rng(seed);im=Image.new('RGB',(w,h),tuple(int(v*136) for v in((.52,.60,.78) if cool else (.60,.53,.51))));d=ImageDraw.Draw(im);deep=np.array([.52,.60,.78] if cool else [.60,.53,.51]);pale=np.array([1.22,1.25,1.28] if cool else [1.32,1.30,1.27]);deep=deep+(pale-deep)*soft*.62
+    w,h=W*K,H*K;rng=np.random.default_rng(seed);im=Image.new('RGB',(w,h),tuple(int(v*136) for v in((.62,.67,.76) if cool else (.60,.53,.51))));d=ImageDraw.Draw(im);deep=np.array([.62,.67,.76] if cool else [.60,.53,.51]);pale=np.array([1.24,1.25,1.25] if cool else [1.32,1.30,1.27]);deep=deep+(pale-deep)*soft*.62
     u=np.linspace(0,1,9)
     def brush(x,y,an,L,wd,bend,tone,k0,k1):
         """один штрих: сужается к концу, светлеет от корня"""

@@ -64,10 +64,10 @@ def sever(H,S):
     hd=kin.head(H,'sever')
     cr=[crowns.make(H,'frost')]
     sk=robe(H,ice,lt,(0xE8FBFF,0xBDEBFA),top=1.06,bot=.14,r0=.165,r1=.33,seed=9,inner=dk,dz=.86,k=10);cp=capes.wear(H,'sever',0x2670A4,0xE8FBFF,0x16344F,bot=.2,w0=.2,w1=.36,z1=-.365,seed=12,at=.90,R=.21,cord=0xC8DCF0,dots=0x58C8FF)
-    col=pelage.coat(H,'sever',(0,1.522,-.026),(.186,.144),.078,((0x8CA0B8,0xA9BCD2,0xC6D6E6),(0x8296B0,0x9DB2CA,0xBCCEE0),(0x98ACC2,0xB6C8DA,0xD2E0EE)),L=.096,drop=.066,back=.045,seed=4)
+    col=pelage.coat(H,'sever',(0,1.522,-.026),(.186,.144),.078,((0xB0BCC8,0xCAD3DA,0xE6EAEA),(0xA6B3C0,0xC0CAD3,0xDDE3E4),(0xBAC5CF,0xD4DCE0,0xF0F2EE)),L=.096,drop=.066,back=.045,seed=4)
     sp=[]
     for sd,s in(('.L',1),('.R',-1)):
-        for k in range(3): sp.append(crystal(H,V(s*(.17+.04*k),1.49-.015*k,.02-.03*k),V(s*(.5+.35*k),1,-.2),.15-.025*k,.032,0x86D0F6,'Shoulder'+sd,5,em=.36))
+        for x,y,z_,dx,dz,L_,w_ in((.165,1.515,-.020,.22,-.10,.175,.036),(.205,1.505,.016,.55,.10,.150,.033),(.240,1.490,-.040,.90,-.12,.130,.030),(.262,1.470,.014,1.30,.10,.105,.027),(.190,1.500,.060,.40,.60,.085,.022)): sp.append(crystal(H,V(s*x,y,z_),V(s*dx,1,dz),L_,w_,0x86D0F6,'Shoulder'+sd,6,em=.36))
     return M.join([b,hd,hat(cr),sk,cp,col,sp,onhead(weapons.make(H,'frostaff'))]),springs(True)
 def one(n):
     H,S=load(STRUNG.get(n));m,s=globals()[n](H,S);return n,save_hero(n,H,m,1.92 if n in('iskra','lisa','klyk') else 2.05,s)

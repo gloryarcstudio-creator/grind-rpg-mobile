@@ -344,6 +344,8 @@ def paint(h):
     P=a['P']*a['sc'];N=a['N'];C=a['C'];T=a['T'];na=len(P);ta=len(T);S=a['S']
     if b: b['C']=retone(h,b['C'],True)
     if b: P=np.vstack([P,b['P']*b['sc']]);N=np.vstack([N,b['N']]);C=np.vstack([C,b['C']]);T=np.vstack([T,b['T']+na]);S=np.vstack([S,np.tile([0]*S.shape[1],(len(b['P']),1))]) if len(S[0]) else S
+    if h=='zola': C=C.copy();C[(C[:,3]>4)&(C[:,3]<60)&(head(P)[:,1]>1.80),:3]=(255,150,60)
+    if h=='sever': C=C.copy();C[(C[:,3]>=140)&(C[:,3]<185),:3]=(190,228,250)          # лёд одного цвета: весь рисунок на листе, иначе пятна цвета точек проступают поверх него
     P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
     lock=np.zeros(len(P),bool) if h not in HAIR else HAIR[h](*hsv(C[:,:3]/255.),P,np.round(C[:,3]).astype(int),np.arange(len(P))>=na)          # точки волос: у них в шейдере свой блеск
     wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==255;z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<.2*np.bincount(cv))&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
@@ -388,7 +390,7 @@ def paint(h):
     f=k==4;crack=np.abs(fbm(p,60.,3));col[f]=(col*(1+.22*big+.30*mid+.16*fine)[:,None]*(1-.26*sm(.07,.0,crack))[:,None])[f]
     # --- пламя: у корня светлое, к концам рыжее и алое
     f=(al>4)&(al<60)&(q[:,1]>1.74)
-    if h=='zola' and f.any(): t=sm(1.79,2.03,q[:,1]+.030*fbm(p,(26,7,26),3)+.035*(bulge-.3));fire=mix(mix(np.tile([1.,.66,.16],(len(p),1)),np.tile([1.,.38,.05],(len(p),1)),sm(.10,.50,t)),np.tile([.74,.10,.02],(len(p),1)),sm(.50,1.,t));col[f]=fire[f]
+    if h=='zola' and f.any(): ra=unit(q[:,[0,2]]+[0,.004]);side=np.abs(nn[:,0]*ra[:,1]-nn[:,2]*ra[:,0]);t=np.clip((q[:,1]-1.815)/.150,0,1.3)*.80+.42*side**2+.16*fbm(p,(30,8,30),3)-.06;fire=mix(mix(np.tile([1.,.70,.20],(len(p),1)),np.tile([1.,.36,.03],(len(p),1)),sm(.12,.52,t)),np.tile([.72,.09,.01],(len(p),1)),sm(.52,1.05,t));col[f]=fire[f]
     glass=[]
     if h=='voron':          # стёкла очков: сверху темнее, снизу отсвет, блик; маска в трещинах
         H_,S_,V_=hsv(c0);f=(q[:,1]>1.60)&(H_>18)&(H_<44)&(S_>.60)&(q[:,2]>.05)&(al!=250)&(np.abs(p[:,0])<.12)&(np.abs(p[:,0])>.02)
@@ -399,7 +401,7 @@ def paint(h):
             c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0x8A4A06),(len(j),1)),np.tile(hexc(0xFFB838),(len(j),1)),sm(.10,.90,t));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.20,.10,np.hypot(u_[:,0]+.30,u_[:,1]-.36))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g;glass.append((j,g))
         f=(q[:,1]>1.58)&(S_<.34)&(V_>.45)&(q[:,2]>.02);d_=np.full(len(p),9.);w_=.0016*fbm(p,90.,2);[np.minimum(d_,seg2(q[:,0]+w_,q[:,1]+w_,A_,B_),out=d_) for L_ in CRACKS for A_,B_ in zip(L_[:-1],L_[1:])];cr=sm(.0017,.0005,d_);li=sm(.0016,.0006,np.abs(d_-.0026));col[f]=(col*(1-.62*cr+.10*li)[:,None]*(1+.04*mid+.03*fine)[:,None])[f]
     if ice.any():          # лёд: в глубине синий, к острым краям и кверху почти белый, внутри косые трещины
-        st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);a_=mix(np.tile(hexc(0x3E92D6),(len(p),1)),np.tile(hexc(0xEAFAFF),(len(p),1)),t);col[ice]=a_[ice]
+        st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);az=np.arctan2(nn[:,0],nn[:,2]);fac=.5+.5*np.sin(az*3.1+3.9*nn[:,1]+1.);hh=sm(1.80,1.90,q[:,1])*(q[:,1]>1.70)+sm(1.45,1.62,y)*(q[:,1]<=1.70);a_=mix(mix(np.tile(hexc(0x46B4EA),(len(p),1)),np.tile(hexc(0xB4E4F8),(len(p),1)),hh),np.tile(hexc(0xF2FCFF),(len(p),1)),np.clip(.62*sm(.24,.50,bulge)+.42*fac*(.35+.65*hh)+.10*sm(.04,.0,st),0,1));col[ice]=a_[ice]
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
     # --- металл: пятна, царапины, тёмная патина в углах
     f=k==2;scr=sm(.62,.86,noise(p,(900,60,900)))*sm(-.1,.5,mid)+sm(.66,.88,noise(p+5,(70,800,70)))*sm(-.1,.5,-mid);pat=sm(.25,-.45,fbm(p,13.,4));dab=fbm(p,(46,17,46),2);ny=nn[:,1]+.42*dab+.18*mid
@@ -412,7 +414,7 @@ def paint(h):
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
     wear=sm(.30,.62,bulge);kk=np.isin(k,(2,3,4));col=np.where(kk[:,None],mix(col,np.clip(col*1.5+.10,0,1),wear*np.where(k==2,.75,.42)*(.55+.45*sm(-.3,.4,mid))),col);col=np.where((k==0)[:,None],mix(col,np.clip(col*1.22+.03,0,1),wear*.40),col)
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
-    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
     if h=='sever' and hair.any(): L_=col[hair].mean(1);col[hair]=mix(col[hair]*[.62,.84,1.22]+[.03,.06,.12],col[hair],sm(.18,.74,L_))      # седина в тени голубая, а не чёрная
     # --- лицо
     if h in LANDS:
@@ -469,9 +471,9 @@ def retone(h,C,hat=False,more=()):
         dh+=h_*k;ks*=1+(s_-1)*k;kv*=1+(v_-1)*k
     o=C.copy();o[:,:3]=np.clip(np.round(255*rgb((H+dh)%360,np.clip(S*ks,0,1),np.clip(V*kv,0,1))),0,255);return o
 EVERY=((28,60,.45,1.01,-7,.90,.70,'metal'),)          # золото на портретах старое, а не лимонное
-STRAND=dict(sever=.50,iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
-SOFT=dict(veresk=.52,iskra=.50,grom=.55,lisa=.50,zola=.50,mara=.60)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
-DEEP=dict(veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
+STRAND=dict(sever=.34,iskra=.55,klyk=.85,lisa=.60,veresk=.50,yara=.70,zola=.45,mara=.40,grom=.60)          # насколько резко прорисованы волоски на прядях-листах: форму там держит сама лепка
+SOFT=dict(sever=.55,veresk=.52,iskra=.50,grom=.55,lisa=.50,zola=.50,mara=.60)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
+DEEP=dict(sever=(.50,.64,.86),veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
 AIRY=dict(grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
@@ -495,7 +497,7 @@ TONES=dict(
     mara=((220,290,-1,.32,0,1.,.70,'metal'),(235,285,.36,1.01,8,1.05,.80,'cloth')),
     voron=((195,245,.30,1.01,0,.88,.56,None),(26,50,.60,1.01,-4,.98,.84,'soft')),
     veresk=((250,292,.30,1.01,-7,.97,.68,'cloth'),(250,292,.30,1.01,-6,.98,.80,'hat'),(125,165,.20,1.01,0,.60,.86,None),(28,50,.50,1.01,-8,.94,1.04,'soft'),(299,330,.10,1.01,-26,1.15,1.60,'hat')),
-    sever=((186,199,.45,1.01,15,.76,.74,'cloth'),(199,212,.45,1.01,6,.90,.88,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
+    sever=((186,199,.45,1.01,12,.78,.84,'cloth'),(199,212,.45,1.01,6,.90,.88,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
 # где волосы и мех: по ним рисунок идёт прядями. H, S, V — цвет, p — место, al — метка, hat — это шапка
 HAIR=dict(
     iskra=lambda H,S,V,p,al,hat:(al==255)&(H<26)&(S>.42)&(p[:,1]>1.05),

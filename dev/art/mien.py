@@ -73,8 +73,8 @@ def eye_(r,s,sk,f,col,lash,low=False):
     d=np.radians([-1.2*s,-1.0]);n=8 if low else 18;ir=f["rad"];c=hexc(col);th=np.arange(n+1)*2*np.pi/n
     def cap(rs,cols,R2,at=(0.,0.),em=0.,n_=None):
         q=np.arange((n_ or n)+1)*2*np.pi/(n_ or n);P=np.array([[ball(s,at[0]+x*np.cos(u),at[1]+x*np.sin(u),R2) for u in q] for x in rs]);y=np.array([[np.sin(u) for u in q] for x in rs]);C=np.array([[np.clip(hexc(cc) if np.ndim(cc)==0 else cc,0,1)*(1-(.30*max(0,v) if not em else 0)+(.22*max(0,-v) if not em else 0)) for v in yy] for cc,yy in zip(cols,y)]);o.append(sheet(r,P,np.clip(C,0,1),weigh(r,P.shape[0]*P.shape[1],0),em=em))
-    look=(-1.5*s,-1.5);cap([.01,ir*.48,ir*.80,ir],[c*1.15+.06,c*1.15+.06,c*.92,c*.34],R_*1.010,look);cap([.01,ir*.50],[0x0B090C]*2,R_*1.020,look,n_=6 if low else 14)
-    cap([.01,ir*.24],[0xFFFFFF]*2,R_*1.034,(look[0]+ir*.36,look[1]+ir*.42),1.,5 if low else 10)
+    look=(-1.5*s,-1.5);pu=f.get('pupil',.36);cap([.01,ir*.48,ir*.82,ir],[c*1.18+.07,c*1.18+.07,c*.94,c*.36],R_*1.010,look);cap([.01,ir*pu],[0x0B090C]*2,R_*1.020,look,n_=6 if low else 14)          # зрачок на портретах маленький: большой делает взгляд кукольным
+    cap([.01,ir*.15],[0xFFFFFF]*2,R_*1.034,(look[0]+ir*.30,look[1]+ir*.36),1.,5 if low else 10)
     # веки
     L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.03*(q>60)-.055*(abs(a)/72)**5)) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],1,'Lids')))
     S=[0,.12,.5,1.];P=np.array([[ball(s,a,dn(a)+(-76-dn(a))*q,R_*(1.078-.075*q*q-.050*(abs(a)/72)**4)) for a in A] for q in S]);m=sheet(r,P,np.array([[np.clip(hexc(sk)*(1.05 if q==0 else 1.),0,1) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],0))
