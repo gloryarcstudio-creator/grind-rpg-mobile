@@ -531,7 +531,7 @@ STRAND=dict(bandit=.55,hunter=.55,bowman=.55,chief=.40,raider=.50,folk_miron=.34
 SOFT=dict(bandit=.50,hunter=.50,bowman=.50,chief=.50,raider=.50,folk_miron=.55,folk_savva=.55,folk_toivo=.50,folk_kuzma=.50,folk_rada=.50,folk_marta=.50,folk_zarina=.50,sever=.34,veresk=.30,iskra=.34,grom=.40,lisa=.34,zola=.34,mara=.32,klyk=.60,yara=.55)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
 DEEP=dict(folk_miron=(.62,.58,.52),folk_savva=(.56,.55,.56),sever=(.50,.64,.86),veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
 AIRY=dict(bandit=.5,hunter=.5,bowman=.5,chief=.3,raider=.5,folk_miron=.80,folk_savva=.80,folk_toivo=.5,folk_kuzma=.1,folk_rada=.5,folk_marta=.5,folk_zarina=.5,grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
-LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
+LOCKS=dict(veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),),mara=((236,288,.18,.42,-4,.92,.80,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 DUSK=dict(folk_kuzma=.48,chief=.55,raider=.82,hunter=.8)          # чёрная борода остаётся чёрной
 HIDE=dict(bandit=0xD09A70,hunter=0xD0A078,bowman=0xDEAC86,chief=0xD69C72,raider=0xDAA684,folk_miron=0xE6A47A,folk_savva=0xECB898,folk_toivo=0xDC9468,folk_kuzma=0xCC8A58,folk_zarina=0xB06C42)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']

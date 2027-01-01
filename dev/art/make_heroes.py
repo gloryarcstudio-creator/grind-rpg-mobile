@@ -1,5 +1,5 @@
 from hero_defs import *
-import sys,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush,pelage,muffler
+import sys,vixen,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush,pelage,muffler
 from concurrent.futures import ProcessPoolExecutor
 SK='Skin'
 STRUNG=dict(lisa='.L',klyk='.R')      # у кого гнётся тетива
@@ -35,9 +35,9 @@ def tilt(m,z,x,p):
 def lisa(H,S):
     h=S['h'];g=0x4F8A4C;fox=0xE77E2E
     b=garb.lisa(H)
-    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');fox_=crowns.make(H,'foxhood');hood=[fox_]+coifs.seam(H,fox_)+coifs.tufts(H)
+    hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');hood=vixen.build(H)
     tail=onhead(capes.tail(H))
-    cowl_=muffler.scarf(H,(0,1.462,.016),(.096,.090),(0x4C8440,0x234A26),seed=14,out=.050,high=.046,low=.044,side=-1)      # мягкий зелёный ворот, как на портрете
+    cowl_=muffler.scarf(H,(0,1.446,.012),(.084,.080),(0x4C8440,0x234A26),seed=14,out=.022,high=.020,low=.050,side=-1)      # рубаха складками под стоячим воротом, как на портрете
     H2=H
     mant=capes.wear(H,'lisa',0x3E7A41,0xE0B04A,0x27492C,top=1.46,bot=1.02,w0=.17,w1=.26,jag=.09,wrap=.11,z1=-.19,rows=12,seed=8,edge=.07,tris=1900,cord=0xFFCF5A,dots=0x7CC048,bones=('Chest',))
     return M.join([b,hd,hat(hood),tail,mant,*cowl_,onhead(capes.quiver(H,(.03,1.26,-.262),-28,'fox')),weapons.shooter(H,'longbow')]),springs(True)

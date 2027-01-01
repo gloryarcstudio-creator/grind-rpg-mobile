@@ -10,6 +10,7 @@ class In:
     """точки чертежа и формы в метрах; q — то же, отражённое: одна формула на обе стороны"""
     P=staticmethod(P_);Y0=Y0
     def __init__(s,p): s.p=p;s.q=(abs(p[0]),p[1],p[2]);s.x,s.y,s.z=p[0]*K,p[1]*K+s.Y0,p[2]*K
+    def up(s,d): return type(s)((s.p[0],s.p[1]+d/K,s.p[2]))          # та же вещь, опущенная на d метров
     def egg(s,c,r,two=False): return egg(s.q if two else s.p,s.P(c),tuple(v/K for v in r))
     def rod(s,a,b,ra,rb=None,two=False): return rod(s.q if two else s.p,s.P(a),s.P(b),ra/K,None if rb is None else rb/K)
     def horn(s,P,R,n=9,two=False): return horn(s.q if two else s.p,[s.P(c) for c in P],[r/K for r in R],n)
@@ -192,12 +193,13 @@ def foxhood(m):
         return [(sh,'fox'),(lin,'lin'),(rim,'hem'),(shell,'ear'),(pl,'pale'),(tp,'tip'),(bk,'back'),(lc,'lace')]
     return s
 # ================================================================ Вереск: остроконечная шляпа
-@crown('witch',(-.36,1.70,-.36),(.36,2.22,.36),6200,cell=.0165)
+@crown('witch',(-.36,1.66,-.36),(.36,2.20,.36),6200,cell=.0165)
 def witch(m):
     m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0xE0B0FF,0xB888E8,4.),rim=cloth(0x9A5CC0,0x7A469E,5.,.2),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(lambda p:mix(rgb(0xC46AC4),rgb(0xFFC4FF),sm(.30,.72,noise(p[0]*19,p[1]*19,p[2]*19))[:,None]),shine=.2),gem=gem(0x3CE88A))
     P=[(0,1.790,0),(0,1.880,-.008),(.004,1.970,-.024),(.012,2.055,-.060),(.020,2.115,-.115),(.024,2.130,-.180),(.022,2.108,-.232)];R=[.134,.112,.086,.062,.040,.021,.004]
+    DROP=.030          # на столько шляпа опущена: поля закрывают лоб почти до бровей, как на портрете
     def s(i):
-        a=np.arctan2(i.x,i.z);r=np.hypot(i.x,i.z);t=np.clip((r-.12)/.19,0,1.2);H_=1.785+.022*np.cos(a*3+.5)*t**1.4+.020*np.cos(a)*t-.014*t*t+.016*np.sin(a*2+1.2)*t**2;R_=.304+.010*np.sin(a*4+.6)-.055*np.maximum(0,np.cos(a))**2
+        i=i.up(DROP);a=np.arctan2(i.x,i.z);r=np.hypot(i.x,i.z);t=np.clip((r-.12)/.19,0,1.2);H_=1.785+.022*np.cos(a*3+.5)*t**1.4+.020*np.cos(a)*t-.014*t*t+.016*np.sin(a*2+1.2)*t**2;R_=.304+.010*np.sin(a*4+.6)-.055*np.maximum(0,np.cos(a))**2
         hd=(np.maximum((abs(i.y-H_)-.0060)*.80,(r-R_)*.95))/K;un=(np.maximum((abs(i.y-H_+.0062)-.0040)*.80,(r-R_+.012)*.95))/K;ed=(np.hypot(r-R_,i.y-H_)-.0082)/K*.8
         c=i.horn(P,R,22);w=(.0030*np.sin(i.y*52+i.x*24+np.sin(a*2)*1.4)*sm(1.90,2.02,i.y)+.0022*np.sin(a*3+i.y*14)*sm(2.02,1.84,i.y))/K;c=blend(c-w,hd,.06);c=np.maximum(c,-(i.y-H_+.0045)/K)
         bd=i.band(1.826,.0245,.1255,.0080,1.0,0.);bd=np.maximum(bd,-9)-.0010*np.sin(i.y*500)/K;e2=low(i.band(1.8475,.0035,.1235,.0100,1.,0.),i.band(1.8045,.0035,.1285,.0100,1.,0.))

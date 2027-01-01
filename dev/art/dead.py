@@ -100,11 +100,13 @@ def mara(H,Sr):
     # венец-полумесяц
     cr=[crowns.make(H,'circlet')]
     hood=[sculpt(H,[ell((.135*np.cos(t),1.500+.020*np.cos(t*2),-.030+.110*np.sin(t)),(.050,.040,.046),dk,'Chest',k=.03) for i,t in enumerate(np.linspace(np.pi*.95,np.pi*2.05,9))]+[ell((0,1.47,-.165),(.110,.085,.062),dk,'Chest',k=.04)]+[cone((s*.125,1.515-.030*i,-.060-.030*i),(0,1.500-.052*i,-.222+.004*i),.012,.016,dk,'Chest',k=.012) for s in(-1,1) for i in range(3)],.014,620,crease=80,smooth=.006,jit=0.)]
+    # как на портрете: стоячий бархатный ворот до подбородка и складки плаща вокруг него
+    import muffler;neck_=[garb.collar(H,1.450,1.578,.092,.064,0x2C2044,0x4A3670,-1.6,-1.6,flare=.005)]+list(muffler.scarf(H,(0,1.492,-.022),(.094,.086),(0x38245A,0x181028),seed=23,out=.034,high=.030,low=.016,sag=(.004,.014),side=-1))
     sk1=robe(H,dr,sv,(0xD8D4EA,0x9A86DC),top=1.04,bot=.30,r0=.150,r1=.285,seed=51,inner=0x1E1630,dz=.86,front=.24);sk2=tatters(H,dk,li,0x1E1630,top=1.05,bot=.58,r0=.160,r1=.268,seed=52,jag=.16,edge=.016,dz=.86,fade=0x43346A);cp=capes.wear(H,'mara',dk,sv,0x3A6A7A,bot=.34,w0=.16,w1=.33,jag=.20,z1=-.35,seed=53,at=.86,R=.20,cord=0xC8C4DC,dots=0x6A4AC0);
     o=[]
     for sd,s in SDS:
         o+=TL.pauldron(H,s,sd,(.203,1.482,.004),(.098,.060,.102),0xA69CBE,0x776C92,tilt=20,low=[0x988EB0,0x80769A],ridge=.22,rivets=0,fem=True,u=(.165,.246),off=.012);o+=[TL.thorn(H,V(s*x,y,z),V(s*q,1,-.30),L,r_,[0x1E8C80,0x34C8B0,0x5CF0D2,0xC4FFF0],'Shoulder'+sd,(s*.04,0,-.08)) for x,y,z,q,L,r_ in((.190,1.524,-.006,.42,.175,.0260),(.232,1.508,-.012,.80,.110,.0210),(.158,1.520,-.030,.05,.095,.0190))]
-    return M.join(flatl([b,hd,hat(cr),hood,sk1,sk2,cp,o,onhead(weapons.make(H,'reaper'))])),springs(True,True,.15)
+    return M.join(flatl([b,hd,hat(cr),hood,neck_,sk1,sk2,cp,o,onhead(weapons.make(H,'reaper'))])),springs(True,True,.15)
 def one(n):
     H,Sr=load('.L' if n=='bonearcher' else None)
     if n=='mara': m,s=mara(H,Sr);return n,save_hero(n,H,m,2.0,s)
