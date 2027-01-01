@@ -79,14 +79,18 @@ def front(f,x,y,z0=-1.4,z1=.4):
     """где у статуи камень, если смотреть на неё спереди"""
     z=np.linspace(z0,z1,240);d=f(np.c_[np.full(240,x),np.full(240,y),z]);i=np.argmax(d<0);return z[i] if d[i]<0 else None
 def eyes():
-    """глаза, рот и трещины: белое, цвет даёт игра. Лежат в прорезанных местах"""
-    o=[];h=H0
-    for s in(-1,1): o.append(PS.sculpt(RG,[ell(h+V(s*.235,.0,-.535),(.135,.068,.07),0xFFFFFF,B,E(0,-s*10,-s*13),k=.001)],.018,110))
-    o.append(PS.sculpt(RG,[box(h+V(0,-.268,-.515),(.215,.036,.05),0xFFFFFF,B,rd=.03,k=.001)],.016,90));f=field(idol_field())
+    """глаза, рот и трещины. Лежат в прорезанных местах. Середина белая, к краям рыжее: игра умножает это на цвет жара, и середина выходит раскалённой"""
+    o=[];h=H0;hot=lambda t:np.clip(V(1,1,1)*(1-t)[...,None]+V(1,.50,.26)*t[...,None],0,1)
+    def lit(m,c,r,rot=None):
+        q=(m.v[m.f]-c)/r if rot is None else ((m.v[m.f]-c)@rot.as_matrix())/r;m.cc=hot(np.clip((np.hypot(q[...,0],q[...,1])-.25)/.72,0,1)**1.3);return m
+    for s in(-1,1): c=h+V(s*.235,.0,-.535);r=V(.135,.068,.07);o.append(lit(PS.sculpt(RG,[ell(c,tuple(r),0xFFFFFF,B,E(0,-s*10,-s*13),k=.001)],.012,260),c,r,E(0,-s*10,-s*13)))
+    c=h+V(0,-.268,-.515);o.append(lit(PS.sculpt(RG,[box(c,(.215,.036,.05),0xFFFFFF,B,rd=.03,k=.001)],.012,200),c,V(.225,.046,.06)));f=field(idol_field())
     for P in CR:
-        P=np.array(P);u=np.linspace(0,len(P)-1,len(P)*2-1);Q=np.c_[[np.interp(u,np.arange(len(P)),P[:,j]) for j in(0,1)]].T
-        Q3=np.array([V(x,y,(front(f,x,y) or -.33)-.010) for x,y in Q]);w=.034*np.sin(np.pi*np.linspace(.12,.88,len(Q)))
-        d=np.gradient(Q3,axis=0);n=np.cross(d,V(0,0,1));n/=np.linalg.norm(n,axis=1)[:,None]+1e-9;v=np.vstack([Q3-n*w[:,None],Q3+n*w[:,None]]);k=len(Q);F=[];[F.extend([[i,i+1,k+i+1],[i,k+i+1,k+i],[i,k+i+1,i+1],[i,k+i,k+i+1]]) for i in range(k-1)];o.append(M(v,F,np.ones((len(F),3)),wrow(RG,len(v),B),np.ones(len(F)),5))
+        P=np.array(P);u=np.linspace(0,len(P)-1,len(P)*3-2);Q=np.c_[[np.interp(u,np.arange(len(P)),P[:,j]) for j in(0,1)]].T
+        Q3=np.array([V(x,y,(front(f,x,y) or -.33)-.010) for x,y in Q]);w=.046*np.sin(np.pi*np.linspace(.10,.90,len(Q)))
+        d=np.gradient(Q3,axis=0);n=np.cross(d,V(0,0,1));n/=np.linalg.norm(n,axis=1)[:,None]+1e-9;v=np.vstack([Q3-n*w[:,None],Q3-V(0,0,.004),Q3+n*w[:,None]]);k=len(Q);F=[]
+        for b in(0,k): [F.extend([[b+i,b+i+1,b+k+i+1],[b+i,b+k+i+1,b+k+i],[b+i,b+k+i+1,b+i+1],[b+i,b+k+i,b+k+i+1]]) for i in range(k-1)]
+        m=M(v,F,np.ones((len(F),3)),wrow(RG,len(v),B),np.zeros(len(F)),5);m.cc=hot(np.where((m.f>=k)&(m.f<2*k),.0,1.));o.append(m)
     return M.join(o)
 def tracks(f,at,face,lines,k,up=(0,1,0),step=.05,far=1.6):
     """линии знака, опущенные лучами на камень со стороны face"""

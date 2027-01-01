@@ -149,7 +149,7 @@ Shader "Ember/Lit"
                 clip(body - 0.16);
                 glow = 1;
             }
-            if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin);
+            if (IN.uv_Skin.x >= 2 && _Grain > 0.5) raw *= EmberMatter(IN.worldPos, n, IN.uv_Skin, raw);
             if (EmberPaved(IN.uv_Skin.x)) raw = lerp(raw, _Floor.rgb * 1.1, EmberLow(IN.worldPos.y) * 0.4);
             #endif
             half3 paint = raw * _Tint.rgb;

@@ -18,20 +18,20 @@ namespace Ember.Game
         class Gem
         {
             public Enemy Guard;
-            public MeshRenderer Look, Empty, Arc, Aura;
+            public MeshRenderer Look, Empty, Arc, Aura, Halo;
             public Vector3 Socket, From, At;
             /// <summary>Полёт от 0 до 1, отрицательный — самоцвет никуда не летит. Home — летит в гнездо, а не к отряду.</summary>
-            public float Fly = -1, Flash, SparkIn;
+            public float Fly = -1, Flash, SparkIn, Glint;
             public bool Home;
         }
 
-        const float StatueAt = 3.7f, FlyTime = 0.55f;
+        const float StatueAt = 3.7f, FlyTime = 0.55f, Lean = 44, BrowLean = 20; // наклон самоцвета лицом к камере: на столбах и во лбу статуи
         static readonly Color ember = new Color(1f, 0.55f, 0.16f, 1f);
 
         readonly World world;
         readonly Fx fx;
         readonly Transform root;
-        readonly MeshRenderer eyes, heart, beam;
+        readonly MeshRenderer eyes, glare, heart, core, beam;
         readonly Gem[] gems = new Gem[Content.GemCount];
         float lit, wake, emberIn;
 
@@ -47,11 +47,26 @@ namespace Ember.Game
             eyes = Gfx.Make("eyes", Models.Env("altar_eyes").Mesh, Gfx.Flat, root, false);
             eyes.transform.localPosition = new Vector3(0, 0, StatueAt - 0.02f);
 
+            // Сердце алтаря: раскалённый круг в средней плите. Снизу жар с тёмным ободом, сверху светлая середина с лучами, она дышит сама
             var k = new MeshKit();
-            k.Ring(0, 0.3f, 24, Color.white, new Color(1, 1, 1, 0.95f));
-            k.Ring(0.3f, 0.9f, 24, new Color(1, 1, 1, 0.5f), new Color(1, 1, 1, 0));
+            k.Ring(0, 0.2f, 28, new Color(1, 0.86f, 0.6f, 0.95f), new Color(1, 0.7f, 0.42f, 0.95f));
+            k.Ring(0.2f, 0.33f, 28, new Color(1, 0.7f, 0.42f, 0.95f), new Color(0.62f, 0.3f, 0.16f, 0.9f));
+            k.Ring(0.33f, 0.4f, 28, new Color(0.62f, 0.3f, 0.16f, 0.9f), new Color(0.9f, 0.5f, 0.3f, 0.45f));
+            k.Ring(0.4f, 1f, 28, new Color(1, 0.8f, 0.6f, 0.45f), new Color(1, 0.8f, 0.6f, 0));
             heart = Gfx.Make("heart", k.Build("altar heart"), Gfx.Flat, root, false);
             heart.transform.localPosition = new Vector3(0, 0.17f, 0);
+            core = Gfx.Make("heart core", Burst(), Gfx.Shine, root, false);
+            core.transform.localPosition = new Vector3(0, 0.18f, 0);
+
+            var e2 = new MeshKit();
+            e2.Ring(0, 0.1f, 20, new Color(1, 1, 1, 0.8f), new Color(1, 1, 1, 0.5f));
+            e2.Ring(0.1f, 0.42f, 20, new Color(1, 1, 1, 0.5f), new Color(1, 1, 1, 0));
+            Mesh halo = e2.Build("gem halo");
+            var both = new MeshKit();
+            for (int side = -1; side <= 1; side += 2) Glare(both, new Vector3(side * 0.235f, 1.62f, -0.7f), 0.36f, 0.24f);
+            Glare(both, new Vector3(0, 1.352f, -0.68f), 0.42f, 0.17f);
+            glare = Gfx.Make("eye glare", both.Build("eye glare"), Gfx.Shine, root, false);
+            glare.transform.localPosition = new Vector3(0, 0, StatueAt - 0.06f);
             beam = Gfx.Make("beam", Beam(), Gfx.Shine, root, false);
             beam.transform.localPosition = new Vector3(0, 0.15f, 0);
 
@@ -59,20 +74,24 @@ namespace Ember.Game
             ring.Ring(0, 0.72f, 28, new Color(1, 1, 1, 0.3f), new Color(1, 1, 1, 0.12f));
             ring.Ring(0.72f, 0.9f, 28, new Color(1, 1, 1, 0.12f), new Color(1, 1, 1, 0.95f));
             ring.Ring(0.9f, 1.1f, 28, new Color(1, 1, 1, 0.6f), new Color(1, 1, 1, 0));
-            Mesh aura = ring.Build("guard ring"), stone = Models.Env("titan_gem").Mesh;
+            Mesh aura = ring.Build("guard ring");
+            Material cut = Gfx.Painted("gems", false); // у каждого самоцвета своя огранка и оправа, рисунок граней общий (art/cutgems.py)
 
             for (int i = 0; i < gems.Length; i++)
             {
                 var g = gems[i] = new Gem();
                 foreach (var e in world.Enemies) if (e.Def.Gem == i + 1) g.Guard = e;
                 bool brow = i == gems.Length - 1;
-                g.Socket = brow ? root.position + new Vector3(0, 2f, StatueAt - 0.76f) : Gfx.W(world.Map.AltarStone(i), i % 3 == 1 ? 1.5f : 1.4f);
-                Color c = Colors[i];
-                g.Empty = Gfx.Make("socket", stone, Gfx.Lit, root, false);
-                g.Empty.transform.position = g.Socket - Vector3.up * (brow ? 0 : 0.1f);
-                g.Empty.transform.localScale = Vector3.one * 0.5f;
-                Gfx.Color(g.Empty, new Color(c.r * 0.34f + 0.06f, c.g * 0.34f + 0.06f, c.b * 0.34f + 0.06f, 1), Color.clear);
-                g.Look = Gfx.Make("gem", stone, Gfx.Lit, parent);
+                g.Socket = brow ? root.position + new Vector3(0, 2.07f, StatueAt - 0.72f) : Gfx.W(world.Map.AltarStone(i), i % 3 == 1 ? 1.5f : 1.4f);
+                Mesh stone = Models.Env("titan_gem" + i).Mesh;
+                g.Empty = Gfx.Make("socket", stone, cut, root, false); // пустое гнездо: тот же камень, но погасший и тёмный
+                g.Empty.transform.position = g.Socket - Vector3.up * (brow ? 0 : 0.06f);
+                g.Empty.transform.localRotation = Quaternion.Euler(brow ? BrowLean : Lean, 0, 0);
+                g.Empty.transform.localScale = Vector3.one * (brow ? 0.9f : 0.8f);
+                Gfx.Color(g.Empty, new Color(0.3f, 0.3f, 0.34f, 1), Color.clear);
+                g.Look = Gfx.Make("gem", stone, cut, parent);
+                g.Halo = Gfx.Make("gem halo", halo, Gfx.Shine, parent, false);
+                g.Halo.transform.localRotation = Quaternion.Euler(53 - 90, 0, 0); // кольцо лежит на земле, поворачиваем его лицом к камере
                 g.Arc = Gfx.Make("arc", Arc(i), Gfx.Flat, root, false);
                 g.Arc.transform.localPosition = new Vector3(0, 0.08f, 0);
                 g.Aura = Gfx.Make("guard ring", aura, Gfx.Flat, parent, false);
@@ -99,6 +118,36 @@ namespace Ember.Game
                 Glow(k, a, b, 0.84f, 1.2f, 0.07f, Thin(own, 0), Thin(own, ka * 0.5f), Thin(own, 0), Thin(own, kb * 0.5f));
             }
             return k.Build("altar arc");
+        }
+
+        /// <summary>Светлая середина сердца: круг и двенадцать лучей разной длины, к краям всё гаснет.</summary>
+        static Mesh Burst()
+        {
+            var k = new MeshKit();
+            k.Ring(0, 0.09f, 24, new Color(1, 1, 1, 0.9f), new Color(1, 1, 1, 0.6f));
+            k.Ring(0.09f, 0.3f, 24, new Color(1, 1, 1, 0.6f), new Color(1, 1, 1, 0));
+            const int rays = 12;
+            for (int i = 0; i < rays; i++)
+            {
+                float a = (i + 0.5f) * 2 * Mathf.PI / rays, far = i % 2 == 0 ? 0.66f : 0.46f;
+                Vector3 d = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)), side = new Vector3(d.z, 0, -d.x) * 0.05f;
+                Color hot = new Color(1, 1, 1, 0.5f), none = new Color(1, 1, 1, 0);
+                k.Tri(d * 0.06f, d * far, d * 0.16f + side, hot, none, none);
+                k.Tri(d * 0.06f, d * 0.16f - side, d * far, hot, none, none);
+            }
+            return k.Build("altar burst");
+        }
+
+        /// <summary>Мягкое зарево перед глазом статуи: овал лицом к камере.</summary>
+        static void Glare(MeshKit k, Vector3 at, float wide, float high)
+        {
+            const int n = 16;
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * 2 * Mathf.PI / n, b = (i + 1) * 2 * Mathf.PI / n;
+                Vector3 p = at + new Vector3(Mathf.Cos(a) * wide, Mathf.Sin(a) * high, 0), q = at + new Vector3(Mathf.Cos(b) * wide, Mathf.Sin(b) * high, 0);
+                k.Tri(at, q, p, new Color(1, 1, 1, 0.7f), new Color(1, 1, 1, 0), new Color(1, 1, 1, 0));
+            }
         }
 
         static Color Thin(Color c, float a) { return new Color(c.r, c.g, c.b, a); }
@@ -166,8 +215,18 @@ namespace Ember.Game
             lit = Mathf.MoveTowards(lit, world.AltarLit ? 1 : 0, dt * 1.2f);
             float part = world.GemsPlaced / (float)gems.Length, beat = 0.86f + Mathf.Sin(time * 3.1f) * 0.14f;
             Gfx.Color(eyes, Color.Lerp(new Color(0.17f, 0.15f, 0.2f, 1), new Color(1f, 0.72f + 0.12f * beat, 0.28f, 1), Mathf.Max(lit * (0.75f + 0.25f * beat), part * 0.25f)), Color.clear);
+            glare.gameObject.SetActive(lit > 0);
+            if (lit > 0) Gfx.Color(glare, new Color(1f, 0.5f, 0.16f, lit * (0.35f + 0.3f * beat + wake * 0.4f)), Color.clear);
             heart.gameObject.SetActive(part > 0);
-            if (part > 0) Gfx.Color(heart, new Color(1f, 0.6f + 0.2f * wake, 0.22f + 0.4f * wake, Mathf.Lerp(part * 0.6f, 1, lit) * beat), Color.clear);
+            core.gameObject.SetActive(part > 0);
+            if (part > 0)
+            {
+                float warm = Mathf.Lerp(part * 0.6f, 1, lit);
+                Gfx.Color(heart, new Color(1f, 0.78f + 0.2f * wake, 0.4f + 0.4f * wake, warm * (0.9f + 0.1f * beat)), Color.clear);
+                Gfx.Color(core, new Color(1f, 0.72f, 0.34f, warm * beat * (0.7f + wake * 0.3f)), Color.clear);
+                core.transform.localRotation = Quaternion.Euler(0, time * 14, 0);
+                core.transform.localScale = Vector3.one * (0.94f + 0.1f * beat + wake * 0.5f);
+            }
             beam.gameObject.SetActive(lit > 0);
             if (lit > 0)
             {
@@ -218,17 +277,30 @@ namespace Ember.Game
                 if (g.SparkIn <= 0) { g.SparkIn = 0.07f; fx.PetTrail(g.At, c, 0.2f, 0.15f); }
             }
             bool placed = world.Placed[i] && g.Fly < 0;
-            if (placed) { g.At = g.Socket + Vector3.up * (Mathf.Sin(time * 2 + i) * 0.035f); size = i == gems.Length - 1 ? 1.45f : 1.2f; }
+            if (placed) { g.At = g.Socket + Vector3.up * (Mathf.Sin(time * 2 + i) * 0.035f); size = i == gems.Length - 1 ? 1.12f : 1.2f; }
 
             bool shown = g.Fly >= 0 || close || placed && near;
             if (g.Look.gameObject.activeSelf != shown) g.Look.gameObject.SetActive(shown);
             if (shown)
             {
                 g.Look.transform.position = g.At;
-                g.Look.transform.localRotation = Quaternion.Euler(0, time * (placed ? 40 : 120) + i * 40, placed ? 0 : 12);
+                // Самоцвет плоский, как перстень: он смотрит на камеру и покачивается, грани ловят свет по очереди
+                float sway = placed ? 1 : 1.7f;
+                g.Look.transform.localRotation = Quaternion.Euler((placed && i == gems.Length - 1 ? BrowLean : Lean) + Mathf.Sin(time * 1.1f + i * 1.7f) * 5 * sway, Mathf.Sin(time * 1.5f * sway + i) * 15 * sway, Mathf.Sin(time * 0.9f + i * 2.1f) * 4 * sway);
                 g.Look.transform.localScale = Vector3.one * (size * (1 + g.Flash * 0.5f));
-                Gfx.Color(g.Look, new Color(c.r, c.g, c.b, 1), new Color(1, 1, 1, g.Flash * 0.8f + Mathf.Max(0, Mathf.Sin(time * 2.4f + i * 0.9f) - 0.8f)));
+                Gfx.Color(g.Look, Color.white, new Color(1, 1, 1, g.Flash * 0.8f + Mathf.Max(0, Mathf.Sin(time * 2.4f + i * 0.9f) - 0.8f) * 0.5f));
+                g.Halo.transform.position = g.At + new Vector3(0, -0.06f, 0.08f);
+                g.Halo.transform.localScale = Vector3.one * (size * (1.15f + 0.08f * Mathf.Sin(time * 2.1f + i) + g.Flash));
+                Gfx.Color(g.Halo, new Color(c.r, c.g, c.b, 0.5f + 0.4f * g.Flash), Color.clear);
+                // Время от времени на верхнем крае вспыхивает искра, как на значке самоцвета
+                g.Glint -= dt;
+                if (g.Glint <= 0)
+                {
+                    g.Glint = 1.6f + Random.value * 2.4f;
+                    fx.Bits.Emit(Particles.Star, Particles.Pose.Camera, g.At + new Vector3(-0.13f, 0.17f, -0.2f) * size, Vector3.zero, 0.42f, 0.1f, 0.5f, Color.white, new Color(1, 1, 1, 0.1f), true);
+                }
             }
+            if (g.Halo.gameObject.activeSelf != shown) g.Halo.gameObject.SetActive(shown);
             if (g.Aura.gameObject.activeSelf != close) g.Aura.gameObject.SetActive(close);
             if (close)
             {

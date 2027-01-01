@@ -219,11 +219,25 @@ half3 EmberSnow (float3 p, half3 n)
     return lerp(half3(0.78, 0.88, 0.99), half3(1.02, 1.01, 1), m) * lerp(half3(0.84, 0.92, 1.02), 1, top);
 }
 
+// Мох: подушки с тёмными щелями, на них мелкий ворс и пятна посветлее. Ячейки берутся из листа теней (_Shade) с трёх сторон
+half3 EmberMoss (float3 p, half3 n)
+{
+    half3 w = abs(n); w *= w * w; w /= w.x + w.y + w.z + 0.001;
+    float3 q = p + 0.05 * sin(p.yzx * 9.0); // чтобы ячейки не стояли ровной сеткой
+    float3 dx = ddx(p), dy = ddy(p);
+    half3 big = tex2Dgrad(_Shade, q.zy * 1.5, dx.zy * 1.5, dy.zy * 1.5).rgb * w.x + tex2Dgrad(_Shade, q.xz * 1.5, dx.xz * 1.5, dy.xz * 1.5).rgb * w.y + tex2Dgrad(_Shade, q.xy * 1.5, dx.xy * 1.5, dy.xy * 1.5).rgb * w.z;
+    half3 fine = tex2Dgrad(_Shade, q.zy * 4.7, dx.zy * 4.7, dy.zy * 4.7).rgb * w.x + tex2Dgrad(_Shade, q.xz * 4.7, dx.xz * 4.7, dy.xz * 4.7).rgb * w.y + tex2Dgrad(_Shade, q.xy * 4.7, dx.xy * 4.7, dy.xy * 4.7).rgb * w.z;
+    half m = smoothstep(0.02, 0.5, big.r) * 0.62 + smoothstep(0.0, 0.7, fine.r) * 0.38;
+    return lerp(half3(0.46, 0.60, 0.52), half3(1.16, 1.12, 0.92), m) * (0.90 + 0.22 * big.g) * (0.94 + 0.12 * fine.g);
+}
+
 // Рисунок породы по месту в мире. code пишет art/matter.py: порода и единица в целой части, направление волокон в остальном (MeshKit.Turned).
 // Лист ложится на грань так, чтобы волокна шли вдоль вещи; у круглых вещей он повёрнут восемью ступенями. Светлое чуть теплее, тёмное холоднее.
-half3 EmberMatter (float3 p, half3 n, float2 code)
+half3 EmberMatter (float3 p, half3 n, float2 code, half3 raw)
 {
     if (code.y < 0) return EmberSnow(p, n);
+    half moss = code.x < 3 ? smoothstep(0.03, 0.10, raw.g - max(raw.r, raw.b)) : 0; // зелёное на камне — мох
+    if (moss > 0.98) return EmberMoss(p, n);
     float kind = floor(code.x) - 1, az = (frac(code.x) - 0.02) / 0.96 * 3.14159, el = ((code.y - 0.01) / 0.98 - 0.5) * 3.14159;
     float3 d = float3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
     d = normalize(mul((float3x3)unity_ObjectToWorld, d));
@@ -240,7 +254,8 @@ half3 EmberMatter (float3 p, half3 n, float2 code)
     if (end && mask.g > 0) { mask = half4(0, 0, 0, 1); way = half3(2, 2, 1.3); }
     float3 px = ddx(p), py = ddy(p);
     half m = dot(tex2Dgrad(_Matter, float2(dot(p, across), dot(p, along)) * way.xy, float2(dot(px, across), dot(px, along)) * way.xy, float2(dot(py, across), dot(py, along)) * way.xy), mask);
-    return 1 + (m * 2 - 1) * way.z * half3(1.08, 1, 0.84);
+    half3 o = 1 + (m * 2 - 1) * way.z * half3(1.08, 1, 0.84);
+    return moss > 0.01 ? lerp(o, EmberMoss(p, n), moss) : o;
 }
 
 #endif

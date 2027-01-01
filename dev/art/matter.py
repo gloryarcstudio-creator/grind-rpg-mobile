@@ -26,6 +26,7 @@ def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     if s<.24 and v>.80 and 185<h<235 and L[1]>.05: return 7              # снег: шапки, намёты, сугробы
     long=L[0]/max(L[1],1e-3);blob=iso>.19 and L[2]/L[0]>.45 and tr>=36;sheet=iso<.055 and long<2.6 and(L[2]/L[0]<.35 or area>8);brown=12<=h<46 and s>.24
     if STONY.match(n) and area>.35 and 46<=h<130 and s<.6: return 1     # валун вместе с мхом
+    if STONY.match(n) and 58<h<130 and s>.25 and L[0]>.14 and L[1]>.10 and(tr>=24 or 251<al<253 and tr>=12): return 1      # подушка мха на камне: мох рисует EmberMoss, он узнаёт его по зелёному цвету
     if 58<h<172 and s>.20 and not(n.startswith(('standard','ragwall')) and sheet): return 0                                    # мох, листья, крашенная зелень
     if 172<=h<215 and s>.5 and L[2]<.03: return 0                      # вода
     if s>.74 and v>.45 and(blob or L[0]<.4 or h>34): return 0          # яблоки, морковь, позолота

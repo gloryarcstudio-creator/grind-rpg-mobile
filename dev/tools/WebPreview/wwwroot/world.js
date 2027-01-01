@@ -71,6 +71,7 @@ vP=worldPosition.xyz;vec3 transformedNormal=normalMatrix*objectNormal;gl_Positio
 #include <shadowmap_vertex>
 }`;
 const FRAG=`
+uniform sampler2D uLava;
 #if defined(SKIN)||defined(MATTER)
 varying vec2 vU;
 #endif
@@ -78,14 +79,17 @@ varying vec2 vU;
 uniform sampler2D uMatter;uniform float uGrain;uniform vec4 uFloor;uniform mat4 modelMatrix;
 float drifts(float al,float ac){float w=ac*7.6+1.5*sin(al*1.7+ac*1.1)+.7*sin(al*4.6-ac*2.3);return smoothstep(.05,.75,.5+.5*sin(w))*.7+smoothstep(.1,.8,.5+.5*sin(w*2.6+1.9*sin(al*3.1)+1.3))*.3;}
 vec3 snowy(vec3 p,vec3 n){float top=smoothstep(.35,.8,n.y);vec2 g=vec2(p.x,-p.z);float al=dot(g,vec2(.82,.57)),m=mix(drifts(al,p.y*1.7),drifts(al,dot(g,vec2(-.57,.82))),top);return mix(vec3(.78,.88,.99),vec3(1.02,1.01,1.),m)*mix(vec3(.84,.92,1.02),vec3(1.),top);}
-vec3 matter(vec3 p,vec3 n,vec2 code){if(code.y<0.)return snowy(p,n);float kind=floor(code.x)-1.,az=(fract(code.x)-.02)/.96*3.14159,el=((code.y-.01)/.98-.5)*3.14159;vec3 d=normalize(mat3(modelMatrix)*vec3(cos(az)*cos(el),sin(el),-sin(az)*cos(el)));vec3 e1=abs(d.y)>.95?vec3(1.,0.,0.):normalize(vec3(d.z,0.,-d.x)),e2=cross(d,e1),ac=e1,al=d;e1=normalize(cross(e2,d));float a=dot(n,e1),b=dot(n,e2),x=abs(a),y=abs(b);bool end=abs(dot(n,d))>.76;if(end){ac=e1;al=e2;}else if(min(x,y)>.414*max(x,y))ac=(e2*(a<0.?-1.:1.)-e1*(b<0.?-1.:1.))*.7071;else ac=x>y?e2:e1;
+vec3 mossy(vec3 p,vec3 n){vec3 w=abs(n);w*=w*w;w/=w.x+w.y+w.z+.001;vec3 g=vec3(p.xy,-p.z),q=g+.05*sin(g.yzx*9.),dx=dFdx(g),dy=dFdy(g);
+vec3 big=textureGrad(uLava,q.zy*1.5,dx.zy*1.5,dy.zy*1.5).rgb*w.x+textureGrad(uLava,q.xz*1.5,dx.xz*1.5,dy.xz*1.5).rgb*w.y+textureGrad(uLava,q.xy*1.5,dx.xy*1.5,dy.xy*1.5).rgb*w.z,fine=textureGrad(uLava,q.zy*4.7,dx.zy*4.7,dy.zy*4.7).rgb*w.x+textureGrad(uLava,q.xz*4.7,dx.xz*4.7,dy.xz*4.7).rgb*w.y+textureGrad(uLava,q.xy*4.7,dx.xy*4.7,dy.xy*4.7).rgb*w.z;
+float m=smoothstep(.02,.5,big.r)*.62+smoothstep(0.,.7,fine.r)*.38;return mix(vec3(.46,.60,.52),vec3(1.16,1.12,.92),m)*(.90+.22*big.g)*(.94+.12*fine.g);}
+vec3 matter(vec3 p,vec3 n,vec2 code,vec3 raw){if(code.y<0.)return snowy(p,n);float moss=code.x<3.?smoothstep(.03,.10,raw.g-max(raw.r,raw.b)):0.;if(moss>.98)return mossy(p,n);float kind=floor(code.x)-1.,az=(fract(code.x)-.02)/.96*3.14159,el=((code.y-.01)/.98-.5)*3.14159;vec3 d=normalize(mat3(modelMatrix)*vec3(cos(az)*cos(el),sin(el),-sin(az)*cos(el)));vec3 e1=abs(d.y)>.95?vec3(1.,0.,0.):normalize(vec3(d.z,0.,-d.x)),e2=cross(d,e1),ac=e1,al=d;e1=normalize(cross(e2,d));float a=dot(n,e1),b=dot(n,e2),x=abs(a),y=abs(b);bool end=abs(dot(n,d))>.76;if(end){ac=e1;al=e2;}else if(min(x,y)>.414*max(x,y))ac=(e2*(a<0.?-1.:1.)-e1*(b<0.?-1.:1.))*.7071;else ac=x>y?e2:e1;
 vec3 way=kind<1.5?vec3(.6,.6,1.):kind<2.5?vec3(1.25,.6,1.):kind<3.5?vec3(1.1,1.1,1.):kind<4.5?vec3(1.2):kind<5.5?vec3(1.1,1.1,.6):vec3(2.8,1.1,.9);vec4 mask=kind<1.5||kind>4.5&&kind<5.5?vec4(1.,0.,0.,0.):kind<2.5||kind>5.5?vec4(0.,1.,0.,0.):kind<3.5?vec4(0.,0.,1.,0.):vec4(0.,0.,0.,1.);if(end&&mask.g>0.){mask=vec4(0.,0.,0.,1.);way=vec3(2.,2.,1.3);}
-vec3 px=dFdx(p),py=dFdy(p);float m=dot(textureGrad(uMatter,vec2(dot(p,ac),dot(p,al))*way.xy,vec2(dot(px,ac),dot(px,al))*way.xy,vec2(dot(py,ac),dot(py,al))*way.xy),mask);return 1.+(m*2.-1.)*way.z*vec3(1.08,1.,.84);}
+vec3 px=dFdx(p),py=dFdy(p);float m=dot(textureGrad(uMatter,vec2(dot(p,ac),dot(p,al))*way.xy,vec2(dot(px,ac),dot(px,al))*way.xy,vec2(dot(py,ac),dot(py,al))*way.xy),mask);vec3 o=1.+(m*2.-1.)*way.z*vec3(1.08,1.,.84);return moss>.01?mix(o,mossy(p,n),moss):o;}
 #endif
 #ifdef SKIN
 uniform sampler2D uSkin,uKit;
 #endif
-varying vec4 vC;varying float vB;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uTint,uFlash,uEdge;uniform vec3 uFireC,uOwn,uSky,uSide,uLow,uSun,uL;uniform sampler2D uMap,uDetail,uSoil,uKind,uLava,uTread;uniform vec4 uCloud;uniform vec4 uLines,uBendA,uBendB,uBendC,uBendD;uniform vec4 uWind,uGap[10],uView;uniform float uRain;float clamp01(float v){return clamp(v,0.,1.);}
+varying vec4 vC;varying float vB;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uTint,uFlash,uEdge;uniform vec3 uFireC,uOwn,uSky,uSide,uLow,uSun,uL;uniform sampler2D uMap,uDetail,uSoil,uKind,uTread;uniform vec4 uCloud;uniform vec4 uLines,uBendA,uBendB,uBendC,uBendD;uniform vec4 uWind,uGap[10],uView;uniform float uRain;float clamp01(float v){return clamp(v,0.,1.);}
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -155,7 +159,7 @@ float drawn=0.;vec3 magma=vec3(0.),ink_=vec3(.5);
 if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb;c*=ink*2.;drawn=1.;ink_=ink;if(floor(vC.a*255.+.5)==249.)magma=mix(vec3(1.,.2,.02),vec3(1.,.7,.22),clamp(ink.g*1.5-.35,0.,1.))*(clamp((ink.r-ink.b)*1.5-.35,0.,1.)*(1.05+.3*sin(uWind.x*1.9+vP.y*2.6+vP.x*1.7)));}
 #endif
 #ifdef MATTER
-if(vU.x>=2.&&uGrain>.5)c*=matter(vP,n,vU);
+if(vU.x>=2.&&uGrain>.5)c*=matter(vP,n,vU,c);
 #ifndef SWAY
 if(vU.x>=2.&&vU.x<3.||vU.x>=6.&&vU.x<7.){float low=(1.-smoothstep(.12,.34,vP.y))*uFloor.w;c=mix(c,uFloor.rgb*1.1,low*.4);n=normalize(mix(n,vec3(0.,1.,0.),low*.55));}
 #endif
