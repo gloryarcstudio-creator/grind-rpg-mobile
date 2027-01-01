@@ -71,7 +71,8 @@ def eye_(r,s,sk,f,col,lash,low=False):
     up=lambda a:top+a*s*sl*.10-t*.10*(-a*s)/7.2          # злой прищур опускает веко у переносицы
     dn=lambda a:-bot+a*s*sl*.10
     F=np.array([-62,-20,22,62.]) if low else np.array([-62,-34,-10,14,38,62.]);w=np.array([.97,.96,.94]);G,Q=np.meshgrid(A,F);sh=(1-.42*soft(top-26,top+4,Q)-.16*soft(38,70,np.abs(G)))[...,None]
-    o.append(sheet(r,ball(s,G,Q,R_),w*sh,weigh(r,G.size,0)))
+    Rg=R_*(1-.085*np.clip((np.abs(G)-30)/42,0,1)**2-.05*np.clip((-Q-28)/34,0,1))          # белок у края и внизу утоплен: раньше протыкал нижнее веко
+    o.append(sheet(r,ball(s,G,Q,Rg[...,None]),w*sh,weigh(r,G.size,0)))
     d=np.radians([-1.2*s,-1.0]);n=8 if low else 18;ir=f["rad"];c=hexc(col);th=np.arange(n+1)*2*np.pi/n
     def cap(rs,cols,R2,at=(0.,0.),em=0.,n_=None):
         q=np.arange((n_ or n)+1)*2*np.pi/(n_ or n);P=np.array([[ball(s,at[0]+x*np.cos(u),at[1]+x*np.sin(u),R2) for u in q] for x in rs]);y=np.array([[np.sin(u) for u in q] for x in rs]);C=np.array([[np.clip(hexc(cc) if np.ndim(cc)==0 else cc,0,1)*(1-(.30*max(0,v) if not em else 0)+(.22*max(0,-v) if not em else 0)) for v in yy] for cc,yy in zip(cols,y)]);o.append(sheet(r,P,np.clip(C,0,1),weigh(r,P.shape[0]*P.shape[1],0),em=em))
@@ -87,7 +88,7 @@ def eye_(r,s,sk,f,col,lash,low=False):
     if wing>0:      # стрелка у внешнего угла: ресницы выходят за глаз вбок и вверх
         k=-1 if s>0 else 0;e=P[1,k]+V(s*.0040,.0060,.0010)*min(1.5,wing);P[:,k]=[e-[0,.0002,0],e,e+[0,.0002,0]]
     o.append(sheet(r,P,hexc(lash),weigh(r,P.shape[0]*P.shape[1],on_,'Lids'),30))
-    if not low: P=np.array([[ball(s,a,dn(a)-q*2.2*np.cos(np.radians(a)),R_*1.10) for a in A] for q in(0,1)]);o.append(sheet(r,P,mix(L,hexc(lash),.55),weigh(r,P.shape[0]*P.shape[1],0)))
+    # нижние ресницы рисует skins: сеткой их конец торчал из щеки чёрточкой (версия 390)
     return o
 def skinned(sk,f,k=1.): return np.clip(hexc(sk)*mix(np.array([.80,.66,.62]),np.ones(3),k),0,1)
 def brow_(r,S,s,f,col,low=False):

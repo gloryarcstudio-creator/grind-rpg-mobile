@@ -70,19 +70,20 @@ def hem(sf,y0,y1,n,col,trim,f0,f1,off0,off1,k=6,ph=0.,amp=.010,rows=4,cut=None,s
 SKN=0xF8C094
 NIGHT,NIGHT2=0x2748A8,0x1B3180      # синий плащ и куртка Искры: рыжие волосы на нём видны в любой земле
 def iskra(H):
-    red=NIGHT;dred=NIGHT2;gold=0xFFB627;lea=0x47281D;lea2=0x351D15;dark=0x3A2E39;dk2=0x4C3D49
+    red=NIGHT;dred=NIGHT2;gold=0xE8AE3C;lea=0x4A281C;lea2=0x351B13;dark=0x3A2E39;dk2=0x4C3D49
     f=Fit(H,True,puff=.006,baggy=.034,tuck=.40);T=f.T
     f.trunk(lambda u,t:red if u>.985 else dark,fold=both(creases(.0035,1.6,.4,1.05,.06),creases(.003,1.3,2.,1.42,.05,1.)))
     # кожаный корсаж со шнуровкой, вырез сердцем, прострочка
     top=lambda t:0.;C=T.shell(np.r_[1.045,1.10,1.16,1.225,1.275,1.31],20,lambda u,t:lea if abs((t+180)%360-180)<62 or u<1.1 else lea2,off=lambda U,T_:.013+.002*np.cos(rad(T_)*2),shade=lit(1.03,1.28,.84,1.08),t0=9,t1=351,rim=.010,crease=44);f.add(C,T.lace(np.linspace(1.075,1.285,6),9,0xF3D9A8,0.,.0065,.017,0.,gold))
-    f.add(T.band(1.313,.016,.018,gold,20,9,351),*[T.strap([(1.05,t),(1.12,t*.97),(1.20,t*.95),(1.30,t*1.02)],.0065,.017,rgb(lea,1.35)) for t in(48,-48,100,-100)])
+    from padding import shoulder,METAL,GLOSS
+    f.add(T.band(1.313,.019,.018,gold,20,9,351,em=METAL),*[T.strap([(1.05,t),(1.12,t*.97),(1.20,t*.95),(1.30,t*1.02)],.0065,.017,rgb(lea,1.35)) for t in(48,-48,100,-100)])
     # полы куртки и ворот
     f.add(hem(T,.80,1.015,18,red,gold,30,330,.014,.078,7,.3,.010,4,lambda t:.05*np.cos(rad(t)*2)+.0*t,legs=f.L))
-    f.add(T.strap([(1.315,14),(1.36,15),(1.41,18),(1.455,26),(1.485,46)],.020,.012,gold),T.strap([(1.315,-14),(1.36,-15),(1.41,-18),(1.455,-26),(1.485,-46)],.020,.012,gold))
+    f.add(T.strap([(1.315,14),(1.36,15),(1.41,18),(1.455,26),(1.485,46)],.020,.012,gold,em=METAL),T.strap([(1.315,-14),(1.36,-15),(1.41,-18),(1.455,-26),(1.485,-46)],.020,.012,gold,em=METAL))
     f.belt(1.022,.044,0x3B2320,gold,.022,studs=8);f.add(T.pouch(1.0,64,.034,.032,.018,lea,lea2,gold,.018),T.pouch(1.0,-70,.026,.036,.016,lea2,lea,gold,.018))
-    # рукава: кожаный верх с золотым краем, синий низ, наручи
-    f.sleeve(lambda u,t:red if u>.232 else dk2,fold=lambda U,T_:.0050*np.cos(rad(T_)*5)*np.exp(-((U-.285)/.040)**2)+.0025*np.sin(U*150)*np.exp(-((U-.36)/.04)**2),k=12,n=20)
-    f.both(lambda sd,q:[f.A[sd].band(.236,.017,.012,gold,14),f.A[sd].band(.385,.016,.011,dred,14)])
+    # плечи: стёганая кожа с золотым ободом, как на портрете; ниже синий рукав и наручи
+    f.sleeve(red,fold=lambda U,T_:.0050*np.cos(rad(T_)*5)*np.exp(-((U-.285)/.040)**2)+.0025*np.sin(U*150)*np.exp(-((U-.36)/.04)**2),k=12,n=20)
+    f.both(lambda sd,q:[*shoulder(f.A[sd]),f.A[sd].band(.385,.016,.011,dred,14)])
     f.bracer(.405,.545,lea,gold,lace=0xF3D9A8,studs=gold);f.hands(SKN)
     # штаны навыпуск и сапоги
     f.legs(lambda u,t:dark if not 74<t%360<108 else dk2,fold=both(creases(.005,1.0,.3,.46,.07,1.),creases(.004,.9,1.,.88,.06,2.)))
@@ -202,12 +203,15 @@ def bell(f,col,col2,trim,x0=.350,x1=.585,wide=.046,em=0.):
         A=f.A[sd];u=np.r_[np.linspace(x0,x1-.024,5),x1-.018,x1];a=A.shell(u,16,lambda U,t:col if U<(x0+x1)/2-.02 else col2 if U<x1-.020 else trim,lambda U,t:off(U,t)+.005*(U>x1-.021),lit(x0,x1,.86,1.08),crease=60);a.em=np.where(np.abs(a.fc-hexc(trim)).max(1)<.004,em,a.em);w=A.shell(u[2:],16,dk,lambda U,t:off(U,t)-.006);w.f=w.f[:,::-1];w.cc=w.cc[:,::-1];return [a,w]
     return f.both(g)
 def zola(H):
+    from padding import METAL,GLOSS
     dr=0x3E1626;rd=0x9E2420;hot=0xFFA63A;gold=0xC98A32;dk=0x2A2028;sk=0xE6AE8C
     f=Fit(H,True,puff=.010);T=f.T;f.trunk(dr,y0=.90,fold=creases(.003,1.6,1.4,1.42,.05,1.))
-    f.add(T.shell(np.r_[1.05,1.11,1.17,1.23,1.275,1.305],20,lambda u,t:0x7C1C1E if abs((t+180)%360-180)<58 else 0x581418,off=lambda U,t:.012+.010*smooth(1.09,1.05,U)+.0*t,shade=lit(1.03,1.28,.80,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.08,1.28,5),11,hot,0.,.0065,.017,0.,gold),T.band(1.308,.016,.018,gold,20,11,349))
-    f.add(*[T.strap([(1.06,s_*52),(1.13,s_*40),(1.19,s_*47),(1.25,s_*36),(1.295,s_*42)],[.012,.014,.011,.008,.004],.018,hot,em=.7) for s_ in(-1,1)],*[T.strap([(1.315,s_*12),(1.37,s_*18),(1.43,s_*30),(1.47,s_*52)],.020,.012,gold) for s_ in(-1,1)],gem(T,1.425,0,.020,0xFFD35A,gold,.014))
+    f.add(T.shell(np.r_[1.05,1.11,1.17,1.23,1.275,1.305],20,lambda u,t:0x7C1C1E if abs((t+180)%360-180)<58 else 0x581418,off=lambda U,t:.012+.010*smooth(1.09,1.05,U)+.0*t,shade=lit(1.03,1.28,.80,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.08,1.28,5),11,hot,0.,.0065,.017,0.,gold),T.band(1.308,.016,.018,gold,20,11,349,em=METAL))
+    f.add(*[T.strap([(1.06,s_*52),(1.13,s_*40),(1.19,s_*47),(1.25,s_*36),(1.295,s_*42)],[.012,.014,.011,.008,.004],.018,hot,em=.7) for s_ in(-1,1)],*[T.strap([(1.315,s_*12),(1.37,s_*18),(1.43,s_*30),(1.47,s_*52)],.020,.012,gold,em=METAL) for s_ in(-1,1)],gem(T,1.425,0,.020,0xFFD35A,gold,.014))
     f.belt(1.040,.044,dk,hot,.026,buckle=(.028,.024));f.add(vial(f,1.0,60,0xFFB347,off=.04),vial(f,1.0,76,0xE0502A,off=.04))
-    f.sleeve(lambda u,t:dr if u>.31 or int((t%360)//36)%2 else rd,x1=.41,k=9,fold=lambda U,T_:.0055*np.cos(rad(T_)*5)*np.exp(-((U-.235)/.06)**2));f.both(lambda sd,q:[f.A[sd].band(.314,.020,.010,gold,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001),f.A[sd].band(.545,.016,.006,gold,14)]);bell(f,dr,rd,hot,em=.4);f.hands(sk)
+    f.sleeve(dr,x1=.41,k=9)
+    # рукава буфами с прорезями: алые и тёмные доли через одну, внизу золотой обод, как на портрете
+    f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.095,.300,12),60,lambda u,t:rd if int((t%360)//30)%2 else 0x34101E,off=lambda U,t:.008+.034*np.sin(np.pi*np.clip((U-.085)/.222,0,1))**.75+.0065*np.abs(np.sin(rad(t)*6))**.6,shade=lambda U,t:.72+.36*np.abs(np.sin(rad(t)*6))**.7,em=GLOSS,crease=50),f.A[sd].band(.308,.024,.012,gold,18,em=METAL),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001),f.A[sd].band(.545,.016,.006,gold,14)]);bell(f,dr,rd,hot,em=.4);f.hands(sk)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x5A2A28,0x1C1418,.36,None,straps=2,strapc=gold,toe=dk);return f.done()
 def neck(H,y,r,h,col,bone):
     """кольцо горжета: пластина вокруг шеи, книзу шире"""

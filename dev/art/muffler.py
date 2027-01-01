@@ -76,11 +76,11 @@ def wrapped(r,c,top,hem,cols,b='Chest',pleats=5,seed=1,sag=(.02,.06),tilt=(0.,.1
     v=G.reshape(-1,3);f=np.array(f);z=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);mid=V(c[0],0,c[2]);q=v[f].mean(1)-mid;q[:,1]=0
     if (z*q).sum()<0: f=f[:,::-1]
     return note(r,crisp(r,v,f,C.reshape(-1,3),b))
-def scarf(r,c,w=(.088,.082),cols=(0xE2AE2E,0x8E6D1D),seed=4,out=.046,high=.056,low=.040,sag=(.030,.064),side=1,pleats=(3.2,3.2),depth=.0145,b='Chest',over=.5,lean=1.):
+def scarf(r,c,w=(.088,.082),cols=(0xE2AE2E,0x8E6D1D),seed=4,out=.046,high=.056,low=.040,sag=(.030,.064),side=1,pleats=(3.2,3.2),depth=.0145,b='Chest',over=.5,lean=1.,drift=1.3):
     """два витка: нижний раструб и верхний, накинутый наискось. side: на какое плечо он падает"""
     x,z=w;mx,mz=x+out*over,z+out*over
-    a=wrapped(r,c,(x,z,high),(x+out*.86,z+out*.90,-low*.55),cols,b,pleats[0],seed,(sag[0],sag[1]*.80),(.06*side*lean,-.05*side*lean),depth,knot=(.30 if side>0 else 2.85,1.),way=side)
-    o=wrapped(r,c,(mx,mz,high*.30),(x+out*1.04,z+out*1.10,-low),cols,b,pleats[1],seed+11,(sag[1]*.55,sag[1]),(-.34*side*lean,-.20*side*lean),depth,lift=.011,knot=(2.9 if side>0 else .25,1.),way=-side)
+    a=wrapped(r,c,(x,z,high),(x+out*.86,z+out*.90,-low*.55),cols,b,pleats[0],seed,(sag[0],sag[1]*.80),(.06*side*lean,-.05*side*lean),depth,knot=(.30 if side>0 else 2.85,1.),drift=drift,way=side)
+    o=wrapped(r,c,(mx,mz,high*.30),(x+out*1.04,z+out*1.10,-low),cols,b,pleats[1],seed+11,(sag[1]*.55,sag[1]),(-.34*side*lean,-.20*side*lean),depth,lift=.011,knot=(2.9 if side>0 else .25,1.),drift=drift,way=-side)
     return [a,o]
 def tail(T,path,w,cols,off=.016,h=.013,fringe=8,rows=11,seed=3,hem=None,pleats=3,flare=(.50,.74,.92,1.06)):
     """конец шарфа на груди: складки сбегаются к шее и расходятся книзу, снизу бахрома. path: точки (u,t) на поверхности T"""

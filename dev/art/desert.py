@@ -174,7 +174,7 @@ def yara(H,Sr):
     hd=coifs.head(H,'yara')
     band=[crowns.make(H,'diadem')]
     sh=[]     # белый платок на плечах и золотые наплечники
-    sh+=muffler.scarf(H,(0,1.486,.010),(.088,.082),(cr,0xB48C60),seed=8,out=.048,low=.046,side=-1)
+    sh+=muffler.scarf(H,(0,1.486,.010),(.088,.082),(cr,0xB48C60),seed=8,out=.048,low=.046,side=-1,pleats=(1.6,1.8),drift=.8,depth=.013)
     for sd,s in(('.L',1),('.R',-1)):
         sh+=TL.pauldron(H,s,sd,(.203,1.474,.010),(.112,.078,.114),GOLD,cr,low=[0xD8A030,0x1C8A80],ridge=.05,rivets=0,fem=True,ak=1.04,u=(.165,.252),off=.020)
     ap=[feather(H,V(x,1.0,z),V(x*.9,-1,z*.5),V(0,0,1 if z>0 else -1),L,.075,[t,0x1FA99C,GOLD],'Body',seg=4,tip=.55,prof=[1,1.05,1.1,1,.6]) for x,z,L in((0,.135,.50),(0,-.135,.52))]+[feather(H,V(s*.12,1.0,z),V(s*.40,-1,z*.8),V(s,0,z*2),.36,.065,[cr,0xDDCBA2,GOLD],'Body',seg=3,tip=.5,prof=[1,1.05,1,.6]) for s in(-1,1) for z in(.06,-.06)]

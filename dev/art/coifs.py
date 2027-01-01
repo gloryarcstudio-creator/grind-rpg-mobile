@@ -177,16 +177,19 @@ def veresk(r,c=(0xA47A38,0xD8AE5E,0xF6DEA4)):
         az=180-x*560;y=1.14+.03*(i%2)+abs(x)*.5;p=[on(az,76,.010),on(az,30,.026),V(x*1.06,1.665,-.114)]+[V(x*1.14+wv(k,i),yy,-.158-.042*k+wv(k+2,i)*.6) for k,yy in enumerate(np.linspace(1.56,y,5))];o.append(lock(r,p,.052,[a,m,b,b,m],n=14,t=.32,shape=(.4,.85,1.,1.,1.,1.04,1.,1.04,.98,.92,.72,.42,.03),bone=B,out=(0,1.45,.05),leaf=.11,seed=40+i))
     return o,[]
 lerp_=lambda a,b,t:a+(b-a)*t
-def yara(r,c=(0x130C0B,0x2E1E1A,0x5C4036),gold=0xE0A63A,teal=0x2FC4B8):
+def pearl(r,c,rad,col,bone='Head',em=4.2/255):
+    """гладкая круглая бусина под лаком"""
+    c=np.asarray(c,float);q=np.arange(10)*np.pi/5;return loft(r,[np.c_[c[0]+np.cos(q)*rad*np.sin(a),np.full(10,c[1]+rad*np.cos(a)*.92),c[2]+np.sin(q)*rad*np.sin(a)] for a in np.linspace(.18,np.pi-.18,7)],[col]*6,bone,em=em,crease=80)
+def yara(r,c=(0x100A09,0x201513,0x3E2B26),gold=0xE0A63A,teal=0x2FC4B8):
     """ряды тугих косичек ото лба к затылку, у висков две с бусинами"""
-    a,b,d=c;o=[cap_(r,0x2A1A15,63,1.66,fat=.0095,back=-.008),sculpt(r,[ell((0,1.772,-.020),(.1085,.092,.1120),0x2A1A15,'Head')],.0085,300,crease=60,jit=0.,smooth=.006)];knot=V(0,1.785,-.128);L=0x31221C          # темя выше повязки: сверху обруч не кажется пустым;L=0x3E2A24
+    a,b,d=c;o=[cap_(r,0x2A1A15,63,1.66,fat=.0095,back=-.008),sculpt(r,[ell((0,1.772,-.020),(.1085,.092,.1120),0x2A1A15,'Head')],.0085,300,crease=60,jit=0.,smooth=.006)];knot=V(0,1.785,-.128);L=0x271A16          # темя выше повязки: сверху обруч не кажется пустым;L=0x3E2A24
     dome=lambda x,z,h=.006:V(x,1.772+(.092+h)*np.sqrt(max(.045,1-(x/(.1085+h))**2-((z+.020)/(.112+h))**2)),z)
     for i,x in enumerate((-.094,-.068,-.041,-.0137,.0137,.041,.068,.094)):          # ряды косичек ото лба к затылку бок о бок, как на портрете
         zf=-.020+.112*np.sqrt(max(0,1-(x/.1085)**2))*.93;zb=-.020-.112*np.sqrt(max(0,1-(x/.1085)**2))*.86
-        o+=braid(r,[dome(x*lerp_(1.,.96,t),zf+(zb-zf)*t) for t in(0,.25,.5,.75,1.)]+[knot+V(x*.20,.002,.010)],.0158,[0x1E1411,0x2B1D18],n=11,fine=3)
+        o+=plait(r,[dome(x*lerp_(1.,.96,t),zf+(zb-zf)*t,.002) for t in(0,.25,.5,.75,1.)]+[knot+V(x*.20,.002,.010)],.0205,[0x17100E,0x231814],n=10,out=(0,1.68,-.02),t=.50)
     for s in(-1,1):
         for x,z,y,n in((.104,.070,1.560,8),(.112,.034,1.500,9)):
-            o+=plait(r,[on(s*(74 if z>.05 else 90),24,.004),V(s*x*.99,1.690,z),V(s*x*1.06,1.62,z+.008),V(s*x*1.03,y,z+.016)],.0180,[b,L],n=n,end=gold,tip=[b,L]);p=V(s*x*1.03,(1.62+y)/2+.012,z+.011);o.append(bead(r,p,V(0,1,0),.0165,teal if z>.05 else gold,'Head',.8))
+            o+=plait(r,[on(s*(74 if z>.05 else 90),24,.004),V(s*x*.99,1.690,z),V(s*x*1.06,1.62,z+.008),V(s*x*1.03,y,z+.016)],.0180,[b,L],n=n,tip=[b,L]);o+=[pearl(r,V(s*x*1.03,y+.030,z+.016),.0165,teal),pearl(r,V(s*x*1.03,y+.002,z+.017),.0125,gold,em=5.2/255)]
     B=[('Head',0),('Tail1',.18),('Tail2',.58),('Tail3',.96)];o.append(bead(r,knot+V(0,.004,-.012),V(0,.25,-1),.036,gold,'Head',.6))      # толстая коса по спине
     k=[knot+V(0,0,-.022),V(0,1.765,-.198),V(0,1.665,-.236),V(0,1.50,-.262),V(0,1.34,-.280),V(0,1.19,-.290)];o+=plait(r,k,.056,[b,L],n=9,bone=B,end=gold,tip=[b,L,d],out=(0,1.45,.10))
     o+=[bead(r,V(0,1.515,-.262),V(0,1,-.10),.037,gold,weights(r,B,[.50])[0],.42)]
@@ -203,7 +206,7 @@ def sweep(r,cols,lat=(-46,-29,-12,8,25,42),fore=56,aft=158,w=.0300,h=.021,seed=9
             P.append(on(az,el,(.010 if k==0 else h+.0025*(i%2)) if k<5 else h-.008))
         o.append(lock(r,P,w*(1+.10*(i%2)),cols,n=12,t=.26,shape=(.55,.92,1.04,1.06,1.05,1.,.90,.70),leaf=leaf,seed=seed+i))
     return o
-def zola(r,c=(0x5E5862,0xA29EA6,0xC4BFC3),fire=(0xFFA640,0xFA6E16,0xDC4010)):
+def zola(r,c=(0x5E5862,0xA29EA6,0xC4BFC3),fire=(0xF08238,0xEE5A1C,0xD23A12)):
     """длинные гладкие серебряные волосы, прямой пробор, концы горят"""
     a,b,d=c;m=0x87818B;o=[cap_(r,m,44,1.60)];E_=[a,m,b,d,d,d,d,d,fire[0],fire[1],fire[2]]
     for s in(-1,1):
@@ -246,7 +249,7 @@ def mourner(r,c=(0x2C7484,0x86CCD2,0xE4FFFA),tip=0x9CFFF6):
     for i,(x,y,w) in enumerate(((-.105,.94,.036),(-.066,.86,.042),(-.022,.80,.044),(.022,.84,.044),(.066,.78,.042),(.105,.92,.036))):
         az=180-x*560;o.append(lock(r,[on(az,78,.012),on(az,32,.022),V(x*1.06,1.665,-.112+abs(x)*.25)]+[V(x*(1.08+.18*u)+.022*np.sin(u*5.5+i*1.3),1.60-(1.60-y)*u,-.155+abs(x)*.25*(1-u)-.135*u**.8+.016*np.cos(u*6+i)) for u in(.10,.30,.55,.78,1.)],w,[a,m,b,b,d,tip],n=13,t=.42,shape=(.4,.9,1.,1.,1.02,1.02,1.,.92,.78,.52,.26,.03),bone=[('Head',0),('Head',.30),('Tail1',.52),('Tail2',.80),('Tail3',1.02)],em=.88,seed=40+i))
     return o,[]
-TRIS=dict(iskra=6400,lisa=5600,veresk=7400,yara=6000,zola=6400,mara=6400,mourner=5200)      # сколько треугольников держат волосы
+TRIS=dict(iskra=6400,lisa=5600,veresk=7400,yara=8600,zola=6400,mara=6400,mourner=5200)      # сколько треугольников держат волосы
 def hair(r,parts,tris):
     """пряди слепить в одну фигуру, остальное (шапка волос, бусины) оставить как есть"""
     L=[x for x in parts if isinstance(x,Tress)];return [x for x in parts if not isinstance(x,Tress)]+([comb(r,fine(L),tris)] if L else [])

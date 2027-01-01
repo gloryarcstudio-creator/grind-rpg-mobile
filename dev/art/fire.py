@@ -55,11 +55,11 @@ def zola(H,Sr):
     """Зола: огненная чародейка. Пепельные волосы с тлеющими концами, венец из огней, посох с жаровней"""
     h=Sr['h'];dr=0x4A2A3A;rd=0xB23A22;sk=0xE6AE8C;hr=0xD8D2D6;hr2=0xA79EA8
     b=garb.zola(H);hd=coifs.head(H,'zola')
-    cr=[crowns.make(H,'flames')]
+    import licks;cr=[crowns.make(H,'flames')]+licks.crown(H)
     sk1=robe(H,dr,HOT,(0xE0A83A,0xD8662A),top=1.04,bot=.18,r0=.150,r1=.315,seed=14,inner=0x24161E,dz=.86,front=.16);sk2=robe(H,rd,0xD9762A,(0xE8B03C,0xF0BC48),top=1.05,bot=.66,r0=.158,r1=.258,seed=15,dz=.86,inner=0x5A1E18,front=-.10,k=8,wave=.7);cp=capes.wear(H,'zola',0x6A2436,HOT,0x2A141C,bot=.50,w0=.15,w1=.27,jag=.13,z1=-.355,seed=16,at=.80,R=.17,cord=0xF09A3A,dots=0x7E1E1A)
     fur_=pelage.coat(H,'zola',(0,1.498,-.018),(.150,.120),.060,((0x2B2729,0x3D383B,0x565053),(0x262224,0x353134,0x4B4649),(0x322D30,0x464043,0x625B5E)),L=.078,drop=.056,W=.0090,seed=6)
     st=onhead(weapons.make(H,'brazier'))      # посох: чугунная чаша, в ней огонь
-    return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]),springs(True,True,.17)
+    return M.join([b,hd,hat(cr),sk1,sk2,cp,fur_,st]+licks.ends(H)),springs(True,True,.17)
 def bulat(H,Sr):
     """Булат: драконий рыцарь. Багровые латы чешуёй, шлем-пасть с рогами, плащ-перепонка, чёрный меч с раскалённой кромкой"""
     mo=Sr['m'];rd=0x9A2C20;dk=0x3A2A32;dk2=0x241C24;bn_=0xEBDCB8

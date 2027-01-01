@@ -13,7 +13,7 @@ def iskra(H,S):
     h=S['h'];red=0xD9482A;gold=0xFFB627;hair=0xF0642B
     b=garb.iskra(H)
     hd=coifs.head(H,'iskra')
-    sc_=(0xE29C1C,0xA8601A);scarf=muffler.scarf(H,(0,1.500,.010),(.084,.078),sc_,seed=4)+muffler.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
+    sc_=(0xE29C1C,0xA8601A);scarf=muffler.scarf(H,(0,1.500,.010),(.084,.078),sc_,seed=4,pleats=(1.5,1.7),drift=.75,depth=.013,high=.066)+muffler.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
     cp=capes.wear(H,'iskra',garb.NIGHT,gold,0x16245A,bot=.62,w0=.13,w1=.25,jag=.10,wrap=.05,seed=3,at=.95,R=.15,cord=0xFFC84A,dots=0x2F56C8)
     return M.join([b,hd,scarf,cp]),springs(True,True)      # клинки — отдельные вещи из gear.py
 def grom(H,S):
