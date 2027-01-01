@@ -115,7 +115,7 @@ def coat(r,b,h,fl):
     # у таза кость Body, а на ней pelt не растит: на время роста отдаём её вес пояснице, потом каждая прядь берёт вес кожи под собой
     N=r.names;bi,ti=N.index('Body'),N.index('Torso');q=M(b.v,b.f,b.fc,b.w.copy(),b.em,60);q.w[:,ti]+=q.w[:,bi];q.w[:,bi]=0
     f=pelt(r,q,.285,.25,.17,.385,COOL,calm=0.,piece=lock3,skip=('Foot','Wrist'),short={'Head':.62,'LowerArm':1.0,'LowerLeg':.80},long={'Shoulder':1.18,'Chest':1.12},ok=lambda q,b_,u:not(b_=='Head' and q[2]>h[2]+.04 and q[1]<h[1]+.12),flow=fl,under=.60,k=(.44,.98,1.30),stray=.12,n=15000,paint=paint)
-    n=24;A=f.v.reshape(-1,n,3)[:,[0,10,17]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
+    from fur import CLUMP as n;A=f.v.reshape(-1,n,3)[:,[0,1] if n==15 else [0,10,17]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
 def yeti(r,h,P):
     put(lay,r,'Head','yetiface',h,1.10);put(lay,r,'Maw','yetijaw',h,1.10);put(lay,r,'Head','yetihorns',h+np.array([0,.012,-.02]),1.02);c=P('Chest');put(lay,r,'Chest','yetiruff',c+np.array([0,.215,.030]),1.06);put(lay,r,'Chest','frostspine',c+np.array([0,.235,-.195]),1.05)
     for s,sd in((1,'.L'),(-1,'.R')):

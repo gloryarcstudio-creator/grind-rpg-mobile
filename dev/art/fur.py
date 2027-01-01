@@ -88,10 +88,12 @@ def coat(m,nm,bare,tone,ok,paint):
         p,n,q=m.v[j],vn[j],A[j];g=q if paint is None else np.asarray(paint(p,nm[vb[j]],n,q),float);g=q if np.abs(g-q).max()>.22 else g
         A[j]=hue(g,1-.26*sm(n[1],.45,.97)*(1-sm(abs(p[0]),.03,.19))+.16*sm(.35-n[1],0,.9),tone)
     m.fc[i]=A[F].mean(1);m.cc=m.own('cc').copy();m.cc[i]=A[F];m.cr=m.cr.copy();m.cr[i]=np.maximum(m.cr[i],85)
-def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,n=9000,k=(.62,.95,1.12),under=.80,ok=None,flow=None,mix=.10,cap=9999,paint=None,crease=24,piece=None,stray=.16,order=None,calm=None):
+def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,n=9000,k=(.62,.95,1.12),under=.80,ok=None,flow=None,mix=.10,cap=9999,paint=None,crease=24,piece=None,stray=.16,order=None,calm=None,fleecy=True):
     """обрастить тело. L — длина пряди; short/long: начало имени кости -> множитель длины; skip — голые кости;
     ok(p,кость,нормаль) — где растёт, paint(p,кость,нормаль,цвет) -> цвет пряди"""
     from plush import tuft as soft_
+    if fleecy: piece,W,lift,k,gap=smooth_(piece,W,lift,k,gap)
+    if piece is fleece: under=1-(1-under)*.45          # подшёрсток между клоками почти того же цвета: чёрных щелей больше нет
     G=flow or grow(r);nm=r.names;rng=np.random.default_rng(seed+50);calm=(CALM if piece in(None,lock,wisp) else 0.) if calm is None else calm;piece=piece or (soft_ if calm else lock)
     def size(b):
         for q,z in {**short,**long}.items():
@@ -110,6 +112,31 @@ def pelt(r,m,L,W=.34,lift=.16,gap=.42,tone=WARM,skip=(),short={},long={},seed=1,
         v,f,q1,q2,q3=piece(p,q,d,l,l*W*rng.uniform(.85,1.15)*(1+.35*h),lift*rng.uniform(.6,1.5)*(1-.6*h),c,tone,tuple((1+(x-1)*(1-.6*h))*g for x in k) if not (flat and q[1]>-.12 and nm[b][:4] in('Tors','Back','Hips')) else (1.,1.03,1.07),**({'even':.65*h} if h else {}));vs+=v;fs+=[[a+z for a in t] for t in f];cs+=q1;ns+=q2;cc+=q3;ws+=[w]*len(v);z+=len(v)
     if not flat: under_(m,S,np.array([max(.2,z_) for z_ in sz])*L*gap,under,tone)
     return M(vs,fs,cs,np.array(ws),None,crease,np.array(ns),np.array(cc))
+FLEECE=float(os.environ.get("FLEECE","1"));CLUMP=15 if FLEECE else 24          # точек в одном клоке
+def fleece(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.,deep=.93):
+    """мягкий клок (версия 354): широкая волна шерсти лежит на шкуре, три округлых конца чуть приподняты и загнуты обратно. Свет почти такой же, как у тела под ней,
+    корень немного темнее, конец немного светлее: видно зверя, а не ворох игл"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);j=np.sin(p@np.array([91.,57.,73.]));j2=np.sin(p@np.array([37.,83.,41.]));v=[];N=[];C=[];sw=.22*j2
+    def put(u,w,h,s,z):
+        v.append(p+d*L*u+x*(W*w+L*sw*max(0.,u-.15)**1.5)+n*L*h);N.append(unit(n*(1.15+even)+x*s*.42+d*max(-.2,(u-.45))*.42));C.append(hue(c,z,t))
+    a=lift;e=W/L;g=.80+.12*j;h=.80-.12*j;q=k[1]
+    put(-.14,-.80,-sink,-.6,k[0]);put(-.14,.80,-sink,.6,k[0])
+    put(.30,-1.06,a*.30,-1.,q*deep);put(.28,0.,a*.62+e*.16,0,q*1.02);put(.30,1.06,a*.30,1.,q*deep)
+    put(.62,-.98,a*.46,-1.,q*deep);put(.60,-.40,a*.72+e*.05,-.15,q*.97);put(.62,0.,a*.92+e*.12,0,(q*2+k[2])/3);put(.60,.40,a*.72+e*.05,.15,q*.97);put(.62,.98,a*.46,1.,q*deep)
+    put(g,-.72,a*.50,-.5,(q+k[2]*2)/3);put(.90,-.24,a*.78,-.3,(q+k[2])/2);put(1.03,.03*j,a*.55,0,k[2]);put(.90,.24,a*.78,.3,(q+k[2])/2);put(h,.72,a*.50,.5,(q+k[2]*2)/3)
+    f=[[0,2,3],[0,3,1],[1,3,4],[2,5,6],[2,6,3],[3,6,7],[3,7,8],[3,8,4],[4,8,9],[5,10,6],[6,11,7],[7,11,12],[7,12,13],[7,13,8],[8,14,9]]
+    o=f[0]
+    if np.cross(v[o[1]]-v[o[0]],v[o[2]]-v[o[0]])@n<0: f=[z[::-1] for z in f]
+    return v,f,[c]*len(f),[[N[i] for i in z] for z in f],[[C[i] for i in z] for z in f]
+def smooth_(piece,W,lift,k,gap):
+    """старые остроконечные клоки (lock3, shag) заменяет fleece; их числа пересчитываются"""
+    if not FLEECE or getattr(piece,'__name__','') not in('lock3','shag'): return piece,W,lift,k,gap
+    return fleece,W*WIDE,lift*LOW,(1+(k[0]-1)*.50,1+(k[1]-1)*.5,1+(k[2]-1)*.45),gap*GAP
+def strand(p,n,d,L,W,lift,c,t,k):
+    """одна прядь подола под брюхом: той же породы, что и шкура"""
+    from fauna import lock3
+    q,W,lift,k,_=smooth_(lock3,W,lift,k,0.);return q(p,n,d,L,W,lift,c,t,k)
+WIDE=float(os.environ.get('WIDE_','1.35'));LOW=float(os.environ.get('LOW_','.62'));GAP=float(os.environ.get('GAP_','1.05'))
 def crest(r,line,L,W,lift,col,rows=(0,),tone=WARM,seed=1,k=(.72,.95,1.18),fan=.5,up=(0,1,0)):
     """грива торчком: line — [(точка, кость, направление)], rows — смещения вбок"""
     rng=np.random.default_rng(seed);o=[]

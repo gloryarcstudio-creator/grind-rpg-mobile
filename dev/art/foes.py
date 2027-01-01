@@ -11,7 +11,8 @@ LAND=((0x16160E,0x66782E,0xA8601C,0xFFDC94),(0x12181E,0x3E6A92,0x8E6C3A,0xFFE2B4
 BOSS=dict(bear=0,golem=1,frost=2,king=3,dragon=4,necro=5)
 # где морда и какого она размера, если не посередине; сколько света ей добавить
 SPOT=dict(bear=(.60,.56,.20,.16),dragon=(.62,.50,.18,.14),king=(.50,.48,.26,.18),frost=(.50,.50,.18,.14),golem=(.50,.46,.20,.16),necro=(.54,.56,.16,.24))
-LIT=dict(bandit=.9,bowman=.6,chief=.8,hunter=.7,robber=.9,imp=.7,imp_archer=.7,cinder=.6,stoker=.6,smith=.8,brute=.6,ashgoat=.8,hound=.5,lavabeetle=.7,gravebeetle=.5,tomb=.5,zealot=.6)
+LIT=dict(bandit=.9,bowman=.6,chief=.8,hunter=.7,robber=.9,imp=.7,imp_archer=.7,cinder=.6,stoker=.6,smith=.8,brute=.6,ashgoat=.8,hound=.5,lavabeetle=.7,gravebeetle=.5,tomb=.5,zealot=.6,sheep=.05)
+PALE=dict(sheep=.24)          # общая светлота, если шерсть выцветает (обычно .38)
 IRON=(.66,.62,.70)
 # питомцы и Титан: земля, откуда пришёл, и рамка по редкости (PetRank в PetWindow.cs), сколько света мордочке
 PETS=dict(cub=(0,1),stone=(1,1),pup=(2,1),fawn=(2,2),owl=(3,2),drake=(4,1),fire=(4,3),mosol=(5,1),titan=(4,2))
@@ -45,7 +46,7 @@ def gilt(a):
     src,out,n=a;disc(card(n,fit(Image.open(f'{src}/{n}.png').convert('RGBA'),.07),(0x1C1206,0xA8781C,0x7A4A10,0xFFF0B8),GILT[n],.25,.44,1.4),128,None,.10).save(f'{out}/{n}.png',optimize=True)
 def make(a):
     src,out,n,land=a;boss=n in BOSS;im=fit(Image.open(f'{src}/{"boss_" if boss else ""}{n}.png').convert('RGBA'),.07)
-    q=card(n,im,LAND[BOSS[n] if boss else land],SPOT.get(n,(.50,.50,.20,.17)),LIT.get(n,.35),.38,1.55)
+    q=card(n,im,LAND[BOSS[n] if boss else land],SPOT.get(n,(.50,.50,.20,.17)),LIT.get(n,.35),PALE.get(n,.38),1.55)
     if boss: frame(q,256,4,None).save(f'{out}/boss_{n}.png',optimize=True);disc(q,128,0xF0584A,.05).save(f'{out}/lord_{n}.png',optimize=True)
     else: frame(q,192,0,IRON).save(f'{out}/who_{n}.png',optimize=True);disc(q,112).save(f'{out}/mug_{n}.png',optimize=True)
 if __name__=='__main__':

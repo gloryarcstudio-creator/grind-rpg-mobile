@@ -343,3 +343,13 @@
 - `py/bin/python postcards.py pc ../UnityProject/Assets/Resources/Loading ../UnityProject/Assets/Resources/Icons` кладёт `card0..5.jpg`, `mini_0..5` и мягкую тень `fade`.
 - Потом виды для карточки карты: `py/bin/python -c "import sys;sys.argv=['chart.py'];sys.path.insert(0,'.');import chart;chart.views()"`.
 - Плитки дел `kit_deed0..5` и подарков `kit_gift` рисует `frames.py kit()`. `lands.py` теперь рисует только золотые угодья VIP.
+
+## Мягкий мех (версия 354)
+
+- `fur.fleece` это клок из 15 точек и 15 граней: широкий, три округлых конца, нормали почти как у тела под ним. `pelt` сам ставит его вместо `fauna.lock3` и `ursine.shag` (`smooth_`), ширину, подъём и шаг меняют `WIDE_`, `LOW_`, `GAP_` в окружении, `FLEECE=0` возвращает старые острые клочья. Старый вид в `pelt(…, fleecy=False)`, так растёт мех на одежде жителей.
+- `fur.CLUMP` число точек в клоке: его берут `fauna.fleck`, `fauna.cinders` и `snowbeast.coat`. Прядь подола под брюхом: `fur.strand`.
+- `fauna.puff` облачко овечьего руна, `curl3` старый завиток.
+- `kit.py`: `furry(имя)` звери, у которых рисунок волосков втрое спокойнее, а тень между клоками не темнее 0.6.
+- Порядок для зверя: сборщик в чужую папку (`OUT=/tmp/ct py/bin/python quads.py wolf`), скопировать только `wolf.bytes` в `models/`, затем `OUT=models`: `lean.py wolf`, `kit.py wolf`, `press.py wolf`. Сборщики: `quads.py` (wolf snowwolf deer boar sheep goat ram), `desert.py camel`, `fire.py hound ashgoat`, `graves.py paledeer`, `monsters.py yeti`, `lords.py bear`, `coursers.py`, `pets.py cub pup fawn`.
+- Потом портреты `portraits.sh ICONS beasts bosses pets` (снимать в чужую папку и переносить нужные), а после медведя `keyart.sh` и `keyart.py`. `PALE` в `foes.py` убавляет свет светлому зверю.
+- Посмотреть зверей в игре рядом: `WIDE=1 DPR=1.5 W=1000 H=440 SAVE=saves/necro.txt node tools/beasts.js ИМЯ 0,3 wolf,boar,deer,sheep 2.6`.

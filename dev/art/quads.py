@@ -58,6 +58,7 @@ def clips(g,src,rig,sel,k):
 WOLF=dict(Idle=('Idle',True,0),Look=('Idle_2',True,0),Walk=('Walk',True,0),Run=('Gallop',True,0,dict(air=1.)),Attack=('Attack',False,.45),Hit=('Idle_HitReact_Left',False,0),Death=('Death',False,0),Eat=('Eating',True,0))
 STAG=dict(Idle=('Idle',True,0),Look=('Idle_2',True,0),Walk=('Walk',True,0),Run=('Gallop',True,0,dict(air=1.)),Attack=('Attack_Headbutt',False,.5),Hit=('Idle_HitReact_Left',False,0),Death=('Death',False,0),Eat=('Eating',True,0))
 import os;OUT=os.environ.get('OUT','out')
+from fur import strand
 def save(n,rig,m,C,height,st=.55,springs={}):
     a=write_model(f'{OUT}/{n}.bytes',rig,m,n,height,springs,st);b=write_anims(f'{OUT}/{n}.anim.bytes',getattr(rig,'base',rig),C);return n,a,b,{k:(round(float(c['T']),2),round(c['stride'],2)) for k,c in C.items() if c['stride']}
 def srcw(k=.4): g,r,p=beast('wolf');return g,r,p
@@ -166,7 +167,7 @@ def sheep():
     dye=hexc(0x4A78AE);top=hexc(0xF8EDD8);low=hexc(0xDCC8A4)
     far=lambda q:np.hypot(q[0]*1.05,(q[2]+.30)*.9)
     def tint(q,b_,u,c_): c=low+(top-low)*np.clip((q[1]-.52)/.36,0,1);return c+(dye-c)*(np.clip((.25-far(q))/.10,0,1) if q[1]>.88 else 0)*.86
-    F=pelt(r,b,.190,1.,.22,.59,EVEN,piece=fauna.curl3,skip=('FF',),short={'Head':.66,'Neck':.80,'Tail':.80,'FrontUpper':.60,'BackUpper':.58,'BackLeg':.84},under=.70,n=16000,k=(.58,.98,1.08),stray=.05,paint=tint,ok=lambda q,b_,u:(b_!='Head' or q[1]>1.055 and q[2]<.76) and (b_[:4]!='Neck' or q[2]<.66))
+    F=pelt(r,b,.190,1.,.22,.59,EVEN,piece=fauna.puff,skip=('FF',),short={'Head':.66,'Neck':.80,'Tail':.80,'FrontUpper':.60,'BackUpper':.58,'BackLeg':.84},under=.70,n=16000,k=(.58,.98,1.08),stray=.05,paint=tint,ok=lambda q,b_,u:(b_!='Head' or q[1]>1.055 and q[2]<.76) and (b_[:4]!='Neck' or q[2]<.66))
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(F.f))
     gold=0xE8B53C;N=V(0,.900,.575);ax=unit(V(0,.62,.78));x=V(1,0,0);y=np.cross(ax,x);col=[N+(x*np.cos(a)*.168+y*np.sin(a)*.176) for a in np.linspace(0,2*np.pi,19)]
     band=rod(r,col,[.028]*19,0xB5382E,'Neck2',8,crease=60);c=N-y*0+V(0,-.178,.100);bell=[rod(r,[c+V(0,.05,0),c+V(0,.040,0),c+V(0,.015,0),c+V(0,-.020,0),c+V(0,-.048,0),c+V(0,-.056,0)],[.010,.032,.044,.048,.060,.034],[gold,gold,0xF6D676,gold,gold,0x8A5F1E],'Neck2',14,crease=40),rod(r,[c+V(0,-.046,0),c+V(0,-.078,0)],[.018,.014],0x5A3A1C,'Neck2',8)]
@@ -186,7 +187,7 @@ def goat(n='goat'):
     for a_,off in rows:
         for sg in(-1,1):
             for i in range(9):
-                z=-.46+.80*(i+off*5)/8.5;x=.205*np.sin(np.arccos(np.clip((a_-.5)*1.6,-1,1)))*sg;y=.80-.13*a_;bn='Back' if z<-.25 else 'Torso' if z<.10 else 'Torso2';v_,f_,a__,n_,c_=fauna.lock3(V(x,y,z),V(sg,-.15,0)/np.linalg.norm([1,.15]),V(sg*.10,-1,-.28),.230 if shag else .165,.052,.16,hexc(l if n!='ashgoat' else c),t_,(.44,.96,1.22));h.append(M(v_,f_,a__,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
+                z=-.46+.80*(i+off*5)/8.5;x=.205*np.sin(np.arccos(np.clip((a_-.5)*1.6,-1,1)))*sg;y=.80-.13*a_;bn='Back' if z<-.25 else 'Torso' if z<.10 else 'Torso2';v_,f_,a__,n_,c_=strand(V(x,y,z),V(sg,-.15,0)/np.linalg.norm([1,.15]),V(sg*.10,-1,-.28),.230 if shag else .165,.052,.16,hexc(l if n!='ashgoat' else c),t_,(.44,.96,1.22));h.append(M(v_,f_,a__,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
     f=M.join([f]+h);b,f=wear(r,b,f,HIDE[n]);o=[]
     if n=='ashgoat': f=fauna.cinders(f,.15,(0xB8341A,0xFF9A2C),lambda q:q[:,2]<.40);from fire import ashfire;o=ashfire(r)
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))

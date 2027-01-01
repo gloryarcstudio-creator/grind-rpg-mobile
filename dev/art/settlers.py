@@ -179,7 +179,7 @@ def pelted(H,m,L,cols,flow,W=.36,gap=.36,lift=.26,seed=1,**k):
     from fur import pelt,EVEN
     from fauna import lock3
     c=[rgb(x).astype(float) for x in cols];pick=lambda p,b,q,_:c[int(abs(np.sin(p@np.array([127.1,311.7,74.7]))*999))%len(c)]
-    o=pelt(H,m,L,W,lift,gap,EVEN,seed=seed,k=(.80,1.,1.10),calm=0.,n=9000,under=.78,piece=lock3,stray=.20,mix=.08,paint=pick,flow=flow,**k);q=M.join([m,o]);q.calm=.5;return q
+    o=pelt(H,m,L,W,lift,gap,EVEN,seed=seed,k=(.80,1.,1.10),calm=0.,fleecy=False,n=9000,under=.78,piece=lock3,stray=.20,mix=.08,paint=pick,flow=flow,**k);q=M.join([m,o]);q.calm=.5;return q
 from sculpt import M
 def ruffle(H,c,rx,rz,r,cols,L=.078,seed=1,bone='Chest',**k):
     """меховой воротник: пышные мягкие клочья внахлёст, как у врагов и героев (outlaws.py)"""

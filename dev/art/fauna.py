@@ -36,8 +36,12 @@ def lock3(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
     if np.cross(v[q[1]]-v[q[0]],v[q[2]]-v[q[0]])@N[q[2]]<0: f=[a[::-1] for a in f]
     return v,f,[c]*len(f),[[N[a] for a in q] for q in f],[[C[a] for a in q] for q in f]
 def cinders(f,share,cols,ok,seed=3):
-    """у части клоков lock3 тлеют концы: середина пряди краснеет, кончик рыжий. ok(корни) — где"""
-    n=len(f.v)//24;g=np.random.default_rng(seed);on=(g.random(n)<share)&ok(f.v.reshape(n,24,3)[:,0]);T=np.zeros(24);T[[9,16,23]]=1.;T[6:9]=.62;T[[13,14,15,20,21,22]]=.45;t=T[f.f%24]*on[f.f//24];a,b=rgb(cols[0]),rgb(cols[1]);h=(a+(b-a)*t[...,None]);f.cc=f.cc*(1-np.minimum(t*1.3,1)[...,None])+h*np.minimum(t*1.3,1)[...,None];return f
+    """у части клоков тлеют концы: середина пряди краснеет, кончик рыжий. ok(корни) — где"""
+    from fur import CLUMP as q_
+    n=len(f.v)//q_;g=np.random.default_rng(seed);on=(g.random(n)<share)&ok(f.v.reshape(n,q_,3)[:,0]);T=np.zeros(q_)
+    if q_==15: T[[10,12,14]]=1.;T[[11,13]]=.72;T[5:10]=.42
+    else: T[[9,16,23]]=1.;T[6:9]=.62;T[[13,14,15,20,21,22]]=.45
+    t=T[f.f%q_]*on[f.f//q_];a,b=rgb(cols[0]),rgb(cols[1]);h=(a+(b-a)*t[...,None]);f.cc=f.cc*(1-np.minimum(t*1.3,1)[...,None])+h*np.minimum(t*1.3,1)[...,None];return f
 streak=lambda p,a=40,b=11:fbm(p[0]*a,p[1]*a,p[2]*b,2)
 def hairy(col,edge=.45,up=.006,a=42,b=14): return Mat(col,shine=.1,edge=edge,rise=lambda p:up*fbm(p[0]*a,p[1]*a,p[2]*b,2))
 def fiery(c,hot,lit):
@@ -291,10 +295,13 @@ def stagbody(r,z,main,light,dark,tris=1300):
         ps+=[ell(a+q(-s*.035,.03,-.01),q(.085,.190,.130),main,'FrontUpperLeg'+sd,k=.08*z),cone(a+q(-s*.015,-.10,.0),m+q(0,.02,0),.088*z,.052*z,main,'FrontUpperLeg'+sd,k=.05*z),ell(b+q(-s*.030,-.150,.010),q(.105,.235,.200),main,'BackLeg'+sd,k=.09*z),cone(u+q(-s*.01,.06,-.03),u+(l-u)*.72,.110*z,.056*z,main,'BackUpperLeg'+sd,k=.06*z)]
     return sculpt(r,ps,.030*z,tris)
 def fleck(f,at,places,col,size=.13,glow=0.):
-    """пятна в шерсти: клок lock3, ближайший к месту (s, a, сторона[, размер]), светлеет целиком"""
-    n=len(f.v)//24;q=f.v.reshape(n,24,3)[:,1];s,a=at(q);x=q[:,0];c=rgb(col);on=np.zeros(n,bool)
+    """пятна в шерсти: клок, ближайший к месту (s, a, сторона[, размер]), светлеет целиком"""
+    from fur import CLUMP as q_
+    n=len(f.v)//q_;q=f.v.reshape(n,q_,3)[:,3 if q_==15 else 1];s,a=at(q);x=q[:,0];c=rgb(col);on=np.zeros(n,bool)
     for S,A,sd,*_ in places: d=(s-S)**2*1.4+(a-A)**2*2.+(x*sd<0)*9;on[d.argmin()]=True
-    i=on[f.f//24].all(1);k=f.cc[i];l=k.max(2,keepdims=True);f.cc[i]=c*np.clip(l/np.maximum(l.max(),.01)*1.05,.55,1.05);f.fc[i]=c
+    i=on[f.f//q_].all(1);k=f.cc[i];l=k.max(2,keepdims=True);z=c*np.clip(l/np.maximum(l.max(),.01)*1.05,.55,1.05)
+    if q_==15: T=np.zeros(15);T[2:5]=.25;T[5:]=1.;w=T[f.f[i]%q_][...,None];z=k*(1-w)+z*w;i=i&(f.f%q_>=5).all(1);f.cc[on[f.f//q_].all(1)]=z;f.fc[i]=c          # светлеет не весь клок, а его конец: пятно выходит меньше
+    else: f.cc[i]=z;f.fc[i]=c
     if glow: f.em=np.array(f.em,float);f.em[i]=glow
     return f
 # ================================================================ заяц
@@ -420,6 +427,19 @@ def camelid(H,p,z=1.,main=0xD2A25F,dark=0x9A6A38,light=0xEFD4A2,inner=0xC98C70,h
     pair=[('Head',conch(H,(.088,1.935,.965),(.178,2.045,.910),[.030,.044,.034,.006],.50,(ec,inner,L_),z,200,.0080,.034,tuft=[((-.012,.0,.022),(.014,.066,.008),.0125),((.010,-.004,.022),(.034,.066,.004),.0125)],bend=(.004,0,.004),bone='Head'))]
     sk_=lambda p_,t:mix(mix(M_*1.0,D_*1.05,(sm(.16,.02,t)*.8)[:,None]),D_*.85,np.clip(sm(.55,1.,t)*.7+.8*(streak((p_[0],p_[2],p_[1]),50,12)-.5),0,1)[:,None])
     pair+=shanks(H,q,z,(.078,.047,.052),(.112,.084,.060,.046,.050),1.72,sk_,horny,(260,220,280,220),fluff_=None,foot=pad);return finish(H,pair,solo,0)
+def puff(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
+    """облачко руна (версия 354): круглый купол, на макушке ямка с хвостиком, как у завитка. Края одного облачка уходят под соседние"""
+    d=unit(d-n*(d@n));x=np.cross(n,d);a0=np.sin(p@np.array([91.,57.,73.]))*3.;R=L*.60;m=9;v=[];N=[];C=[];f=[];lo=1-(1-k[0])*.55
+    for r,h,z,s in((1.,-.10,lo,.9),(.94,.20,.5*lo+.5*k[1],.75),(.62,.40,k[1],.42),(.24,.43,k[2],.12)):
+        for i in range(m):
+            th=a0+i*2*np.pi/m+(r<.7)*np.pi/m;e=d*np.cos(th)+x*np.sin(th);w=1+.07*np.sin(th*3+a0*2);v.append(p+e*R*r*w+n*L*h);N.append(unit(e*s+n*(1.05-.45*s)))
+            C.append(hue(c,z*(.90 if r<.7 and i<(3 if r>.3 else 6) else 1.),t))          # дуга потемнее закручивается к макушке
+    v.append(p+n*L*.385+(d*np.cos(a0)+x*np.sin(a0))*R*.06);N.append(n);C.append(hue(c,k[1]*.86,t));T=len(v)-1
+    for q in range(3):
+        for i in range(m): a,b=q*m+i,q*m+(i+1)%m;f+=[[a,b,b+m],[a,b+m,a+m]]
+    f+=[[3*m+i,3*m+(i+1)%m,T] for i in range(m)];a=f[0]
+    if np.cross(v[a[1]]-v[a[0]],v[a[2]]-v[a[0]])@N[a[0]]<0: f=[h[::-1] for h in f]
+    return v,f,[c]*len(f),[[N[h] for h in a] for a in f],[[C[h] for h in a] for a in f]
 def curl3(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
     """завиток овечьей шерсти: мягкий жгут улиткой, середина выше краёв. L — поперечник"""
     d=unit(d-n*(d@n));x=np.cross(n,d);j=np.sin(p@np.array([91.,57.,73.]));x=x*(1 if j>0 else -1);a0=j*3.;R0=L*.5;v=[];N=[];C=[];f=[];m=10;g=lambda z_:hue(c,z_,t)
