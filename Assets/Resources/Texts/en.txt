@@ -981,7 +981,7 @@
 "Урон отряда по боссам больше на " = "Squad damage to bosses is higher by "
 "Удары отряда замедляют врагов на " = "Squad attacks slow enemies by "
 "Отряд ходит быстрее на " = "The squad walks faster by "
-"Удары отряда поджигают: ещё " = "Squad attacks burn enemies: "
+"Удары отряда поджигают: ещё " = "Squad attacks burn: "
 " урона за " = " more damage over "
 " секунды" = " seconds"
 "Урон по слабому месту больше на " = "Damage to weak spots is higher by "

@@ -11,7 +11,7 @@ namespace Ember.Game
     /// </summary>
     public partial class Hud
     {
-        const float SquadHeight = 606;
+        const float SquadHeight = 628;
 
         /// <summary>Место на поляне: область для пальца, подпись под тумбой и то, что висит над пустой.</summary>
         class Seat { public RectTransform Rect, Sign, Mark; public Image Plate, Rim, Icon, Hang; public Text Note, Plus; }
@@ -251,35 +251,39 @@ namespace Ember.Game
         System.Action SquadCard(Transform box, Vector2 top)
         {
             Vector2 corner = new Vector2(0, 1), side = new Vector2(0, 0.5f), right = new Vector2(1, 1);
-            Image cardTone = Ui.Lux(box, top, new Vector2(0, -336), new Vector2(664, 160), 1.7f);
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -347), new Vector2(664, 182), 1.7f);
             Transform card = cardTone.transform;
-            var name = Ui.Label("", card, corner, new Vector2(20 + 150, -28), new Vector2(300, 44), 34, Color.white, TextAnchor.MiddleLeft);
-            var kind = Ui.Label("", card, corner, new Vector2(20 + 160, -58), new Vector2(320, 26), 18, Ui.Cream, TextAnchor.MiddleLeft, false);
-            Transform blow = Ui.Pic("kit_well", card, right, new Vector2(-242, -40), new Vector2(200, 52), Color.white, 2.3f).transform;
-            var blowIcon = Ui.Icn("melee", blow, side, new Vector2(28, 0), 40);
-            var damage = Ui.Label("", blow, side, new Vector2(52 + 73, 0), new Vector2(146, 44), 22, Ui.Gold, TextAnchor.MiddleLeft);
-            Transform pace = Ui.Pic("kit_well", card, right, new Vector2(-73, -40), new Vector2(126, 52), Color.white, 2.3f).transform;
-            Ui.Icn("clock", pace, side, new Vector2(26, 0), 34);
-            var speed = Ui.Label("", pace, side, new Vector2(46 + 39, 0), new Vector2(78, 44), 21, Color.white, TextAnchor.MiddleLeft);
+            // Слева большой портрет, справа всё о герое
+            const float left = 188, span = 464, mid = left + span * 0.5f;
+            var halo = Ui.Pic("glow", card, corner, new Vector2(96, -91), new Vector2(238, 226), Color.white);
+            var big = Ui.Icn("hero_iskra", card, corner, new Vector2(96, -91), 162);
+            var name = Ui.Label("", card, corner, new Vector2(left + 82, -33), new Vector2(164, 46), 34, Color.white, TextAnchor.MiddleLeft);
+            var kind = Ui.Label("", card, corner, new Vector2(mid, -69), new Vector2(span, 28), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
+            Transform blow = Ui.Pic("kit_well", card, right, new Vector2(-210, -33), new Vector2(172, 46), Color.white, 2.5f).transform;
+            var blowIcon = Ui.Icn("melee", blow, side, new Vector2(26, 0), 40);
+            var damage = Ui.Label("", blow, side, new Vector2(48 + 60, 0), new Vector2(120, 44), 22, Ui.Gold, TextAnchor.MiddleLeft);
+            Transform pace = Ui.Pic("kit_well", card, right, new Vector2(-68, -33), new Vector2(106, 46), Color.white, 2.5f).transform;
+            Ui.Icn("clock", pace, side, new Vector2(23, 0), 32);
+            var speed = Ui.Label("", pace, side, new Vector2(41 + 32, 0), new Vector2(64, 44), 21, Color.white, TextAnchor.MiddleLeft);
 
             // Копии до следующей звезды, а у закрытого здесь босс, который его откроет
-            const float road = 628;
-            Transform bar = Ui.Pic("kit_well", card, top, new Vector2(0, -92), new Vector2(636, 34), Color.white, 3f).transform;
+            const float road = span - 8;
+            Transform bar = Ui.Pic("kit_well", card, corner, new Vector2(mid, -102), new Vector2(span, 34), Color.white, 3f).transform;
             var fill = Ui.Pic("panel", bar, side, new Vector2(4, 0), new Vector2(0, 26), Ui.Ember, 3.8f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
-            var copies = Ui.Label("", bar, C, Vector2.zero, new Vector2(620, 32), 20, Color.white);
-            Image gift = Ui.Icn("star", card, corner, new Vector2(35, -133), 42);
-            var talent = Ui.Label("", card, corner, new Vector2(66 + 292, -133), new Vector2(584, 48), 19, Color.white, TextAnchor.MiddleLeft, false);
+            var copies = Ui.Label("", bar, C, Vector2.zero, new Vector2(span - 16, 32), 21, Color.white);
+            Image gift = Ui.Icn("star", card, corner, new Vector2(left + 22, -148), 44);
+            var talent = Ui.Label("", card, corner, new Vector2(left + 52 + 206, -148), new Vector2(412, 54), 21, Color.white, TextAnchor.MiddleLeft, false);
 
             // Кнопки: место в отряде, кто ведёт и окно героя
-            var wide = Ui.Btn("join", box, top, new Vector2(-89, -459), new Vector2(490, 74), Ui.Green, Enlist);
+            var wide = Ui.Btn("join", box, top, new Vector2(-89, -484), new Vector2(490, 74), Ui.Green, Enlist);
             var wideText = Ui.Label("", wide.targetGraphic.transform, C, Vector2.zero, new Vector2(470, 60), 30, Color.white);
-            var slim = Ui.Btn("join", box, top, new Vector2(-190, -459), new Vector2(288, 74), Ui.Green, Enlist);
+            var slim = Ui.Btn("join", box, top, new Vector2(-190, -484), new Vector2(288, 74), Ui.Green, Enlist);
             var slimText = Ui.Label("", slim.targetGraphic.transform, C, Vector2.zero, new Vector2(270, 60), 28, Color.white);
-            var lead = Ui.Btn("lead", box, top, new Vector2(60, -459), new Vector2(192, 74), Ui.Ember, () => MakeLeader(squadPick));
+            var lead = Ui.Btn("lead", box, top, new Vector2(60, -484), new Vector2(192, 74), Ui.Ember, () => MakeLeader(squadPick));
             Ui.Icn("lead", lead.targetGraphic.transform, side, new Vector2(34, 1), 50);
             Ui.Label(Lang.T("Пусть ведёт"), lead.targetGraphic.transform, C, new Vector2(24, 0), new Vector2(128, 60), 20, Color.white);
-            var about = Ui.Btn("about", box, top, new Vector2(250, -459), new Vector2(168, 74), Ui.Blue, () => OpenHero(squadPick, ShowSquad));
+            var about = Ui.Btn("about", box, top, new Vector2(250, -484), new Vector2(168, 74), Ui.Blue, () => OpenHero(squadPick, ShowSquad));
             Ui.Label(Lang.T("Подробнее"), about.targetGraphic.transform, C, Vector2.zero, new Vector2(160, 60), 23, Color.white);
 
             return () =>
@@ -288,11 +292,16 @@ namespace Ember.Game
                 int have = world.CopiesOf(h.Id), lit = world.StarsOf(h);
                 bool open = world.HeroOpen(h), used = world.Team.Contains(h.Id), full = world.Team.Count >= world.TeamSize;
                 Ui.Tone(cardTone, Ui.RarityColor(h.Rarity), have > 0);
+                Color light = Ui.RarityColor(h.Rarity);
+                halo.color = new Color(light.r, light.g, light.b, have > 0 ? 0.75f : 0.3f);
+                big.sprite = Ui.Icon("hero_" + h.Id);
+                big.color = have > 0 ? Color.white : Ui.Absent;
                 name.text = h.Name;
+                Ui.Size(name, Ui.Wide(h.Name, 34) > 160 ? 27 : 34);
                 kind.text = RarityName(h.Rarity) + ", " + KindName(h.Type);
                 kind.color = Color.Lerp(GlowOf(h), Color.white, 0.6f);
                 blowIcon.sprite = Ui.Icon(Ui.TypeIcon(h.Type));
-                damage.text = Ui.Num(world.HeroDamage(h, Mathf.Max(1, have))) + Lang.T(" урон");
+                damage.text = Ui.Num(world.HeroDamage(h, Mathf.Max(1, have)));
                 speed.text = Ui.Num(Mathf.Round(world.Reload(h) * 100) / 100) + Lang.T(" с");
                 int next = Content.NextStar(have), from = lit > 0 ? Content.StarCopies[lit - 1] : 0;
                 float part = have == 0 ? 0 : next == 0 ? 1 : Mathf.Clamp01((have - from) / (float)(next - from));

@@ -158,7 +158,14 @@ namespace Ember.Game
             var area = Ui.Fill("area", back);
             area.anchorMin = safe.anchorMin;
             area.anchorMax = safe.anchorMax;
-            if (name.EndsWith(" window")) flow.Rise(name, sheet, area); // сцены движутся сами, окна двигает Flow
+            if (name.EndsWith(" window"))
+            {
+                // Тень под заголовком: на светлом небе строка под ним терялась
+                var shade = Ui.Pic("fade", back, new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(1600, 224), new Color(0.05f, 0.05f, 0.12f, 0.62f));
+                shade.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
+                shade.transform.SetAsFirstSibling();
+                flow.Rise(name, sheet, area); // сцены движутся сами, окна двигает Flow
+            }
             return area;
         }
 

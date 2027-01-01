@@ -22,6 +22,30 @@ namespace Ember.Game
         /// <summary>Что усиливает вещь.</summary>
         public static string GearWord(GearDef g) { return g.Slot == GearSlot.Weapon ? Lang.T("Урон отряда") : g.Slot == GearSlot.Helmet ? Lang.T("Здоровье отряда") : Lang.T("Урон по отряду"); }
 
+        /// <summary>Рисунок особого свойства.</summary>
+        static string TraitIcon(GearTrait t)
+        {
+            switch (t)
+            {
+                case GearTrait.Keen: return "chance";
+                case GearTrait.Frost: return "star_cold";
+                case GearTrait.Thirst: return "heart";
+                case GearTrait.Regen: return "regen";
+                case GearTrait.Luck: return "star_fortune";
+                case GearTrait.Fury: return "wrath";
+                case GearTrait.Block: return "star_rock";
+                case GearTrait.Thorns: return "edge";
+                case GearTrait.Mirror: return "ward";
+                case GearTrait.Blaze: return "fire";
+                case GearTrait.Roar: return "burst";
+                case GearTrait.Ward: return "veil";
+                case GearTrait.Avenge: return "skull";
+                case GearTrait.Hex: return "star_breaker";
+                case GearTrait.Grasp: return "hand";
+                default: return "seal";
+            }
+        }
+
         /// <summary>Особое свойство вещи словами.</summary>
         public static string GearHelp(GearDef g, int level)
         {

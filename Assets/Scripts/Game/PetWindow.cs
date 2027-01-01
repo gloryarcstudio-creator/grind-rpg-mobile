@@ -44,6 +44,21 @@ namespace Ember.Game
         public static string PetWord(PetDef p) { return p.Skill == PetSkill.Health ? Lang.T("Здоровье отряда") : p.Skill == PetSkill.Shield ? Lang.T("Заслон: удар из") : p.Skill == PetSkill.Finder ? Lang.T("Находит кристаллов") : p.Skill == PetSkill.Digger ? Lang.T("Откапывает душ") : p.Skill == PetSkill.Healer ? Lang.T("Лечит отряд") : Lang.T("Урон героев"); }
         public static string PetValue(PetDef p, int level) { float v = p.Power(level); return p.Skill == PetSkill.Shield ? "" + Mathf.RoundToInt(v) : p.Skill == PetSkill.Finder || p.Skill == PetSkill.Digger ? "" + (int)v : Percent(v); }
 
+        /// <summary>Рисунок умения.</summary>
+        static string PetIcon(PetDef p)
+        {
+            switch (p.Skill)
+            {
+                case PetSkill.Health: return "heart";
+                case PetSkill.Shield: return "armor";
+                case PetSkill.Finder: return "crystal";
+                case PetSkill.Digger: return "soul";
+                case PetSkill.Healer: return "regen";
+                case PetSkill.Phoenix: return "fire";
+                default: return "crit";
+            }
+        }
+
         /// <summary>Как умение выглядит в бою. Число уже стоит строкой выше, поэтому здесь только то, чего там не видно.</summary>
         static string PetAbout(PetDef p, int level)
         {
@@ -125,27 +140,31 @@ namespace Ember.Game
             // Выбранный
             Image cardTone = Ui.Lux(box, top, new Vector2(0, -244), new Vector2(664, 262));
             Transform card = cardTone.transform;
-            var name = Ui.Label("", card, corner, new Vector2(24 + 180, -34), new Vector2(360, 46), 35, Color.white, TextAnchor.MiddleLeft);
-            var title = Ui.Label("", card, corner, new Vector2(24 + 180, -68), new Vector2(360, 28), 20, Ui.Cream, TextAnchor.MiddleLeft, false);
-            Transform blow = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-138, -46), new Vector2(248, 58), Color.white, 2.2f).transform;
-            var blowIcon = Ui.Icn(Ui.TypeIcon(DamageType.Melee), blow, side, new Vector2(32, 0), 44);
-            var damage = Ui.Label("", blow, side, new Vector2(60 + 90, 0), new Vector2(180, 44), 25, Ui.Gold, TextAnchor.MiddleLeft);
+            // Слева большой портрет, справа всё о питомце
+            const float from0 = 198, span = 452;
+            var halo = Ui.Pic("glow", card, corner, new Vector2(102, -98), new Vector2(262, 262), Color.white);
+            var big = Ui.Icn("pet_cub", card, corner, new Vector2(102, -98), 176);
+            var name = Ui.Label("", card, corner, new Vector2(from0 + 125, -34), new Vector2(250, 46), 35, Color.white, TextAnchor.MiddleLeft);
+            var title = Ui.Label("", card, corner, new Vector2(from0 + 125, -68), new Vector2(250, 28), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
+            Transform blow = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-112, -48), new Vector2(196, 58), Color.white, 2.2f).transform;
+            var blowIcon = Ui.Icn(Ui.TypeIcon(DamageType.Melee), blow, side, new Vector2(34, 0), 48);
+            var damage = Ui.Label("", blow, side, new Vector2(62 + 64, 0), new Vector2(128, 44), 25, Ui.Gold, TextAnchor.MiddleLeft);
 
             // Опыт, а у чужого на этом месте тот, за кого он даётся
-            const float road = 628;
-            Transform bar = petBar = Ui.Pic("kit_well", card, top, new Vector2(0, -106), new Vector2(636, 38), Color.white, 2.9f).transform;
+            const float road = span - 8;
+            Transform bar = petBar = Ui.Pic("kit_well", card, corner, new Vector2(from0 + span * 0.5f, -105), new Vector2(span, 38), Color.white, 2.9f).transform;
             var fill = Ui.Pic("panel", bar, side, new Vector2(4, 0), new Vector2(0, 30), MeshKit.Hex(0x45B04F), 3.5f).rectTransform;
             fill.pivot = new Vector2(0, 0.5f);
-            var levelText = Ui.Label("", bar, side, new Vector2(18 + 130, 0), new Vector2(260, 34), 22, Color.white, TextAnchor.MiddleLeft);
-            var xpText = Ui.Label("", bar, right, new Vector2(-18 - 130, 0), new Vector2(260, 34), 21, Color.white, TextAnchor.MiddleRight);
-            Transform from = Ui.Node("from", card, top, new Vector2(0, -106), new Vector2(636, 38));
+            var levelText = Ui.Label("", bar, side, new Vector2(18 + 100, 0), new Vector2(200, 34), 22, Color.white, TextAnchor.MiddleLeft);
+            var xpText = Ui.Label("", bar, right, new Vector2(-18 - 100, 0), new Vector2(200, 34), 21, Color.white, TextAnchor.MiddleRight);
+            Transform from = Ui.Node("from", card, corner, new Vector2(from0 + span * 0.5f, -105), new Vector2(span, 38));
             var fromIcon = Ui.Icn("vip", from, side, new Vector2(24, 0), 50);
-            var fromText = Ui.Label("", from, side, new Vector2(56 + 280, 0), new Vector2(560, 36), 23, Ui.Gold, TextAnchor.MiddleLeft);
+            var fromText = Ui.Label("", from, side, new Vector2(56 + 198, 0), new Vector2(396, 36), 22, Ui.Gold, TextAnchor.MiddleLeft);
 
             // Умение: сейчас и на уровне, где число вырастет
-            Transform sum = Ui.Pic("kit_well", card, top, new Vector2(0, -164), new Vector2(636, 62), Color.white, 2.2f).transform;
+            Transform sum = Ui.Pic("kit_well", card, top, new Vector2(0, -222), new Vector2(636, 60), Color.white, 2.2f).transform;
             var strip = new GrowthStrip(sum);
-            var about = Ui.Label("", card, low, new Vector2(0, 32), new Vector2(636, 50), 21, Color.white, TextAnchor.MiddleCenter, false);
+            var about = Ui.Label("", card, corner, new Vector2(from0 + span * 0.5f, -157), new Vector2(span, 58), 21, Color.white, TextAnchor.MiddleLeft, false);
 
             var use = Ui.Btn("use", box, low, new Vector2(-170, 66), new Vector2(324, 92), Ui.Green, () =>
             {
@@ -196,10 +215,14 @@ namespace Ember.Game
                 int into, level = world.PetLevel(p.Id, out into);
                 bool grown = level == Content.PetMaxLevel;
                 Ui.Tone(cardTone, Ui.RarityColor((Rarity)PetRank(p)), mine);
+                Color light = Ui.RarityColor((Rarity)PetRank(p));
+                halo.color = new Color(light.r, light.g, light.b, mine ? 0.75f : 0.3f);
+                big.sprite = Ui.Icon("pet_" + p.Id);
+                big.color = mine ? Color.white : Ui.Absent;
                 name.text = p.Name;
                 title.text = p.Title;
                 blowIcon.sprite = Ui.Icon(Ui.TypeIcon(p.Type));
-                damage.text = Ui.Num(world.PetDamage(p)) + Lang.T(" урон");
+                damage.text = Ui.Num(world.PetDamage(p));
                 bar.gameObject.SetActive(mine);
                 from.gameObject.SetActive(!mine);
                 float share = grown ? 1 : into / (float)Content.PetNeed(level);
@@ -218,6 +241,7 @@ namespace Ember.Game
                 int next = level + 1;
                 while (next <= Content.PetMaxLevel && PetValue(p, next) == word) next++;
                 bool more = next <= Content.PetMaxLevel;
+                strip.Mark(PetIcon(p));
                 strip.Show(PetWord(p), !mine ? "" : more ? word : "", !mine || !more ? word : PetValue(p, next), mine && !more, more && mine && next > level + 1 ? Lang.T("на ур. ") + next : "");
                 about.text = PetAbout(p, level);
 

@@ -10,7 +10,7 @@ namespace Ember.Game
     /// </summary>
     public partial class Hud
     {
-        const float GearCard = 566;
+        const float GearCard = 598;
 
         /// <summary>Что примеряет ведущий, пока открыто окно снаряжения.</summary>
         public readonly GearDef[] Fitting = new GearDef[3];
@@ -135,24 +135,25 @@ namespace Ember.Game
             }
 
             // Подробности
-            Image cardTone = Ui.Lux(goods, top, new Vector2(0, -262), new Vector2(664, 218));
+            Image cardTone = Ui.Lux(goods, top, new Vector2(0, -267), new Vector2(664, 228));
             Transform card = cardTone.transform;
             gearMark = (RectTransform)card;
-            const float left = 24, wide = 420;
-            var name = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -28), new Vector2(wide, 42), 31, Color.white, TextAnchor.MiddleLeft);
-            var kind = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -61), new Vector2(wide, 28), 19, Ui.Cream, TextAnchor.MiddleLeft, false);
+            // Слева сама вещь крупно, на свету своей редкости, справа всё о ней
+            const float left = 198, wide = 450;
+            var halo = Ui.Pic("glow", card, corner, new Vector2(102, -114), new Vector2(270, 270), Color.white);
+            var stand = Ui.Pic("cell_off", card, corner, new Vector2(102, -114), new Vector2(176, 186), Color.white, 0.8f);
+            var beams = Ui.Pic("rays", stand.transform, C, new Vector2(0, 2), new Vector2(160, 160), Color.white);
+            var big = Ui.Icn("gear_sword", stand.transform, C, new Vector2(0, 2), 156);
+            var name = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -31), new Vector2(wide, 44), 33, Color.white, TextAnchor.MiddleLeft);
+            var kind = Ui.Label("", card, corner, new Vector2(left + wide * 0.5f, -65), new Vector2(wide, 28), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             var pips = new Image[Content.GearMaxLevel];
-            for (int i = 0; i < pips.Length; i++) pips[i] = Ui.Pic("panel", card, corner, new Vector2(left + 18 + i * 40, -88), new Vector2(36, 15), Ui.Ink, 5f);
-            var main = Ui.Label("", card, corner, new Vector2(left + 250, -119), new Vector2(500, 38), 27, Ui.Gold, TextAnchor.MiddleLeft);
-            Transform chip = Ui.Pic("kit_well", card, new Vector2(1, 1), new Vector2(-128, -120), new Vector2(224, 36), Color.white, 3.2f).transform;
-            var arrowPic = Ui.Icn("up", chip, side, new Vector2(20, 0), 24);
-            var next = Ui.Label("", chip, side, new Vector2(126, 0), new Vector2(186, 30), 21, Ui.Green);
-            var help = Ui.Label("", card, low, new Vector2(0, 42), new Vector2(624, 60), 21, Color.white, TextAnchor.MiddleLeft, false);
-            var use = Ui.Btn("wear", card, new Vector2(1, 1), new Vector2(-112, -54), new Vector2(196, 76), Ui.Green, UseGear);
-            var useText = Ui.Label("", use.targetGraphic.transform, C, Vector2.zero, new Vector2(186, 60), 25, Color.white);
+            for (int i = 0; i < pips.Length; i++) pips[i] = Ui.Pic("panel", card, corner, new Vector2(left + 21 + i * 45.2f, -92), new Vector2(41, 15), Ui.Ink, 5f);
+            var main = new GrowthStrip(Ui.Pic("kit_well", card, corner, new Vector2(left + wide * 0.5f, -131), new Vector2(wide, 50), Color.white, 2.5f).transform);
+            var gift = Ui.Icn("chance", card, corner, new Vector2(left + 24, -189), 44);
+            var help = Ui.Label("", card, corner, new Vector2(left + 56 + 197, -189), new Vector2(394, 56), 21, Color.white, TextAnchor.MiddleLeft, false);
 
             // Комплект
-            var suit = Ui.Pic("kit_well", goods, top, new Vector2(0, -436), new Vector2(664, 122), Color.white, 1.8f);
+            var suit = Ui.Pic("kit_well", goods, top, new Vector2(0, -448), new Vector2(664, 122), Color.white, 1.8f);
             var suitPic = new Image[slots]; var suitTick = new GameObject[slots]; var suitPlate = new Image[slots];
             for (int s = 0; s < slots; s++)
             {
@@ -160,8 +161,8 @@ namespace Ember.Game
                 suitPic[s] = Ui.Icn("gear_sword", suitPlate[s].transform, C, Vector2.zero, 64);
                 suitTick[s] = Ui.Icn("check", suitPlate[s].transform, new Vector2(1, 0), new Vector2(-10, 12), 28).gameObject;
             }
-            var setName = Ui.Label("", suit.transform, side, new Vector2(0, 30), new Vector2(240, 30), 21, Ui.Gold, TextAnchor.MiddleLeft);
-            var setHelp = Ui.Label("", suit.transform, side, new Vector2(0, -14), new Vector2(240, 60), 18, Color.white, TextAnchor.MiddleLeft, false);
+            var setName = Ui.Label("", suit.transform, side, new Vector2(0, 30), new Vector2(240, 30), 22, Ui.Gold, TextAnchor.MiddleLeft);
+            var setHelp = Ui.Label("", suit.transform, side, new Vector2(0, -14), new Vector2(240, 60), 21, Color.white, TextAnchor.MiddleLeft, false);
             var all = Ui.Btn("wear set", suit.transform, new Vector2(1, 0.5f), new Vector2(-82, 0), new Vector2(144, 70), Ui.Green, () =>
             {
                 bool ok = world.WearSet(Content.GearItem(gearPick).Rarity);
@@ -171,7 +172,10 @@ namespace Ember.Game
                 Refresh();
             });
             Ui.Label(Lang.T("Надеть\nвсё"), all.targetGraphic.transform, C, Vector2.zero, new Vector2(136, 64), 23, Color.white);
-            var foot = Ui.Label("", goods, low, new Vector2(0, 38), new Vector2(660, 50), 19, Ui.Cream, TextAnchor.MiddleCenter, false);
+            // Внизу большая кнопка, а когда жать нечего, подсказка
+            var use = Ui.Btn("wear", goods, low, new Vector2(0, 49), new Vector2(430, 78), Ui.Green, UseGear);
+            var useText = Ui.Label("", use.targetGraphic.transform, C, Vector2.zero, new Vector2(400, 60), 30, Color.white);
+            var foot = Ui.Label("", goods, low, new Vector2(0, 48), new Vector2(660, 50), 19, Ui.Cream, TextAnchor.MiddleCenter, false);
 
             // Сундук мастера. Шансы видны до покупки, этого требуют App Store и Google Play
             Ui.Pic("glow", chest, top, new Vector2(-222, -112), new Vector2(230, 230), new Color(1f, 0.72f, 0.3f, 0.4f));
@@ -238,18 +242,27 @@ namespace Ember.Game
                 kind.text = gearWord ?? Lang.T(RarityNames)[(int)p.Rarity] + (level > 0 || open ? Lang.T(" вещь") : "") + (level > 0 ? Lang.T(", уровень ") + level + Lang.T(" из ") + Content.GearMaxLevel : open ? Lang.T(", ещё не найдена") : Lang.T(", после ") + Content.Enemy(p.Boss).Of);
                 kind.color = gearWord != null ? Ui.Green : Ui.Cream;
                 for (int i = 0; i < pips.Length; i++) pips[i].color = i < level ? Ui.Gold : Ui.Ink;
-                main.text = GearMain(p, least);
                 // Надетая вещь показывает следующий уровень, остальные сравниваются с той, что на ведущем
+                string sign = p.Slot == GearSlot.Shield ? "-" : "+", mine = sign + Percent(p.Power(least));
                 float gain = p.Power(least) - world.GearPower(p.Slot);
-                bool worse = !worn && gain < 0;
-                chip.gameObject.SetActive(worn ? !full : Mathf.Abs(gain) > 0.0005f);
-                next.text = (worn ? Lang.T("дальше ") : worse ? Lang.T("слабее на ") : Lang.T("лучше на ")) + Percent(worn ? p.Power(least + 1) : Mathf.Abs(gain));
-                next.color = worse ? MeshKit.Hex(0xFF9C8E) : Ui.Green;
-                arrowPic.sprite = Ui.Icon(worse ? "down" : "up");
+                bool same = Mathf.Abs(gain) < 0.0005f;
+                main.Mark(SlotIcons[slot]);
+                if (worn) main.Show(GearWord(p), full ? "" : mine, full ? mine : sign + Percent(p.Power(least + 1)), full, "");
+                else main.Show(GearWord(p), same || world.Worn[slot] == null ? "" : sign + Percent(world.GearPower(p.Slot)), mine, same, "");
+                if (!worn && !same && gain < 0) main.Worse();
+                Color light = Ui.RarityColor(p.Rarity);
+                halo.color = new Color(light.r, light.g, light.b, level > 0 ? 0.75f : 0.3f);
+                beams.color = new Color(1, 0.94f, 0.78f, level > 0 ? 0.5f : 0.12f);
+                stand.sprite = Ui.Icon(Ui.Cell(level > 0 ? (int)p.Rarity : -1));
+                big.sprite = Ui.Icon("gear_" + p.Id);
+                big.color = level > 0 ? Color.white : new Color(0.46f, 0.49f, 0.58f, 1);
+                gift.sprite = Ui.Icon(TraitIcon(p.Trait));
                 help.text = GearHelp(p, least);
                 Enemy keeper = level == 0 && !open ? KeeperOf(p) : null;
                 useText.text = level > 0 ? (worn ? Lang.T("Надето") : Lang.T("Надеть")) : open ? Lang.T("В сундуке") : keeper != null ? Lang.T("К боссу") : Lang.T("Закрыто");
                 use.interactable = level > 0 ? !worn : open || keeper != null;
+                use.gameObject.SetActive(use.interactable);
+                foot.gameObject.SetActive(!use.interactable);
                 Ui.SetFace(use, !use.interactable ? Ui.Grey : level > 0 ? MeshKit.Hex(0x45B04F) : open ? Ui.Ember : Ui.Blue);
 
                 // Комплект выбранной вещи: чего не хватает, видно по тёмным картинкам
@@ -267,13 +280,14 @@ namespace Ember.Game
                     suitTick[s].SetActive(world.Worn[s] == g);
                 }
                 bool ready = own && part < slots;
-                float room = ready ? 256 : 404;
+                float room = ready ? 244 : 390;
                 // Рядом с кнопкой описание набора занимает три строки
-                setName.rectTransform.anchoredPosition = new Vector2(248 + room * 0.5f, ready ? 41 : 30);
-                setHelp.rectTransform.anchoredPosition = new Vector2(248 + room * 0.5f, -14);
+                setName.rectTransform.anchoredPosition = new Vector2(260 + room * 0.5f, ready ? 41 : 30);
+                setHelp.rectTransform.anchoredPosition = new Vector2(260 + room * 0.5f, -14);
                 setName.rectTransform.sizeDelta = new Vector2(room, 30);
                 setHelp.rectTransform.sizeDelta = new Vector2(room, ready ? 80 : 60);
                 setName.text = Content.Sets[(int)p.Rarity].Name + (part == slots ? Lang.T(": собран") : ": " + part + "/" + slots);
+                Ui.Size(setName, Ui.Wide(setName.text, 22) > room ? 19 : 22);
                 Ui.Tone(cardTone, Ui.RarityColor(p.Rarity), level > 0);
                 setName.color = part == slots ? Ui.Green : Ui.Gold;
                 setHelp.text = Content.Sets[(int)p.Rarity].Help;
