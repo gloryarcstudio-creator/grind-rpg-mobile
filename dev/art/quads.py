@@ -131,7 +131,7 @@ def rabbit():
     f=pelt(r,b,.088,.27,.15,.47,WARM,piece=fauna.lock3,skip=('FF','Ear','Head'),short={'BackLeg':.90,'BackUpper':.70,'FrontUpper':.70},long={'Tail':.80,'Neck':1.12},ok=lambda q,b_,u:q[2]<.30,under=.62,n=9000,k=(.48,.98,1.22),stray=.12)
     b,f=wear(r,b,f,HIDE['rabbit'])
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
-    m=M.join([b,f]+K_+[gaze(r,head,(.075,.561,.3275),.0310,0x8A4A22,out=56,sink=-.05,up=6,lid=0xB98A60,frown=-10,open_=54,pupil=(31,34))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
+    m=M.join([b,f]+K_+[gaze(r,head,(.075,.561,.3275),.0310,0x8A4A22,out=56,sink=-.05,up=6,lid=0xB98A60,frown=-10,open_=54,pupil=(28,31))]);return save('rabbit',r,m,clips(g,s,r,dict(WOLF,Run=('Gallop',True,0,dict(air=1.6,ex=1.15)),Walk=('Gallop',True,0,dict(air=1.2,ex=.7))),.17),.85)
 def bear(body):
     """скелет и движения Шатуна; тело лепит body(скелет), оно в lords.py"""
     g,s,p=srcw();r=quad(s,.8,[(1.52,-1.0),(1.56,-.45),(1.66,.15),(1.62,.72)],[(1.62,.98),(1.62,1.14),(1.62,1.28),(1.62,1.44)],(.40,1.12,.72),(.40,1.14,-.86),foot=.1,ears=V(.27,1.98,1.38),tail=[(1.4,-1.42),(1.35,-1.5),(1.3,-1.55)]);r0=r;import ursine

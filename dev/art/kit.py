@@ -282,6 +282,9 @@ def face_first(n,C,T,c,P):
     """у врагов с прядями (outlaws.py) на лицо и волосы идёт в полтора раза больше точек листа, чем на одежду"""
     a=np.round(C[T,3]);h=(a==248).all(1)
     return np.where(h|((np.abs(a-187)<6).all(1)&(c[:,1]>P[:,1].max()*.70)),1.5,1.) if n in MOB and h.any() else 1.
+def lidded(m):
+    """точки верхних век: у зверей они на костях LidsL и LidsR"""
+    L=[K.bone(m['head'],x) for x in('LidsL','LidsR')];S=m['S'];return np.isin(S[:,0],[x for x in L if x>=0])&(S[:,4]>127) if m['k'] and max(L)>=0 else None
 def tile(n,DENS):
     """красит одну вещь: свой лист нужного размера. DENS меньше нуля — лист заданного размера только для неё"""
     import xatlas
@@ -291,7 +294,8 @@ def tile(n,DENS):
     for i in range(cnt):
         v=P[np.unique(T[o_[b_[i]:b_[i+1]]])];mid[i]=(v.min(0)+v.max(0))/2;half[i]=np.maximum((v.max(0)-v.min(0))/2,1e-4);e=v-v.mean(0);_,_,A=np.linalg.svd(e,full_matrices=False);a=A[0]
         t=e@a;r=np.linalg.norm(e-t[:,None]*a,axis=1);h=np.median(t);a=a if r[t>h].mean()<r[t<=h].mean() else -a;t=(v@a);axis[i]=a;lo[i]=t.min();ln[i]=max(np.ptp(t),1e-4);size[i]=ln[i]/2;flat[i]=A[1] if len(A)>1 else 0;wide[i]=max(np.ptp(v@flat[i])/2,1e-4)          # ось смотрит туда, где кусок тоньше: это кончик
-    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);eyes=glance.load(n) if n in glance.LIVE else [];ek=glance.parts(eyes,P,T,cp,cnt,C) if eyes else None;grow=grow*np.where((ek[0]>0)&(ek[0]!=2),2.4,1.)[cp] if eyes else grow;gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
+    eyes=glance.load(n) if n in glance.LIVE else [];ek=glance.parts(eyes,P,T,cp,cnt,C,lidded(m)) if eyes else None;vis=np.where(ek[0][cp]>=3,np.maximum(vis,.5),vis) if eyes else vis          # веки спрятаны, пока глаз открыт, но красить их надо целиком
+    co=(xatlas.ChartOptions(),xatlas.PackOptions());co[0].max_cost=6.;co[0].normal_seam_weight=.6;co[1].padding=2;co[1].bilinear=True;grow=np.where(vis<.025,.22,1.)*(1.25 if n.startswith('gear') else .80 if n.endswith('_5') else 1.);grow=grow*face_first(n,C,T,c,P)*(np.where(np.bincount(cp)[cp]==18,.45,1.) if n.startswith('folk_') else 1.);grow=grow*np.where((ek[0]>0)&(ek[0]!=2),2.4,1.)[cp] if eyes else grow;gk=np.array([np.average(grow[cp==i],weights=area[cp==i]+1e-9) for i in range(cnt)]);sh=np.zeros(len(P),int);sh[T.ravel()]=np.repeat(cp,3);Q=P*gk[sh][:,None]
     old=K.SIZE;DENS_=DENS<0
     if n in TUFTED: d_,_=cKDTree(TUFTED[n]['v']*[-1,1,1]).query(P,workers=1);wool=np.bincount(sh,d_<.0025,minlength=cnt)>.8*np.maximum(np.bincount(sh,minlength=cnt),1);print('кусков из прядей',int(wool.sum()),'из',cnt);size_=np.where(wool,9.,size)          # пряди без рисунка не остаются, сначала мелкие заклёпки
     else: size_=size

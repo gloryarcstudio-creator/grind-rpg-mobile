@@ -35,7 +35,7 @@ def orb(r,c,s,rad,iris,out=22,up=4,slit=True,glow=.0,lid=None,open_=34,frown=10,
         x=np.cross(q.v[q.f[:,1]]-q.v[q.f[:,0]],q.v[q.f[:,2]]-q.v[q.f[:,0]])
         if (x*(q.v[q.f].mean(1)-c)).sum()<0: q.f=q.f[:,::-1];q.cc=q.cc[:,::-1]
     return o
-def gaze(r,m,c,rad,iris,out=40,up=4,sink=.42,fine=False,**k):
+def gaze(r,m,c,rad,iris,out=40,up=4,sink=.42,fine=True,**k):
     """пара глаз обычного зверя: c — примерное место, сам глаз садится на шкуру m, утопленный на долю sink"""
     t=trimesh.Trimesh(m.v,m.f,process=False);o=[]
     for s,b in((1,'LidsL'),(-1,'LidsR')):

@@ -37,7 +37,7 @@ def hedgehog(r):
         lp=horn(q,[(0,.247,.462),(.018,.244,.452),(.034,.246,.420),(.046,.252,.380),(.054,.262,.345)],[.0036,.0042,.0042,.0040,.001],9)
         return [(d,'fu'),(no,'no'),(lp,'lp')]
     def fc(p_):
-        q=X_(p_);x,y,z=q;s=streak(p_,60,16)-.5;c=mix(rc(0xDDB888),LT,np.clip(.30+.5*s+.9*sm(.31,.24,y),0,1)[:,None]);m=sm(.014,-.010,rod(q,(.088,.350,.270),(.010,.300,.480),.036,.020)+.022*s);c=mix(c,rc(0x7A4E34)*(1+.5*s)[:,None],(.92*m)[:,None]);return mix(c,rc(0x2A1A16),sm(ER[0]*1.35,ER[0]*1.05,ball(q,EC,0))[:,None]*.9)
+        q=X_(p_);x,y,z=q;s=streak(p_,60,16)-.5;c=mix(rc(0xDDB888),LT,np.clip(.30+.5*s+.9*sm(.31,.24,y),0,1)[:,None]);m=sm(.014,-.010,rod(q,(.088,.350,.270),(.010,.300,.480),.036,.020)+.022*s);c=mix(c,rc(0x7A4E34)*(1+.5*s)[:,None],(.92*m)[:,None]);return mix(c,rc(0x6A4632),sm(ER[0]*1.08,ER[0]*.98,ball(q,EC,0))[:,None]*.8)
     m=dict(fu=hairy(fc,.45,.0045,60,18),no=Mat(0x1D1618,shine=.9,edge=.5),lp=Mat(0x3A211C,shine=.4))
     L.append(('=Head',piece(r,'Head',f,m,(-.17,.17,.12),(.17,.45,.55),2300,.0058)))
     def j(p_):
@@ -93,7 +93,7 @@ def grouse(r):
         q=X_(p_);x,y,z=q;d=egg(q,(0,.795,.232),(.068,.068,.082));d=blend(d,egg(q,(.030,.776,.278),(.034,.032,.040)),.025);d=blend(d,horn(q,[(0,.76,.215),(0,.70,.205),(0,.66,.20)],[.060,.064,.070],6),.03);d=np.maximum(d,.690-y);d=np.maximum(d,-egg(q,EC,ER))
         return [(d,'sk')]
     def skc(p_):
-        x,y,z=X_(p_);s=scl(x*1.2+z*.3,y-z*.5,62.);n=fbm(p_[0]*44,p_[1]*44,p_[2]*44,2);c=mix(rc(0x141C26),rc(0x3B5468),np.clip(.15+.75*s+.6*(n-.5),0,1)[:,None]);c=mix(c,rc(0x1F6E68)*(.6+.7*s)[:,None],(.55*sm(.76,.70,y))[:,None]);return mix(c,rc(0x0C1016),(sm(ER[0]*1.5,ER[0]*1.05,ball((x,y,z),EC,0))*.8)[:,None])
+        x,y,z=X_(p_);s=scl(x*1.2+z*.3,y-z*.5,62.);n=fbm(p_[0]*44,p_[1]*44,p_[2]*44,2);c=mix(rc(0x141C26),rc(0x3B5468),np.clip(.15+.75*s+.6*(n-.5),0,1)[:,None]);c=mix(c,rc(0x1F6E68)*(.6+.7*s)[:,None],(.55*sm(.76,.70,y))[:,None]);return mix(c,rc(0x22303E),(sm(ER[0]*1.12,ER[0]*1.0,ball((x,y,z),EC,0))*.8)[:,None])
     L.append(('=Head',piece(r,'Head',f,dict(sk=Mat(skc,shine=.35,edge=.6,rise=lambda p_:.0035*scl(np.abs(p_[0])*1.2+p_[2]*.3,p_[1]-p_[2]*.5,62.)),br=Mat(cloudy(0xF0402A,0xB81E1A,40),shine=.5,edge=.6)),(-.09,.67,.13),(.09,.88,.34),1500,.0040)))
     BK=ramp((0xFFF8E2,0xEBDCB4,0xB79A6C,0x6A5640))
     def bk(q):

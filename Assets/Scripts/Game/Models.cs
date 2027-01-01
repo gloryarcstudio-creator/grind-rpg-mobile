@@ -17,7 +17,7 @@ namespace Ember.Game
         };
         public static float Wink(string file) { float w; return file != null && Winks.TryGetValue(file, out w) ? w : Winked; }
         /// <summary>То же у зверей, где у каждого глаза своё веко. Питомцы смотрят шире диких зверей, поэтому и веку ниже опускаться.</summary>
-        public static float Side(string file) { return file != null && file.StartsWith("pet_") ? file == "pet_owl" ? 94 : 82 : 66; }
+        public static float Side(string file) { return file == null ? 70 : file == "pet_owl" ? 94 : file.EndsWith("owl") ? 86 : file.StartsWith("pet_") || file == "rabbit" ? 82 : file == "hedgehog" ? 78 : 72; }
         /// <summary>Как герой стоит на помосте в своём окне.</summary>
         public string Stand = "IdleSword";
         /// <summary>Как герой радуется победе.</summary>

@@ -24,13 +24,16 @@ def clear(v,eyes):
 def polar(e,p):
     """точки листа в осях глаза: вбок и вверх в градусах, расстояние в радиусах. Модель в файле отражена по x"""
     d=((p*[-1,1,1])-np.array(e['c']))@np.array(e['T'])/e['rad'];l=np.linalg.norm(d,axis=1);return np.degrees(np.arcsin(np.clip(d[:,0]/np.maximum(l,1e-6),-1,1))),np.degrees(np.arctan2(d[:,1],d[:,2])),l
-def parts(eyes,P,T,cp,cnt,C):
+def parts(eyes,P,T,cp,cnt,C,lid=None):
     """куски модели: 1 глазное яблоко, радужка и зрачок, 2 блик, 3 верхнее веко, 4 нижнее. Второй ответ: чей глаз"""
     k=np.zeros(cnt,int);own=np.zeros(cnt,int);pts=[None]*cnt;o=np.argsort(cp,kind='stable');b=np.searchsorted(cp[o],np.arange(cnt+1));al=np.round(C[:,3])
     for j,e in enumerate(eyes):
         a,f,l=polar(e,P)
         for i in range(cnt):
             v=np.unique(T[o[b[i]:b[i+1]]])
+            if lid is not None and lid[v].mean()>.9:          # верхнее веко сидит на своей кости
+                if l[v].max()<1.5: k[i]=3;own[i]=j
+                continue
             if len(v)<5 or l[v].min()<.90 or l[v].max()>1.20: continue
             if l[v].max()<1.10 and len(v)<40 and np.ptp(a[v])<50 and np.ptp(f[v])<50 and np.abs(C[v,:3].astype(float).std(1)).max()<3 and C[v,:3].min()>120: k[i]=2          # блик белый
             elif l[v].max()<1.062: k[i]=1
@@ -55,23 +58,31 @@ def coat_(e,p,o,c1,fur):
     """цвет шерсти вокруг глаза, сверху и снизу"""
     l=np.linalg.norm(p*[-1,1,1]-np.array(e['c']),axis=1)/e['rad'];y=(p[:,1]-e['c'][1])/e['rad'];R=[]
     for s in(1,-1): f=fur&(l<2.1)&(l>1.3)&(y*s>.35);R.append(np.median(o[f],0) if f.sum()>20 else rgb(e['lid']))
-    return R
+    a,b=R[0].mean(),R[1].mean();R[0]=R[0]+(R[1]-R[0])*.45*(a<b*.75);return R          # под нависшей бровью темно, веко берёт цвет и со щеки
 def paint(eyes,p,o,c1,ct,kind,own,al,n=''):
     """перекрасить точки листа у глаз. ct: кусок каждой точки"""
     o=o.copy();k=kind[ct];w=own[ct];fur=(k==0)&(al>=236)
     for j,e in enumerate(eyes):
-        top,low=coat_(e,p,o,c1,fur);owl=n=='pet_owl';top=rgb(e['lid']) if owl else top          # у совы вокруг глаз лицевой диск из перьев, его не трогаем, веко своего цвета
+        top,low=coat_(e,p,o,c1,fur);owl=n.endswith('owl');top=rgb(e['lid']) if owl else top          # у совы вокруг глаз лицевой диск из перьев, его не трогаем, веко своего цвета
         lash=np.clip(np.minimum(top,low)*np.array([.26,.20,.24]),0,1)+.015
         g=(k==1)&(w==j);a,f,_=polar(e,p[g]);o[g]=iris(e,a,f)
         g=(k==2)&(w==j);o[g]=1.
         g=(k==3)&(w==j);a,f,_=polar(e,p[g]);v=f-(e['open']+e['frown']*a*e['s']/60);h=1+.07*hairs(a,f)+.05*noise_(p[g]);c=top*(np.interp(v,(0,14,40,62,72,95),(.86,.97,1.0,.92,.78,.82))*h*(1-.16*sm(40,78,np.abs(a))))[:,None];o[g]=mix(np.clip(c,0,1),np.tile(lash,(g.sum(),1)),sm(e.get('lash',16.),e.get('lash',16.)*.62,v))
         g=(k==4)&(w==j);a,f,_=polar(e,p[g]);v=-e['under']-f;c=low*(np.interp(v,(0,10,40),(.92,1.,.96))*(1+.05*hairs(a,f)))[:,None];o[g]=mix(np.clip(c,0,1),np.tile(lash,(g.sum(),1)),sm(5.,2.2,v)*.85)
         l=np.linalg.norm(p*[-1,1,1]-np.array(e['c']),axis=1)/e['rad'];g=fur&(l<(1.2 if owl else 1.75));y=(p[g,1]-e['c'][1])/e['rad'];b=mix(np.tile(low,(g.sum(),1)),np.tile(top,(g.sum(),1)),sm(-.7,.7,y))          # вокруг глаза обычная шерсть, у самого края тонкая тёмная кромка
-        o[g]=mix(o[g],b*(.97+.06*noise_(p[g]))[:,None],sm(1.70,1.28,l[g])*(0. if owl else .9));o[g]=mix(o[g],np.tile(lash,(g.sum(),1)),sm(1.17,1.03,l[g])*.85)
+        o[g]=mix(o[g],b*(.97+.06*noise_(p[g]))[:,None],sm(1.70,1.28,l[g])*(0. if owl else .9 if e.get('fine') else .45));o[g]=mix(o[g],np.tile(lash,(g.sum(),1)),sm(1.17,1.03,l[g])*.85)
     return o
-LIVE=('pet_cub','pet_pup','pet_fawn','pet_owl','pet_fire','pet_stone','pet_drake','pet_mosol')          # у кого глаза рисуются на листе
+LIVE=('pet_cub','pet_pup','pet_fawn','pet_owl','pet_fire','pet_stone','pet_drake','pet_mosol','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear','sheep','hedgehog','grouse','snowowl','sandowl','ashowl','graveowl')          # у кого глаза рисуются на листе
 def ease(a,m,rig,eyes,path):
     """тени в вершинах: у глаз из LIVE глазница не чернеет, её рисует paint. Заодно глаза записываются для росписи"""
     n=os.path.basename(path).split('.')[0]
     if not eyes: return a
+    eyes=[dict(e) for e in eyes]
+    for e in eyes:          # зверя после сборки могли увеличить (совы, рябчик): глаз едет за своей костью
+        b='LidsL' if e['s']>0 else 'LidsR'
+        if b in rig.names: p=np.asarray(rig.pos[rig.names.index(b)],float);k=p[1]/e['c'][1];e.update(c=(p*1.).tolist(),rad=e['rad']*k) if abs(k-1)>.01 else None
+    L=[i for i,x in enumerate(rig.names) if x in('LidsL','LidsR')]
+    if n in LIVE and L:          # веко в вершинах светлее: роспись поднимает цвет не больше чем вдвое
+        g=(m.w[:,L].sum(1)>.5)[m.f].all(1);m.fc=m.fc.copy();m.fc[g]=np.maximum(m.fc[g],.5)
+        if m.cc is not None: m.cc=m.cc.copy();m.cc[g]=np.maximum(m.cc[g],.5)
     save(n,eyes);return 1-(1-a)*clear(m.v,eyes) if n in LIVE else a

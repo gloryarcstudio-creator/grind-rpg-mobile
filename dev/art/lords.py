@@ -42,7 +42,7 @@ def bearbody(r):
     for sg,sd in((1,'.L'),(-1,'.R')): ps+=[ell((sg*.33,1.40,.95),(.21,.35,.24),c,'Neck1',k=.12)]
     ps+=legs(r,(.31,.23,.18,.20),(.37,.26,.19,.16,.19),c,0x241815,d,.12)
     b=sculpt(r,ps,.07,900,noise=.018,nf=6,crease=34);th=sculpt(r,[ell((0,1.475,1.76),(.105,.045,.200),0x35100F,'Head',k=.01)],.034,110)
-    eye=[x for s_ in(1,-1) for x in orb(r,(.156,1.735,1.738),s_,.068,0xFFB02A,glow=.85,lid=0x2A1812,frown=18,open_=26)]
+    eye=[x for s_ in(1,-1) for x in orb(r,(.156,1.735,1.738),s_,.068,0xFFB02A,glow=.85,lid=0x2A1812,frown=18,open_=26,fine=True)]
     # масть: тёмный ремень по спине, рыжие бока, светлый полумесяц на груди, седина на холке
     import ursine
     def paint(q,b_,u,c_):

@@ -80,6 +80,7 @@ def courser(H,Sr):
     gob,m=racer(H);m,P=astride(gob,m,(-.22,.10,-.04),1.3);n0,s_,g_,skin,body,top,head=hyena();ax=n0.base if hasattr(n0,'base') else n0
     rr,m=saddled(gob,m,P,ax,V(0,top(.10)+.045,.06))
     ext=[n for n in n0.names if n not in ax.names];full=hinge(rr,True,Maw=('Head',n0.pos[n0.i('Maw')]))
+    full.eyes=getattr(n0,'eyes',[])
     for n in('LidsL','LidsR'): full.pos[full.i(n)]=n0.pos[n0.i(n)];full.rot[full.i(n)]=n0.rot[n0.i(n)]
     b=M.join(flatl(body));w=np.zeros((len(b.v),len(full.names)))
     for i,n in enumerate(n0.names):
