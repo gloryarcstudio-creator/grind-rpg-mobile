@@ -86,7 +86,7 @@ def digger(m):
 @hat('miner',(-.21,1.71,-.22),(.21,1.98,.25),6400,cell=.0125)
 def miner(m):
     def worn(p):
-        n=fbm(p[0]*8,p[1]*8,p[2]*8,3);c=mix(rgb(0xF2A81E),rgb(0xFFD84E),sm(-.1,.8,p[1]+.3*n)[:,None]);return mix(c,rgb(0x6E6672),(sm(.665,.70,n))[:,None])
+        n=fbm(p[0]*8,p[1]*8,p[2]*8,3);c=mix(rgb(0xF2A81E),rgb(0xFFD84E),sm(-.1,.8,p[1]+.3*n)[:,None]);return mix(c,rgb(0xC8860E),(.55*sm(.60,.80,n))[:,None])
     m.update(paint=Mat(worn,shine=.75,edge=.7),rib=Mat(cloudy(0xE88E14,0xC06C0C,5),shine=.75,edge=.8),strap=hide(0x6A4028,0x402418),brass=brass(),rivet=brass(0xF4D27A,0xC08A30),lens=bright(lambda p:mix(rgb(0xFFDC80),rgb(0xFFA024),sm(.01,.11,np.hypot(p[0],p[1]-.375))[:,None]),.95),dark=iron())
     c=np.array([0,1.834,.172]);n=np.array([0,.10,1.]);n/=np.linalg.norm(n)
     def s(i):
@@ -181,10 +181,10 @@ def pelted(H,m,L,cols,flow,W=.36,gap=.36,lift=.26,seed=1,**k):
     c=[rgb(x).astype(float) for x in cols];pick=lambda p,b,q,_:c[int(abs(np.sin(p@np.array([127.1,311.7,74.7]))*999))%len(c)]
     o=pelt(H,m,L,W,lift,gap,EVEN,seed=seed,k=(.80,1.,1.10),calm=0.,fleecy=False,n=9000,under=.78,piece=lock3,stray=.20,mix=.08,paint=pick,flow=flow,**k);q=M.join([m,o]);q.calm=.5;return q
 from sculpt import M
-def ruffle(H,c,rx,rz,r,cols,L=.078,seed=1,bone='Chest',**k):
-    """меховой воротник: мягкий пышный мех, как у Клыка и Севера (tailor.pelt), только клоков втрое меньше"""
-    import tailor as TL;h_=lambda x,q:sum(int(max(0,min(255,((x>>s)&255)*q)))<<s for s in(16,8,0))
-    m=M.join(TL.pelt(H,c,(rx,rz),r*1.12,[(h_(x,.66),h_(x,.84),x) for x in cols],bone,L=L*1.12,rows=8,num=19,W=.0100,seed=seed,drop=.034,back=.022,slope=-.010,**k));m.calm=.5;return m
+def ruffle(H,c,rx,rz,r,cols,L=.078,seed=1,bone='Chest',name='',**k):
+    """меховой воротник: гладкий валик под рисованный мех и настоящие клоки по краям (pelage.coat), как у Клыка, Севера и Золы; плашку находит skins.coats по имени"""
+    import pelage;h_=lambda x,q:sum(int(max(0,min(255,((x>>s)&255)*q)))<<s for s in(16,8,0))
+    m=M.join(pelage.coat(H,name,c,(rx,rz),r*1.25,[(h_(x,.66),h_(x,.86),h_(x,1.06)) for x in cols],bone,L=L*1.0,W=.0088,seed=seed,drop=.040,back=.024,slope=-.014));m.calm=.5;return m
 # ================================================================ фонарь: висит вниз от начала чертежа
 @thing('lamp',(-.075,-.235,-.075),(.075,.02,.075),2400,cell=.0105)
 def lamp(m,glow=(0xFFC850,0xFF961E,0xC4480C),metal=(0xE2A83E,0x9A641C),dark=(0x4A424C,0x2A242E)):
@@ -227,13 +227,18 @@ def buckle(m,met=(0xFFD26A,0xB47A20),le=(0x6A4026,0x3A2014),r=(.034,.027),round_
         return [(low(rim,tg)/K*.8,'gold'),(kp/K*.8,'le'),(be/K*.8,'le'),(st/K*.8,'gold')]
     return s
 # ================================================================ Рада: факел и рог
-@thing('torch',(-.10,-.30,-.10),(.10,.72,.10),4200,cell=.0125)
+@thing('torch',(-.11,-.30,-.11),(.11,.72,.11),6000,cell=.0105)
 def torch(m):
+    from kiln import wisp
     m.update(wood=pole(0x9A6844,0x5E3A24),wrap=hide(0x7A4A2C,0x4A2A18),ir=iron(0x5E5A68,0x3A3642),cop=brass(0xE8A050,0x9A5A24),coal=bright(lambda p:mix(rgb(0xFF9A2E),rgb(0x5A1A10),sm(.45,.62,fbm(p[0]*16,p[1]*16,p[2]*16,2))[:,None]),.55),fl=fire_mat(.33,.66,0xFFCE50,0xFF8E1C,0xDA300A))
     def s(i):
+        x,y,z=i.x,i.y,i.z
         w=turned(i,[-.275,-.262,-.10,.10,.27,.29],[.010,.0175,.0185,.0200,.0215,.020]);wr=i.helix(.0195,8.,.0062,-.085,.090);po=low(turned(i,[-.292,-.284,-.268,-.255,-.246],[.004,.017,.0245,.0215,.0170]),i.torus(-.098,.0205,.0055),i.torus(.104,.0215,.0055))
         cu=turned(i,[.235,.245,.275,.300,.306],[.022,.030,.0365,.0480,.0465]);cu=np.maximum(cu,-turned(i,[.262,.285,.31],[.020,.0395,.0425]));f=i.fold(6);pr=f.horn([(.040,.290,0),(.0585,.325,0),(.0610,.375,0),(.0520,.415,0)],[.0062,.0070,.0062,.0012],9);hp=low(i.torus(.345,.0590,.0048),i.torus(.303,.0480,.0052));rv=f.egg((.0385,.262,0),(.0062,.0062,.0062))
-        co=low(*[i.egg((np.cos(k*2.4)*r_,.318+.012*(k%3),np.sin(k*2.4)*r_),(.019,.016,.018)) for k,r_ in enumerate((.004,.026,.030,.028,.030,.024,.031))]);fl=blend(tongue(i,(0,.330,0),(.02,1,0),.345,.074),tongue(At((-i.p[2],i.p[1],i.p[0])),(0,.330,.0),(-.03,1,0),.285,.066,-1),.06)
+        co=low(*[i.egg((np.cos(k*2.4)*r_,.318+.012*(k%3),np.sin(k*2.4)*r_),(.019,.016,.018)) for k,r_ in enumerate((.004,.026,.030,.028,.030,.024,.031))]);
+        def lick(q,rr,y0,h,w,s0):          # отдельный язык: пузатый у корня, изогнут буквой S, острый конец уходит наружу
+            X=x-np.sin(q)*rr;Z=z-np.cos(q)*rr;ca,sa=np.cos(q+.9),np.sin(q+.9);return wisp(((X*ca-Z*sa)/K,(y-y0)/K,(X*sa+Z*ca)/K),[-.012/K,h*.20/K,h*.55/K,h/K],[0,s0*.07*h/K,-s0*.13*h/K,s0*.17*h/K],[w*.50/K,w/K,w*.50/K,.0],.86)
+        fl=low(lick(.4,.006,.330,.350,.0560,1),*[lick(.5+j*1.257,.034,.332+.006*(j%2),h_,w_,(-1)**j) for j,(h_,w_) in enumerate(((.235,.0330),(.170,.0300),(.255,.0320),(.150,.0300),(.205,.0330)))])
         return [(w,'wood'),(wr,'wrap'),(low(cu,pr,hp),'ir'),(low(po,rv),'cop'),(co,'coal'),(fl,'fl')]
     return s
 @thing('horn',(-.30,-.10,-.02),(-.07,.13,.24),2600,cell=.011)
@@ -399,14 +404,14 @@ def front(m,y,x=0.):
     k=(abs(m.v[:,1]-y)<.03)&(abs(m.v[:,0]-x)<.05);return m.v[k,2].max()
 def girt(H,b,y,**k): put(lay,H,'Hips','buckle',(0,y,front(b,y)+.004),.92,None,**k)
 def miron(H,b):
-    put(wear,H,'bush');put(hold,H,'crook');put(hold,H,'lamp',at=(.655,0,.196),k=1.12);girt(H,b,1.005);put(ruffle,H,(0,1.470,-.004),.118,.104,.042,(0xB59C7C,0x8E7860,0xD8C6A8),seed=4)
+    put(wear,H,'bush');put(hold,H,'crook');put(hold,H,'lamp',at=(.655,0,.196),k=1.12);girt(H,b,1.005);put(ruffle,H,(0,1.470,-.004),.118,.104,.042,(0xB59C7C,0x8E7860,0xD8C6A8),seed=4,name='folk_miron')
     put(lay,H,'Hips','satchel',(.196,.945,.045),1.05,yaw(82))
 def rada(H,b):
-    put(wear,H,'scout');put(hold,H,'torch');put(lay,H,'Hips','horn',(0,1.005,0));girt(H,b,1.020);put(ruffle,H,(0,1.472,-.006),.120,.106,.044,(0xCAC4BE,0x9C979C,0xDED9D2),L=.070,seed=8)
+    put(wear,H,'scout');put(hold,H,'torch');put(lay,H,'Hips','horn',(0,1.005,0));girt(H,b,1.020);put(ruffle,H,(0,1.472,-.006),.120,.106,.044,(0xCAC4BE,0x9C979C,0xDED9D2),L=.070,seed=8,name='folk_rada')
 def marta(H,b):
     put(wear,H,'miner');put(hold,H,'pick');put(lay,H,'Chest','goggles');girt(H,b,1.025)
 def toivo(H,b):
-    put(wear,H,'trapper');put(hold,H,'skipole');put(ruffle,H,(0,1.482,-.012),.140,.122,.050,(0xCFC5B2,0xA6977F,0xE2DACA),L=.074,seed=5)
+    put(wear,H,'trapper');put(hold,H,'skipole');put(ruffle,H,(0,1.482,-.012),.140,.122,.050,(0xCFC5B2,0xA6977F,0xE2DACA),L=.074,seed=5,name='folk_toivo')
     put(lay,H,'Chest','pack',(0,1.135,-.180));put(lay,H,'Hips','buckle',(0,1.04,.172),1.12,None,(0xFFD26A,0xB47A20),(0xC8392E,0x86261C),(.036,.030))
     for s in(-1,1):
         d=np.array([s*.36,1,0]);d/=np.linalg.norm(d);n=np.array([0,0,1.]);put(lay,H,'Chest','ski',(0,1.20,-.300-.026*(s>0)),1.,np.stack([np.cross(d,n),d,n],1))
