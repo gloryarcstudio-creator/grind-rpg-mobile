@@ -104,8 +104,8 @@ def yara(m):
 @plate('vikhr',(-.16,-.13,-.17),(.25,.22,.17),2800,relief=('cream',))
 def vikhr(m):
     """светлый стёганый наплечник в синей кайме, посередине золотой гребень с камнем"""
-    rise,seam=quilt(1.5,.024)
-    m.update(cream=Mat(lambda p:mix(cloudy(0xF0E2C2,0xCDB587,4)(p),rgb(0xA88A5C)*np.ones((len(p[0]),1),F),(.75*seam(p))[:,None]),shine=.25,rise=rise,edge=.5),ind=enamel(0x3450C8,0x1C2C86),gold=GOLD,gem=gem(0x6CCBFF),dark=enamel(0x24348A,0x141E54))
+    rise,seam=quilt(1.5,.012)
+    m.update(cream=Mat(lambda p:mix(cloudy(0xF8EED8,0xE8DABA,2)(p),rgb(0xB89C6C)*np.ones((len(p[0]),1),F),(.55*seam(p))[:,None]),shine=.25,rise=rise,edge=.5),ind=enamel(0x3450C8,0x1C2C86),gold=GOLD,gem=gem(0x6CCBFF),dark=enamel(0x24348A,0x141E54))
     def s(i):
         D,bl,st,L,e=i.shell(.126,.082,.030,.030);D=D+.018;b2=low(bl);cr=i.crest(.126,.082,w=.0165,t=.006);o,g=stud(i,(.034,.060,.070),(.25,.8,.70),.0270)
         return [(D,'cream'),(low(b2,cr),'ind'),(low(e,o),'gold'),(low(g),'gem'),(low(st),'gold'),(L,'dark')]

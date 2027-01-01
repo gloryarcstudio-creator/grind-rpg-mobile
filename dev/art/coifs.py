@@ -191,10 +191,10 @@ def veresk(r,c=(0xA47A38,0xD8AE5E,0xF6DEA4)):
     return o,[]
 def yara(r,c=(0x130C0B,0x2E1E1A,0x5C4036),gold=0xE0A63A,teal=0x2FC4B8):
     """ряды тугих косичек ото лба к затылку, у висков две с бусинами"""
-    a,b,d=c;o=[cap_(r,0x1C1210,63,1.66,back=-.008)];knot=V(0,1.785,-.128);L=0x3E2A24
+    a,b,d=c;o=[cap_(r,0x2A1A15,63,1.66,fat=.0095,back=-.008),sculpt(r,[ell((0,1.782,-.022),(.096,.082,.100),0x2A1A15,'Head')],.0085,300,crease=60,jit=0.,smooth=.006)];knot=V(0,1.785,-.128)          # темя выше повязки: сверху обруч не кажется пустым;L=0x3E2A24
     for i,az in enumerate((-84,-60,-37,-15,15,37,60,84)):
-        s=np.sign(az);e0=58 if abs(az)<50 else 58-(abs(az)-50)*1.0;hs=on(s*(180-(180-abs(az))*.42),58-abs(az)*.10,.012)
-        o+=braid(r,[on(az,e0,.004),on(az*1.10,min(82,e0+22),.009) if abs(az)<50 else on(az+s*24,e0+8,.009),hs,knot+V(s*.018*(1-i%2*.5),-.004*abs(i-3.5),.004)],.0150,[b,L],n=8,fine=3)
+        s=np.sign(az);e0=58 if abs(az)<50 else 58-(abs(az)-50)*1.0;hs=on(s*(180-(180-abs(az))*.42),58-abs(az)*.10,.040)
+        o+=braid(r,[on(az,e0,.014),on(az*1.10,min(82,e0+22),.042) if abs(az)<50 else on(az+s*24,e0+8,.026),hs,knot+V(s*.018*(1-i%2*.5),-.004*abs(i-3.5),.004)],.0150,[b,L],n=8,fine=3)
     for s in(-1,1):
         for x,z,y,n in((.104,.070,1.560,8),(.112,.034,1.500,9)):
             o+=plait(r,[on(s*(74 if z>.05 else 90),24,.004),V(s*x*.99,1.690,z),V(s*x*1.06,1.62,z+.008),V(s*x*1.03,y,z+.016)],.0180,[b,L],n=n,end=gold,tip=[b,L]);p=V(s*x*1.03,(1.62+y)/2+.012,z+.011);o.append(bead(r,p,V(0,1,0),.0165,teal if z>.05 else gold,'Head',.8))

@@ -122,6 +122,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     scr=sm(.60,.84,noise(p,(900,60,900)))*sm(-.1,.5,mid)+sm(.64,.86,noise(p+5,(70,800,70)))*sm(-.1,.5,-mid);pat=sm(.25,-.45,fbm(p,15.,4));dab=fbm(p,(48,18,48),2);ny=nn[:,1]+.46*dab+.20*mid+.30*big;sky=.62+.58*sm(-.05,.80,ny)-.18*sm(-.05,-.75,ny)+.16*sm(-.50,-.95,ny);gold=(S>.45)&(H<62);m_=(sky+.14*big+.14*mid)*(1-np.where(gold,.46,.40)*pat)+.26*scr;warm=np.where(gold[:,None],[1.04,.88,.70],[1.03,.95,.88]);col[f]=(col*m_[:,None]*mix(one,warm,pat))[f]
     f=k==HORN           # кость и рог: годовые полосы поперёк, волоски вдоль, трещинки, грязь у корня
     ring=fbm(np.c_[rel[:,0]*.9,rel[:,0]*0+3,rel[:,0]*0],(26,1,1),2);cr=np.abs(fbm(p,21.,3));h_=(1+.16*ring+.12*mid+.10*big+.07*fine)*(1-.34*sm(.035,.0,cr)*sm(.42,.62,noise(p+9,15.)));col[f]=(col*h_[:,None]*mix(one,np.tile([.98,.86,.70],(len(p),1)),sm(.1,-.5,big+.5*mid)*.8))[f]
+    neat=np.zeros(len(p),bool)
+    if n.startswith(('star_vikhr','star_yara')): neat=np.isin(k,(HORN,CLOTH,HIDE,SHELL))&(S<.44)&(V>.60)&(al>250);col[neat]=(c0*(1+.06*big+.04*mid+.06*weave)[:,None])[neat]          # светлая ткань и эмаль чистые, как на портретах: рисунок кости давал на них грязные пятна
     if (k==WOOD).any():
         f=k==WOOD;g=grain(p,ax);col[f]=(col*(1+.58*g+.22*big+.10*fine)[:,None]*(1-.50*sm(.45,.9,-g))[:,None])[f]
     big_=n in('golem','titan');f=k==ROCK;cr=np.abs(fbm(p,13.,4));pit=sm(.70,.92,noise(p,150.))*(.4 if big_ else 1);strata=.26*fbm(p+.05*mid[:,None],(3,34,3),3) if big_ else 0;col[f]=(col*(1+strata+.22*big+.15*mid+.13*fine)[:,None]*(1-.40*sm(.022,.0,cr))[:,None]*(1-.22*pit)[:,None]*mix(one,np.tile([.94,1.04,.86],(len(p),1)),sm(.1,.7,big+.4*mid)))[f]
@@ -172,6 +174,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
     ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    if neat.any(): dn=np.maximum(d_,.58);col[neat]=tint(c0*(1+.06*big+.04*mid+.06*weave)[:,None],dn*np.clip(.86+.24*up,0,1.08))[neat]
     for g in(~glow,glow):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
         if e.sum()>50: col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)

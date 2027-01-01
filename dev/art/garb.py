@@ -217,7 +217,7 @@ def bulat(H):
     f=Fit(H,False,1.14,1.14,ak=1.12,lk=1.08);T=f.T;f.trunk(lambda u,t:dk if u>.96 else dk2);cuirass(f,1.085,1.42,rd2,gold,.022,.018)
     for i in range(3): f.add(T.shell([.995+.030*i,1.012+.030*i,1.036+.030*i],20,rd2 if i%2 else rd,lambda U,t,i=i:.028-.002*i+.010*smooth(1.036+.030*i,.995+.030*i,U),rim=.008,crease=30))
     # грудь чешуёй
-    import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.040,.0315,(rd,rl,rd2,0xA6341F),off=.028,lift=.010,sharp=True,edge=1.12))
+    import tailor;f.add(*tailor.scales(T,[(1.150+.033*i,[(k-(3 if i%2 else 3.5))*15.5 for k in range(7 if i%2 else 8)]) for i in range(8)],.040,.0315,(0x8C2018,0x9C281A,0x761812,0x942218),off=.028,lift=.010,sharp=True))
     f.add(T.strap([(1.115,0),(1.20,0),(1.30,0),(1.39,0)],[.016,.022,.028,.036],.054,gold),boss(T,1.425,0,.030,gold,.030));f.add(hem(T,.72,.99,20,dk2,gold,16,344,.032,.106,9,0,.010,4,lambda t:-.05*np.abs(np.sin(rad(t)*4)),legs=f.L));tassets(f,.77,.985,rd,gold,.062,((18,58),(66,114)),3)
     f.belt(1.0,.050,dk2,gold,.044,buckle=(.036,.030))
     f.sleeve(dk,k=9);f.both(lambda sd,q:[f.A[sd].shell([.312,.323,.334,.346,.358],12,rd,lambda U,t:.012+.020*np.exp(-((U-.334)/.014)**2)*np.maximum(0,np.cos(rad(t-20))),t0=-80,t1=120,rim=.008,crease=60)])

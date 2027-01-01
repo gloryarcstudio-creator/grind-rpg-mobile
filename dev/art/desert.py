@@ -9,7 +9,7 @@ from monsters import hum,rock,hsave,reshape,cracks,prune,inflate,belt,cape,skirt
 from make_heroes import load,hat,under,onhead,scalp,save_hero
 from hero_defs import held
 from dress import tress,beardy,ruff,brush,relief,LOW,robe
-import props as PR,garb,coifs,crowns,weapons,capes,body,tailor as TL
+import props as PR,garb,turban,coifs,crowns,weapons,capes,body,tailor as TL
 from props import S as St,RG,hx,mush,trimesh
 from pets import feather
 from roofs import cloth,fringe,patch,wedge
@@ -173,7 +173,7 @@ def yara(H,Sr):
     hd=coifs.head(H,'yara')
     band=[crowns.make(H,'diadem')]
     sh=[]     # белый платок на плечах и золотые наплечники
-    sh+=TL.scarf(H,(0,1.488,.008),(.096,.088),.044,(cr,0xB9A284),loops=3,rows=32,n=13,sag=.034,amp=.17,gap=.036,tilts=(.14,-.12,.10),seed=4)
+    sh+=TL.drape(H,(0,1.488,.008),(.096,.088),.045,(cr,0xA08A68),loops=3,rows=40,n=26,sag=.034,gap=.036,tilts=(.15,-.12,.10),seed=4)
     for sd,s in(('.L',1),('.R',-1)):
         sh+=TL.pauldron(H,s,sd,(.203,1.474,.010),(.112,.078,.114),GOLD,cr,low=[0xD8A030,0x1C8A80],ridge=.05,rivets=0,fem=True,ak=1.04,u=(.165,.252),off=.020)
     ap=[feather(H,V(x,1.0,z),V(x*.9,-1,z*.5),V(0,0,1 if z>0 else -1),L,.075,[t,0x1FA99C,GOLD],'Body',seg=4,tip=.55,prof=[1,1.05,1.1,1,.6]) for x,z,L in((0,.135,.50),(0,-.135,.52))]+[feather(H,V(s*.12,1.0,z),V(s*.40,-1,z*.8),V(s,0,z*2),.36,.065,[cr,0xDDCBA2,GOLD],'Body',seg=3,tip=.5,prof=[1,1.05,1,.6]) for s in(-1,1) for z in(.06,-.06)]
@@ -189,10 +189,10 @@ def vikhr(H,Sr):
     a=Sr['a'];cr=0xF1E3C2;ind=0x3A4FA8;sk=0xA8683F
     b=garb.vikhr(H)
     hd=a.get({'Head'},{SK:sk,'Eyebrows':0x1E1418,'Hair':0x241A1E,'Face':dict(iris=0x4AA8E8,tilt=8,brow=1.2,rad=26.,lid=13.,low=14.,eyes=1.10,stub=.5,nose=.95)},HD,skip=('Hair',))
-    tb=[crowns.make(H,'turban')];o=onhead(crowns.make(H,'veil'));under(scalp(H,0x241A1E))
+    tb=turban.turban(H);o=onhead(crowns.make(H,'veil'));under(scalp(H,0x241A1E))
     hd=[hd,sculpt(H,[ell((0,1.735,-.072),(.104,.070,.062),0x241A1E,'Head',k=.03)]+[ell((s*.0935,1.762,-.004),(.018,.040,.056),0x2C2026,'Head',k=.02) for s in(-1,1)]+[cone((s*.0945,1.750,.046),(s*.0975,1.690,.040),.016,.006,0x241A1E,'Head',k=.012,flat=(.6,1,1)) for s in(-1,1)],.0095,620,noise=.002)]          # волосы под тюрбаном: виски и затылок
     tail=[feather(H,V(-.05+.05*k,1.78,-.12),V(.1*k,-.75,-.65),V(0,1,-.5),.17,.040,[ind,ind],'Tail1',seg=2,tip=1,prof=[1,1]) for k in(0,1)]+[sculpt(H,[cone((0,1.70,-.19),(0,1.50,-.27),.05,.045,cr,'Tail2',k=.03,flat=(1,1,.5)),cone((0,1.50,-.27),(0,1.26,-.29),.045,.012,ind,'Tail3',k=.03,flat=(1.1,1,.5))],.016,200,crease=80,smooth=.008,jit=0.)]
-    sc=TL.scarf(H,(0,1.482,.006),(.132,.112),.043,(0xE6D6B2,0xA88E60),seed=7,loops=2,rows=32,n=13,sag=.040,gap=.030,tilts=(.14,-.10))+TL.scarf(H,(0,1.548,.010),(.082,.078),.034,(0x3E58C8,0x202E78),seed=9,loops=2,rows=30,n=12,sag=.022,gap=.026,tilts=(-.12,.10))+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.20,-27)],.046,(cr,0xB49A66),hem=ind,off=.034)
+    sc=TL.drape(H,(0,1.486,.008),(.126,.108),.046,(0xF4E8CC,0x9C8458),seed=7,loops=2,rows=44,n=28,sag=.040,gap=.030,tilts=(.16,-.12),pleats=7)+TL.drape(H,(0,1.548,.010),(.082,.078),.036,(0x3E5AD0,0x18246A),seed=9,loops=2,rows=38,n=24,sag=.022,gap=.026,tilts=(-.12,.10),pleats=5)+TL.tail(body.torso(H),[(1.45,-34),(1.38,-31),(1.30,-28),(1.20,-27)],.046,(cr,0xB49A66),hem=ind,off=.034)
     sk_=robe(H,cr,ind,(0xDDA23A,0x3A62C8),top=1.03,bot=.50,r0=.155,r1=.27,seed=6,dz=.86,inner=0x9A8456,front=.16,k=8,wave=.8);cp=capes.wear(H,'vikhr',0xF1E3C2,ind,0x9A8456,bot=.46,w0=.16,w1=.30,jag=.10,seed=14,at=.90,R=.20,cord=0xFFCF5A,dots=0x66C4FF)
     ch=onhead(*[weapons.make(H,'chakram',sd,'Hold'+sd,up=.17) for sd in('.R','.L')])
     return M.join([b,hd,hat(tb),o,tail,sc,sk_,cp,ch]),springs(True,True)

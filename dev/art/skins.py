@@ -110,17 +110,29 @@ def rescue(P,T,uv,tpu):
 def spread(img,ok):
     """за край куска рисунок продолжается: иначе на швах проступит фон"""
     i=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True);return img[i[0],i[1]]
-def crumbs(P,N,C,T,uv,t,inf,least=14,near=.012):
-    """крошки развёртки в несколько точек листа: своего рисунка на них нет, видна тёмная или пустая клетка. Берут цвет соседа по телу"""
-    ch=comps(np.arange(len(P)),T);px=np.bincount(ch[t],minlength=ch.max()+1);of=np.zeros(len(P),int);of[T.ravel()]=np.repeat(ch,3);small=px[of]<least;a=C[:,3].astype(int);uv=uv.copy();n=0
+CRACKS=(((.108,1.722),(.092,1.713),(.084,1.717),(.076,1.711)),((.099,1.672),(.086,1.664),(.081,1.650),(.072,1.644)),((.031,1.816),(.026,1.796),(.032,1.782)),((-.108,1.700),(-.092,1.692),(-.086,1.676)),((-.036,1.812),(-.042,1.794)),((-.050,1.588),(-.046,1.606),(-.053,1.620)),((.050,1.590),(.055,1.612)))          # трещины фарфоровой маски Ворона: (x, y) на лице
+def seg2(x,y,a,b):
+    a,b=np.array(a),np.array(b);d=b-a;t=np.clip(((x-a[0])*d[0]+(y-a[1])*d[1])/(d@d),0,1);return np.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1])
+def crumbs(P,N,C,T,uv,t,inf,least=26,near=.012):
+    """крошки развёртки в несколько точек листа: своего рисунка на них нет, видна тёмная или пустая клетка. Берут место соседа по телу; каждая точка крошки запоминает своего соседа,
+    потом его свет и тень уйдут в цвет точки (см. melt), и граница не видна"""
+    ch=comps(np.arange(len(P)),T);px=np.bincount(ch[t],minlength=ch.max()+1);of=np.zeros(len(P),int);of[T.ravel()]=np.repeat(ch,3);small=px[of]<least;a=C[:,3].astype(int);uv=uv.copy();n=0;V=[];J=[]
     for m in np.unique(a[small]):
         big=np.where(~small&(a==m))[0]
         if not len(big): continue
         tr=cKDTree(np.c_[P[big],N[big]*.004]);v=np.where(small&(a==m))[0];d,j=tr.query(np.c_[P[v],N[v]*.004])
         for c in np.unique(of[v]):
             q=np.where(of[v]==c)[0];k=q[np.argmin(d[q])]
-            if d[k]<near: uv[v[q]]=uv[big[j[k]]];n+=1
-    return uv,(*inf,'крошек',n)
+            if d[k]<near:
+                n+=1;far=d[q]>.0065;jj=np.where(far,j[k],j[q]);uv[v[q]]=uv[big[j[k]]];V+=list(v[q]);J+=list(big[jj])
+    return uv,(*inf,'крошек',n),(np.array(V,int),np.array(J,int))
+def melt(img,ok,uv,C,vj,side=9):
+    """крошки: свет соседней точки листа умножается в цвет точки, сама крошка смотрит на ровное серое пятно листа"""
+    v,j=vj
+    if not len(v): return uv,{}
+    full=nd.binary_dilation(ok,iterations=2);I=np.pad(np.cumsum(np.cumsum(full,0),1),((1,0),(1,0)));R_=I[side:,side:]-I[:-side,side:]-I[side:,:-side]+I[:-side,:-side];f=np.argwhere(R_==0)
+    if not len(f): return uv,{}
+    y,x=f[0];xy=np.clip((uv[j]*SIZE).astype(int),0,SIZE-1);K_=nd.uniform_filter(img,(3,3,0));r=K_[xy[:,1],xy[:,0]];img[y:y+side,x:x+side]=.5;uv=uv.copy();uv[v]=(np.array([x,y])+side/2)/SIZE;return uv,dict(zip(v.tolist(),np.clip(C[v][:,:3]*2*r,0,255)))
 def raster(uv,T):
     n=SIZE;q=np.c_[uv*n,np.zeros(len(uv))];ray=Rays(q,T);y,x=np.mgrid[0:n,0:n]+.5;t,_,u,v=ray.first(np.c_[x.ravel(),y.ravel(),np.ones(n*n)],np.tile([0,0,-1.],(n*n,1)));ok=t>=0
     if ok.mean()<.2: t,_,u,v=ray.first(np.c_[x.ravel(),y.ravel(),-np.ones(n*n)],np.tile([0,0,1.],(n*n,1)));ok=t>=0
@@ -347,7 +359,7 @@ def paint(h):
         for q_,z_ in enumerate(wool): w2=float(np.sqrt(z_['part']*ar*z_['asp']));h2=w2/z_['asp'];m4=len(P2);P2=np.vstack([P2,base_+[0,(hh+.5)*(q_+1),0]+np.array([[0,0,0],[w2,0,0],[w2,h2,0],[0,h2,0]])]);N2=np.vstack([N2,np.tile([0,0,1.],(4,1))]);T2=np.vstack([T2,[[m4,m4+1,m4+2],[m4,m4+2,m4+3]]])
         vm,ix2,uv,inf=unwrap(P2,N2,T2,np.r_[g_,np.ones(2*np_)]);sl=np.array([uv[np.where(vm==m_+q)[0][0]] for q in range(4*np_)]);ix2=ix2[:-2*np_];ours=vm<m_;assert ours[ix2].all();re_=np.cumsum(ours)-1;ix2=re_[ix2];vm=vm[ours];uv=uv[ours]
     else: rest=np.arange(len(T));vm,ix2,uv,inf=unwrap(P,N,T,grow)
-    i,t,w=raster(uv,ix2);uv,inf=crumbs(P[vm],N[vm],C[vm],ix2,uv,t,inf);src=vm[ix2[t]];t=rest[t]
+    i,t,w=raster(uv,ix2);uv,inf,bits=crumbs(P[vm],N[vm],C[vm],ix2,uv,t,inf);src=vm[ix2[t]];t=rest[t]
     ix=np.zeros((len(T),3),int);ix[rest]=ix2
     if tube.any():          # точки прядей: окно плашки у каждой пряди своё
         lv=np.unique(T[tube]);X0,Xa,Xb=sl[0]*SIZE,(sl[1]-sl[0])*SIZE,(sl[3]-sl[0])*SIZE;wa,wb=np.linalg.norm(Xa),np.linalg.norm(Xb);fu=lf[lv];win=np.where(fu,np.clip(lw[lv]*DENSE*.7,14,wa*FUR*.6),np.clip(lw[lv]*DENSE,36,wa*.5));off=np.where(fu,wa*(1-FUR)+4,3)+((lg[lv]*.618034)%1.)*(np.where(fu,wa*FUR,wa*(1-FUR))-win-7);pa=(off+(lx[lv]*.5+.5)*win)/wa;pb=(3+ls[lv]*(wb-6))/wb
@@ -357,7 +369,8 @@ def paint(h):
         ix[z_['tri']]=(len(vm)+iv.ravel()).reshape(-1,3);rv=R_.ravel()[fi];U_=z_['uv'].reshape(-1,2)[fi];vm=np.r_[vm,rv];uv=np.vstack([uv,(Y0+U_[:,:1]*Ya+U_[:,1:]*Yb)/SIZE]);lf[rv]=True;z_.update(at=(Y0,Ya,Yb,ya,yb),pts=rv);print('   плашка шерсти',int(ya),int(yb))
     p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
-    v=vis[t];see=(v>.02)|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
+    sv=vis>.02;mv=np.zeros(wl.max()+1,bool);mv[wl[T[sv]].ravel()]=True;sv|=mv[wl[T]].any(1)          # соседей видимого тоже красим: в глубине складки ткани оставались светлые прямоугольники
+    v=sv[t];see=v|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
     o=np.ones((len(p),3))*c
     idx=np.where(see)[0];p=p[idx];nn=nn[idx];c0=c[idx];al=al[idx];tt=t[idx]
     far=lit.at(src[idx],w[idx],20,.34,1);near=lit.at(src[idx],w[idx],14,.035,2);bulge=1-shade(ray,p-nn*.0015,-nn,12,.012,off=.0,seed=3)          # bulge: доля лучей внутрь тела, что вылетели наружу: у кромок велика
@@ -384,7 +397,7 @@ def paint(h):
             print('   стекло',len(j))
             if len(j)<30: continue
             c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0x8A4A06),(len(j),1)),np.tile(hexc(0xFFB838),(len(j),1)),sm(.10,.90,t));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.20,.10,np.hypot(u_[:,0]+.30,u_[:,1]-.36))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g;glass.append((j,g))
-        f=(q[:,1]>1.58)&(S_<.34)&(V_>.45)&(q[:,2]>.02);cr=np.abs(fbm(p,19.,3));col[f]=(col*(1-.55*sm(.022,.0,cr)*sm(.42,.60,noise(p+9,13.)))[:,None]*(1+.10*mid+.08*fine)[:,None])[f]
+        f=(q[:,1]>1.58)&(S_<.34)&(V_>.45)&(q[:,2]>.02);d_=np.full(len(p),9.);w_=.0016*fbm(p,90.,2);[np.minimum(d_,seg2(q[:,0]+w_,q[:,1]+w_,A_,B_),out=d_) for L_ in CRACKS for A_,B_ in zip(L_[:-1],L_[1:])];cr=sm(.0017,.0005,d_);li=sm(.0016,.0006,np.abs(d_-.0026));col[f]=(col*(1-.62*cr+.10*li)[:,None]*(1+.04*mid+.03*fine)[:,None])[f]
     if ice.any():          # лёд: в глубине синий, к острым краям и кверху почти белый, внутри косые трещины
         st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);a_=mix(np.tile(hexc(0x3E92D6),(len(p),1)),np.tile(hexc(0xEAFAFF),(len(p),1)),t);col[ice]=a_[ice]
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
@@ -433,12 +446,12 @@ def paint(h):
         wv=weld(P)[lv];tv=np.zeros(len(P),int);tv[T[tube].ravel()]=np.repeat(np.where(tube)[0],3);co=(T[tv[lv]]==lv[:,None]).astype(float);co/=co.sum(1,keepdims=True);fa_=lit.at(T[tv[lv]],co,20,.34,1);ne_=lit.at(T[tv[lv]],co,14,.035,2);ao_=np.clip(fa_*1.12,0,1)**.85*.62+.38;ac_=np.clip(ne_*1.18,0,1)**1.1*.52+.48;ai=np.maximum(AIRY.get(h,0.),np.where(lf[lv],.72,0.));ao_=ao_+(1-ao_)*ai;ac_=ac_+(1-ac_)*ai*.6;s_=np.bincount(wv,ao_*ac_*np.clip(.80+.34*(N[lv,1]*.5+.5),0,1.12),minlength=wv.max()+1)/np.maximum(np.bincount(wv,minlength=wv.max()+1),1)
         cc=tint(C[lv][:,:3]/255.,s_[wv],*(((.24,.32,.66),) if h=='sever' else ()));cc*=(C[lv][:,:3].mean()/255.)/cc.mean();C=C.copy();C[lv,:3]=np.clip(cc*255,0,255);a['C']=C[:na].copy()
         if b: b['C']=C[na:].copy()
-    img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE))
+    img=spread(img.reshape(SIZE,SIZE,3),ok.reshape(SIZE,SIZE));uv,over=melt(img,ok.reshape(SIZE,SIZE),uv,C[vm],bits);print('   крошек в цвете точек',len(over))
     if HL and HL[2]: lock=lock&~lf[:len(lock)]          # короткий мех не блестит, как шёлк
     a['C']=np.where((np.arange(4)==3)&lock[:na,None],LOCK,a['C']).astype(a['C'].dtype)
     if b: b['C']=np.where((np.arange(4)==3)&lock[na:,None],LOCK,b['C']).astype(b['C'].dtype)
     print('   волос',int(lock.sum()))
-    return dict(a=a,b=b,fa=fa,ma=ma,fb=b and fb,mb=b and mb,vm=vm,ix=ix,uv=uv,na=na,ta=ta,img=img)
+    return dict(a=a,b=b,fa=fa,ma=ma,fb=b and fb,mb=b and mb,vm=vm,ix=ix,uv=uv,na=na,ta=ta,img=img,over=over)
 def quilting(u,v,cell=.030):
     """стёганая кожа: ромбы со стороной cell, возвращает множитель светлоты. u и v — метры по поверхности, v вверх"""
     a,b=(u+v)/cell,(u-v)/cell;da,db=a-np.round(a),b-np.round(b);lo=np.minimum(np.abs(da),np.abs(db));up=(da*np.sign(1)-db)          # up: где в ромбе верх
@@ -494,14 +507,17 @@ HAIR=dict(
     mara=lambda H,S,V,p,al,hat:(al==255)&~hat&(S<.42)&(V>.30)&(p[:,1]>1.02)&((p[:,2]<-.06)|(p[:,1]>1.24)&(np.abs(p[:,0])>.05)|(p[:,1]>1.70)),
     veresk=lambda H,S,V,p,al,hat:(al==255)&~hat&(H>24)&(H<54)&(S>.40)&(p[:,1]>1.08),
     sever=lambda H,S,V,p,al,hat:(al==255)&~hat&(S<.34)&(V>.17)&(p[:,1]>1.0))
-def split(m,vm,ix,first,lastv):
+def split(m,vm,ix,first,over=None):
     """та же модель, только точки на швах развёртки раздвоены"""
-    order=np.unique(ix);new=np.full(ix.max()+1 if len(ix) else 1,-1);new[order]=np.arange(len(order));v=vm[order]-first;return dict(P=m['P'][v],N=m['N'][v],C=m['C'][v],S=m['S'][v] if m['k'] else m['S'][:0].reshape(len(v) if 0 else 0,0),T=new[ix]),order
+    order=np.unique(ix);new=np.full(ix.max()+1 if len(ix) else 1,-1);new[order]=np.arange(len(order));v=vm[order]-first;C=m['C'][v].copy()
+    for i,q in enumerate(order.tolist() if over else ()):
+        if q in over: C[i,:3]=over[q]
+    return dict(P=m['P'][v],N=m['N'][v],C=C,S=m['S'][v] if m['k'] else m['S'][:0].reshape(len(v) if 0 else 0,0),T=new[ix]),order
 def store(r):
     os.makedirs(RAW+'/skin',exist_ok=True);os.makedirs(GAME,exist_ok=True)
     for m,f,mk,name,rng,first in((r['a'],r['fa'],r['ma'],None,slice(0,r['ta']),0),(r['b'],r['fb'],r['mb'],None,slice(r['ta'],None),r['na'])):
         if m is None: continue
-        s,order=split(m,r['vm'],r['ix'][rng],first,0);S=s['S'] if m['k'] else np.zeros((len(s['P']),0),int);open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],S,s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest())
+        s,order=split(m,r['vm'],r['ix'][rng],first,r['over']);S=s['S'] if m['k'] else np.zeros((len(s['P']),0),int);open(f,'wb').write(m['head']+lean.pack(s['P'],m['sc'],s['N'],s['C'],S,s['T'])+m['rest']);open(mk,'w').write(hashlib.md5(open(f,'rb').read()).hexdigest())
         (np.clip(np.round(r['uv'][order]*65535),1,65535)).astype('<u2').tofile(f"{RAW}/skin/{os.path.basename(f)[:-6]}.uv")
 def game(h):
     """лист для игры: слева герой с шапкой, справа его наряды за звёзды из kit.py"""

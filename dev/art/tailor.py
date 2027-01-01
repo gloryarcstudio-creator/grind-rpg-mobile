@@ -195,11 +195,16 @@ def scales(T,rows,h,w,cols,off=.026,lift=.012,seed=1,edge=1.28,sharp=False):
     for j,(u,ts) in enumerate(rows):
         for i,t in enumerate(ts):
             c,x,y,z=T.frame(u,t,off);g=1+rng.uniform(-.05,.05);col=rgb(cols[(i+2*j)%len(cols)])*g;v=[];N=[];C=[]
-            for q,ups,dz,s in((1.,0.,0.,.62),(.80,.06,1.,1.04)):
+            if sharp:       # щитки Булата: плоские, с узкой светлой кромкой, под ней тень от соседа
+                for q,ups,dz,s in((1.,0.,.35,.50),(.955,.02,.92,1.26),(.84,.05,1.02,1.06)):
+                    for a,b_ in out: low_=np.clip(.25-b_,0,1);v.append(c+x*a*w*q+y*(b_*h*q+ups*h)+z*(lift*dz*(1-.55*max(0,b_))));N.append(z*(.8 if q==1. else 1.5)+x*a*.34+y*b_*.30);C.append(np.clip(col*(s if q<.9 or q==1. else 1+(s-1)*low_)*(1.04-.20*max(0,b_)),0,1))
+            else:
+              for q,ups,dz,s in((1.,0.,0.,.62),(.80,.06,1.,1.04)):
                 for a,b_ in out: v.append(c+x*a*w*q+y*(b_*h*q+ups*h)+z*(lift*(dz*(1-.45*max(0,b_)) if dz else -.35*(b_>0))));N.append(z*(.55 if q==1. else 1.2)+x*a*.62+y*b_*.55);C.append(col*(s*(edge if q<1 and b_<-.3 else 1.)))
-            v.append(c+y*h*.12+z*lift*1.35);N.append(z+y*.10);C.append(col*1.02);f=[]
-            for a in range(m-1): f+=[[a,a+1,m+a+1],[a,m+a+1,m+a],[m+a,m+a+1,2*m]]
-            f.append([2*m-1,m,2*m]);f=np.array(f);v=np.array(v);N=np.array(N);N/=np.linalg.norm(N,axis=1)[:,None];C=np.clip(np.array(C),0,1)
+            v.append(c+y*h*.12+z*lift*(1.12 if sharp else 1.35));N.append(z+y*.10);C.append(col*(.94 if sharp else 1.02));f=[]
+            R_=3 if sharp else 2;e_=(R_-1)*m
+            for a in range(m-1): f+=[x_ for r_ in range(R_-1) for x_ in([r_*m+a,r_*m+a+1,r_*m+m+a+1],[r_*m+a,r_*m+m+a+1,r_*m+m+a])]+[[e_+a,e_+a+1,e_+m]]
+            f.append([e_+m-1,e_,e_+m]);f=np.array(f);v=np.array(v);N=np.array(N);N/=np.linalg.norm(N,axis=1)[:,None];C=np.clip(np.array(C),0,1)
             if (np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])@z).sum()<0: f=f[:,::-1]
             o.append(T.put(M(v,f,C[f].mean(1),np.zeros((len(v),1)),None,60,N[f],C[f])))
     return o

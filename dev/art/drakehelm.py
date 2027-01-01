@@ -5,12 +5,12 @@ from sculpt import solid,hexc
 from kiln import *
 from armory import VOID
 K,Y0,P_,low=C.K,C.Y0,C.P_,C.low
-DARK,RED_,EDGE=0x2C060C,0x8C1816,0xC83C28
+DARK,RED_,EDGE=0x560E12,0x8E1816,0xB8331F
 def scene(m):
-    m.update(red=Mat(cloudy(0xA02018,0x5E1018,4),shine=.5,edge=.35,rise=lambda p:.010*fbm(p[0]*9,p[1]*9,p[2]*9)),jaw=Mat(cloudy(0x37303A,0x1A161E,4),shine=.75,metal=False,edge=.5),void=VOID,hot=C.bright(lambda p:mix(rgb(0x1A0A0C),rgb(0xD0501C),sm(.42,.10,p[2])[:,None]),.45),
+    m.update(red=Mat(cloudy(0xA02018,0x5E1018,4),shine=.5,edge=.35,rise=lambda p:.010*fbm(p[0]*9,p[1]*9,p[2]*9)),jaw=Mat(cloudy(0x4A3436,0x20161A,4),shine=.6,metal=False,edge=.8,rise=lambda p:.014*fbm(p[0]*7,p[1]*7,p[2]*7)),void=VOID,hot=C.bright(lambda p:mix(rgb(0x1A0A0C),rgb(0xD0501C),sm(.42,.10,p[2])[:,None]),.45),
         eye=C.bright(lambda p:mix(rgb(0xFF7A10),rgb(0xFFF7B0),sm(.105,.020,np.hypot(abs(p[0])-.275,(p[1]-.190)*1.7))[:,None]),1.),bone=BONE,gold=GOLD,
         horn=C.hornmat(0x2A1C1A,0x7E5C3C,0xE2CCA0,lambda p:p[1]-abs(p[0])*.2,.40,1.85),spike=C.hornmat(0x1C1620,0x3A2C34,0xEAD8B4,lambda p:abs(p[0])*1.0-p[2]*.8,.62,1.22),crest=C.hornmat(0x1C1620,0x54404A,0xE6D2AC,lambda p:p[1],.72,1.10))
-    T=[(.014,.246,.030,.0110),(.031,.232,.046,.0140),(.045,.202,.028,.0112),(.056,.170,.036,.0122),(.066,.138,.024,.0100),(.073,.108,.018,.0085)]
+    T=[(.014,.246,.021,.0112),(.032,.232,.032,.0146),(.046,.202,.021,.0120),(.057,.170,.027,.0128),(.066,.138,.018,.0104),(.073,.108,.014,.0088)]
     P=[(.088,1.850,-.012),(.158,1.915,-.050),(.212,2.004,-.108),(.216,2.105,-.158),(.176,2.200,-.170)];Rh=[.057,.053,.043,.027,.002]
     from scipy.interpolate import PchipInterpolator as Pc
     t=np.linspace(0,1,41);Hc=np.stack([Pc(np.linspace(0,1,5),np.array(P)[:,k])(t) for k in range(3)],1);Hr=np.interp(t,np.linspace(0,1,5),Rh)
@@ -24,9 +24,9 @@ def scene(m):
         hd=blend(hd,low(R_((.018,1.792,.190),(.060,1.808,.156),.015,.022,True),R_((.060,1.808,.156),(.120,1.836,.040),.022,.020,True)),.050)
         hd=blend(hd,R_((.050,1.752,.196),(.104,1.752,.070),.014,.026,True),.04)                       # скула
         hd=cut(hd,low(E_((.036,1.766,.262),(.0105,.0085,.020),True),E_((.075,1.784,.152),(.041,.023,.048),True)));hd=cut(hd,low(E_((0,1.690,.190),(.096,.032,.125)),E_((0,1.640,.10),(.13,.050,.17))))
-        jw=blend(rod((i.p[0]*.92,i.p[1]*1.32+.106,i.p[2]),P_((0,1.660,.04)),P_((0,1.650,.196)),.070/K,.042/K),E_((.086,1.694,.010),(.034,.060,.066),True),.05);jw=cut(jw,E_((0,1.708,.165),(.056,.040,.100)))
+        jw=blend(rod((i.p[0]*.92,i.p[1]*1.32+.106,i.p[2]),P_((0,1.658,.04)),P_((0,1.640,.198)),.068/K,.034/K),E_((.086,1.694,.010),(.034,.060,.066),True),.04);jw=blend(jw,R_((0,1.604,.070),(0,1.613,.206),.008,.012),.030);jw=blend(jw,R_((.046,1.652,.196),(.082,1.664,.060),.010,.014,True),.025);jw=cut(jw,E_((0,1.704,.165),(.056,.044,.102)))
         pl=np.maximum(E_((.086,1.690,.016),(.028,.050,.060),True),-E_((.078,1.690,.016),(.024,.044,.054),True)) ;nk=E_((0,1.675,-.055),(.116,.100,.100))
-        tt=low(*[i.thorn((a,1.720+np.interp(b,[.10,.17,.21,.25],[.012,.010,.011,.014]),b),(a*1.05,1.720-l,b+.006),r,True) for a,b,l,r in T],*[i.thorn((a*.84,1.662,b-.004),(a*.90,1.670+l,b),r*.92,True) for a,b,l,r in((.022,.220,.036,.0120),(.042,.196,.028,.0105),(.054,.160,.024,.0095),(.062,.126,.018,.0085))])
+        tt=low(*[i.thorn((a,1.720+np.interp(b,[.10,.17,.21,.25],[.012,.010,.011,.014]),b),(a*1.05,1.720-l,b+.006),r,True) for a,b,l,r in T],*[i.thorn((a*.84,1.650,b-.004),(a*.90,1.658+l,b),r*.96,True) for a,b,l,r in((.022,.220,.030,.0122),(.042,.196,.024,.0112),(.054,.160,.021,.0102),(.062,.126,.016,.0088))])
         h=i.horn(P,Rh,12,True)+.0011/K*np.sin((i.y-abs(i.x)*.4)*190)*sm(1.93,1.99,i.y)*sm(2.17,2.08,i.y);rg=[]
         for k in(4,8,13): c=Hc[k];d=Hc[k+1]-Hc[k-1];d/=np.linalg.norm(d);v=[abs(i.x)-c[0],i.y-c[1],i.z-c[2]];l=v[0]*d[0]+v[1]*d[1]+v[2]*d[2];q=np.sqrt(np.maximum(v[0]**2+v[1]**2+v[2]**2-l*l,0))-Hr[k];rg.append((np.sqrt(np.maximum(abs(q)-.003,0)**2+np.maximum(abs(l)-(.007 if k!=8 else .004),0)**2)-.0035)/K*.9)
         sp=low(*[i.horn([(.106,y,z),(.106+L*.66,y+.008-.012*k,z-L*.42),(.106+L*1.02,y+.050-.034*k,z-L*1.12)],[r,r*.74,.0016],6,True) for k,(y,z,L,r) in enumerate(((1.812,-.055,.120,.026),(1.750,-.050,.108,.024),(1.690,-.045,.086,.020)))])
@@ -70,13 +70,13 @@ def scales(H,b,seed=5):
         s=size(p)
         if eye(p)<1. or nos(p)<.017 or m[1]<-.55 or(p[1]<1.735 and p[2]>.10) or p[2]>.168+.012*np.sin(p[0]*90) : continue
         if any(((p-a[0])**2).sum()<(s*.67)**2 for a in o): continue
-        g=np.array([np.sign(p[0])*(.25+.5*(abs(p[0])>.05)),.16+.25*(p[2]<.02),-1.]);d=g-m*(g@m);d/=np.linalg.norm(d)+1e-9;o.append((p,m,d,s*rng.uniform(.96,1.14),s*rng.uniform(1.25,1.5),s*rng.uniform(.10,.18)))
+        g=np.array([np.sign(p[0])*(.25+.5*(abs(p[0])>.05)),.16+.25*(p[2]<.02),-1.]);d=g-m*(g@m);d/=np.linalg.norm(d)+1e-9;o.append((p,m,d,s*rng.uniform(.96,1.14),s*rng.uniform(1.25,1.5),s*rng.uniform(.07,.12)))
     big=[]
     for sd in(-1,1):          # шипастые пластины: бровь и бахрома на щеке
         for a,l,w,dr in(((.116,1.808,.070),.054,.036,(1,.10,-.9)),((.120,1.776,.050),.060,.040,(1,-.05,-.9)),((.120,1.742,.040),.060,.040,(1,-.20,-.9)),((.112,1.712,.034),.052,.036,(1,-.40,-.8)),((.128,1.792,.000),.066,.044,(1,.12,-.8)),((.128,1.752,-.006),.066,.044,(1,-.05,-.8)),((.120,1.716,-.010),.058,.040,(1,-.30,-.8))):
             d=np.array(dr,float)*(sd,1,1);d/=np.linalg.norm(d);p=np.array(a)*(sd,1,1);m=np.array([sd*.8,.45,.35]);m-=d*(m@d);m/=np.linalg.norm(m);big.append((p+d*l*.2,m,d,w,l,.004))
     pal=lambda p:(DARK,RED_ if p[2]>-.02 else 0x98201A,EDGE)
-    return [lay(H,o,rng,pal),lay(H,big,rng,lambda p:(0x3A0A10,0x981C16,0xC83C26))],len(o)
+    return [lay(H,o,rng,pal),lay(H,big,rng,lambda p:(0x4A0C10,0x941A15,0xBC3420))],len(o)
 def extras(H):
     """глаза (гладкие, горят целиком) и воронёная броня на челюсти с заклёпками"""
     import trimesh;o=[];ico=trimesh.creation.icosphere(subdivisions=2)
