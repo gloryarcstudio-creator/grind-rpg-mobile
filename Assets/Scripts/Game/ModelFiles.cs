@@ -50,7 +50,7 @@ namespace Ember.Game
         /// <summary>Сколько бойцов сейчас в этих сетках.</summary>
         public int Users;
         readonly Color? cloth;
-        readonly Mesh[] made = new Mesh[24];
+        readonly Mesh[] made = new Mesh[48];
         /// <summary>Сетки нужны не одному бойцу, поэтому с его смертью или переодеванием не пропадают.</summary>
         public bool Shared;
         /// <summary>Полная сетка, прочитанная вместе со скелетом: чтобы не читать файл второй раз.</summary>
@@ -65,11 +65,12 @@ namespace Ember.Game
         /// <param name="gone">Каких брошенных вещей сейчас нет в руках: 1 — в правой, 2 — в левой, см. Thrown.cs; 4 — руки совсем пусты, как на крупном плане.</param>
         public Mesh Get(Part part, int gone = 0)
         {
+            if ((gone & 8) != 0 && !Brimmed) gone &= ~8;
             int i = (int)part + gone * 3;
             if (made[i] != null) return made[i];
             Hide h = part == Part.Full && gone == 0 ? ready : null;
             if (gone == 0) ready = null;
-            h = h ?? ModelFiles.Dress(model, part, worn, cloth);
+            h = h ?? ModelFiles.Dress(model, part, (gone & 8) != 0 ? Hatless() : worn, cloth);
             if (unarmed || (gone & 4) != 0) h = ModelFiles.Unarmed(model, h);
             if ((gone & 3) != 0)
             {
@@ -78,6 +79,15 @@ namespace Ember.Game
                 h = ModelFiles.Without(h, off);
             }
             return made[i] = ModelFiles.Sew(model, lost == null ? h : ModelFiles.Without(h, lost));
+        }
+
+        bool Brimmed { get { for (int i = 0; i < worn.Length; i++) if (worn[i].Brim) return true; return false; } }
+        /// <summary>Вещи без широких шляп, для тени на помосте.</summary>
+        Worn[] Hatless()
+        {
+            var left = new List<Worn>();
+            foreach (var w in worn) if (!w.Brim) left.Add(w);
+            return left.ToArray();
         }
 
         /// <summary>Убирает сетки, когда боец переоделся.</summary>
@@ -181,6 +191,8 @@ namespace Ember.Game
         public bool Fitted;
         /// <summary>Часть самого героя: его шапка или волосы под шлемом.</summary>
         public bool Own;
+        /// <summary>Шляпа с широкими полями: на помосте тени не бросает, иначе под ней не видно лица. На портретах под полями светло.</summary>
+        public bool Brim;
         /// <summary>Вещь не в руке, а за спиной или на поясе, null — там, где ей и место.</summary>
         public Sling Sling;
         /// <summary>Шлем закрывает голову, и волосы уходят под него. null — под вещью ничего не прячется.</summary>

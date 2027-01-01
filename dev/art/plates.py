@@ -35,7 +35,7 @@ def make(H,name):
         o.append(forge.cast(H,kw.get('bone','Shoulder')+sd,lambda p:g(Sh(p)),m,(A,np.array([s*at[0],at[1],.006])),Sh.P(lo),Sh.P(hi),tris,kw.get('cell',.0145),kw.get('colour',.03),relief=kw.get('relief',()),up=(s*np.sin(t),np.cos(t),0),**{k:v for k,v in kw.items() if k not in('cell','colour','relief','bone')}))
     return o
 # ================================================================ Искра: синяя эмаль и три языка пламени
-def quilt(k=1.75,deep=.036):
+def quilt(k=1.75,deep=.010):
     """стёганая кожа: подушечки ромбами, между ними гладкие ложбинки швов. Возвращает рельеф и ту же меру от шва (0) до середины подушечки (1)"""
     def g(p):
         a=np.arctan2(p[2],p[0]+.10);b=np.hypot(p[0]+.10,p[2])*2.2;u=(a*1.3+b*1.5)*k*.5;v=(a*1.3-b*1.5)*k*.5;return np.sqrt(np.clip(np.abs(np.sin(u*np.pi)*np.sin(v*np.pi)),0,1))
@@ -43,19 +43,19 @@ def quilt(k=1.75,deep=.036):
 RISE,SEAM=quilt()
 @plate('iskra',(-.16,-.13,-.17),(.27,.34,.17),3400,relief=('hide',))
 def iskra(m):
-    m.update(hide=Mat(lambda p:mix(rgb(0x1E100C),cloudy(0x443029,0x33231E,3)(p),sm(.05,.62,SEAM(p))[:,None]),shine=.40,rise=RISE),gold=GOLD,fire=fire_mat(.06,.27),dark=Mat(cloudy(0x4E2E24,0x321C18,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)))
+    m.update(hide=Mat(lambda p:mix(rgb(0x1E100C),cloudy(0x443029,0x33231E,3)(p),np.full((len(p[0]),1),.8)),shine=.40,rise=lambda p:.005*fbm(p[0]*6,p[1]*6,p[2]*6,2)),gold=GOLD,fire=fire_mat(.06,.27),dark=Mat(cloudy(0x4E2E24,0x321C18,4),shine=.3,rise=lambda p:.020*fbm(p[0]*7,p[1]*7,p[2]*7,3)))
     def s(i):
         D,bl,st,L,e=i.shell(.126,.082);cr=i.crest(.126,.082,w=.0085,t=.005);f=low(*[tongue(i,(-.012+.046*k,.066-.016*k,0),(.10+.42*k,1,-.10),.225-.030*k,.052-.004*k,(-1)**k,.8) for k in range(3)])
         cp=low(*[(np.sqrt((i.x-(-.012+.046*k))**2+(i.y-(.074-.018*k))**2*1.6+i.z**2)-.0275)/K*.8 for k in range(3)])
-        return [(D+.031,'hide'),(low(bl,cr,e,cp),'gold'),(st,'dark'),(L,'dark'),(f,'fire')]
+        return [(D+.008,'hide'),(low(bl,cr,e,cp),'gold'),(st,'dark'),(L,'dark'),(f,'fire')]
     return s
 # ================================================================ Вереск: листья и месяц
 @plate('veresk',(-.16,-.13,-.18),(.24,.30,.18),2800)
 def veresk(m):
-    m.update(pu=enamel(0x9A5CD8,0x5E2E9A),gold=GOLD,gem=gem(0x46F0A0),leaf=Mat(cloudy(0xB6F7C8,0x5CCB98,5),shine=.35,edge=.7),dark=enamel(0x6A3AA8,0x3E2070))
+    m.update(pu=enamel(0x9A5CD8,0x5E2E9A),gold=GOLD,gem=gem(0x46F0A0),leaf=Mat(cloudy(0x4FC488,0x1F7A56,5),shine=.12,edge=.3),dark=enamel(0x6A3AA8,0x3E2070))
     def s(i):
-        D,bl,st,L,e=i.shell(.122,.078);lv=low(*[i.leaf((.020*np.cos(a),.074,.020*np.sin(a)),(np.cos(a),-.04,np.sin(a)),(.25*np.cos(a),1,.25*np.sin(a)),.165,.046,.80) for a in(-1.15,-.38,.38,1.15,2.2,-2.2)])
-        t=np.linspace(-1.75,1.75,9);mo=i.horn([(np.sin(q)*.088+.016,.180-np.cos(q)*.088,0) for q in t],[.0015,.0110,.0180,.0215,.0230,.0215,.0180,.0110,.0015],24);g=i.crystal((.016,.110,0),(.016,.245,0),.0260,6,.5,.3,.3);o,gm=stud(i,(.012,.086,0),(0,1,0),.026)
+        D,bl,st,L,e=i.shell(.112,.072);lv=low(*[i.leaf((.018*np.cos(a),.070,.018*np.sin(a)),(np.cos(a),.10,np.sin(a)),(.25*np.cos(a),1,.25*np.sin(a)),.128,.036,.85) for a in(-1.15,-.38,.38,1.15,2.2,-2.2)])
+        t=np.linspace(-1.75,1.75,9);mo=i.horn([(np.sin(q)*.066+.014,.146-np.cos(q)*.066,0) for q in t],[.0015,.0085,.0135,.0160,.0170,.0160,.0135,.0085,.0015],24);g=i.crystal((.014,.090,0),(.014,.196,0),.0210,6,.5,.3,.3);o,gm=stud(i,(.012,.086,0),(0,1,0),.026)
         return [(D,'pu'),(low(bl,e,mo,o),'gold'),(low(st,g,gm),'gem'),(L,'dark'),(lv,'leaf')]
     return s
 # ================================================================ Гром: сталь, гребень, рога

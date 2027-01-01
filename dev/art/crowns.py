@@ -91,7 +91,7 @@ def veil(m):
 @crown('beak',(-.15,1.50,-.17),(.15,1.90,.35),6500,cell=.0125)
 def beak(m):
     st=lambda p:.010*fbm(p[0]*6,p[1]*6,p[2]*6)
-    m.update(bone=Mat(lambda p:mix(cloudy(0xF6EACC,0xDDC79C,3)(p),rgb(0x9A7E58)*np.ones((len(p[0]),1),F),(.55*sm(.42,.70,fbm(p[0]*7,p[1]*7,p[2]*7,3)))[:,None]),shine=.5,edge=.6),gold=GOLD,cloth=cloth(0x2A2E4E,0x171A30,3.),lens=bright(lambda p:mix(rgb(0xD87A12),rgb(0xFFE58A),sm(-.1,.35,p[1]+.14)[:,None]),.55),dark=Mat(0x3A2C24,shine=.3),strap=LEATHER)
+    m.update(bone=Mat(lambda p:mix(cloudy(0xF6EACC,0xDDC79C,3)(p),rgb(0x9A7E58)*np.ones((len(p[0]),1),F),(.55*sm(.42,.70,fbm(p[0]*7,p[1]*7,p[2]*7,3)))[:,None]),shine=.5,edge=.6),gold=GOLD,cloth=cloth(0x2A2E4E,0x171A30,3.),lens=bright(0xE0A050,.45),dark=Mat(0x3A2C24,shine=.3),strap=LEATHER)
     B=[(0,1.704,.095),(0,1.700,.155),(0,1.684,.215),(0,1.650,.272),(0,1.598,.314),(0,1.566,.326)];R=[.054,.046,.036,.024,.011,.002]
     def s(i):
         x,y,z=i.x,i.y,i.z;pq=(i.p[0]*1.12,i.p[1],i.p[2]);bk=horn(pq,[P_(c) for c in B],[r/K for r in R],16)*.92
@@ -182,23 +182,23 @@ def diadem(m):
         return [(bd,'cloth'),(low(ed,bz,pl),'gold'),(gm,'gem')]
     return s
 # ================================================================ Лиса: капюшон с ушами
-@crown('foxhood',(-.24,1.44,-.27),(.24,2.03,.21),6400,cell=.0150)
+@crown('foxhood',(-.28,1.43,-.28),(.28,2.11,.23),7000,cell=.0155)
 def foxhood(m):
     m.update(fox=cloth(0xE67428,0xB84E18,3.,.15),lin=cloth(0x8A4420,0x5A2812,4.),hem=cloth(0xB65018,0x8C3A12,5.,.2),st=Mat(0xF6D8A0,shine=.2),pale=fur(0xC08A5A,0x7E4C2C,16,.06),ear=fur(0xEE8630,0xB85018,16,.05),tip=Mat(0x3A2316,shine=.2))
     def s(i):
-        x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.735,-.004),(.170,.174,.190)),i.egg((0,1.590,-.010),(.182,.118,.156)),.22),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
-        up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);q=np.hypot(x/.120,up);face=(q-1)*.120/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
-        lin=np.maximum(np.maximum(O+.009/K,-(O+.016/K)),-face-.002/K);lin=np.maximum(lin,-(y-1.495)/K);rim=np.maximum(np.hypot((q-1.03)*.120,np.clip(O*K+.004,-9,9))-.0125,-(z-.0))/K*.72;rim=np.maximum(rim,-(y-1.490)/K)
-        t=np.where(y>1.690,np.arctan2(x/.120,(y-1.690)/.172),np.sign(x)*(np.pi/2+(1.690-y)/.120));k=np.round(t/.21)*.21;st=np.sqrt(((q-1.22)*.120*.55)**2+((t-k)*.14)**2*2.6+(O*K-.0005)**2)-.0040;st=np.maximum(st,-(z-.02))/K*.8
+        x,y,z=i.x,i.y,i.z;a=i.a(-.03);O=blend(blend(i.egg((0,1.738,-.006),(.184,.182,.196)),i.egg((0,1.585,-.010),(.204,.126,.166)),.22),i.rod((0,1.800,-.09),(0,1.745,-.205),.095,.030),.20);fo=(.0042*np.sin(a*7+y*14)*sm(1.78,1.58,y)+.0028*np.sin(y*60+a*3)*sm(.02,-.12,z))/K;O=O-fo
+        up=np.where(y>1.690,(y-1.690)/.172,(y-1.690)/.90);W0=.137;q=np.hypot(x/W0,up);face=(q-1)*W0/K*.8;face=np.maximum(face,-(z-.02)/K);I_=O+.010/K;sh=np.maximum(np.maximum(O,-I_),-face);sh=np.maximum(sh,-(y-1.488-.012*np.sin(a*4))/K);front=np.maximum(q-1.0,0)
+        lin=np.maximum(np.maximum(O+.009/K,-(O+.016/K)),-face-.002/K);lin=np.maximum(lin,-(y-1.495)/K);rim=np.maximum(np.hypot((q-1.03)*W0,np.clip(O*K+.004,-9,9))-.0150,-(z-.0))/K*.72;rim=np.maximum(rim,-(y-1.490)/K)
+        t=np.where(y>1.690,np.arctan2(x/W0,(y-1.690)/.172),np.sign(x)*(np.pi/2+(1.690-y)/W0));k=np.round(t/.21)*.21;st=np.sqrt(((q-1.22)*W0*.55)**2+((t-k)*.14)**2*2.6+(O*K-.0005)**2)-.0040;st=np.maximum(st,-(z-.02))/K*.8
         # уши: раковина из двух конусов
-        e0=np.array([.100,1.835,-.010]);ax=np.array([.36,1.,-.10]);ax/=np.linalg.norm(ax);fr=np.array([.22,0,1.]);fr-=ax*(fr@ax);fr/=np.linalg.norm(fr);sd=np.cross(ax,fr);d=[abs(x)-e0[0],y-e0[1],z-e0[2]];U_=sum(d[j]*sd[j] for j in range(3));V_=sum(d[j]*ax[j] for j in range(3));W_=sum(d[j]*fr[j] for j in range(3));l=.175
-        v=np.clip(V_/l,0,1);w=.062*(1-v)**.72*(1+.35*v)+.002;out=np.sqrt((U_/1.)**2+((W_)/.62)**2)-w;out=np.maximum(np.maximum(out,V_-l),-V_-.05);inn=np.sqrt((U_/1.)**2+((W_-.022*(1-v)-.004)/.62)**2)-w*.80;shell=np.maximum(out,-inn)/K*.6;pl=np.maximum(np.maximum(out+.004,inn-.006),V_-l*.92)/K*.6;tp=np.maximum(out-.0016,-(V_-l*.70)+.012*np.sin(U_*240)*.4)/K*.6;tp=np.maximum(tp,-inn/K*.6)
+        e0=np.array([.112,1.838,-.012]);ax=np.array([.42,1.,-.10]);ax/=np.linalg.norm(ax);fr=np.array([.22,0,1.]);fr-=ax*(fr@ax);fr/=np.linalg.norm(fr);sd=np.cross(ax,fr);d=[abs(x)-e0[0],y-e0[1],z-e0[2]];U_=sum(d[j]*sd[j] for j in range(3));V_=sum(d[j]*ax[j] for j in range(3));W_=sum(d[j]*fr[j] for j in range(3));l=.222
+        v=np.clip(V_/l,0,1);w=.078*(1-v)**.72*(1+.35*v)+.002;out=np.sqrt((U_/1.)**2+((W_)/.62)**2)-w;out=np.maximum(np.maximum(out,V_-l),-V_-.05);inn=np.sqrt((U_/1.)**2+((W_-.022*(1-v)-.004)/.62)**2)-w*.80;shell=np.maximum(out,-inn)/K*.6;pl=np.maximum(np.maximum(out+.004,inn-.006),V_-l*.92)/K*.6;tp=np.maximum(out-.0016,-(V_-l*.70)+.012*np.sin(U_*240)*.4)/K*.6;tp=np.maximum(tp,-inn/K*.6)
         return [(sh,'fox'),(lin,'lin'),(rim,'hem'),(st,'st'),(shell,'ear'),(pl,'pale'),(tp,'tip')]
     return s
 # ================================================================ Вереск: остроконечная шляпа
 @crown('witch',(-.36,1.70,-.36),(.36,2.22,.36),6200,cell=.0165)
 def witch(m):
-    m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0x8450AC,0x5E3A88,4.),rim=cloth(0x9A5CC0,0x7A469E,5.,.2),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(cloudy(0xE8A8F6,0xB868D8,9),shine=.2),gem=gem(0x3CE88A))
+    m.update(felt=cloth(0x9A5CC0,0x6A3A90,3.,.2),under=cloth(0xE0B0FF,0xB888E8,4.),rim=cloth(0x9A5CC0,0x7A469E,5.,.2),mint=cloth(0x8AF0A4,0x52BE7A,5.,.25),gold=GOLD,stem=Mat(cloudy(0x5DAF57,0x3A7A3A,6),shine=.2),bloom=Mat(lambda p:mix(rgb(0xC46AC4),rgb(0xFFC4FF),sm(.30,.72,noise(p[0]*19,p[1]*19,p[2]*19))[:,None]),shine=.2),gem=gem(0x3CE88A))
     P=[(0,1.790,0),(0,1.880,-.008),(.004,1.970,-.024),(.012,2.055,-.060),(.020,2.115,-.115),(.024,2.130,-.180),(.022,2.108,-.232)];R=[.134,.112,.086,.062,.040,.021,.004]
     def s(i):
         a=np.arctan2(i.x,i.z);r=np.hypot(i.x,i.z);t=np.clip((r-.12)/.19,0,1.2);H_=1.785+.022*np.cos(a*3+.5)*t**1.4+.020*np.cos(a)*t-.014*t*t+.016*np.sin(a*2+1.2)*t**2;R_=.304+.010*np.sin(a*4+.6)-.055*np.maximum(0,np.cos(a))**2
@@ -207,9 +207,12 @@ def witch(m):
         bd=i.band(1.826,.0245,.1255,.0080,1.0,0.);bd=np.maximum(bd,-9)-.0010*np.sin(i.y*500)/K;e2=low(i.band(1.8475,.0035,.1235,.0100,1.,0.),i.band(1.8045,.0035,.1285,.0100,1.,0.))
         x,y,z=i.x,i.y-1.826,i.z-.136;bx=np.maximum(np.maximum(abs(x)-.031,abs(y)-.030),abs(z)-.0065);ho=np.maximum(abs(x)-.0185,abs(y)-.0175);bk=np.maximum(bx,-ho)/K*.95;gm=np.maximum(np.maximum.reduce([x*np.cos(q)+y*np.sin(q) for q in np.arange(6)*np.pi/3])-.0150+np.maximum(z,0)*.9,-z-.006)/K*.65
         S=[];B=[]
-        for k,(dx,dy,dz) in enumerate(((.052,.150,.002),(.080,.115,-.020),(.026,.120,.026))):
+        for k,(dx,dy,dz) in enumerate(((.052,.172,.002),(.092,.124,-.020),(.022,.132,.026))):
             c0=np.array([.112,1.815,.068]);c1=c0+np.array([dx,dy,dz]);mid=(c0+c1)/2+np.array([-.008,.010,0]);S.append(i.horn([c0,mid,c1],[.0040,.0034,.0026],7))
-            for j in range(9): u=.42+.60*j/8;q=c0*(1-u)**2+2*mid*u*(1-u)+c1*u*u;ph=j*2.4+k;rr=.0125*(1-.055*j);q=q+np.array([np.cos(ph)*.0075,0,np.sin(ph)*.0075]);B.append(i.egg(q,(rr*.78,rr,rr*.78)))
+            ax=(c1-mid)/np.linalg.norm(c1-mid);ea=np.cross(ax,[0,0,1.]);ea/=np.linalg.norm(ea);eb=np.cross(ax,ea)          # лаванда: мутовки острых бутонов, а не круглые ягоды
+            for j in range(6):
+                u=.40+.62*j/5;q=c0*(1-u)**2+2*mid*u*(1-u)+c1*u*u;rr=.0115*(1-.085*j)
+                for l_ in range(4 if j<5 else 1): o_=np.cos(l_*np.pi/2+j*.8)*ea+np.sin(l_*np.pi/2+j*.8)*eb;B.append(i.horn([q+o_*rr*.25,q+o_*rr*.95+ax*rr*.55,q+o_*rr*1.10+ax*rr*1.75] if j<5 else [q,q+ax*rr,q+ax*rr*2.4],[rr*.52,rr*.66,rr*.14],6))
         return [(c,'felt'),(un,'under'),(ed,'rim'),(bd,'mint'),(low(bk,),'gold'),(gm,'gem'),(low(*S),'stem'),(low(*B),'bloom')]
     return s
 if __name__=='__main__':

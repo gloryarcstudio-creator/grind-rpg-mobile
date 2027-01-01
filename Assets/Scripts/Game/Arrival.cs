@@ -60,7 +60,7 @@ namespace Ember.Game
         void Dim(float k)
         {
             if (lamp == null) return;
-            Mood m = lights[land];
+            Mood m = Studio(land, hush);
             Color sky = MeshKit.Shade(m.Sky, k), side = MeshKit.Shade(m.Side, k), low = MeshKit.Shade(m.Low, k);
             lamp.intensity = m.Power * k;
             RenderSettings.ambientSkyColor = sky;
@@ -92,7 +92,7 @@ namespace Ember.Game
             dawn = null;
             who.Gild(Color.white, Color.clear);
             who.Glint(Color.white, 1);
-            Dim(1);
+            if (lamp != null) Light(lamp, lens); // свет портрета возвращается целиком, иначе герой до конца показа стоял бы в лиловых сумерках
             Burst();
             Ripples();
             jolt = 1;

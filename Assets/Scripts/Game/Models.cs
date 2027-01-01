@@ -416,19 +416,19 @@ namespace Ember.Game
         }
 
         /// <summary>Кто ходит в своём уборе и у кого под ним отдельные волосы или лицо: их видно, когда вместо убора надет шлем.</summary>
-        static readonly HashSet<string> hats = new HashSet<string> { "grom", "lisa", "veresk", "sever", "yara", "vikhr", "zola", "bulat", "mara", "voron" }, unders = new HashSet<string> { "vikhr", "bulat" };
+        static readonly HashSet<string> hats = new HashSet<string> { "grom", "lisa", "veresk", "sever", "yara", "vikhr", "zola", "bulat", "mara", "voron" }, unders = new HashSet<string> { "vikhr", "bulat" }, brims = new HashSet<string> { "veresk", "voron" };
 
         public static Look Hero(string id)
         {
             Look look = heroes[id];
-            if (look.Kit == null && hats.Contains(id)) look.Kit = new List<Worn> { new Worn { Model = Env("hat_" + id), Bone = "Head", Fitted = true, Own = true } };
+            if (look.Kit == null && hats.Contains(id)) look.Kit = new List<Worn> { new Worn { Model = Env("hat_" + id), Bone = "Head", Fitted = true, Own = true, Brim = brims.Contains(id) } };
             return look;
         }
 
         /// <summary>Что на голове у героя до шлема отряда: свой убор или то, что под ним.</summary>
         public static void Head(string id, bool helmet, List<Worn> to)
         {
-            if ((helmet ? unders : hats).Contains(id)) to.Add(new Worn { Model = Env((helmet ? "under_" : "hat_") + id), Bone = "Head", Fitted = true, Own = true });
+            if ((helmet ? unders : hats).Contains(id)) to.Add(new Worn { Model = Env((helmet ? "under_" : "hat_") + id), Bone = "Head", Fitted = true, Own = true, Brim = !helmet && brims.Contains(id) });
         }
         /// <summary>Что прячет шлем. Те же числа в SHELLS из art/helms.py. У ледяного венца темя открыто, и прятать под него нечего.</summary>
         static readonly Dictionary<string, Shell> shells = new Dictionary<string, Shell>

@@ -138,6 +138,9 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     e=rel[:,2:5];g_=.62+.62*sm(.55,-.75,e[:,1]+.18*big);spec=np.exp(-((e[:,0]-.34)**2+(e[:,1]-.42)**2)*22);col[f]=np.clip(col*g_[:,None]+.55*spec[:,None],0,1)[f]
     if n=='golem': g=al<236;t=np.clip(rel[:,1],0,1);f=(k==ICE)&g;col[f]=(c0*(.90+.20*t+.16*big+.08*mid)[:,None])[f];f=(k==CINDER)&g;col[f]=np.clip(c0*(1.04+.10*mid)[:,None],0,1)[f]          # жар и янтарь: свой цвет, без остывших пятен
     f=k==HIDE;ve=np.abs(fbm(p,24.,3));plate=(.74+.46*np.clip(rel[:,1],0,1) if n in('gear_wyrmhelm','gear_scales') else 1.)*np.ones(len(p));q=.55 if n in MOB and MOB[n][0] in('man','bone','folk') else 1.;col[f]=(col*plate[:,None]*(1+.26*q*big+.24*q*mid+.12*fine)[:,None]*(1-.34*q*sm(.045,.0,ve))[:,None]*mix(one,np.tile([1.10,.86,.66],(len(p),1)),sm(.15,.75,big+.5*mid)*.8*q))[f]          # q: выделанная кожа одежды ровнее шкуры
+    if n=='star_iskra_1':          # стёганая кожа ромбами, как на портрете
+        t_=np.radians(22);xl=np.abs(p0[:,0])-.215;yl=p0[:,1]-1.505;a_=xl*np.cos(t_)-yl*np.sin(t_);b_=xl*np.sin(t_)+yl*np.cos(t_);f=(k==HIDE)|(k==CLOTH)|(k==WOOD)|(k==HAIR);f&=(hsv(c0)[2]<.45);k[f]=HIDE
+        col[f]=(c0*(K.quilting(p0[:,2]-.006,np.arctan2(a_,b_+.040)*.118,.034)*(1+.14*big+.10*mid))[:,None])[f]
     if (k==HAIR).any():
         W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.34 if n.startswith('pet_') else .42 if furry(n) and n!='courser' else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
         if tube is not None: (t1,t2,t3),tb=K.along(tube[0],p0[W],src[W],w[W],tube[1][W]);s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_)          # волосы жителей такими же прядями, как у героев

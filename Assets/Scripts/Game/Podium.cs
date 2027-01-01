@@ -182,6 +182,8 @@ namespace Ember.Game
         }
 
         /// <summary>В холодном свете стоит тот, кого у отряда ещё нет.</summary>
+        /// <summary>Герой, которого ещё нет, стоит в своих цветах, чуть темнее: по карточке его и выбирают, лиловая пелена прятала бы сходство с портретом.</summary>
+        static readonly Color Aloof = new Color(0.9f, 0.9f, 0.93f, 1);
         static readonly Color Pale = new Color(0.8f, 0.84f, 0.96f, 1), Chill = new Color(0.2f, 0.25f, 0.45f, 0.3f);
 
         /// <summary>Ставит героя на помост. dark — бледным, его ещё нет, pop — появление со вспышкой, stars — чей облик показать.</summary>
@@ -202,7 +204,7 @@ namespace Ember.Game
             dawn = null;
             dawnFor = near = gaze = gazeWant = 0;
             if (OnShow != null) OnShow(id, a, stars);
-            a.Gild(dark ? Pale : Color.white, dark ? Chill : Color.clear);
+            a.Gild(dark ? Aloof : Color.white, Color.clear);
             if (a != now || pop) { a.Face(new V2(0, -1)); a.Reborn(true); turn = 40; turnWant = 14; } // выходит вполоборота
             a.Bare = false;
             if (a != now) { tall = Room(a); Demo.Clear(); fx.Clear(at); }

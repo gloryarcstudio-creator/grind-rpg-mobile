@@ -21,7 +21,7 @@ namespace Ember.Game
             new Mood { Sun = MeshKit.Hex(0xFFF0E0), Power = 0.97f, Sky = MeshKit.Hex(0x6A7BA8), Side = MeshKit.Hex(0x566289), Low = MeshKit.Hex(0x4D5678), Back = MeshKit.Hex(0xC8D8EC) },
             new Mood { Sun = MeshKit.Hex(0xFFE4B8), Power = 1.05f, Sky = MeshKit.Hex(0x637395), Side = MeshKit.Hex(0x5E576E), Low = MeshKit.Hex(0x5B4944), Back = MeshKit.Hex(0xE6CB92) },
             new Mood { Sun = MeshKit.Hex(0xFFDCB8), Power = 1.01f, Sky = MeshKit.Hex(0x685C81), Side = MeshKit.Hex(0x5C4460), Low = MeshKit.Hex(0x563337), Back = MeshKit.Hex(0x7E4238) },
-            new Mood { Sun = MeshKit.Hex(0xF6E4E0), Power = 0.95f, Sky = MeshKit.Hex(0x636097), Side = MeshKit.Hex(0x4F4474), Low = MeshKit.Hex(0x413756), Back = MeshKit.Hex(0x7C7094) }
+            new Mood { Sun = MeshKit.Hex(0xFFEBDC), Power = 0.97f, Sky = MeshKit.Hex(0x636A90), Side = MeshKit.Hex(0x524E6E), Low = MeshKit.Hex(0x443E52), Back = MeshKit.Hex(0x7C7094) }
         };
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace Ember.Game
             return new Mood
             {
                 Sun = m.Sun, Power = m.Power * (1 + 0.04f * k), Back = Color.Lerp(m.Back, shades[land], 0.8f * k),
-                Sky = Dim(m.Sky, dim), Side = Dim(m.Side, dim), Low = Dim(m.Low, dim)
+                Sky = Dim(m.Sky, dim), Side = Dim(m.Side, dim), Low = Dim(m.Low, dim * (1 + 0.8f * k)) // снизу подсвечен помостом: под шляпой и подбородком не черно
             };
         }
         static Color Dim(Color c, float k) { return new Color(c.r * k, c.g * k, c.b * k, 1); }

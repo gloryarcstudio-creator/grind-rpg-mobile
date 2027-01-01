@@ -190,7 +190,7 @@ namespace Ember.Game
             bool casts = on && !Quality.Spots, seen = on && veil != null && !dying, lined = on && ink != null && !dying && Quality.Level != Quality.Fast;
             if (casts || seen || lined)
             {
-                shade.sharedMesh = suit.Get(Part.Shade, bare ? 4 : absent);
+                shade.sharedMesh = suit.Get(Part.Shade, (bare ? 4 : absent) | (near ? 8 : 0));
                 Material first = seen ? veil : Gfx.Caster;
                 shade.sharedMaterials = lined ? new[] { first, ink } : new[] { first };
                 shade.shadowCastingMode = !casts ? UnityEngine.Rendering.ShadowCastingMode.Off : seen || lined ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;

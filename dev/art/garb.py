@@ -127,7 +127,8 @@ def veresk(H):
     f.add(T.shell(np.r_[1.04,1.10,1.16,1.225,1.275,1.305],20,lambda u,t:dk if abs((t+180)%360-180)<66 else 0x5B3A6E,off=lambda U,t:.012+.012*smooth(1.09,1.04,U),shade=lit(1.03,1.28,.86,1.12),t0=11,t1=349,rim=.010,crease=44),T.lace(np.linspace(1.075,1.28,5),11,gr,0.,.0065,.017,0.,gold),T.band(1.308,.014,.018,gr,20,11,349),*[T.strap([(1.05,t),(1.16,t*.95),(1.30,t*1.02)],.0065,.017,li) for t in(44,-44,92,-92)])
     f.add(T.strap([(1.315,12),(1.37,17),(1.42,26),(1.465,48)],.020,.012,gr),T.strap([(1.315,-12),(1.37,-17),(1.42,-26),(1.465,-48)],.020,.012,gr),gem(T,1.462,0,.017,0x7BF29A,gold,.016),collar(H,1.455,1.586,.094,.066,p,gr,3.,15.))
     f.belt(1.032,.042,0x3A2350,gold,.026,buckle=(.026,.022));f.add(T.pouch(1.0,66,.032,.034,.018,0x6B4A34,0x54382A,gold,.026),vial(f,1.0,-44,0x7BF29A,off=.03),vial(f,1.0,-62,0xE8A8F2,off=.03),T.strap([(1.03,-96),(.965,-84),(.955,-60),(.985,-30),(1.03,-14)],.008,.034,gold))
-    f.sleeve(p,x1=.40,k=9,fold=lambda U,T_:.0055*np.cos(rad(T_)*6)*np.exp(-((U-.235)/.06)**2));f.both(lambda sd,q:[f.A[sd].band(.312,.020,.010,gr,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001)]);bell(f,p,p,gr);f.hands(sk)
+    f.sleeve(p,x1=.40,k=9,fold=lambda U,T_:.0055*np.cos(rad(T_)*6)*np.exp(-((U-.235)/.06)**2));puff=lambda U,t:.010+.046*np.sin(np.pi*np.clip((U-.172)/.138,0,1)**.86)**.62*(1+.10*np.cos(rad(t)*9+U*16)+.05*np.cos(rad(t)*4+1.))          # пышный рукав фонариком, как на портрете, собран мятной лентой над локтем
+    f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.172,.310,11),30,p,off=puff,crease=70),f.A[sd].band(.312,.024,.013,gr,14),f.A[sd].shell(np.linspace(.40,.57,4),10,sk,.001)]);bell(f,p,p,gr);f.hands(sk)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x5B3A66,0x2A1C30,.34,None,lace=gr,toe=dk);return f.done()
 def grom(H):
     st=0xAEB7C6;dm=0x596274;bl=0x3E6C8F;gold=0xC9973A;lea=0x5B3A21;st2=0x8E99AC
