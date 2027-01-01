@@ -56,11 +56,11 @@ def musket(r):
 def brick_(r,c,hx,hy,hz,col,b,ax): m=garb.brick(r,c,hx,hy,hz,col,ax);m.w[:]=0;m.w[:,r.i(b)]=1;return m
 def mask(r):
     """костяная маска с клювом в суконном капюшоне и жёлтый шарф"""
-    return [*muffler.scarf(r,(0,1.508,.006),(.092,.085),(0xDA981E,0x8E5514),seed=5,out=.050,side=1)]+onhead(crowns.make(r,'beak'))
+    return [*muffler.scarf(r,(0,1.508,.006),(.092,.085),(0xDA981E,0x8E5514),seed=5,out=.050,side=1,pleats=(1.6,1.8),drift=.8,depth=.013)]+onhead(crowns.make(r,'beak'))
 def tricorn(r):
     """треуголка с золотым кантом, перья назад"""
-    c=V(.112,1.822,.060)
-    return [tilt(x,5,-5,V(0,1.79,0)) for x in [crowns.make(r,'tricorn')]+[feather(r,c+V(-.004*i,.004*i,-.014*i),V(.50+.10*i,.82-.24*i,-1.0),V(-.6,1,.2),.40-.05*i,.046-.004*i,cs,'Head',seg=5,tip=.10,bend=-.22,prof=[.4,.9,1.05,.9,.12]) for i,cs in enumerate(([0x4A5F92,0x6C8AC4,0xA6C2EC],[BK2,BK,SH],[BK,0x4A5F92,0x8FAEDF]))]]
+    c=V(.112,1.822,.050)
+    return [tilt(x,5,-5,V(0,1.79,0)) for x in [crowns.make(r,'tricorn')]+[feather(r,c+V(-.004*i,.004*i,-.014*i),V(.34+.20*i,1.0-.22*i,-.42-.22*i),V(-.7,.5,.9),.36-.05*i,.046-.004*i,cs,'Head',seg=5,tip=.10,bend=-.22,prof=[.4,.9,1.05,.9,.12]) for i,cs in enumerate(([0x4A5F92,0x6C8AC4,0xA6C2EC],[BK2,BK,SH],[BK,0x4A5F92,0x8FAEDF]))]]
 def plumage(r):
     """воронья накидка, как на портрете: четыре ряда острых чёрных перьев от шеи до середины плеча, кончики торчат наружу"""
     o=plates.mantle(r,'mantle',(.196,1.462,-.004),27,.92);rng=np.random.default_rng(6)

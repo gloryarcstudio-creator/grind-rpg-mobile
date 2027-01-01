@@ -53,9 +53,9 @@ def klyk(H,S):
     a=S['a'];w=0x8C2F39;lt=0x3B2C2E
     b=garb.klyk(H)
     hd=kin.head(H,'klyk')
-    st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.733+np.cos(q)*.036+dy,np.sin(q)*.122+.0] for q in[np.arange(20)*2*np.pi/20] for dy in(-.010,.010)],0x120C0A,'Head',cap=False)]
-    col=pelage.coat(H,'klyk',(0,1.506,-.022),(.168,.134),.074,((0x827B76,0xA69F99,0xC8C2BB),(0x746D68,0x979089,0xB8B1AA),(0x8D8681,0xB3ACA6,0xD4CEC8)),drop=.070)
-    pads=[[TL.pauldron(H,s,sd,(.200,1.452,.012),(.098,.064,.102),lt,0x7A5A44,low=[0x2C2022,lt,0x2C2022],rivets=6,ridge=.08,u=(.170,.300),off=.022),[TL.thorn(H,V(s*(.165+.052*k),1.500-.016*k,.012),V(s*(.30+.35*k),1,0),.088-.010*k,.019,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
+    st=[eyepatch(H,-1),loft(H,[np.c_[np.cos(q)*.118,1.733+np.cos(q)*.036+dy,np.sin(q)*.122+.0] for q in[np.arange(20)*2*np.pi/20] for dy in(-.010,.010)],0x0C0E13,'Head',cap=False)]
+    col=pelage.coat(H,'klyk',(0,1.506,-.022),(.160,.130),.068,((0x8E8780,0xA9A29B,0xC6C0B8),(0x847D76,0x9E978F,0xBAB3AB),(0x968F88,0xB4ADA6,0xD0CAC2)),drop=.066,W=.0074,L=.080,more=1.5)
+    pads=[[TL.pauldron(H,s,sd,(.214,1.462,.010),(.106,.074,.110),0x3A2A28,0x9A6A48,low=[0x2C2022,0x3A2A28,0x2C2022],rivets=6,ridge=.08,u=(.170,.300),off=.022),[TL.thorn(H,V(s*(.190+.044*k),1.522-.018*k-.010*(k==0),.034-.006*k),V(s*(.10+.50*k),1,.22-.10*k),.082+.010*k,.0205,[0x8A7A62,0xE8E0CC,0xFFFAEC],'Shoulder'+sd,(s*-.2,0,0)) for k in range(3)]] for sd,s in(('.L',1),('.R',-1))]
     cp=capes.wear(H,'klyk',0x66242C,0x3A1C1E,0x2A1418,bot=.55,w0=.17,w1=.29,jag=.17,seed=11,at=.86,R=.20,cord=0xC8954A,dots=0xD8C49A)
     return M.join([b,hd,st,col,pads,cp,onhead(capes.quiver(H,(-.02,1.21,-.290),24,'claw')),weapons.shooter(H,'crossbow')]),springs(True)
 def sever(H,S):

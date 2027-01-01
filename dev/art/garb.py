@@ -169,11 +169,12 @@ def klyk(H):
     f.legs(pt,fold=both(creases(.005,1.0,.3,.50,.06,1.),creases(.004,.9,1.,.88,.06,2.)));f.both(lambda sd,q:[f.L[sd].band(.71,.024,.010,bk,10),f.L[sd].buckle(.71,60,.013,.014,gold,.010)] if q<0 else [f.L[sd].band(.66,.020,.008,bk,10)])
     f.boots(0x2A2022,0x15100F,.43,lt,.05,straps=3,strapc=0x4A3436,buckle=gold,trim=0x4A3436);return f.done()
 def sever(H):
+    from padding import METAL;sv=0xB4CCDC
     ice=0x2F9BC1;dk=0x1E3A5F;lt=0xBDF1FF;pl=0x8FC9E0;wh=0xE8FBFF;sk=0xDDE6F0
     f=Fit(H,False,1.06,1.06);T=f.T;f.trunk(ice,y0=.90,fold=pleat(.0025,9,.2,1.1,.95));cuirass(f,1.12,1.405,pl,wh,.018,.016,1.15,edge=lt)
-    f.add(gem(T,1.30,0,.022,0x9FF4FF,wh,.036),*[T.strap([(1.285,s_*12),(1.33,s_*28),(1.36,s_*52)],.014,.030,wh,taper=True) for s_ in(-1,1)],*[T.strap([(1.26,s_*12),(1.24,s_*30),(1.25,s_*52)],.012,.028,wh,taper=True) for s_ in(-1,1)])
+    f.add(gem(T,1.30,0,.022,0x9FF4FF,wh,.036),*[T.strap([(1.285,s_*12),(1.33,s_*28),(1.36,s_*52)],.014,.030,sv,taper=True,em=METAL) for s_ in(-1,1)],*[T.strap([(1.26,s_*12),(1.24,s_*30),(1.25,s_*52)],.012,.028,sv,taper=True,em=METAL) for s_ in(-1,1)])
     f.belt(1.055,.050,dk,lt,.026,buckle=(.032,.028));f.add(T.shell([.955,1.0,1.04],6,dk,lambda U,t:.024+.02*smooth(1.04,.95,U),t0=-18,t1=18,rim=.008),T.strap([(.965,-16),(.95,0),(.965,16)],.014,.052,lt))
-    f.sleeve(ice,x1=.41,k=8,fold=creases(.004,1.1,.5,.31,.05,1.),shade=lit(.16,.36,1.12,1.05));f.both(lambda sd,q:[f.A[sd].band(.30,.022,.010,wh,14),f.A[sd].shell(np.linspace(.40,.57,4),8,dk,.004),f.A[sd].band(.548,.022,.010,lt,14)]);bell(f,ice,ice,wh);f.hands(0x2A4C78,glove=True)
+    f.sleeve(ice,x1=.41,k=8,fold=creases(.004,1.1,.5,.31,.05,1.),shade=lit(.16,.36,1.12,1.05));f.both(lambda sd,q:[f.A[sd].band(.30,.022,.010,sv,18,em=METAL),f.A[sd].shell(np.linspace(.40,.57,4),8,dk,.004),f.A[sd].band(.548,.022,.010,sv,18,em=METAL)]);bell(f,ice,ice,wh);f.hands(0x2A4C78,glove=True)
     f.legs(dk,y1=.90,k=6,n=8);f.boots(0x24638E,0x122338,.36,wh,.05,toe=dk);return f.done()
 def yara(H):
     t_=0x159086;td=0x0F6A64;sk=0xA66E4C;gold=0xF0B63C;cr=0xF6EAD0;lea=0x643C28;lea2=0x44261C;dark=0x4A2F2A;red=0xC4452E
@@ -250,7 +251,7 @@ def voron(H):
     f=Fit(H,False,1.02,.97,ak=1.02,lk=1.0,baggy=.012,tuck=.44);T=f.T;f.trunk(lambda u,t:lea2 if u>.985 else sh,fold=creases(.003,1.5,.4,1.12,.07))
     # двубортный камзол: отвороты горчичного цвета, два ряда пуговиц, длинные полы
     f.add(T.shell(np.r_[1.0,1.07,1.15,1.23,1.31,1.38,1.44],20,lambda u,t:co if abs((t+180)%360-180)<150 else cd,off=lambda U,t:.014+.008*smooth(1.06,1.0,U),shade=lit(1.0,1.36,.84,1.10),t0=8,t1=352,rim=.010,crease=44))
-    for s_ in(-1,1): f.add(T.strap([(1.20,s_*10),(1.28,s_*17),(1.36,s_*25),(1.44,s_*40)],[.012,.044,.066,.040],.020,li,edge=rgb(li,.72)),*[T.stud(y,s_*q,.0115,.011,gold,7,.018) for y,q in((1.05,20),(1.12,20),(1.19,21),(1.26,27),(1.33,36))],T.strap([(1.0,s_*9),(1.10,s_*9),(1.20,s_*10)],.012,.018,rgb(co,1.35)))
+    for s_ in(-1,1): f.add(T.strap([(1.20,s_*10),(1.28,s_*17),(1.36,s_*25),(1.44,s_*40)],[.012,.050,.082,.050],.020,0xDDA02C,edge=rgb(li,.72)),*[T.stud(y,s_*q,.0115,.011,gold,7,.018) for y,q in((1.05,20),(1.12,20),(1.19,21),(1.26,27),(1.33,36))],T.strap([(1.0,s_*9),(1.10,s_*9),(1.20,s_*10)],.012,.018,rgb(co,1.35)))
     f.add(hem(T,.50,1.02,22,co,li,20,340,.026,.135,8,.5,.014,6,lambda t:-.05*np.cos(rad(t)),legs=f.L));f.belt(1.018,.052,lea2,gold,.030,buckle=(.034,.028),studs=0)
     # перевязь с деревянными пороховыми зарядами
     pa=[(1.45,58),(1.37,42),(1.28,20),(1.19,-4),(1.10,-28),(1.04,-50)];f.add(T.strap(pa,.040,.030,lea,edge=rgb(lea,1.4)));q=np.linspace(0,1,7);up=np.interp(q,np.linspace(0,1,6),[a for a,_ in pa]);tp=np.interp(q,np.linspace(0,1,6),[b for _,b in pa])

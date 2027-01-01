@@ -87,7 +87,7 @@ def veil(m):
 # ================================================================ Ворон: маска и треуголка
 @crown('beak',(-.15,1.50,-.17),(.15,1.90,.35),6500,cell=.0125)
 def beak(m):
-    m.update(bone=Mat(lambda p:mix(cloudy(0xEADFC8,0xD2C4A6,2)(p),rgb(0x9A8260)*np.ones((len(p[0]),1),F),(.22*sm(.50,.80,fbm(p[0]*4,p[1]*4,p[2]*4,3)))[:,None]),shine=.5,edge=.5),gold=GOLD,cloth=cloth(0x2E3A6C,0x151B3A,3.),lens=bright(0xE0A050,.45),dark=Mat(0x33261F,shine=.3))
+    m.update(bone=Mat(lambda p:mix(cloudy(0xEADFC8,0xD2C4A6,2)(p),rgb(0xC4B394)*np.ones((len(p[0]),1),F),(.14*sm(.50,.80,fbm(p[0]*2,p[1]*2,p[2]*2,2)))[:,None]),shine=.5,edge=.35),gold=GOLD,cloth=cloth(0x2E3A6C,0x151B3A,3.),lens=bright(0xE0A050,.45),dark=Mat(0x33261F,shine=.3))
     B=[(0,1.722,.085),(0,1.714,.140),(0,1.686,.194),(0,1.644,.244),(0,1.598,.284),(0,1.558,.308)];R=[.042,.039,.032,.0235,.0135,.002]
     def s(i):
         x,y,z=i.x,i.y,i.z;pq=(i.p[0]*1.22,i.p[1],i.p[2]);bk=horn(pq,[P_(c) for c in B],[r/K for r in R],18)*.90
@@ -130,7 +130,7 @@ def horned(m):
 @crown('frost',(-.225,1.705,-.225),(.225,2.09,.235),4200)
 def frost(m):
     """широкий обруч из старого льда с мысом на лбу и семь больших кристаллов, расставленных порознь: книзу и кверху острые, самый длинный посередине"""
-    m.update(ice=ice(0x2E92D8,0x78CCFA,0xF0FBFF),band=Mat(cloudy(0xA4DAFA,0x5AA6DE,4),shine=.95,rise=lambda p:.026*fbm(p[0]*5,p[1]*8,p[2]*5,3)),edge=Mat(cloudy(0xD0EEFE,0x8AC6EE,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.42;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
+    m.update(ice=ice(0x58B4EC,0xA4E0FC,0xF6FDFF),band=Mat(cloudy(0xB4E0FA,0x8AC8EE,2),shine=.95),edge=Mat(cloudy(0xD0EEFE,0x8AC6EE,6),shine=.8),gem=gem(0x3AA0FF));m['ice'].lit=.42;m['band'].lit=.30;m['edge'].lit=.34      # лёд чуть светится сам
     G=[(k*.80-(0 if k==0 else .10*np.sign(k)),(.132,.100,.092,.084)[abs(k)],(.0300,.0235,.0240,.0220)[abs(k)],(.06,.12,.20,.24)[abs(k)]) for k in(-3,-2,-1,0,1,2,3)]+[(s_*q,h,r,l) for s_ in(-1,1) for q,h,r,l in((1.10,.052,.0140,.20),(1.90,.050,.0140,.24))]
     def s(i):
         a=i.a();dip=.0190*np.exp(-(np.abs(a)/.30)**1.3);y0=1.7960-dip;Y=i.y-y0;R=np.hypot(i.x,(i.z+.004)/1.10)-.1265-.05*np.maximum(Y,0)

@@ -54,7 +54,7 @@ def beard(r,name,yr,W,Z,D,col,K=26,n=34,fat=.017,relief=.011):
         h=-.006+(fat+.006)*sm(-.20,.22,v)*(1-.25*v)+relief*(.5*np.sin(a*9+2.2*np.sin(v*5+a*2)+1.)+.35*np.sin(a*17-v*6)+.3*np.sin(a*5-v*11))*sm(-.05,.30,v)*(1-.35*v)-.012*sm(.90,1.06,np.abs(a));F=on_beard(g,a,np.full(n,v),h);b=F[::-1][2:-2:3].copy();c=F.mean(0);back=on_beard(g,np.array([0.]),np.array([v]),np.array([-.055]))[0];b[:,2]=np.minimum(b[:,2],back[2])-.004;b[:,0]*=.86;G.append(np.vstack([F,b]));O.append([0,c[1],(c[2]+back[2])/2])
     return web(r,G,rgb(col),'Head',O)
 def strokes(W,H,cool=False): return tile(W,H,cool,seed=11,rows=6,num=6,long=(2.9,4.2),fat=(.86,1.2),sway=.10,curl=1.05,hairs=46,twist=True,soft=.95)
-def coat(r,name,c,ra,w,cols,b='Chest',L=.088,W=.0100,seed=3,drop=.050,back=.035,slope=-.03,K=40,n=18):
+def coat(r,name,c,ra,w,cols,b='Chest',L=.088,W=.0100,seed=3,drop=.050,back=.035,slope=-.03,K=40,n=18,more=1.):
     """воротник: гладкий бугристый валик под плашку и настоящие клоки по верхнему и нижнему краю. cols — (корень, середина, конец) для клоков; валик цвета середины"""
     import tailor as TL
     from tailor import M,web,wrow,unit,rgb
@@ -69,6 +69,7 @@ def coat(r,name,c,ra,w,cols,b='Chest',L=.088,W=.0100,seed=3,drop=.050,back=.035,
         for j in range(3): a_,b_=i*3+j,i*3+(j+1)%3;F+=[[a_,b_,b_+3],[a_,b_+3,a_+3]]
     # ряды клоков: угол сечения, сколько их, длина, насколько приподняты
     for s0,num,ln,lift,fat,lum in((116,26,.62,.42,1.45,1.),(84,30,.78,.28,1.35,1.04),(40,20,.90,.14,1.1,1.06),(-4,24,1.0,.14,1.1,1.10),(-38,30,1.05,.18,1.15,1.18),(-62,26,1.0,.10,1.15,1.16)):
+        num=int(num*more)
         for i in range(num):
             a=2*np.pi*(i+rng.uniform(-.35,.35))/num;s=np.radians(s0+rng.uniform(-10,10));e=V(np.cos(a),0,np.sin(a));N=unit(e*np.cos(s)+Y*np.sin(s));X=np.cross(e,Y);sw=.40*np.sin(3*a+ph[0]+s)+rng.normal()*.20;l0=L*ln*rng.uniform(.75,1.2);P3=cols[int(rng.integers(len(cols)))];tone=rng.uniform(.95,1.06)*lum
             for j in(-1,0,1):

@@ -391,6 +391,7 @@ def paint(h):
     for q_ in wool: ring|=q_['tri']
     lock[T[ring].ravel()]=False
     ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(lock[T].all(1),3.4,np.where(q[:,1]>1.60,1.7,1.))))
+    if h=='sever': grow[((ca[:,3]>=140)&(ca[:,3]<185)&(q[:,1]>1.70))]=3.2          # грани венца и рёбра между ними
     if h in STONE: grow[gem_[T].all(1)]=4.5          # камню нужно место под огранку
     HL=tresses(P,T,lock[T].all(1)) if lock.any() else None;tube=np.zeros(len(T),bool)
     if HL and HL[2]:
@@ -442,10 +443,9 @@ def paint(h):
             j=np.where(f&(al<200)&(p[:,0]*sd>0))[0]          # только само стекло, без золотой оправы: по ней середина уезжала
             print('   стекло',len(j))
             if len(j)<30: continue
-            c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0x8A4A06),(len(j),1)),np.tile(hexc(0xFFB838),(len(j),1)),sm(.10,.90,t));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.20,.10,np.hypot(u_[:,0]+.30,u_[:,1]-.36))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g;glass.append((j,g))
+            c_=np.median(p[j],0);u_=(p[j]-c_)*[-1,1,1];r_=np.percentile(np.hypot(u_[:,0],u_[:,1]),92);u_=u_/r_;t=np.clip(.5-.5*u_[:,1]+.10*mid[j],0,1);g=mix(np.tile(hexc(0x4A2404),(len(j),1)),np.tile(hexc(0xE8921C),(len(j),1)),sm(.08,.62,t));g=mix(g,np.tile(hexc(0xFFE07A),(len(j),1)),sm(.60,.98,t)*sm(1.,.55,np.hypot(u_[:,0],u_[:,1])));g=g*(1-.45*sm(.72,1.05,np.hypot(u_[:,0],u_[:,1])))[:,None];g=mix(g,np.tile([1.,.96,.80],(len(j),1)),sm(.26,.15,np.hypot(u_[:,0]+.28,u_[:,1]-.34))+.6*sm(.13,.05,np.hypot(u_[:,0]-.22,u_[:,1]+.30))+.35*sm(.12,.0,np.abs(np.hypot(u_[:,0],u_[:,1])-.68))*sm(.2,-.6,u_[:,1]));col[j]=g;glass.append((j,g))
         f=(q[:,1]>1.58)&(S_<.34)&(V_>.45)&(q[:,2]>.02);d_=np.full(len(p),9.);w_=.0016*fbm(p,90.,2);[np.minimum(d_,seg2(q[:,0]+w_,q[:,1]+w_,A_,B_),out=d_) for L_ in CRACKS for A_,B_ in zip(L_[:-1],L_[1:])];cr=sm(.0017,.0005,d_);li=sm(.0016,.0006,np.abs(d_-.0026));col[f]=(col*(1-.62*cr+.10*li)[:,None]*(1+.04*mid+.03*fine)[:,None])[f]
-    if ice.any():          # лёд: в глубине синий, к острым краям и кверху почти белый, внутри косые трещины
-        st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);az=np.arctan2(nn[:,0],nn[:,2]);fac=.5+.5*np.sin(az*3.1+3.9*nn[:,1]+1.);hh=sm(1.80,1.90,q[:,1])*(q[:,1]>1.70)+sm(1.45,1.62,y)*(q[:,1]<=1.70);a_=mix(mix(np.tile(hexc(0x46B4EA),(len(p),1)),np.tile(hexc(0xB4E4F8),(len(p),1)),hh),np.tile(hexc(0xF2FCFF),(len(p),1)),np.clip(.62*sm(.24,.50,bulge)+.42*fac*(.35+.65*hh)+.10*sm(.04,.0,st),0,1));col[ice]=a_[ice]
+    if ice.any(): import frostwork;col[ice]=frostwork.paint(q[ice],y[ice],nn[ice],al[ice],bulge[ice]);a_=col.copy()          # лёд: чистые грани, светлые жилы и рёбра (версия 391)
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
     drake=(k==3)&(q[:,1]>1.60)&(c0[:,0]>1.9*c0[:,1]) if h=='bulat' else np.zeros(len(p),bool)          # голова дракона Булата
     if drake.any(): import scutes;col[drake]=scutes.lizard(q[drake],nn[drake],c0[drake],bulge[drake]);print('   шкура дракона',int(drake.sum()))
@@ -461,9 +461,9 @@ def paint(h):
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,np.where(silk,.12,.42));col=col*(1-seam[:,None])
     ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),np.where(silk,.34,0.));air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.55*drake+.45*((k==2)&(y<1.45)&(y>1.05)&(np.abs(p[:,0])<.2))) if h=='bulat' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
     if h=='voron': S3=1-c0.min(1)/np.maximum(c0.max(1),.02);air=np.maximum(air,.78*((c0.min(1)>.45)&(S3<.34)&(y>1.50)&(y<1.90)&(q[:,2]>-.02)))          # кость маски без грязных разводов: тень от клюва даёт сама сцена
-    ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;sh_=ao*ac*np.clip(light,0,1.12);was=col;col=tint(col,sh_)
+    ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;sh_=ao*ac*np.clip(light,0,1.12);bone_=(h=='voron')&(c0.min(1)>.30)&(1-c0.min(1)/np.maximum(c0.max(1),.02)<.34)&(y>1.50)&(y<1.92)&(q[:,2]>-.02);sh_=np.where(bone_,.90+.10*np.clip(sh_,0,1),sh_);b_=np.median(col[bone_],0) if bone_.any() else 0;col[bone_]=((col*.35+.65*b_)*(1-.38*cr)[:,None])[bone_] if bone_.any() else col[bone_];was=col;col=tint(col,sh_)
     if silk.any(): w_=np.clip(was,.02,1)**1.55;w_=w_/w_.mean(1,keepdims=True)*was.mean(1,keepdims=True);col[silk]=(mix(w_,was,sm(.45,.95,sh_))*sh_[:,None])[silk]          # тень ткани гуще цветом, а не серая
-    if h=='sever' and hair.any(): L_=col[hair].mean(1);col[hair]=mix(col[hair]*[.62,.84,1.22]+[.03,.06,.12],col[hair],sm(.18,.74,L_))      # седина в тени голубая, а не чёрная
+    if h=='sever' and hair.any(): L_=col[hair].mean(1);col[hair]=mix(col[hair]*[.62,.84,1.22]+[.03,.06,.12],col[hair],sm(.18,.74,L_));L_=col[hair].mean(1);col[hair]=mix(col[hair],np.array([.36,.44,.60])+col[hair]*.35,sm(.46,.14,L_)*.85)      # седина в тени голубая, а не чёрная
     # --- лицо
     if h in LANDS:
         fc=(k==1)&(q[:,1]>1.54);j=np.where(fc)[0];pc,pw,tone=face(h,p[j],nn[j],c0[j]);base=np.median(c0[(k==1)&(near>.7)],0);gain=LANDS[h].get('gain',1.12);gain=np.array(gain) if isinstance(gain,list) else gain          # списком: свет сцены окрашивает кожу, поправка по каналам
@@ -530,7 +530,7 @@ STRAND=dict(bandit=.55,hunter=.55,bowman=.55,chief=.40,raider=.50,folk_miron=.34
 SOFT=dict(bandit=.50,hunter=.50,bowman=.50,chief=.50,raider=.50,folk_miron=.55,folk_savva=.55,folk_toivo=.50,folk_kuzma=.50,folk_rada=.50,folk_marta=.50,folk_zarina=.50,sever=.34,veresk=.30,iskra=.34,grom=.40,lisa=.34,zola=.34,mara=.32,klyk=.60,yara=.55)          # мягкость волосков: у этих героев на портретах волосы гладкие, с широким бликом
 DEEP=dict(folk_miron=(.62,.58,.52),folk_savva=(.56,.55,.56),sever=(.50,.64,.86),veresk=(.54,.42,.22),mara=(.36,.30,.62))          # золотые волосы в тени остаются золотыми, а не коричневыми
 AIRY=dict(bandit=.5,hunter=.5,bowman=.5,chief=.3,raider=.5,folk_miron=.80,folk_savva=.80,folk_toivo=.5,folk_kuzma=.1,folk_rada=.5,folk_marta=.5,folk_zarina=.5,grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
-LOCKS=dict(iskra=((0,32,.35,1.01,-2,1.02,.56,'gloss'),),yara=((0,32,.35,1.01,-3,1.02,.60,'gloss'),(0,26,.20,.50,-2,.95,.62,'cloth')),veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),),mara=((236,288,.18,.42,-4,.92,.80,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
+LOCKS=dict(klyk=((0,50,.05,1.01,-2,.86,.66,'gloss'),),iskra=((0,32,.35,1.01,-2,1.02,.56,'gloss'),),yara=((0,32,.35,1.01,-3,1.02,.60,'gloss'),(0,26,.20,.50,-2,.95,.62,'cloth')),veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),),mara=((236,288,.18,.42,-4,.92,.80,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 DUSK=dict(folk_kuzma=.48,chief=.55,raider=.82,hunter=.8)          # чёрная борода остаётся чёрной
 HIDE=dict(bandit=0xD09A70,hunter=0xD0A078,bowman=0xDEAC86,chief=0xD69C72,raider=0xDAA684,folk_miron=0xE6A47A,folk_savva=0xECB898,folk_toivo=0xDC9468,folk_kuzma=0xCC8A58,folk_zarina=0xB06C42)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
@@ -554,7 +554,7 @@ TONES=dict(
     mara=((220,290,-1,.32,0,1.,.70,'metal'),(235,285,.36,1.01,8,1.05,.80,'cloth')),
     voron=((195,245,.30,1.01,0,.88,.56,None),(26,50,.60,1.01,-4,.98,.84,'soft')),
     veresk=((250,292,.30,1.01,-7,.97,.68,'cloth'),(250,292,.30,1.01,-6,.98,.80,'hat'),(125,165,.20,1.01,0,.60,.86,None),(28,50,.50,1.01,-8,.94,1.04,'soft'),(299,330,.10,1.01,-26,1.15,1.60,'hat')),
-    sever=((186,199,.45,1.01,12,.78,.84,'cloth'),(199,212,.45,1.01,6,.90,.88,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
+    sever=((186,199,.45,1.01,14,.96,.74,'cloth'),(199,212,.45,1.01,6,.96,.82,'cloth'),(185,215,.26,1.01,16,.85,1.3,'metal')))
 # где волосы и мех: по ним рисунок идёт прядями. H, S, V — цвет, p — место, al — метка, hat — это шапка
 HAIR=dict(
     iskra=lambda H,S,V,p,al,hat:(al==255)&(H<26)&(S>.42)&(p[:,1]>1.05),
