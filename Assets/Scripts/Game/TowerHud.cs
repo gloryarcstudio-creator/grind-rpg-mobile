@@ -12,7 +12,7 @@ namespace Ember.Game
         public System.Action OnClimb, OnDescend;
 
         const float SureLasts = 2.5f;
-        static readonly Color GoGreen = MeshKit.Hex(0x45B04F), Stone = MeshKit.Hex(0x3C4654), BossRed = MeshKit.Hex(0x8E2F33);
+        static readonly Color GoGreen = MeshKit.Hex(0x45B04F);
 
         RectTransform floorBox;
         Text floorNumber, floorTwist, floorGoText;
@@ -24,8 +24,7 @@ namespace Ember.Game
         // ---------- Слова ----------
         static string TwistName(Twist t) { return t == Twist.Fury ? Lang.T("Ярость") : t == Twist.Pack ? Lang.T("Стая") : t == Twist.Swift ? Lang.T("Спешка") : t == Twist.Thirst ? Lang.T("Жажда") : Lang.T("Дуэль"); }
         static string TwistIcon(Twist t) { return t == Twist.Fury ? "fire" : t == Twist.Pack ? "paw" : t == Twist.Swift ? "speed" : t == Twist.Thirst ? "heart" : "melee"; }
-        /// <summary>Каждый этаж цвета земли своего босса: лес, сланец, лёд, пески, базальт, погост.</summary>
-        static readonly Color[] storey = { MeshKit.Hex(0x5C6B45), MeshKit.Hex(0x506480), MeshKit.Hex(0x4C86AE), MeshKit.Hex(0xA87A42), MeshKit.Hex(0x74382E), MeshKit.Hex(0x5E4C7C) };
+        static readonly Color TributeTone = MeshKit.Hex(0xB98A2E);
         static Color TwistColor(Twist t) { return t == Twist.Fury ? MeshKit.Hex(0xC2452C) : t == Twist.Pack ? MeshKit.Hex(0x9A6A2E) : t == Twist.Swift ? MeshKit.Hex(0x2F78B4) : t == Twist.Thirst ? MeshKit.Hex(0xA02F5C) : MeshKit.Hex(0x4F6078); }
 
         static string TwistHelp(FloorDef f)
@@ -113,34 +112,38 @@ namespace Ember.Game
             var purse = Ui.Label("", box, new Vector2(0, 1), new Vector2(118, -44), new Vector2(110, 44), 28, Color.white, TextAnchor.MiddleLeft);
             FloorDef f = world.NextFloor;
 
-            // Слева сама башня в разрезе: снизу пройденное, на свету следующий этаж
-            const float cellTall = 108, side = -238;
+            // Слева сама башня: снизу пройденное, на свету следующий этаж. Места окон те же, что в art/towerwall.py
+            const float step = 109, side = -238, sill = 15;
             int first = Mathf.Max(1, f.N - 1);
-            for (int i = 0; i < 4; i++) Ui.Pic("panel", box, top, new Vector2(side + (i - 1.5f) * 42, -101), new Vector2(28, 34), Stone, 4f);
-            Ui.Pic("panel", box, top, new Vector2(side, -391), new Vector2(164, 560), Stone, 2f);
+            Ui.Icn("tower_wall", box, top, new Vector2(side, -391), 606).rectTransform.sizeDelta = new Vector2(172, 606);
             for (int i = 0; i < 5; i++)
             {
                 FloorDef at = Content.Floor(first + i);
                 bool done = at.N <= world.Floor, here = at.N == f.N, strange = world.TimesBeaten(at.Boss.Id) == 0;
-                Vector2 mid = new Vector2(side, -391 + (i - 2) * (cellTall + 1)); // счёт снизу вверх
-                if (here) Ui.Pic("panel", box, top, mid, new Vector2(164, cellTall + 8), Ui.Gold, 2.2f);
-                Transform cell = Ui.Pic("panel", box, top, mid, new Vector2(150, cellTall - 6), here ? BossRed : done ? MeshKit.Shade(storey[at.Boss.Land], 0.62f) : storey[at.Boss.Land], 2.4f).transform;
-                Image face = Ui.Icn("boss_" + at.Boss.Id, cell, C, new Vector2(20, 0), 92);
-                face.color = strange ? Ui.Absent : done ? new Color(0.62f, 0.7f, 0.66f, 1) : here ? Color.white : new Color(0.78f, 0.78f, 0.86f, 1);
-                Ui.Label(at.N.ToString(), cell, left, new Vector2(29, 22), new Vector2(60, 44), at.N > 99 ? 22 : 30, here ? Ui.Gold : Color.white);
-                Ui.Icn(done ? "check" : strange ? "lock" : TwistIcon(at.Twist), cell, left, new Vector2(29, -21), 34);
-                if (!done && at.N % Content.TowerTier == 0) Ui.Icn("gear_hoard", cell, new Vector2(1, 0), new Vector2(-18, 18), 40);
+                float y = -391 + (i - 2) * step; // счёт снизу вверх
+                if (here) { Ui.Icn("glow", box, top, new Vector2(side + sill, y), 176).color = new Color(1, 0.74f, 0.25f, 0.85f); Ui.Icn("ring", box, top, new Vector2(side + sill, y), 112).color = Ui.Gold; }
+                Image face = Ui.Icn("lord_" + at.Boss.Id, box, top, new Vector2(side + sill, y), here ? 96 : 84);
+                face.color = strange ? Ui.Absent : done ? new Color(0.55f, 0.62f, 0.58f, 1) : here ? Color.white : new Color(0.80f, 0.80f, 0.88f, 1);
+                // Вымпел цвета земли: номер этажа и что на нём не так
+                Image flag = Ui.Icn("tower_flag", box, top, new Vector2(side - 60, y - 1), 90);
+                flag.rectTransform.sizeDelta = new Vector2(44, 94);
+                flag.color = here ? MeshKit.Hex(0xD8453C) : done ? MeshKit.Shade(landTones[at.Boss.Land], 0.7f) : landTones[at.Boss.Land];
+                Ui.Label(at.N.ToString(), flag.transform, C, new Vector2(0, 23), new Vector2(44, 34), at.N > 99 ? 19 : at.N > 9 ? 25 : 28, here ? Ui.Gold : Color.white);
+                Ui.Icn(done ? "check" : strange ? "lock" : TwistIcon(at.Twist), flag.transform, C, new Vector2(0, -8), 32);
+                if (!done && at.N % Content.TowerTier == 0) Ui.Icn("gear_hoard", box, top, new Vector2(side + sill + 42, y - 32), 44);
             }
 
             // Справа следующий этаж: кто, чем отличается, чем бить и что дадут
             const float cardAt = 84;
-            Transform card = Ui.Pic("kit_card", box, top, new Vector2(cardAt, -391), new Vector2(466, 598), Color.white, 1.7f).transform;
-            Image big = Ui.Icn("boss_" + f.Boss.Id, card, new Vector2(0, 1), new Vector2(92, -92), 164);
+            Color tone_ = landTones[f.Boss.Land];
+            Transform card = Ui.Lux(box, top, new Vector2(cardAt, -391), new Vector2(466, 606), 1.7f, tone_);
+            FloorView(card, f.Boss.Land);
+            Image big = Ui.Icn("boss_" + f.Boss.Id, card, new Vector2(0, 1), new Vector2(96, -97), 166);
             Transform plate = big.transform;
             if (world.FloorLocked) { big.color = Ui.Absent; Ui.Icn("lock", plate, C, Vector2.zero, 74); }
             Ui.Label(Lang.T("Этаж ") + f.N, card, new Vector2(0, 1), new Vector2(318, -32), new Vector2(270, 34), 24, Ui.Cream, TextAnchor.MiddleLeft);
             Ui.Label(f.Boss.Name, card, new Vector2(0, 1), new Vector2(318, -68), new Vector2(270, 46), Mathf.Min(38, Mathf.FloorToInt(400f / f.Boss.Name.Length)), Color.white, TextAnchor.MiddleLeft);
-            Transform twist = Ui.Pic("panel", card, new Vector2(0, 1), new Vector2(301, -109), new Vector2(236, 40), TwistColor(f.Twist), 2.6f).transform;
+            Transform twist = Ui.Pic("kit_tint", card, new Vector2(0, 1), new Vector2(301, -109), new Vector2(236, 42), TwistColor(f.Twist), 2.6f).transform;
             Ui.Icn(TwistIcon(f.Twist), twist, left, new Vector2(26, 0), 34);
             Ui.Label(TwistName(f.Twist), twist, C, new Vector2(18, 0), new Vector2(190, 36), 22, Color.white);
             Ui.Label(TwistHelp(f), card, new Vector2(0, 1), new Vector2(318, -153), new Vector2(272, 52), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -158,7 +161,7 @@ namespace Ember.Game
             Kinds(card, tough.Count > 0 ? -118 : 0, weak, Lang.T("Слабость"), Ui.Green);
             Kinds(card, weak.Count > 0 ? 118 : 0, tough, Lang.T("Не берёт"), MeshKit.Hex(0xFFB3A6));
 
-            Transform odds = Ui.Pic("kit_well", card, top, new Vector2(0, -318), new Vector2(442, 48), Color.white, 2.4f).transform;
+            Transform odds = Ui.Pic("kit_tint", card, top, new Vector2(0, -318), new Vector2(442, 48), Color.white, 2.4f).transform;
             var oddsBack = odds.GetComponent<Image>();
             var oddsText = Ui.Label("", odds, C, Vector2.zero, new Vector2(430, 40), 23, Color.white);
 
@@ -167,18 +170,18 @@ namespace Ember.Game
             float wide = all == 4 ? 108 : 144;
             for (int i = 0; i < all; i++)
             {
-                Transform chip = Ui.Pic(i == 3 ? "cell_2" : "kit_well", card, top, new Vector2((i - (all - 1) * 0.5f) * (wide + 5), -438), new Vector2(wide, 98), Color.white, 2f).transform;
+                Transform chip = Ui.Pic(i == 3 ? "cell_2" : "kit_well", card, top, new Vector2((i - (all - 1) * 0.5f) * (wide + 5), -446), new Vector2(wide, 110), Color.white, 2f).transform;
                 string icon = i == 0 ? "crystal" : i == 1 ? "soul" : i == 2 ? Ui.StatIcon(Stat.Hp) : f.Gear ? "gear_hoard" : "chest";
                 string text = i == 0 ? "+" + f.Crystals : i == 1 ? "+" + f.Souls : i == 2 ? "+" + Ui.Num(f.Amount) : f.Gear ? Lang.T("Вещь") : Lang.T("Герой");
-                Ui.Icn(icon, chip, C, new Vector2(0, 15), i == 3 ? 66 : 54);
-                Ui.Label(text, chip, C, new Vector2(0, -31), new Vector2(wide - 4, 30), 22, i == 0 ? MeshKit.Hex(0x7DEBEE) : i == 1 ? SoulInk : i == 2 ? Ui.Green : Color.white);
+                Ui.Icn(icon, chip, C, new Vector2(0, 15), i == 3 ? 70 : 62);
+                Ui.Label(text, chip, C, new Vector2(0, -35), new Vector2(wide - 4, 30), 24, i == 0 ? MeshKit.Hex(0x7DEBEE) : i == 1 ? SoulInk : i == 2 ? Ui.Green : Color.white);
             }
             int rich = (f.N + Content.TowerTier - 1) / Content.TowerTier * Content.TowerTier;
             Ui.Label(rich == f.N ? Lang.T("Крупная награда: каждый третий этаж") : Lang.T("Крупная награда на этаже ") + rich, card, low, new Vector2(0, 60), new Vector2(440, 26), 17, Ui.Cream, TextAnchor.MiddleCenter, false);
             Ui.Label(Lang.T("Пройдено этажей: ") + world.Floor, card, low, new Vector2(0, 28), new Vector2(440, 30), 20, Color.white);
 
             // Дань: за пройденные этажи башня платит каждый день. Наверху на её месте выход
-            Transform row = Ui.Pic("kit_card", box, low, new Vector2(0, 195), new Vector2(628, 84), Color.white, 1.9f).transform;
+            Transform row = Ui.Lux(box, low, new Vector2(0, 194), new Vector2(636, 84), 1.9f, TributeTone);
             Ui.Icn(up ? "tower" : "daily", row, left, new Vector2(48, 0), 74);
             var rowHead = Ui.Label(up ? Lang.T("Этаж ") + world.Climbing.N + Lang.T(" пройден") : Lang.T("Дань башни"), row, left, new Vector2(258, 17), new Vector2(320, 34), 24, Ui.Gold, TextAnchor.MiddleLeft);
             rowHead.rectTransform.sizeDelta = new Vector2(330, 34);
@@ -247,6 +250,19 @@ namespace Ember.Game
                 Ui.SetFace(go, world.CanClimb ? GoGreen : sale && !poor ? Ui.Ember : Ui.Grey);
             };
             refreshWindow();
+        }
+
+        /// <summary>Верх карточки этажа: вид земли, откуда пришёл босс. Картину потом убирает TickStats.</summary>
+        void FloorView(Transform card, int land)
+        {
+            var size = new Vector2(450, 176);
+            photoIdle = 0;
+            RawImage view = Minimap.Layer(card, Postcard.Photo(land), size);
+            view.rectTransform.anchoredPosition = new Vector2(0, 207);
+            float part = size.y / size.x * Postcard.Shape;
+            view.uvRect = new Rect(0, 1 - 0.14f - part, 1, part);
+            view.color = new Color(0.50f, 0.52f, 0.62f, 1); // поверх неё белые буквы
+            Ui.Pic("kit_hem", card, C, new Vector2(0, 207), size + new Vector2(8, 8), Color.white, 1.9f);
         }
 
         static void FloorFact(Transform card, float x, float y, string icon, string what, string value, Color tone)

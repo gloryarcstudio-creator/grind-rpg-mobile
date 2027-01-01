@@ -195,7 +195,7 @@ namespace Ember.Game
             bool thing = news[0].StartsWith("gear_"), pet = news[0].StartsWith("pet_");
             var size = new Vector2(624, SpoilRow - 10);
             Transform row = thing || pet ? Ui.Lux(box, new Vector2(0.5f, 1), new Vector2(0, y), size, 1.9f, Ui.RarityColor(thing ? Content.GearItem(news[0].Substring(5)).Rarity : Rarity.Uncommon))
-                : Ui.Pic("kit_card", box, new Vector2(0.5f, 1), new Vector2(0, y), size, Color.white, 1.9f).transform;
+                : Ui.Lux(box, new Vector2(0.5f, 1), new Vector2(0, y), size, 1.9f, Ui.Topic(news[0]));
             if (thing || pet) Ui.Pic(Ui.Cell(thing ? (int)Content.GearItem(news[0].Substring(5)).Rarity : 1), row, left, new Vector2(58, 0), new Vector2(96, 96), Color.white, 1.35f);
             Ui.Icn(news[0], row, left, new Vector2(58, 0), thing || pet ? 80 : 78);
             Ui.Label(news[1], row, left, new Vector2(366, 25), new Vector2(500, 38), Mathf.Min(28, Mathf.FloorToInt(500 / (news[1].Length * 0.62f))), Ui.Gold, TextAnchor.MiddleLeft);

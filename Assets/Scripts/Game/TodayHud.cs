@@ -302,7 +302,7 @@ namespace Ember.Game
                 if (todayIdle < 1) return; // окно ещё уходит с экрана
                 todayView = null;
                 todayGifts = null;
-                Postcard.Drop();
+                if (Opened != "stats" && Opened != "tower") Postcard.Drop();
                 return;
             }
             todayAge += dt;

@@ -130,7 +130,7 @@ namespace Ember.Game
                 int who = k;
                 bool rich = kind == Chest.Elite;
                 Color light = rich ? MeshKit.Hex(0xB48CFF) : MeshKit.Hex(0xFFC45A);
-                var card = Ui.Pic(rich ? "kit_rich" : "kit_card", box, top, new Vector2(0, -284 - k * 398), new Vector2(628, 386), Color.white, 1.4f).transform;
+                var card = Ui.Lux(box, top, new Vector2(0, -284 - k * 398), new Vector2(632, 390), 1.4f, MeshKit.Hex(rich ? 0x8450D8 : 0xB87A34));
                 Ui.Pic("hall_" + k, card, top, new Vector2(0, -141), new Vector2(612, 267), Color.white);
                 Line(card, kind);
                 Ui.Pic("glow", card, new Vector2(0, 1), new Vector2(120, -160), new Vector2(290, 290), new Color(light.r, light.g, light.b, 0.30f));

@@ -49,7 +49,7 @@ namespace Ember.Game
         float Locals(float y, float at)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform row = Ui.Pic("kit_card", passSheet, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(624, LocalsTall - 10), Color.white, 1.7f).transform;
+            Transform row = Ui.Lux(passSheet, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(628, LocalsTall - 10), 1.7f, PassHost != null ? landTones[Ember.Core.Map.ZoneOf(PassHost.Home)] : Ui.Topic("portal"));
             Appear(row, at, "pick");
             at += 0.25f;
             Enemy boss = PassHost;
@@ -106,7 +106,7 @@ namespace Ember.Game
         Transform ShortNews(Transform box, Vector2 pos, string[] news)
         {
             Vector2 left = new Vector2(0, 0.5f);
-            Transform card = Ui.Pic("kit_card", box, new Vector2(0.5f, 1), pos, new Vector2(306, NewsTall - 10), Color.white, 1.9f).transform;
+            Transform card = Ui.Lux(box, new Vector2(0.5f, 1), pos, new Vector2(308, NewsTall - 10), 1.9f, Ui.Topic(news[0]));
             Ui.Icn(news[0], card, left, new Vector2(38, 0), 60);
             // Полный заголовок в полстроки не помещается, а «открыто» и так сказано выше: хватает имени места
             string name = news[0] == "tower" ? Lang.T("Башня боссов") : news[0] == "tree" ? Lang.T("Древо душ") : news[1];

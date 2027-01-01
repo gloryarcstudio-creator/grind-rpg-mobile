@@ -307,7 +307,7 @@ namespace Ember.Game
         {
             RectTransform tile = Ui.Node("small perk", box, C, at, size);
             Ui.Pic("panel", tile, C, Vector2.zero, size, mine ? Won : p.Fresh ? Ui.Ember : MeshKit.Shade(Ui.Blue, 0.8f), 2f);
-            Ui.Pic("kit_card", tile, C, Vector2.zero, size - new Vector2(6, 6), Color.white, 2.2f);
+            Ui.Lux(tile, C, Vector2.zero, size - new Vector2(6, 6), 2.2f, p.Light);
             bool tight = size.x < 170;
             float pic = tight ? 62 : 74, value = tight ? 27 : 36, gap = p.Value != "" ? 8 : 0, wide = p.Value != "" ? Ui.Wide(p.Value, value) : 0, room = size.x - pic - gap - 22;
             if (wide > room) { value *= room / wide; wide = room; }

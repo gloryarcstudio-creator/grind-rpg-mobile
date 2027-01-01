@@ -118,7 +118,7 @@ namespace Ember.Game
             t.Root = Ui.Node("news " + i, home, new Vector2(0.5f, 1), at, size);
             Transform face;
             if (open != null) face = Ui.Btn("see today", t.Root, C, Vector2.zero, size, Ui.Blue, open).targetGraphic.transform;
-            else face = Ui.Pic("kit_card", t.Root, C, Vector2.zero, size, Color.white, 1.7f).transform;
+            else face = Ui.Lux(t.Root, C, Vector2.zero, size, 1.7f, Ui.Topic(icon));
             var glow = Ui.Pic("glow", face, C, new Vector2(0, 58), new Vector2(200, 200), new Color(1f, 0.86f, 0.5f, 0.3f));
             glow.raycastTarget = false;
             t.Icon = Ui.Icn(icon, face, C, new Vector2(0, 58), 124);

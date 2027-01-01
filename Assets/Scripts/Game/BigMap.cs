@@ -109,6 +109,9 @@ namespace Ember.Game
         readonly RawImage[] sheets = new RawImage[Atlas.Sheets];
         Clouds sheetSky;
         RectTransform sheetWay, sheetDots, sheetNames, sheetMarks, cardBox, choice; // слои листа снизу вверх
+        Image cardTone;
+        /// <summary>Цвет карточки под листом: своей земли.</summary>
+        static readonly Color[] landTones = { MeshKit.Hex(0x4E9148), MeshKit.Hex(0x8C7B62), MeshKit.Hex(0x4C8FC4), MeshKit.Hex(0xC08A3E), MeshKit.Hex(0xB4482E), MeshKit.Hex(0x7A58B0) };
         Button[] lands;
         Pin chosen;
         Route atlasRoute;
@@ -172,7 +175,8 @@ namespace Ember.Game
                 Ui.Icn("quest", find.targetGraphic.transform, C, Vector2.zero, 46);
             }
 
-            cardBox = Ui.Pic("kit_card", box, new Vector2(0.5f, 0), new Vector2(0, CardTall * 0.5f + 12), new Vector2(SheetWide + 12, CardTall), Color.white, 1.7f).rectTransform;
+            cardTone = Ui.Lux(box, new Vector2(0.5f, 0), new Vector2(0, CardTall * 0.5f + 12), new Vector2(SheetWide + 12, CardTall), 1.7f);
+            cardBox = Ui.Node("card", cardTone.transform, C, Vector2.zero, new Vector2(SheetWide + 12, CardTall));
             sheetAt = Hold(world.Pos.y);
             sheetSpeed = 0;
             sheetAge = 0;
@@ -757,6 +761,7 @@ namespace Ember.Game
         void Show(Card c, bool tight = false)
         {
             Clear(cardBox);
+            Ui.Tone(cardTone, landTones[Mathf.Clamp(cardLand, 0, landTones.Length - 1)]);
             const float wide = SheetWide + 12;
             var top = new Vector2(0, 1);
             if (c.View >= 0) Ui.Pic("view_" + c.View, cardBox, new Vector2(1, 0.5f), new Vector2(-155, 0), new Vector2(302, 220), c.View > world.OpenGates ? Dim : Color.white);

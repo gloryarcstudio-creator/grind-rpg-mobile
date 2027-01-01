@@ -56,7 +56,7 @@ namespace Ember.Game
         public void Show(int of, bool isOpen)
         {
             if (of == land && isOpen == open) return;
-            if (held[of] == null) held[of] = Resources.Load<Texture2D>("Loading/card" + of);
+            Photo(of);
             if (land >= 0)
             {
                 past.texture = now.texture;
@@ -71,6 +71,15 @@ namespace Ember.Game
             age = 0;
             Pose(0);
         }
+
+        /// <summary>Сама картина земли, без движения: её полосу берут и другие окна. Shape: ширина к высоте.</summary>
+        public static Texture2D Photo(int of)
+        {
+            if (held[of] == null) held[of] = Resources.Load<Texture2D>("Loading/card" + of);
+            return held[of];
+        }
+
+        public const float Shape = 960f / 1000;
 
         static readonly Color Shut = new Color(0.30f, 0.34f, 0.46f, 1);
 

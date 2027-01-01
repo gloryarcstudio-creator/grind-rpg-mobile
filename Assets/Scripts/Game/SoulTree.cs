@@ -60,8 +60,8 @@ namespace Ember.Game
                 // Что оно умеет: три ветви и их дары
                 for (int b = 0; b < Content.Branches.Length; b++)
                 {
-                    Transform limb = Ui.Pic("kit_card", box, C, new Vector2((b - 1) * 208, -208), new Vector2(200, 296), Color.white, 1.7f).transform;
-                    Ui.Pic("panel", limb, top, new Vector2(0, -32), new Vector2(184, 48), BranchColors[b], 2.6f);
+                    Transform limb = Ui.Lux(box, C, new Vector2((b - 1) * 208, -208), new Vector2(202, 298), 1.7f, BranchColors[b]);
+                    Ui.Pic("kit_well", limb, top, new Vector2(0, -33), new Vector2(182, 48), Color.white, 2.4f);
                     Ui.Label(Content.Branches[b], limb, top, new Vector2(0, -32), new Vector2(176, 42), 26, Color.white);
                     for (int i = 0; i < Content.BoonsInBranch; i++)
                     {

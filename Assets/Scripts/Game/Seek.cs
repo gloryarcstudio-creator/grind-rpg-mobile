@@ -37,7 +37,7 @@ namespace Ember.Game
                 Enemy e = s.Enemy;
                 int land = Ember.Core.Map.ZoneOf(e.Home);
                 bool cage = e.Def.Static;
-                Transform row = Row(box, i, s.Ready);
+                Transform row = Row(box, i, s.Ready, landTones[land]);
                 if (cage) Badge(row, "cage", Ui.Panel); else Badge(row, FoeMug(e.Def), Models.Cloth(id), 60);
                 Ui.Label(cage ? Lang.T("Клетка") : e.Def.Name, row, new Vector2(0, 0.5f), new Vector2(270, 15), new Vector2(342, 34), e.Def.Name.Length > 20 ? 21 : 23, Color.white, TextAnchor.MiddleLeft);
                 Ui.Label(Story.Lands[land] + (s.Shut ? "" : ", " + Mathf.RoundToInt(V2.Dist(e.Home, world.Pos)) + Lang.T(" м")), row, new Vector2(0, 0.5f), new Vector2(264, -16), new Vector2(330, 28), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -53,7 +53,7 @@ namespace Ember.Game
             }
 
             float chance = world.HeroOpen(h) ? world.ChestChance(h) : 0;
-            Transform shop = Row(box, count, chance > 0);
+            Transform shop = Row(box, count, chance > 0, Ui.Topic("chest"));
             Badge(shop, "chest", Ui.Panel);
             Ui.Label(Lang.T("Сундуки лавки"), shop, new Vector2(0, 0.5f), new Vector2(264, 15), new Vector2(330, 34), 23, Color.white, TextAnchor.MiddleLeft);
             Ui.Label(chance > 0 ? Lang.T("Шанс этого героя ") + Percent(Mathf.Round(chance * 1000) / 1000) : Lang.T("Герой ещё закрыт"), shop, new Vector2(0, 0.5f), new Vector2(264, -16), new Vector2(330, 28), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -62,7 +62,13 @@ namespace Ember.Game
             Ui.Label(Lang.T("Меченый зверь носит цвета героя, победа даёт копию"), box, new Vector2(0.5f, 0), new Vector2(0, 36), new Vector2(640, 40), 18, new Color(0.72f, 0.77f, 0.84f, 1), TextAnchor.MiddleCenter, false);
         }
 
-        static Transform Row(Transform box, int i, bool on) { return Ui.Pic(on ? "kit_card" : "kit_well", box, new Vector2(0.5f, 1), new Vector2(0, -270 - i * 92), new Vector2(636, 84), new Color(1, 1, 1, on ? 1 : 0.75f), 2f).transform; }
+        /// <summary>Строка цвета своей земли. Куда сейчас идти незачем, та тусклая.</summary>
+        static Transform Row(Transform box, int i, bool on, Color tone)
+        {
+            Image row = Ui.Lux(box, new Vector2(0.5f, 1), new Vector2(0, -270 - i * 92), new Vector2(636, 84), 2f);
+            Ui.Tone(row, tone, on);
+            return row.transform;
+        }
 
         static void Badge(Transform row, string icon, Color tone, float size = 42)
         {

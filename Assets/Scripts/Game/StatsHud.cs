@@ -5,8 +5,8 @@ using UnityEngine.UI;
 namespace Ember.Game
 {
     /// <summary>
-    /// Окно «Характеристики»: одиннадцать плиток с числами, а под ними карточка выбранной: что она делает, из чего сложилась
-    /// и кого победить, чтобы она выросла.
+    /// Окно «Характеристики»: наверху отряд на фоне своей земли, под ним одиннадцать плиток с числами, каждая своего цвета, а ниже
+    /// карточка выбранной: что она делает, из чего сложилась и кого победить, чтобы она выросла.
     /// </summary>
     public partial class Hud
     {
@@ -107,16 +107,67 @@ namespace Ember.Game
 
         static Stat statShown = Stat.Hp;
 
+        /// <summary>Цвет плитки: атаки, здоровье и заживление как в лавке, броня в цвет своего щита.</summary>
+        static Color StatTone(Stat s)
+        {
+            switch (s)
+            {
+                case Stat.Armor: return WareOf(Stat.Melee);
+                case Stat.Cover: return WareOf(Stat.Regen);
+                case Stat.Ward: return WareOf(Stat.Magic);
+                case Stat.Crit: case Stat.Edge: return CritTone;
+                case Stat.Speed: return SpeedTone;
+                default: return WareOf(s);
+            }
+        }
+
+        static readonly Color CritTone = MeshKit.Hex(0xC9543A), SpeedTone = MeshKit.Hex(0x2F9FA8);
+
+        float photoIdle = -1; // меньше нуля: картину земли никто не держит
+
+        /// <summary>Окно закрыли: картина больше не нужна в памяти.</summary>
+        void TickStats(float dt)
+        {
+            if (photoIdle < 0 || Opened == "stats" || Opened == "tower") return;
+            photoIdle += dt;
+            if (photoIdle < 1) return; // окно ещё уходит с экрана
+            photoIdle = -1;
+            if (todayView == null) Postcard.Drop();
+        }
+
+        /// <summary>Отряд по пояс на фоне земли, по которой он идёт: ведущий в середине и ближе, остальные по сторонам.</summary>
+        void SquadBanner(Transform box, float y, float tall)
+        {
+            Transform frame = Ui.Pic("kit_well", box, new Vector2(0.5f, 1), new Vector2(0, -y - tall * 0.5f), new Vector2(636, tall), Color.white, 1.6f).transform;
+            var size = new Vector2(622, tall - 14);
+            photoIdle = 0;
+            RawImage land = Minimap.Layer(frame, Postcard.Photo(Core.Map.ZoneOf(world.Pos)), size);
+            float part = size.y / size.x * Postcard.Shape;
+            land.uvRect = new Rect(0, 1 - 0.20f - part, 1, part);
+            land.color = new Color(0.80f, 0.82f, 0.90f, 1);
+            Ui.Pic("kit_hem", frame, C, Vector2.zero, new Vector2(636, tall), Color.white, 1.7f);
+            int n = world.Party.Count;
+            float step = Mathf.Min(122, 470f / Mathf.Max(1, n - 1));
+            for (int i = n - 1; i >= 0; i--) // крайние позади, ведущий последним, поверх всех
+            {
+                int place = (i + 1) / 2 * (i % 2 == 1 ? -1 : 1);
+                float big = i == 0 ? 190 : 166;
+                Ui.Icn("bust_" + world.Party[i].Hero.Id, frame, new Vector2(0.5f, 0), new Vector2(place * step, big * 0.5f - 2), big);
+            }
+        }
+
         /// <summary>back: какое окно вернуть, когда это закроют.</summary>
         void OpenStats(UnityEngine.Events.UnityAction back)
         {
-            const float Row = 112, First = 142, CardTop = 536, CardTall = 418, Bar = 596;
+            const float Row = 112, First = 318, CardTop = 712, CardTall = 418, Bar = 590;
             const int Most = 6, InRow = 3;
             Transform box = Open(Lang.T("Характеристики"), CardTop + CardTall + 16);
             Opened = "stats";
             Vector2 top = new Vector2(0.5f, 1), left = new Vector2(0, 0.5f), right = new Vector2(1, 0.5f), corner = new Vector2(0, 1), far = new Vector2(1, 1);
             var x = Ui.Btn("back", box, corner, new Vector2(46, -44), new Vector2(64, 64), Ui.Blue, () => { Click(); Close(); back(); });
             Ui.Icn("arrow", x.targetGraphic.transform, C, Vector2.zero, 42).transform.localRotation = Quaternion.Euler(0, 0, 90);
+
+            SquadBanner(box, 94, 168);
 
             // Плитки по смыслу: жизнь и бег, атаки, сильный удар, броня
             Stat[][] rows = { new[] { Stat.Hp, Stat.Regen, Stat.Speed }, new[] { Stat.Melee, Stat.Ranged, Stat.Magic }, new[] { Stat.Crit, Stat.Edge }, new[] { Stat.Armor, Stat.Cover, Stat.Ward } };
@@ -128,7 +179,7 @@ namespace Ember.Game
                     Stat s = shown[n] = rows[r][c];
                     int many = rows[r].Length;
                     float wide = (632 - 10 * (many - 1)) / (float)many;
-                    tiles[n] = Ui.Btn("stat " + s, box, top, new Vector2((c - (many - 1) * 0.5f) * (wide + 10), -First - r * Row), new Vector2(wide, 100), Ui.Card, () => { Click(); statShown = s; refreshWindow(); });
+                    tiles[n] = Ui.LuxBtn("stat " + s, box, top, new Vector2((c - (many - 1) * 0.5f) * (wide + 10), -First - r * Row), new Vector2(wide, 100), StatTone(s), () => { Click(); statShown = s; refreshWindow(); });
                     Transform face = tiles[n].targetGraphic.transform;
                     Ui.Icn(Ui.StatIcon(s), face, left, new Vector2(42, 14), 54);
                     values[n] = Ui.Label("", face, left, new Vector2(78 + 62, 15), new Vector2(124, 40), 30, Color.white, TextAnchor.MiddleLeft);
@@ -136,19 +187,21 @@ namespace Ember.Game
                     marks[n] = Ui.Icn("check", face, far, new Vector2(-20, -20), 28);
                 }
 
-            Transform card = Ui.Pic("kit_well", box, top, new Vector2(0, -CardTop - CardTall * 0.5f), new Vector2(632, CardTall), Color.white, 1.6f).transform;
+            Image cardTone = Ui.Lux(box, top, new Vector2(0, -CardTop - CardTall * 0.5f), new Vector2(636, CardTall), 1.7f);
+            Transform card = cardTone.transform;
             var icon = Ui.Icn("heart", card, corner, new Vector2(60, -58), 80);
             var name = Ui.Label("", card, corner, new Vector2(116 + 180, -34), new Vector2(360, 40), 28, Color.white, TextAnchor.MiddleLeft);
             var total = Ui.Label("", card, far, new Vector2(-18 - 90, -36), new Vector2(180, 50), 40, Ui.Gold, TextAnchor.MiddleRight);
             var sense = Ui.Label("", card, corner, new Vector2(116 + 249, -82), new Vector2(498, 50), 19, Ui.Cream, TextAnchor.MiddleLeft, false);
 
             // Полоса: сколько от всего числа дало каждое слагаемое
-            Transform bed = Ui.Pic("panel", card, top, new Vector2(0, -132), new Vector2(Bar + 8, 30), Ui.Panel, 3f).transform;
+            Ui.Pic("kit_well", card, top, new Vector2(0, -210), new Vector2(614, 196), Color.white, 2f);
+            Transform bed = Ui.Pic("panel", card, top, new Vector2(0, -136), new Vector2(Bar + 8, 30), Ui.Panel, 3f).transform;
             var bars = new Image[Most]; var chips = new GameObject[Most]; var chipIcons = new Image[Most]; var chipNames = new Text[Most]; var chipValues = new Text[Most]; var chipLines = new Image[Most];
             for (int i = 0; i < Most; i++)
             {
                 bars[i] = Ui.Pic("panel", bed, left, Vector2.zero, new Vector2(20, 22), Color.white, 4f);
-                Transform chip = Ui.Node("part " + i, card, corner, new Vector2(17 + 99.5f + i % InRow * 199, -186 - i / InRow * 68), new Vector2(190, 60));
+                Transform chip = Ui.Node("part " + i, card, corner, new Vector2(20 + 99 + i % InRow * 199, -190 - i / InRow * 64), new Vector2(190, 60));
                 chips[i] = chip.gameObject;
                 chipIcons[i] = Ui.Icn("fire", chip, left, new Vector2(24, 3), 42);
                 chipNames[i] = Ui.Label("", chip, left, new Vector2(52 + 68, 15), new Vector2(136, 24), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -157,7 +210,7 @@ namespace Ember.Game
             }
 
             // Кто её даёт
-            Transform giver = Ui.Pic("kit_card", card, new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(608, 100), Color.white, 2f).transform;
+            Transform giver = Ui.Pic("kit_well", card, new Vector2(0.5f, 0), new Vector2(0, 60), new Vector2(614, 98), Color.white, 2f).transform;
             Transform frame = Ui.Pic("panel", giver, left, new Vector2(54, 0), new Vector2(84, 84), Ui.Panel, 2.2f).transform;
             var who = Ui.Icn("skull", frame, C, Vector2.zero, 78);
             var hint = Ui.Label("", giver, left, new Vector2(108 + 160, 28), new Vector2(320, 26), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
@@ -179,9 +232,10 @@ namespace Ember.Game
                     Stat s = shown[i];
                     values[i].text = Ui.Value(s, world.Total(s));
                     marks[i].gameObject.SetActive(world.StatFull(s));
-                    Ui.SetFace(tiles[i], s == statShown ? Ui.Blue : Ui.Card);
+                    Ui.LuxFace(tiles[i], StatTone(s), s == statShown);
                 }
 
+                Ui.Tone(cardTone, StatTone(statShown));
                 icon.sprite = Ui.Icon(Ui.StatIcon(statShown));
                 name.text = StatName(statShown);
                 total.text = Ui.Value(statShown, world.Total(statShown));
@@ -247,6 +301,7 @@ namespace Ember.Game
                 names[i].text = OriginName(p.From);
                 values[i].text = none ? Lang.T("пока нет") : p.Share ? "+" + Percent(Mathf.Round(p.Value * 1000) / 1000) : Ui.Value(statShown, p.Value);
                 if (p.From == Origin.Wins && Content.Steady(statShown)) values[i].text += Lang.T(" из ") + Ui.Value(statShown, Content.StatCap(statShown, world.Circle));
+                Ui.Size(values[i], values[i].text.Length > 10 ? 17 : 21); // «25,8% из 35%» остаётся в одну строку
             }
         }
     }

@@ -11,13 +11,16 @@ namespace Ember.Game
         class Switch { public Image Bed; public RectTransform Knob; public System.Func<bool> On; public float At; }
 
         const float SwitchWay = 23;
+        // Звук и отклик одного цвета, картинка и язык другого
+        static readonly Color SoundTone = MeshKit.Hex(0x3F74B8), ViewTone = MeshKit.Hex(0x7C55B8);
         readonly System.Collections.Generic.List<Switch> switches = new System.Collections.Generic.List<Switch>();
 
         /// <summary>Строка настройки. press пустой, если нажимают не саму строку, а то, что на ней лежит.</summary>
         static Transform SettingRow(Transform box, int i, string name, string icon, string text, UnityAction press)
         {
+            Color tone = i < 3 ? SoundTone : ViewTone;
             Vector2 at = new Vector2(0, -138 - i * 84), size = new Vector2(620, 76);
-            Transform row = press == null ? Ui.Pic("kit_card", box, new Vector2(0.5f, 1), at, size, Color.white, 2f).transform : Ui.Btn(name, box, new Vector2(0.5f, 1), at, size, Ui.Card, press).targetGraphic.transform;
+            Transform row = press == null ? Ui.Lux(box, new Vector2(0.5f, 1), at, size, 2f, tone) : Ui.LuxBtn(name, box, new Vector2(0.5f, 1), at, size, tone, press, 2f).targetGraphic.transform;
             Ui.Icn(icon, row, new Vector2(0, 0.5f), new Vector2(48, 0), 50);
             Ui.Label(text, row, new Vector2(0, 0.5f), new Vector2(90 + 140, 0), new Vector2(280, 50), 26, Color.white, TextAnchor.MiddleLeft);
             return row;

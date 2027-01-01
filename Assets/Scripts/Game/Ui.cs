@@ -180,11 +180,53 @@ namespace Ember.Game
             return fill.transform;
         }
 
+        /// <summary>Цвет известия по его рисунку: кристаллы бирюзовые, души синие, клады золотые, бой красный.</summary>
+        public static Color Topic(string icon)
+        {
+            switch (icon)
+            {
+                case "crystal": case "portal": return MeshKit.Hex(0x2A9BA0);
+                case "soul": return MeshKit.Hex(0x3F78C8);
+                case "tree": return MeshKit.Hex(0x3F9E78);
+                case "tower": return MeshKit.Hex(0x6A76B4);
+                case "star": case "chest": case "daily": case "gear_hoard": case "crown": case "quest": return MeshKit.Hex(0xB98A2E);
+                case "fire": case "melee": case "skull": case "paw": case "titan": return MeshKit.Hex(0xB94A38);
+                case "heart": return MeshKit.Hex(0xD0405A);
+                case "tent": case "board": return MeshKit.Hex(0x9A6A3A);
+                default: return MeshKit.Hex(0x4C7FB0);
+            }
+        }
+
         /// <summary>Цвет карточки Lux: закрытое остаётся тусклым.</summary>
         public static void Tone(Image lux, Color c, bool own = true)
         {
             float gray = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f, keep = own ? 1 : 0.35f, deep = own ? 0.66f : 0.5f;
             lux.color = new Color((gray + (c.r - gray) * keep) * deep, (gray + (c.g - gray) * keep) * deep, (gray + (c.b - gray) * keep) * deep + 0.03f, 1);
+        }
+
+        /// <summary>Плитка-кнопка в цвет: та же карточка Lux, но её нажимают. Выбранную и обычную различает LuxFace.</summary>
+        public static Button LuxBtn(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color tone, UnityAction click, float corner = 1.9f)
+        {
+            Button b = Btn(name, parent, anchor, pos, size, tone, click, "kit_tint", corner);
+            Transform face = b.targetGraphic.transform;
+            var mid = new Vector2(0.5f, 0.5f);
+            float rim = 14 / corner;
+            Pic("lace", face, mid, Vector2.zero, size - new Vector2(rim, rim), Color.white).gameObject.name = "lace";
+            Pic("kit_hem", face, mid, Vector2.zero, size, Color.white, corner).gameObject.name = "hem";
+            LuxFace(b, tone, false);
+            return b;
+        }
+
+        static readonly Color HemRest = new Color(0.66f, 0.66f, 0.72f, 1);
+
+        /// <summary>lit: плитка выбрана, она ярче и в светлой раме.</summary>
+        public static void LuxFace(Button b, Color tone, bool lit)
+        {
+            var face = (Image)b.targetGraphic;
+            float deep = lit ? 1 : 0.58f;
+            face.color = new Color(tone.r * deep, tone.g * deep, tone.b * deep + 0.03f, 1);
+            b.GetComponent<Image>().color = lit ? Gold : MeshKit.Shade(tone, 0.28f);
+            face.transform.Find("hem").GetComponent<Image>().color = lit ? Color.white : HemRest;
         }
 
         public static Image Icn(string sprite, Transform parent, Vector2 anchor, Vector2 pos, float size) { return Pic(sprite, parent, anchor, pos, new Vector2(size, size), Color.white); }

@@ -15,7 +15,7 @@ namespace Ember.Game
         const float FeedFrom = 0.7f, FeedStep = 0.26f;
 
         /// <summary>Чем Титан силён: значок, название, нынешнее число и число на следующем уровне.</summary>
-        class Might { public string Icon, Name, Now, Next; }
+        class Might { public string Icon, Name, Now, Next; public Color Tone; }
         /// <summary>Кнопка поверх самоцвета и значок в её углу.</summary>
         class GemMark { public RectTransform Rect; public Image State; public GameObject Plate; }
 
@@ -43,10 +43,10 @@ namespace Ember.Game
             bool more = level > 0 && level < Content.TitanMaxLevel;
             return new List<Might>
             {
-                new Might { Icon = "melee", Name = Lang.T("Удар по всем рядом"), Now = Blow(was), Next = more ? Blow(next) : null },
-                new Might { Icon = "clock", Name = Lang.T("Держится"), Now = Lasts(was), Next = more ? Lasts(next) : null },
-                new Might { Icon = "armor", Name = Lang.T("Урон по отряду"), Now = "-" + Percent(Content.TitanGuard) },
-                new Might { Icon = "regen", Name = Lang.T("Лечит отряд"), Now = "+" + Percent(Content.TitanHeal) }
+                new Might { Tone = CritTone, Icon = "melee", Name = Lang.T("Удар по всем рядом"), Now = Blow(was), Next = more ? Blow(next) : null },
+                new Might { Tone = WareOf(Stat.Ranged), Icon = "clock", Name = Lang.T("Держится"), Now = Lasts(was), Next = more ? Lasts(next) : null },
+                new Might { Tone = WareOf(Stat.Melee), Icon = "armor", Name = Lang.T("Урон по отряду"), Now = "-" + Percent(Content.TitanGuard) },
+                new Might { Tone = WareOf(Stat.Regen), Icon = "regen", Name = Lang.T("Лечит отряд"), Now = "+" + Percent(Content.TitanHeal) }
             };
         }
 
@@ -58,7 +58,7 @@ namespace Ember.Game
         {
             var side = new Vector2(0, 0.5f);
             RectTransform tile = Ui.Pic("panel", box, anchor, at, size, was != null ? Ui.Gold : Ui.Ink, 2.1f).rectTransform;
-            Ui.Pic("kit_card", tile, C, Vector2.zero, size - new Vector2(5, 5), Color.white, 2.2f);
+            Ui.Lux(tile, C, Vector2.zero, size - new Vector2(5, 5), 2.2f, m.Tone);
             Ui.Icn(m.Icon, tile, side, new Vector2(40, 0), 54);
             float room = size.x - 84;
             Ui.Label(m.Name, tile, side, new Vector2(76 + room * 0.5f, 17), new Vector2(room, 28), 18, Ui.Cream, TextAnchor.MiddleLeft, false);
