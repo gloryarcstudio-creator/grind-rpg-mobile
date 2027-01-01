@@ -13,19 +13,27 @@ namespace Ember.Game
         {
             /// <summary>Тень позади, дымка у плеч и свет по краю.</summary>
             public readonly Color Dark, Mist, Rim;
-            public Air(int dark, int mist, int rim) { Dark = MeshKit.Hex(dark); Mist = MeshKit.Hex(mist); Rim = MeshKit.Hex(rim); }
+            /// <summary>Куда повёрнут герой на своём портрете в градусах, сколько в кадре ниже макушки (без шляпы и широких плеч лицо ближе) и сила света: белое легко пересветить.</summary>
+            public readonly float Turn, Near, Lamp;
+            public Air(int dark, int mist, int rim, float turn, float near = 0.84f, float lamp = 0.84f) { Turn = turn; Near = near; Lamp = lamp; Dark = MeshKit.Hex(dark); Mist = MeshKit.Hex(mist); Rim = MeshKit.Hex(rim); }
         }
 
         static readonly Dictionary<string, Air> airs = new Dictionary<string, Air>
         {
-            { "iskra", new Air(0x100E16, 0xB8481A, 0xFF8A3C) }, { "lisa", new Air(0x0A150D, 0x3C7E34, 0xDCE676) }, { "veresk", new Air(0x150B24, 0x2C8E5C, 0x62F0B0) },
-            { "grom", new Air(0x0C1322, 0x9C5422, 0x6CA8FF) }, { "klyk", new Air(0x180609, 0x92161E, 0xFF3A30) }, { "sever", new Air(0x08152B, 0x2A70AC, 0x84D8FF) },
-            { "yara", new Air(0x0A1E20, 0xB88830, 0xFFC860) }, { "vikhr", new Air(0x0A1128, 0xA47C4C, 0xFFDCA0) }, { "zola", new Air(0x1A0709, 0xBC3C14, 0xFF7A26) },
-            { "bulat", new Air(0x180907, 0xD86418, 0xFF8A28) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x4CF0D2) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0x6A9CFF) }
+            { "iskra", new Air(0x100E16, 0xB8481A, 0xFF8A3C, 22, 0.72f) }, { "lisa", new Air(0x0A150D, 0x3C7E34, 0xDCE676, 20, 0.76f) }, { "veresk", new Air(0x150B24, 0x2C8E5C, 0x62F0B0, 20) },
+            { "grom", new Air(0x0C1322, 0x9C5422, 0x6CA8FF, 26) }, { "klyk", new Air(0x180609, 0x92161E, 0xFF3A30, 14) }, { "sever", new Air(0x08152B, 0x2A70AC, 0x84D8FF, -10, 0.84f, 0.64f) },
+            { "yara", new Air(0x0A1E20, 0xB88830, 0xFFC860, 22, 0.74f) }, { "vikhr", new Air(0x0A1128, 0xA47C4C, 0xFFDCA0, 14, 0.8f, 0.72f) }, { "zola", new Air(0x1A0709, 0xBC3C14, 0xFF7A26, 20, 0.76f) },
+            { "bulat", new Air(0x180907, 0xD86418, 0xFF8A28, 26) }, { "mara", new Air(0x160F2E, 0x2A9C8E, 0x4CF0D2, 24, 0.7f) }, { "voron", new Air(0x0A0F1E, 0xA4822E, 0x6A9CFF, 28) }
         };
 
         /// <summary>Насколько камера сейчас в портрете: 0 — герой целиком на помосте, 1 — одно лицо.</summary>
         float Facing { get { return now != null && !TitanShown && gaze > 0 ? Mathf.SmoothStep(0, 1, gaze) : 0; } }
+
+        /// <summary>Как снимать показанного героя крупно.</summary>
+        Air Shot { get { Air air; return shown != null && airs.TryGetValue(shown, out air) ? air : plain; } }
+        static readonly Air plain = new Air(0x101018, 0x806040, 0xFFC080, 16);
+        /// <summary>Поворот для крупного плана: тот же, что на портрете.</summary>
+        float Pose { get { return Shot.Turn; } }
 
         MeshRenderer gloom, warmth, chill;
         float lit, wispIn;
@@ -54,7 +62,7 @@ namespace Ember.Game
             {
                 if (!on) return;
                 float[] far = { 0, 0.25f, 0.5f, 0.75f, 1 }, soft = { 1, 0.80f, 0.42f, 0.13f, 0 };
-                gloom = Hang("portrait gloom", Blob("portrait gloom", new[] { 0, 0.7f, 1.5f, 2.6f, 30 }, new[] { 0.66f, 0.74f, 0.90f, 0.96f, 0.96f }), Gfx.Flat, 0, 2, root, 1);
+                gloom = Hang("portrait gloom", Blob("portrait gloom", new[] { 0, 0.7f, 1.5f, 2.6f, 30 }, new[] { 0.82f, 0.86f, 0.94f, 0.97f, 0.97f }), Gfx.Flat, 0, 2, root, 1);
                 Mesh cloud = Blob("portrait mist", far, soft);
                 warmth = Hang("portrait mist", cloud, Gfx.Shine, 0, 3, root, 1);
                 chill = Hang("portrait mist", cloud, Gfx.Shine, 0, 3, root, 1);

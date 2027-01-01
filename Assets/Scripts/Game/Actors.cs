@@ -27,6 +27,10 @@ namespace Ember.Game
         /// <summary>Рост вместе с размером на сцене.</summary>
         public float Tall { get { return (model.Height + Look.Growth) * size; } }
         /// <summary>Стойка на помосте.</summary>
+        /// <summary>Герой сидит для портрета: руки пусты и опущены, ничего не заслоняет лицо.</summary>
+        public bool Bare { set { if (bare == value) return; bare = value; Fit(); } }
+        bool bare;
+        public Clip Sitting { get { return model.Clips.Get(model.Name == "hero_bulat" ? "StandPortraitLow" : "StandPortrait"); } }
         public Clip Stand { get { return model.Clips.Get(Look.Stand); } }
 
         readonly Model model;
@@ -88,7 +92,7 @@ namespace Ember.Game
                 Bone b = model.Bones[i];
                 var t = new GameObject(b.Name).transform;
                 t.SetParent(b.Parent < 0 ? Go.transform : bones[b.Parent], false);
-                t.localPosition = b.At;
+                t.localPosition = b.Name == "Head" ? b.At * look.Nape : b.At;
                 t.localRotation = b.Rest;
                 own[i] = look.Swell(b.Name);
                 big[i] = (b.Parent < 0 ? 1 : big[b.Parent]) * own[i];
@@ -174,7 +178,7 @@ namespace Ember.Game
         {
             fitted = Quality.Level;
             Part part = near ? Part.Full : Look.Fit;
-            look.sharedMesh = suit.Get(part, absent);
+            look.sharedMesh = suit.Get(part, bare ? 4 : absent);
             Material skin = model.Inked ? Gfx.Painted(model.Name, sheltered) : sheltered ? Gfx.Solid : Gfx.Lit;
             look.sharedMaterial = skin;
             Cast(true);
@@ -186,7 +190,7 @@ namespace Ember.Game
             bool casts = on && !Quality.Spots, seen = on && veil != null && !dying, lined = on && ink != null && !dying && Quality.Level != Quality.Fast;
             if (casts || seen || lined)
             {
-                shade.sharedMesh = suit.Get(Part.Shade, absent);
+                shade.sharedMesh = suit.Get(Part.Shade, bare ? 4 : absent);
                 Material first = seen ? veil : Gfx.Caster;
                 shade.sharedMaterials = lined ? new[] { first, ink } : new[] { first };
                 shade.shadowCastingMode = !casts ? UnityEngine.Rendering.ShadowCastingMode.Off : seen || lined ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
@@ -691,7 +695,7 @@ namespace Ember.Game
             napping = rest != null && gait == rest && rest == model.Clips.Get("Nap");
             Doze = Mathf.MoveTowards(Doze, napping ? 1 : 0, dt * (napping ? 0.75f : 2.6f));
 
-            Mien(dt, rest != null && !moving && rest.Name != Look.Stand);
+            Mien(dt, rest != null && !moving && !bare && rest.Name != Look.Stand);
             Place(dt, pos, time);
             Aim(dt);
             Recoil(live);

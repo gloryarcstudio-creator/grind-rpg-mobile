@@ -358,3 +358,7 @@
 `whelps.plume` при `fur.FLEECE` длиннее, острее и вдвое спокойнее по тону, свет берёт от тела под ним. Крылья сов (`nightbirds.pinions`): три ряда длинных кроющих вместо четырёх рядов кругляшей, рука крыла цвета переднего ряда. `plush.quill` закругляет конец пера двумя ступенями. Рисунок пера в `kit.py` (`FEATH`) втрое тише: частые бородки на листе рябили, как вязка. Заяц: `fauna.leporid` (глаза крупнее, чёлка лежит, щёки из прядей), шкурка в `quads.rabbit`.
 Порядок: `owls.py ИМЯ`, `own.py grouse`, `pets.py owl|fire`, `quads.py rabbit` с `OUT=` в чужую папку, скопировать только `.bytes` в `models/`, потом `lean.py`, `kit.py`, `press.py` и портреты `portraits.sh ПАПКА beasts pets`.
 Цветные карточки: `lux()` в `frames.py` рисует `kit_tint`, `kit_hem` и `lace`. Проверка окон: `tools/c355.js ИМЯ` (добыча босса, что открылось, поражение; `KILL=king SAVE=saves/frost.txt`).
+
+## Стойка для портрета (версия 356)
+
+`stances.py`: `StandPortrait` и `StandPortraitLow` (морда шлема Булата смотрит вниз). После правки: `OUT=/tmp/ct py/bin/python anims.py`, файл `human.anim.bytes` в `models/`, потом `OUT=models py/bin/python press.py human.anim`.

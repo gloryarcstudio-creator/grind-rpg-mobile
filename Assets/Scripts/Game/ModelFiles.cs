@@ -50,7 +50,7 @@ namespace Ember.Game
         /// <summary>Сколько бойцов сейчас в этих сетках.</summary>
         public int Users;
         readonly Color? cloth;
-        readonly Mesh[] made = new Mesh[12];
+        readonly Mesh[] made = new Mesh[24];
         /// <summary>Сетки нужны не одному бойцу, поэтому с его смертью или переодеванием не пропадают.</summary>
         public bool Shared;
         /// <summary>Полная сетка, прочитанная вместе со скелетом: чтобы не читать файл второй раз.</summary>
@@ -62,7 +62,7 @@ namespace Ember.Game
 
         public Suit(Model model, List<Worn> worn, Color? cloth, Hide ready = null, bool[] lost = null, bool unarmed = false) { this.lost = lost; this.unarmed = unarmed; this.model = model; this.worn = worn == null ? new Worn[0] : worn.ToArray(); this.cloth = cloth; this.ready = ready; }
 
-        /// <param name="gone">Каких брошенных вещей сейчас нет в руках: 1 — в правой, 2 — в левой, см. Thrown.cs.</param>
+        /// <param name="gone">Каких брошенных вещей сейчас нет в руках: 1 — в правой, 2 — в левой, см. Thrown.cs; 4 — руки совсем пусты, как на крупном плане.</param>
         public Mesh Get(Part part, int gone = 0)
         {
             int i = (int)part + gone * 3;
@@ -70,8 +70,8 @@ namespace Ember.Game
             Hide h = part == Part.Full && gone == 0 ? ready : null;
             if (gone == 0) ready = null;
             h = h ?? ModelFiles.Dress(model, part, worn, cloth);
-            if (unarmed) h = ModelFiles.Unarmed(model, h);
-            if (gone != 0)
+            if (unarmed || (gone & 4) != 0) h = ModelFiles.Unarmed(model, h);
+            if ((gone & 3) != 0)
             {
                 var off = new bool[model.Bones.Length];
                 for (int k = 0; k < 2; k++) if ((gone & 1 << k) != 0 && model.Holds[k] >= 0) off[model.Holds[k]] = true;

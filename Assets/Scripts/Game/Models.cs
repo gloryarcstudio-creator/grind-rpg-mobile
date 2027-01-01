@@ -107,14 +107,18 @@ namespace Ember.Game
         float Waist { get { return 1 + (Bulk - 1) * 0.42f; } }
         /// <summary>Во сколько раз крупнее эта кость сама по себе. У головы своя мера, от ширины плеч она не зависит, а плащ почти не растёт: иначе со спины видно только его.</summary>
         public float Swell(string bone) { return bone == "Head" ? Skull / Bulk : bone == "Chest" ? Bulk / Waist : bone == "Torso" ? Waist : bone == "Cape1" ? (1 + (Bulk - 1) * 0.3f) / Bulk : 1; }
+        /// <summary>Какой длины шея по сравнению с вылепленной: на портретах голова сидит у самых плеч. Размеры в таблице Models.napes.</summary>
+        public float Nape { get { return nape > 0 ? nape : nape = Models.NapeOf(Of != null ? Of.File : File); } }
+        float nape;
         /// <summary>Насколько выше от этого сидит голова.</summary>
         public float Rise
         {
             get
             {
-                if (Bulk == 1) return 0;
+                if (Bulk == 1 && Nape == 1) return 0;
+                Vector3 head = Model.At[Model.Find("Head")];
                 float low = Model.At[Model.Find("Torso")].y, mid = Model.At[Model.Find("Chest")].y;
-                return (mid - low) * (Waist - 1) + (Model.At[Model.Find("Head")].y - mid) * (Bulk - 1);
+                return (mid - low) * (Waist - 1) + (head.y - mid) * (Bulk - 1) - (head.y - Model.At[Model.Find("Neck")].y) * (1 - Nape) * Bulk;
             }
         }
 
@@ -192,6 +196,18 @@ namespace Ember.Game
         {
             float s;
             return bulks.TryGetValue(file, out s) ? s : 1;
+        }
+
+        /// <summary>У кого шея короче вылепленной.</summary>
+        static readonly Dictionary<string, float> napes = new Dictionary<string, float>
+        {
+            { "hero_iskra", 0.5f }, { "hero_lisa", 0.5f }, { "hero_veresk", 0.5f }, { "hero_yara", 0.5f }, { "hero_zola", 0.5f }, { "hero_mara", 0.5f }, { "hero_klyk", 0.5f }, { "hero_bulat", 0.45f },
+        };
+
+        public static float NapeOf(string file)
+        {
+            float s;
+            return napes.TryGetValue(file, out s) ? s : 1;
         }
 
         /// <summary>Часть моделей ещё в пути: так бывает только в браузере, где игра открывается, не дождавшись дальних земель. Пока это так, впрок ничего не готовится. На телефоне модели на месте всегда.</summary>

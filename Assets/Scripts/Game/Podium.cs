@@ -204,6 +204,7 @@ namespace Ember.Game
             if (OnShow != null) OnShow(id, a, stars);
             a.Gild(dark ? Pale : Color.white, dark ? Chill : Color.clear);
             if (a != now || pop) { a.Face(new V2(0, -1)); a.Reborn(true); turn = 40; turnWant = 14; } // выходит вполоборота
+            a.Bare = false;
             if (a != now) { tall = Room(a); Demo.Clear(); fx.Clear(at); }
             now = a;
             strikeIn = 3.5f;
@@ -244,6 +245,7 @@ namespace Ember.Game
         public void Hide()
         {
             Vacate();
+            if (now != null) now.Bare = false;
             now = null;
             Demo.Clear();
             if (casket != null) { casket.Hide(); casket = null; }
@@ -258,14 +260,14 @@ namespace Ember.Game
             gazeWant = on ? 1 : 0;
             gazeHold = on ? hold : 0;
             if (hold > 0) gaze = 1; // окно открылось сразу на лице
-            if (on) turnWant = 16;
+            if (on) turnWant = Pose;
         }
         /// <summary>Камера плавно подходит к лицу, ждёт hold секунд и сама отходит.</summary>
-        public void Approach(float hold) { gazeWant = 1; gazeHold = hold; turnWant = 16; }
+        public void Approach(float hold) { gazeWant = 1; gazeHold = hold; turnWant = Pose; }
         public bool Gazing { get { return gazeWant > 0 && gazeHold <= 0; } }
         float gaze, gazeWant, gazeHold;
-        /// <summary>Портрет в кадре: от груди, Bust ниже макушки, и чуть выше её. Высокие шляпы и рога уходят за край, как на нарисованном портрете.</summary>
-        const float Bust = 0.61f, Brim = 0.12f;
+        /// <summary>Портрет в кадре: от груди (Air.Near) и чуть выше макушки. Высокие шляпы и рога уходят за край, как на нарисованном портрете.</summary>
+        const float Brim = 0.34f;
 
         /// <summary>Поворот героя пальцем, в градусах.</summary>
         public void Turn(float by) { turnWant += by; strikeIn = 5; }
@@ -343,6 +345,7 @@ namespace Ember.Game
             lens = cam;
             hush = Hush;
             (treeOn ? night : Studio(land, hush + 0.3f * Facing)).Apply(sun, cam);
+            sun.intensity *= Mathf.Lerp(1, Shot.Lamp, Facing); // вблизи белые бороды и меха иначе сливаются в пятно
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(38, 34, hush), Mathf.Lerp(28, 44, hush), 0);
         }
 
@@ -362,8 +365,10 @@ namespace Ember.Game
                 if (gazeHold > 0 && (gazeHold -= dt) <= 0) gazeWant = 0;
                 gaze = Mathf.MoveTowards(gaze, gazeWant, dt * 1.5f);
                 float a = (180 + turn) * Mathf.Deg2Rad;
-                now.Tick(dt, at, new V2(Mathf.Sin(a), Mathf.Cos(a)), false, 0, time, false, now.Stand);
-                strikeIn -= dt;
+                bool sits = gaze > 0.35f && !TitanShown && !now.Busy; // для портрета оружие убрано, а удар герой показывает с ним
+                now.Bare = sits;
+                now.Tick(dt, at, new V2(Mathf.Sin(a), Mathf.Cos(a)), false, 0, time, false, sits ? now.Sitting : now.Stand);
+                if (gaze < 0.3f) strikeIn -= dt; // пока смотрят в лицо, сам он не бьёт
                 if (strikeIn <= 0 && (!party || shows)) Strike(Random.value < 0.3f);
                 if (TitanShown) TickTitan(dt, time);
             }
@@ -421,7 +426,8 @@ namespace Ember.Game
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? petAlone ? AloneWide : PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
             float face = Facing;
-            float bust = face > 0 ? Bust * now.Look.Skull : Bust, over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.05f, Brim * now.Look.Skull) : 0;
+            float over = face > 0 ? Mathf.Clamp(now.Crest - now.Tall, 0.11f, Brim * now.Look.Skull) : 0;
+            float bust = face > 0 ? Shot.Near * now.Look.Skull : 1;
             distance = Mathf.Lerp(distance, (bust + over) / (2 * half * room), face);
             float view = 2 * half * distance; // высота кадра на расстоянии героя
             float mid = low + tall * Mathf.Lerp(0.5f, 0.62f, near) - (Bottom + room * 0.5f - 0.5f) * view;
