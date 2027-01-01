@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
-import lean,thin,glance,skins as K
+import lean,thin,glance,smelt,skins as K
 from skins import sm,mix,unit,hexc,fbm,noise,tint,hsv,shade,RAW,GAME,F
 TILES=RAW+'/skin/kit'
 BOSS=('bear','golem','frost','king','dragon','necro','titan')
@@ -118,7 +118,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     p0=p;p=p/u;col=c0.copy();big=fbm(p,6.,3);mid=fbm(p,27.,3);fine=fbm(p,120.,2);one=np.ones((len(p),3));up=nn[:,1]*.5+.5;H,S,V=hsv(c0)
     f=k==CLOTH;fold=fbm(p,(19,3.,19),3);weave=fbm(p,(420,90,420),1);col[f]=(col*(1+.30*fold+.14*big+.10*weave+.08*mid)[:,None])[f]
     f=k==METAL          # сталь и золото: небо сверху, земля снизу, пятна, царапины, патина в углах
-    scr=sm(.60,.84,noise(p,(900,60,900)))*sm(-.1,.5,mid)+sm(.64,.86,noise(p+5,(70,800,70)))*sm(-.1,.5,-mid);pat=sm(.25,-.45,fbm(p,15.,4));dab=fbm(p,(48,18,48),2);ny=nn[:,1]+.46*dab+.20*mid+.30*big;sky=.62+.58*sm(-.05,.80,ny)-.18*sm(-.05,-.75,ny)+.16*sm(-.50,-.95,ny);gold=(S>.45)&(H<62);m_=(sky+.14*big+.14*mid)*(1-np.where(gold,.46,.40)*pat)+.26*scr;warm=np.where(gold[:,None],[1.04,.88,.70],[1.03,.95,.88]);col[f]=(col*m_[:,None]*mix(one,warm,pat))[f]
+    col[f]=smelt.metal(p[f],nn[f],c0[f],seed=sum(map(ord,n))%997)
     f=k==HORN           # кость и рог: годовые полосы поперёк, волоски вдоль, трещинки, грязь у корня
     ring=fbm(np.c_[rel[:,0]*.9,rel[:,0]*0+3,rel[:,0]*0],(26,1,1),2);cr=np.abs(fbm(p,21.,3));h_=(1+.16*ring+.12*mid+.10*big+.07*fine)*(1-.34*sm(.035,.0,cr)*sm(.42,.62,noise(p+9,15.)));col[f]=(col*h_[:,None]*mix(one,np.tile([.98,.86,.70],(len(p),1)),sm(.1,-.5,big+.5*mid)*.8))[f]
     neat=np.zeros(len(p),bool)

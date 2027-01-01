@@ -79,6 +79,7 @@ namespace Ember.Game
             Ground.SetTexture("_Lava", Resources.Load<Texture2D>("Models/env/lava"));
             Shader.SetGlobalTexture("_Shade", Resources.Load<Texture2D>("Models/env/lava"));
             Shader.SetGlobalTexture("_Matter", Resources.Load<Texture2D>("Models/env/matter"));
+            Shader.SetGlobalTexture("_Scar", Resources.Load<Texture2D>("Models/env/scar"));
             foreach (var m in new[] { Solid, Firm, Leaves, Embers }) m.SetFloat("_Cover", 1f);
             Grain(Quality.Level != Quality.Fast);
             block = new MaterialPropertyBlock();

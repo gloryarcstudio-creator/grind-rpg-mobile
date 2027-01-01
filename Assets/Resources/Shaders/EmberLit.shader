@@ -30,6 +30,7 @@ Shader "Ember/Lit"
         float _Cover;
         half _Grain;     // 1 — на вещах виден рисунок камня, дерева, ткани и кости (EmberMatter)
         sampler2D _Skin; // рисунок героя: во сколько раз точка светлее или темнее цвета вершины, 0.5 — как есть
+        float4 _Skin_TexelSize, _Kit_TexelSize;
         sampler2D _Kit;  // такой же рисунок снаряжения, один на всех: его точки сдвинуты по ширине на единицу
 
         struct Input
@@ -154,7 +155,8 @@ Shader "Ember/Lit"
             #endif
             half3 paint = raw * _Tint.rgb;
             if (made == 250) // рисунок на металле приглушён: блеск рисует отражение, а от рисунка остаются царапины, грязь и протёртые края
-                paint = EmberMetal(lerp(paint, IN.color.rgb * _Tint.rgb * (0.85 + dot(ink, 0.1)), 0.62 * drawn), n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)), spark);
+                paint = EmberMetal(lerp(paint, IN.color.rgb * _Tint.rgb * (0.85 + dot(ink, 0.1)), 0.62 * drawn), n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)),
+                    IN.uv_Skin.x > 1 ? (IN.uv_Skin - float2(1, 0)) * _Kit_TexelSize.zw : IN.uv_Skin * _Skin_TexelSize.zw, spark);
             else if (made == 248) sheen = EmberSilk(n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)));
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);
             half3 own = _Tint.b > 1.5 ? EmberGold(raw, n, view, IN.worldPos, glint) : paint;

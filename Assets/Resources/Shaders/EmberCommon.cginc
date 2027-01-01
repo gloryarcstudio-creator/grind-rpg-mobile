@@ -127,14 +127,21 @@ half3 EmberGold (half3 own, half3 n, half3 view, float3 at, out half glint)
 // Металл на героях и вещах (альфа вершины 250 из 255, метит art/polish.py): красит вещь отражение воображаемого неба. Внизу тёмная земля, дальше резкая
 // черта горизонта, над ней яркая полоса, выше небо глуше, по бокам светлые окна, край ярче середины. Цвет у металла свой, в тени он гуще, у золота и эмали
 // он ярче, чем у стали. worn — сколько света на рисунке: протёртое блестит, грязное нет. spark — блик солнца
-half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, out half spark)
+// at — место на рисунке в его точках: по нему ложится лист царапин (art/scar.py), вблизи они тоньше, чем может сам рисунок
+sampler2D _Scar;
+half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, float2 at, out half spark)
 {
     half3 away = reflect(-view, n);
-    half y = away.y + 0.1 * sin(away.x * 2.6 - away.z * 1.7), band = (y - 0.21) / 0.17; // горизонт чуть волнистый, иначе он виден линейкой
-    half e = lerp(0.16 + 0.32 * smoothstep(-0.9, -0.1, y), 0.46 + 0.92 * exp(-band * band) + 0.22 * smoothstep(0.72, 1, y), smoothstep(-0.06, 0.06, y));
+    half scar = tex2D(_Scar, at / 110).r - 0.5;
+    // Горизонт чуть волнистый, иначе он виден линейкой. Мазки с рисунка сдвигают отражение: блик ломается о них, как на картине
+    half y = away.y + 0.1 * sin(away.x * 2.6 - away.z * 1.7) + clamp((worn - 0.5) * 0.3 + scar * 0.5, -0.2, 0.2), band = (y - 0.21) / 0.17;
+    half e = lerp(0.2 + 0.34 * smoothstep(-0.9, -0.1, y), 0.46 + 0.92 * exp(-band * band) + 0.22 * smoothstep(0.72, 1, y), smoothstep(-0.06, 0.06, y));
     half turned = 1 - saturate(dot(n, view));
     e += 0.55 * smoothstep(0.72, 0.95, abs(away.x) * 0.92 + away.y * 0.25) + 0.3 * turned * turned * turned;
-    e *= 0.72 + 0.56 * worn;
+    // Мягкое светлое пятно на выпуклом месте, как его ставят на портретах. Края пятна рваные: их ломают мазки листа
+    half lamp = dot(n, normalize(view + light * 0.35 + half3(0, 0.55, 0))) + scar * 0.07;
+    e = (0.84 + 0.32 * worn) * (1 + scar * 0.9) * e * 0.9 + 0.42 * smoothstep(0.86, 0.985, lamp) + 0.5 * smoothstep(0.97, 0.999, lamp);
+    e -= 0.45 * max(e - 1, 0);
     half h = max(dot(away, light), 0.001);
     spark = (pow(h, 70) * 1.25 + pow(h, 9) * 0.26) * (0.6 + 0.8 * worn);
     half top = max(own.r, max(own.g, own.b)), low = min(own.r, min(own.g, own.b));

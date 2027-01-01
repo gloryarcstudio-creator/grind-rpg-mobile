@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from scipy.interpolate import RBFInterpolator
-import lean,muffler
+import lean,muffler,smelt
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';GAME=os.environ.get('SKINS') or HERE+'/../UnityProject/Assets/Resources/Skins'
@@ -449,8 +449,7 @@ def paint(h):
         st=np.abs(fbm(p,(34,13,34),3));t=np.clip(.30+.42*sm(-.2,.9,nn[:,1])+.55*sm(.22,.55,bulge)+.22*mid+.16*sm(.05,.0,st)+.20*sm(1.84,2.02,q[:,1]),0,1);az=np.arctan2(nn[:,0],nn[:,2]);fac=.5+.5*np.sin(az*3.1+3.9*nn[:,1]+1.);hh=sm(1.80,1.90,q[:,1])*(q[:,1]>1.70)+sm(1.45,1.62,y)*(q[:,1]<=1.70);a_=mix(mix(np.tile(hexc(0x46B4EA),(len(p),1)),np.tile(hexc(0xB4E4F8),(len(p),1)),hh),np.tile(hexc(0xF2FCFF),(len(p),1)),np.clip(.62*sm(.24,.50,bulge)+.42*fac*(.35+.65*hh)+.10*sm(.04,.0,st),0,1));col[ice]=a_[ice]
     f=(k==3);col[f]=(col*(1+.16*big+.22*mid+.10*fine)[:,None])[f]
     # --- металл: пятна, царапины, тёмная патина в углах
-    f=k==2;scr=sm(.62,.86,noise(p,(900,60,900)))*sm(-.1,.5,mid)+sm(.66,.88,noise(p+5,(70,800,70)))*sm(-.1,.5,-mid);pat=sm(.25,-.45,fbm(p,13.,4));dab=fbm(p,(46,17,46),2);ny=nn[:,1]+.42*dab+.18*mid
-    sky=.60+.62*sm(-.05,.80,ny)-.20*sm(-.05,-.75,ny)+.14*sm(-.55,-.95,ny);m_=(sky+.16*big+.14*mid)*(1-.42*pat)+.26*scr;warm=np.array([1.04,.95,.86]);col[f]=(col*m_[:,None]*mix(np.ones((len(p),3)),np.tile(warm,(len(p),1)),pat))[f]
+    f=k==2;col[f]=smelt.metal(p[f],nn[f],c0[f],seed=len(h)*7)
     # --- волосы
     if hair.any():
         W=np.where(hair)[0];wd=D[src[idx][W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[idx][W][...,None]).sum(1));g1,g2=strands(p[W],dd,P,D,None);s_=.62*g1+.55*g2;(t1,t2,t3),tb=along(tresses(P,T,lock[T].all(1)),p[W],src[idx][W],w[idx][W],tt[W]);print('   трубок',round(float(tb.mean()),2));A_=STRAND.get(h,1.);s_=np.where(tb,np.tanh(.50*A_*t1+.85*t2+.65*t3-.10),s_);pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,1-col[W].min(1)/np.maximum(col[W].max(1),.02));b_=col[W]*(1+(np.where(tb,.50,.34)-np.where(tb,.20,.16)*pale)*A_*s_)[:,None];b_=tint(b_,np.clip(1+(.4-.2*pale)*A_*s_,0,1),(.24,.32,.66) if h=='sever' else (.62,.24,.32));top=sm(.30,.95,s_)*.42*(.4+.6*A_);sat_=1-col[W].min(1)/np.maximum(col[W].max(1),.02);hl=np.clip(col[W]*(1.42+.18*sat_)[:,None]+np.array([.13,.10,.07])*((1-.75*sm(.35,.75,sat_))*(.35+.65*sm(.12,.40,col[W].max(1))))[:,None],0,1);col[W]=mix(b_,hl,top)      # у ярких волос блик своего цвета, белёсый только у седых
