@@ -49,7 +49,7 @@ FACE=dict(
     bandit=(0xD9A47A,dict(low_=True,hair=0x2E2018,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)),
     hunter=(0xC99870,dict(low_=True,hair=0x3A2A20,iris=0x5AA8D8,tilt=11,brow=1.2,lid=17)),
     bowman=(0xD2A07A,dict(hair=0x3A2A20,iris=0x6A5A3A,tilt=11,brow=1.4,nose=1.25,jaw=1.08,fat=.6,smile=-.1,sock=.30,lid=18.)),
-    chief=(0xC98F66,dict(hair=0x241A18,iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.15,sock=.30,lid=17.)),
+    chief=(0xC98F66,dict(blind=1,hair=0x241A18,iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.15,sock=.30,lid=17.)),
     ghost=(0xD6F4EC,dict(FACES['mourner'][1])),
     raider=(0xE0B08C,dict(low_=True,hair=0xA8560F,iris=0x4A9AD0,tilt=11,brow=1.5,nose=1.2,jaw=1.06)))
 def face(r,n): sk,f=FACE[n];return visage(r,sk,**f)
@@ -121,21 +121,21 @@ def cascade(r,at,out,rows,w,am,seed=20,ends=None):
     o=[];full=(.50,.92,1.06,1.10,1.06,.98,.84,.56,.06)
     for q,(v0,v1,h,k_,AA,c) in enumerate(rows):
         for i,a0 in enumerate(AA):
-            k=(i*7+q*3)%5;s=1 if (i+q)%2 else -1;a1=a0*(.86-.08*q)+.09*s*(1-.5*abs(a0));y0=v0+.03*(k%3);y1=v1+.045*(k-2)
-            o.append(lock(r,[at(a0+(a1-a0)*u**.9+(am+.010*k)*s*np.sin(u*6.28+k*.5)*np.sin(u*np.pi)**.5,y0+(y1-y0)*u,-.004+(h+.003*(k%2)+.004)*min(1,u*4)*(1-.35*u)) for u in np.linspace(0,1,8)],w*k_*(.92+.05*k),c,n=12,t=.18,shape=full,bone='Maw',out=out,leaf=.11,seed=seed+i+10*q))
+            k=(i*7+q*3)%5;ph=a0*1.7+.35*q;a1=a0*(.84-.05*q)+.02*(k-2);y0=v0+.03*(k%3);y1=v1+.040*(k-2)          # волна у соседей в одной фазе (версия 381)
+            o.append(lock(r,[at(a0+(a1-a0)*u**.9+(am*.75+.004*k)*np.sin(u*6.28+ph)*np.sin(u*np.pi)**.5,y0+(y1-y0)*u,-.004+(h+.003*(k%2)+.004)*min(1,u*4)*(1-.35*u)) for u in np.linspace(0,1,10)],w*k_*(.92+.05*k),c,n=12,t=.18,shape=full,bone='Maw',out=out,leaf=.11,seed=seed+i+10*q))
     return o
 def anvilbeard(r,h):
     """борода кузнеца (версия 371): три ряда широких прядей, нижние концы тлеют, усы вразлёт, три косы в золотых кольцах"""
     z,a,b,d=0x120C0B,0x1F1614,0x33251F,0x54402F;hot,sun=0xB03A14,0xF0801E;c=[z,a,b,d,b];g=[a,b,d,d,b];H_=V(*h);out=H_+V(0,-.22,-.03)
     at=shovel(h,1.,(.122,.140,.142,.130,.108,.078,.046),(.146,.176,.196,.206,.206,.198,.188),(.100,.104,.100,.088,.072,.052,.030),-.062,.360)
     o=[lock(r,[at(x,v,-.012) for v in(-.04,.2,.45,.7,.95)],.052,[z,z,a,hot],n=8,t=.40,shape=(.8,1.,1.05,.9,.4),bone='Maw',out=out,leaf=.12,seed=i) for i,x in enumerate(np.linspace(-.90,.90,7))]
-    o+=cascade(r,at,out,((.22,1.04,.010,1.,(-.86,-.58,-.30,-.04,.24,.52,.84),[z,a,b,b,hot,sun]),(.04,.84,.020,1.06,(-.98,-.70,-.42,-.14,.14,.42,.70,.98),c),(-.10,.56,.029,.96,(-1.02,-.80,-.54,.54,.80,1.02),g)),.043,.055)
+    o+=cascade(r,at,out,((.10,1.06,.010,1.,(-.92,-.69,-.46,-.23,0.,.23,.46,.69,.92),[z,a,b,b,hot,sun]),(-.02,.96,.020,.84,(-.98,-.74,-.50,-.25,.0,.25,.50,.74,.98),c),(-.12,.90,.028,.60,(-1.04,-.86,-.66,-.47,.47,.66,.86,1.04),g)),.041,.055)
     for s in(-1,1):
         for i,(q,w) in enumerate((([(.004,-.050,.200),(.040,-.062,.212),(.084,-.078,.190),(.122,-.080,.144),(.150,-.050,.106),(.158,-.014,.094)],.0250),([(.004,-.044,.204),(.046,-.048,.212),(.092,-.056,.182),(.126,-.046,.138),(.142,-.016,.112)],.0190),([(.004,-.056,.198),(.034,-.082,.210),(.070,-.116,.204),(.096,-.156,.186),(.104,-.196,.174)],.0210))): o.append(lock(r,[H_+V(s*x,y,zz) for x,y,zz in q],w,[a,b,d,d] if i<2 else [a,b,b,d],n=12,t=.28,shape=(.55,.96,1.08,1.08,1.,.82,.50,.03),bone='Maw',out=H_+V(0,-.06,.02),leaf=.07,seed=70+i*2+(s>0)))
     R=[]
     for x,y,x1,l in((-.072,-.170,-.098,.215),(0,-.190,0,.290),(.072,-.170,.098,.215)):
         A=V(x,y,.222 if x else .236);E=V(x1,y-l,.226 if x else .240);p=[H_+A+(E-A)*u+V(0,0,.016*np.sin(u*np.pi)) for u in(0,.33,.66,1.)];o+=plait(r,p,.0250 if x else .0300,[b,a,d],n=6,end=None,tip=[hot,sun],out=H_+V(0,-.25,0),bone='Maw')
-        for u,w in((.20,.0285),(.94,.0200)): R.append(bead(r,H_+A+(E-A)*u+V(0,0,.016*np.sin(u*np.pi)),V(0,1,-.06),w*(1 if x else 1.18),0xE8B040,'Maw',.42))
+        for u,w in((.20,.0265),(.93,.0190)): R.append(bead(r,H_+A+(E-A)*u+V(0,0,.016*np.sin(u*np.pi)),V(0,1,-.06),w*(1 if x else 1.18),0xE8B040,'Maw',.86,big=True))
     m=comb(r,o,5200);m.em=np.full(len(m.f),HAIRY);return [m]+R
 def wishbeard(r,h,k=1.13):
     """борода джинна (версия 371): синий клин из гладких прядей в золотых кольцах, кончик завитком вперёд. Усы остались на лице, в wraiths.djinnface"""

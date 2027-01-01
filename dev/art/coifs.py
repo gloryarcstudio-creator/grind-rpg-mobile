@@ -65,9 +65,9 @@ def plait(r,pts,w,cols,n=8,bone='Head',end=None,tip=None,out=None,t=.62):
         for q in(-1,0,1): o.append(lock(r,[e+d*.004,e+d*w*1.1+x*q*w*.50,e+d*w*(2.5-.5*abs(q))+x*q*w*.16],w*.46,tip,t=.7,n=6,shape=(.45,1,.9,.5,.04),bone=bw,out=e-V(0,0,1),leaf=.04,seed=q+5))
     return o
 def unit_(a): return a/max(np.linalg.norm(a),1e-9)
-def bead(r,c,d,w,col,bone,h=.9,em=0):
+def bead(r,c,d,w,col,bone,h=.9,em=0,big=None):
     """бусина или кольцо на пряди"""
-    big=w>.030;d=unit_(d);x=unit_(np.cross(d,V(0,.1,1)));y=np.cross(d,x);n=18 if big else 10;q=np.arange(n)*2*np.pi/n;rg=lambda a,k:np.array([c+d*a+(x*np.cos(t)+y*np.sin(t))*k for t in q])
+    big=w>.030 if big is None else big;d=unit_(d);x=unit_(np.cross(d,V(0,.1,1)));y=np.cross(d,x);n=18 if big else 10;q=np.arange(n)*2*np.pi/n;rg=lambda a,k:np.array([c+d*a+(x*np.cos(t)+y*np.sin(t))*k for t in q])
     P=((-1.,.86),(-.86,1.06),(-.58,1.12),(-.40,1.02),(.40,1.02),(.58,1.12),(.86,1.06),(1.,.86)) if big else ((-1,.80),(-.55,1.12),(.55,1.12),(1,.80))          # крупное кольцо круглое, с валиками по краям
     b=loft(r,[rg(w*h*a,w*k) for a,k in P],[col]*len(P),bone if isinstance(bone,str) else 'Head',em=em,crease=40)
     if not isinstance(bone,str): b.w=np.tile(bone,(len(b.v),1))
