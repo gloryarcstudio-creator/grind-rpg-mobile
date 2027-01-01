@@ -1,5 +1,5 @@
 from hero_defs import *
-import sys,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush,pelage
+import sys,garb,coifs,kin,crowns,weapons,capes,body,tailor as TL,plush,pelage,muffler
 from concurrent.futures import ProcessPoolExecutor
 SK='Skin'
 STRUNG=dict(lisa='.L',klyk='.R')      # у кого гнётся тетива
@@ -13,7 +13,7 @@ def iskra(H,S):
     h=S['h'];red=0xD9482A;gold=0xFFB627;hair=0xF0642B
     b=garb.iskra(H)
     hd=coifs.head(H,'iskra')
-    sc_=(0xE2AE2E,0x8E6D1D);scarf=TL.drape(H,(0,1.502,.012),(.090,.084),.044,sc_,loops=3,sag=.036,gap=.038,tilts=(.16,-.12,.10),seed=4)+TL.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
+    sc_=(0xE29C1C,0xA8601A);scarf=muffler.scarf(H,(0,1.500,.010),(.084,.078),sc_,seed=4)+muffler.tail(body.torso(H,True),[(1.470,32),(1.40,31),(1.33,28),(1.25,27)],.044,sc_,off=.022,fringe=7)
     cp=capes.wear(H,'iskra',garb.NIGHT,gold,0x16245A,bot=.62,w0=.13,w1=.25,jag=.10,wrap=.05,seed=3,at=.95,R=.15,cord=0xFFC84A,dots=0x2F56C8)
     return M.join([b,hd,scarf,cp]),springs(True,True)      # клинки — отдельные вещи из gear.py
 def grom(H,S):
@@ -37,7 +37,7 @@ def lisa(H,S):
     b=garb.lisa(H)
     hp={SK:0xF8C094,'White':0x6B3A20,'Brown':0x3A2316,'DarkBrown':fox,'Black':0x3A2316};hd=coifs.head(H,'lisa');fox_=crowns.make(H,'foxhood');hood=[fox_]+coifs.seam(H,fox_)+coifs.tufts(H)
     tail=onhead(capes.tail(H))
-    cowl_=TL.drape(H,(0,1.462,.016),(.104,.096),.050,(0x477C3C,0x21422A),loops=2,sag=.050,gap=.034,tilts=(.14,-.12),seed=14)      # мягкий зелёный ворот, как на портрете
+    cowl_=muffler.scarf(H,(0,1.462,.016),(.096,.090),(0x4C8440,0x234A26),seed=14,out=.050,high=.046,low=.044,side=-1)      # мягкий зелёный ворот, как на портрете
     H2=H
     mant=capes.wear(H,'lisa',0x3E7A41,0xE0B04A,0x27492C,top=1.46,bot=1.02,w0=.17,w1=.26,jag=.09,wrap=.11,z1=-.19,rows=12,seed=8,edge=.07,tris=1900,cord=0xFFCF5A,dots=0x7CC048,bones=('Chest',))
     return M.join([b,hd,hat(hood),tail,mant,*cowl_,onhead(capes.quiver(H,(.03,1.26,-.262),-28,'fox')),weapons.shooter(H,'longbow')]),springs(True)

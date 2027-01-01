@@ -6,6 +6,7 @@ from make_heroes import tilt
 from props import S as St,RG,B
 from plush import quill as feather,vane
 import tailor as TL
+import muffler
 CO=0x33415E;CD=0x232D44;MU=0xD9A02C;GD=0xD29A3E;BO=0xE6DAC0;BO2=0xBFAF90;BK=0x222838;BK2=0x161A26;SH=0x4C6AA8;LE=0x432C22;EY=0xFFC23A
 def onbone(m,i): m.w[:]=0;m.w[:,i]=1;return m
 INK=((0x0B0D15,0x161B2C,0x10131F),(0x0D1019,0x1C2338,0x131828),(0x090B12,0x12151F,0x0D0F18));HEM=((0x1C2438,0x2E3E66,0x3E5486),(0x202A44,0x38508A,0x5070AC),(0x161C2C,0x24304C,0x30426A))
@@ -55,7 +56,7 @@ def musket(r):
 def brick_(r,c,hx,hy,hz,col,b,ax): m=garb.brick(r,c,hx,hy,hz,col,ax);m.w[:]=0;m.w[:,r.i(b)]=1;return m
 def mask(r):
     """костяная маска с клювом в суконном капюшоне и жёлтый шарф"""
-    return [TL.drape(r,(0,1.512,.006),(.098,.090),.043,(0xE0A92E,0x7E5818),seed=4,loops=3,sag=.030,gap=.036,tilts=(.15,-.12,.10),pleats=5,amp=.24,slip=1.1)]+onhead(crowns.make(r,'beak'))
+    return [*muffler.scarf(r,(0,1.508,.006),(.092,.085),(0xDA981E,0x8E5514),seed=5,out=.050,side=1)]+onhead(crowns.make(r,'beak'))
 def tricorn(r):
     """треуголка с золотым кантом, перья назад"""
     c=V(.112,1.822,.060)

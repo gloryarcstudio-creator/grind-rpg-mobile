@@ -4,7 +4,7 @@ import numpy as np
 from hero_defs import *
 from scipy.interpolate import PchipInterpolator as Pch
 from tailor import web,rgb
-import crowns
+import crowns,muffler
 SHAPE=((.100,1.764),(.126,1.760),(.146,1.776),(.1565,1.806),(.1555,1.840),(.143,1.876),(.117,1.908),(.078,1.930),(.034,1.940),(.0,1.942))      # разрез: радиус и высота от лба до макушки
 P_=np.array(SHAPE);L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P_,axis=0),axis=1))];LEN=L_[-1];U_=L_/LEN;fr,fy=Pch(U_,P_[:,0]),Pch(U_,P_[:,1]);ZK,ZC=1.05,-.012
 def at(a,u):
@@ -12,15 +12,23 @@ def at(a,u):
     u=np.clip(u,0,1);r,y=fr(u),fy(u);e=1e-3;dr,dy=(fr(np.clip(u+e,0,1))-fr(np.clip(u-e,0,1))),(fy(np.clip(u+e,0,1))-fy(np.clip(u-e,0,1)));n=np.array([np.cos(a)*dy,-dr*np.ones_like(np.cos(a)),np.sin(a)*dy/ZK]);l=np.linalg.norm(n,axis=0)+1e-9
     return np.stack([np.cos(a)*r,y*np.ones_like(r),np.sin(a)*r*ZK+ZC],-1),(n/l).T if n.ndim>1 else n/l
 FRONT=.40                # где на разрезе лежит камень
-def strip(H,u0,hw,tilt,off,cols,seed=1,rows=52,n=15,th=.0125,pleats=3.,amp=.30,pull=.55,slim=.30,back=0.,ph0=None):
-    """полоса ткани. u0 — середина, hw — полуширина (в долях разреза), tilt — насколько левый край выше правого, off — подъём над луковицей, pull — насколько полоса тянется к камню"""
-    rng=np.random.default_rng(seed);ph=rng.uniform(0,6.28,8);A=np.arange(rows)*2*np.pi/rows;q=np.linspace(-1,1,n);L,D=rgb(cols[0]),rgb(cols[1]);G=[];C=[];O=[]
-    for a in A:
-        g=np.exp(-((np.angle(np.exp(1j*(a-np.pi/2))))/.62)**2);uc=u0+tilt*np.cos(a)+back*max(0,-np.sin(a));uc=uc+(FRONT-uc)*pull*g;w=hw*(1-slim*g)*(1+.07*np.sin(2*a+ph[0]));s=uc+w*q
-        f=pleats*q*np.pi*.5+.9*np.sin(a+ph[1])+.55*np.sin(2*a+ph[2]+q*.6)+.22*np.sin(5*a+ph[3]);rg=np.abs(np.sin(f))**.60;on=np.clip(.66+.42*np.sin(2*a+ph[4]+1.3*q)+.30*g,.15,1)
-        body=np.sqrt(np.maximum(1-np.abs(q)**3.2,0));h=off+th*body*(1+amp*(rg-.60)*on)-.0075*(1-body);p,N=at(np.full(n,a),s);p=p+N*h[:,None];z=np.clip(1-(1-rg**1.3)*on*.95,0,1)*(.50+.50*body**.7)
-        G.append(p);C.append([(D*(1-z_)+L*z_)*(1.03-.10*max(0,-y_)) for z_,y_ in zip(z,q)]);O.append(p.mean(0)*np.array([.6,1,.6]))
-    return web(H,G,C,'Head',O,rows=True,cols=False)
+def strip(H,u0,hw,tilt,off,cols,seed=1,rows=60,th=.0105,pleats=3.,pull=.55,slim=.30,back=0.,drift=.9,way=1,depth=.0078):
+    """полоса ткани. u0: середина, hw: полуширина (в долях разреза), tilt: насколько левый край выше правого, off: подъём над луковицей, pull: насколько полоса тянется к камню.
+    Складки те же, что у шарфа (muffler.FOLD): острый гребень, плоский скат, залом. Они ползут поперёк полосы, поэтому идут наискось, а у камня сбегаются"""
+    rng=np.random.default_rng(seed);ph=rng.uniform(0,6.28,8);A=np.arange(rows)*2*np.pi/rows;L,D=rgb(cols[0]),rgb(cols[1]);Hi=np.clip(L*1.06+.02,0,1);G=[];C=[]
+    n=int(round(pleats+2*drift));P=np.arange(n)[:,None];W=np.clip(1.25-np.abs(P-(n-1)/2-way*drift*np.cos(A+ph[1]*.2)[None])/(pleats/2),0,1)**.8*np.array([rng.uniform(.5,1.5)*np.clip(1+.5*muffler.noise(rng,A,3),.25,2) for _ in range(n)]);W/=W.sum(0);E=np.vstack([np.zeros(rows),np.cumsum(W,0)]);deep=rng.uniform(.75,1.3,n);K=np.array([muffler.kinks(rng,A,8) for _ in range(n)])
+    for i,a in enumerate(A):
+        g=np.exp(-((np.angle(np.exp(1j*(a-np.pi/2))))/.62)**2);uc=u0+tilt*np.cos(a)+back*max(0,-np.sin(a));uc=uc+(FRONT-uc)*pull*g;w=hw*(1-slim*g)*(1+.07*np.sin(2*a+ph[0]));q=[1.];z=[-.9];c=[D*.6]          # сверху вниз: складка заходит на нижнюю
+        for p in range(n):
+            d=deep[p]*min(1.5,4.2*W[p,i]*(1-.7*W[p,i]))*(1-.35*g)*(1+.35*K[p,i])
+            for j,(x,y,l) in enumerate(muffler.FOLD): q.append(1-2*(E[p,i]+(E[p+1,i]-E[p,i])*(x+.05*K[p,i]*(0<j<5))));z.append(d*y);l=np.clip(l+.14*K[p,i]*(j>1),0,1);c.append((D+(L-D)*l) if j!=2 else (D+(L-D)*l)*.4+Hi*.6)
+        q+=[-1.];z+=[-.9];c+=[D*.6];q=np.array(q);z=np.array(z);body=np.sqrt(np.maximum(1-np.abs(q)**4,0));h=off+th*body+depth*np.where(z<0,z,z*np.clip(body*1.6,.25,1));p_,N=at(np.full(len(q),a),uc+w*q);G.append(p_+N*h[:,None]);C.append(c)
+    G=np.array(G);C=np.array(C);m=G.shape[1];f=[]
+    for i in range(rows):
+        for j in range(m-1): x,y,u,v=i*m+j,i*m+j+1,((i+1)%rows)*m+j+1,((i+1)%rows)*m+j;f+=[[x,y,u],[x,u,v]]
+    v=G.reshape(-1,3);f=np.array(f);z=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+    if (z*(v[f].mean(1)-[0,1.80,ZC])).sum()<0: f=f[:,::-1]
+    return muffler.note(H,muffler.crisp(H,v,f,C.reshape(-1,3),'Head'))
 def dome(H,u0,cols,seed=5,rows=40,n=12,amp=.0042,off=.004):
     """макушка из синей ткани: складки закручены и сходятся к середине"""
     rng=np.random.default_rng(seed);ph=rng.uniform(0,6.28,4);A=np.arange(rows)*2*np.pi/rows;U=np.linspace(u0,.995,n);L,D=rgb(cols[0]),rgb(cols[1]);G=[];C=[];O=[]
@@ -35,12 +43,12 @@ def sash(H,ang,w,off,cols,seed=9,n=26,m=13,half=.118,th=.0075,pleats=2.,side=0.)
         h=off+th*b*(1+.35*(rg-.6))-.007*(1-b);rr=np.maximum(r,1e-6);N=np.stack([xz[:,0]/rr*np.sqrt(1-up*up),up,xz[:,1]/rr*np.sqrt(1-up*up)],-1);p=np.stack([xz[:,0],y,xz[:,1]*ZK+ZC],-1)+N*h[:,None];z=np.clip(1-(1-rg**1.3)*.9,0,1)*(.5+.5*b**.7);G.append(p);C.append([D*(1-z_)+L*z_ for z_ in z]);O.append(V(0,1.80,ZC))
     return web(H,G,C,'Head',O,rows=False,cols=False)
 def turban(H):
-    cr=(0xFFF6DE,0xB79E74);pl=(0xF6E9CA,0xAE946A);bl=(0x3E5AD0,0x1A2876)
-    o=[strip(H,.16,.150,-.012,.0000,cr,3,pull=.10,slim=.12,pleats=3.4),             # нижняя толстая полоса надо лбом
-       strip(H,.330,.120,.060,.0030,pl,7,pull=.55),
-       strip(H,.500,.120,.085,.0050,cr,13,pull=.60),
-       strip(H,.455,.072,-.125,.0098,bl,11,pull=.50,pleats=2.,th=.0100),            # синяя: слева внизу, справа вверху
-       strip(H,.655,.105,-.060,.0085,pl,17,pull=.50),
-       strip(H,.800,.075,.050,.0095,cr,23,pull=.16,slim=.1),
+    cr=(0xF4E6C4,0xA8865A);pl=(0xEAD8B0,0x9E7C50);bl=(0x3E5AD0,0x1A2674)
+    o=[strip(H,.150,.150,-.012,.0000,cr,3,pull=.10,slim=.12,pleats=2.6,drift=1.1),             # нижняя полоса надо лбом
+       strip(H,.330,.125,.075,.0035,pl,7,pull=.50,way=-1),
+       strip(H,.500,.125,.100,.0060,cr,13,pull=.58),
+       strip(H,.455,.074,-.135,.0110,bl,11,pull=.46,pleats=2.2,drift=.6),            # синяя: слева внизу, справа вверху
+       strip(H,.655,.110,-.075,.0095,pl,17,pull=.46,way=-1),
+       strip(H,.800,.080,.055,.0110,cr,23,pull=.14,slim=.1,pleats=2.4),
        dome(H,.74,pl),sash(H,.42,.041,.0285,bl,half=.112)]
     return o+[crowns.make(H,'turban')]

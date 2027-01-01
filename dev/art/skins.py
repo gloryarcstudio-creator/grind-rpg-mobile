@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from scipy.interpolate import RBFInterpolator
-import lean
+import lean,muffler
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=os.environ.get('OUT') or HERE+'/models';GAME=os.environ.get('SKINS') or HERE+'/../UnityProject/Assets/Resources/Skins'
@@ -418,10 +418,13 @@ def paint(h):
     k=kinds(c0,al,p[:,1],h);y=p[:,1];q=head(p);ice=(h=='sever')&(al>=140)&(al<185);k[ice]=6          # светящийся лёд раньше красили как кожу: метки рядом
     D=flow(P,N,T);E=edges(P,T,C,N);de,_=cKDTree(E).query(p,workers=2)
     hair=np.zeros(len(p),bool) if h not in HAIR else HAIR[h](*hsv(c0),p,al,src[idx][:,0]>=na)
-    hair|=lock[src[idx]].all(1);k[hair]=5;col=c0.copy();big=fbm(p,5.,3);mid=fbm(p,23.,3);fine=fbm(p,110.,2)
+    hair|=lock[src[idx]].all(1);k[hair]=5;silk=muffler.worn(file(h),P)[src[idx]].all(1)&~hair;k[silk]=0;print('   ткань',int(silk.sum()));col=c0.copy();big=fbm(p,5.,3);mid=fbm(p,23.,3);fine=fbm(p,110.,2)
     up=nn[:,1]*.5+.5;light=.80+.34*up          # нарисованный свет: сверху светлее
     # --- ткань: складки сверху вниз, волокно, потёртые края
     f=k==0;fold=fbm(p,(17,2.6,17),3);weave=fbm(p,(420,90,420),1);col[f]=mix(col,col*(1+.34*fold[:,None]+.12*big[:,None]+.10*weave[:,None]),1.)[f]
+    if silk.any():          # шарф: широкие мазки поперёк складки, тонкая нить, гребни выгоревшие
+        j=silk;an=np.arctan2(p[:,2],p[:,0])*.13;v_=np.c_[an*.9,y,np.full(len(p),.3)];br=fbm(v_,(30,95,1),3);th=fbm(v_,(520,150,1),1)+fbm(v_,(150,620,1),1);l_=c0.mean(1)/max(np.percentile(c0[j].mean(1),92),.05)
+        col[j]=(c0*(1+.20*br+.10*big+.07*th)[:,None])[j];col[j]=mix(col,np.clip(col*1.12+.035,0,1),sm(.05,.55,br)*sm(.70,1.,l_)*.7)[j]
     if h=='iskra':          # плечо куртки стёганое ромбами, как на портрете
         X_=np.abs(p[:,0]);f=(k==0)&(X_>.14)&(X_<.240)&(hsv(c0)[1]<.45)&(c0.max(1)<.42)&(y>1.2);j=np.where(f)[0];print('   стёжка',len(j))
         if len(j): yz=np.median(p[j][:,1:],0);an=np.arctan2(p[j][:,1]-yz[0],p[j][:,2]-yz[1]);col[j]=c0[j]*[.92,.74,.66]*(quilting(an*.064,X_[j],.027)*(1+.16*big[j]+.12*mid[j]))[:,None]
@@ -455,10 +458,11 @@ def paint(h):
     f=k==1;col[f]=(col*(1+.06*mid+.05*fine)[:,None])[f]
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
     wear=sm(.30,.62,bulge);kk=np.isin(k,(2,3,4));col=np.where(kk[:,None],mix(col,np.clip(col*1.5+.10,0,1),wear*np.where(k==2,.75,.42)*(.55+.45*sm(-.3,.4,mid))),col);col=np.where((k==0)[:,None],mix(col,np.clip(col*1.22+.03,0,1),wear*.40),col)
-    seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
-    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
+    seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,np.where(silk,.12,.42));col=col*(1-seam[:,None])
+    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),np.where(silk,.34,0.));air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
     if h=='voron': S3=1-c0.min(1)/np.maximum(c0.max(1),.02);air=np.maximum(air,.78*((c0.min(1)>.45)&(S3<.34)&(y>1.50)&(y<1.90)&(q[:,2]>-.02)))          # кость маски без грязных разводов: тень от клюва даёт сама сцена
-    ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
+    ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;sh_=ao*ac*np.clip(light,0,1.12);was=col;col=tint(col,sh_)
+    if silk.any(): w_=np.clip(was,.02,1)**1.55;w_=w_/w_.mean(1,keepdims=True)*was.mean(1,keepdims=True);col[silk]=(mix(w_,was,sm(.45,.95,sh_))*sh_[:,None])[silk]          # тень ткани гуще цветом, а не серая
     if h=='sever' and hair.any(): L_=col[hair].mean(1);col[hair]=mix(col[hair]*[.62,.84,1.22]+[.03,.06,.12],col[hair],sm(.18,.74,L_))      # седина в тени голубая, а не чёрная
     # --- лицо
     if h in LANDS:

@@ -1,5 +1,6 @@
 """Лица людей: череп, глаза с веками, брови, нос, губы и рот. Веки и нижняя челюсть висят на своих костях Lids и Mouth, их двигает игра."""
 from sculpt import *
+import muffler
 FINE=(lambda c:(c[:,2]>.050)&(np.abs(c[:,0])<.074)&(c[:,1]>1.575)&(c[:,1]<1.770),lambda c:(c[:,2]>.094)&(np.abs(c[:,0])<.026)&(c[:,1]>1.636)&(c[:,1]<1.700),lambda c:(c[:,2]>.100)&(np.abs(c[:,0])<.020)&(c[:,1]>1.638)&(c[:,1]<1.668))      # где сетка гуще: лицо, нос, кончик носа
 FACE=['Lids','Mouth'];FACEPAR={'Lids':'Head','Mouth':'Head'}
 EYE=V(.0415,1.697,.0800);BALL=.0276;MOUTH=1.6185      # центр глаза, его радиус, высота линии рта
@@ -80,7 +81,7 @@ def eye_(r,s,sk,f,col,lash,low=False):
     L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.0011*max(0,q-30)-.055*(abs(a)/72)**5)) for a in A] for q in S]);m=sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],on_,'Lids'));z_=np.radians(top+bot+.5*abs(t)+2.);c_,s_=np.cos(z_),np.sin(z_);dw=lambda k:np.c_[k[:,0],k[:,1]*c_-k[:,2]*s_,k[:,1]*s_+k[:,2]*c_];upw=lambda k:np.c_[k[:,0],k[:,1]*c_+k[:,2]*s_,-k[:,1]*s_+k[:,2]*c_]
     k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=dw(k)*[.50,.45,1]+[0,.12,.40];k=upw(k/np.linalg.norm(k,axis=1)[:,None]);m.nn=k[m.f];o.append(m)      # свет на закрытом веке как на лбу и щеке: пологое, не шарик (считается для опущенного века и поворачивается обратно)
     S=[0,.12,.5,1.];P=np.array([[ball(s,a,dn(a)+(-76-dn(a))*q,R_*(1.078-.075*q*q-.050*(abs(a)/72)**4)) for a in A] for q in S]);m=sheet(r,P,np.array([[np.clip(hexc(sk)*(1.05 if q==0 else 1.),0,1) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],0))
-    k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=k*[.45,.10,1]+[0,.10,.35];m.nn=(k/np.linalg.norm(k,axis=1)[:,None])[m.f];o.append(m)      # свет на нижнем веке как на щеке, без мешков под глазами
+    k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=k*[.45,.10,1]+[0,.10,.35];m.nn=(k/np.linalg.norm(k,axis=1)[:,None])[m.f];o.append(muffler.fair(r,m))      # свет на нижнем веке как на щеке, без мешков под глазами
     lw=f['lash'];wing=f['wing'];tk=lambda a:lw*(.35+.65*np.cos(np.radians(a*1.15)))*(1+.5*(a*s>20)*(wing>0))
     P=np.array([[ball(s,a,up(a)+q*tk(a)-1.5,R_*h) for a in A] for q,h in((0,1.115),(.45,1.17),(1,1.125))])
     if wing>0:      # стрелка у внешнего угла: ресницы выходят за глаз вбок и вверх

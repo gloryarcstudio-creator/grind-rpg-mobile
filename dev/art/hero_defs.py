@@ -26,6 +26,8 @@ def save_hero(n,rig,m,height,s):
         if a: o.append(PL.look(relief(headscale(rig,M.join(a))),rig,n,*kind) or None)
         for x in b: headscale(rig,x);x.calm=.25;o.append(x)
         return o
+    import muffler
+    for x in getattr(rig,'cloth',[])+muffler.FAIR: headscale_(rig,x)
     h=[ready(x,(k,)) for x,k in zip((HAT,UNDER),('hat','under'))];m=ready([m]+SOLID,());HAT.clear();UNDER.clear();SOLID.clear()
     def one(L): cv=np.concatenate([np.full(len(x.v),getattr(x,'calm',1.)) for x in L]);q=M.join(L);q.cv=cv;return q
     if os.environ.get('WHOLE'): return write_model(f'{OUT}/hero_{n}.bytes',rig,one(m+h[0]),'human',height,s)
@@ -46,6 +48,9 @@ def springs(cape=True,tail=False,tl=.2):
     return s
 def inflate(m,k):
     t=trimesh.Trimesh(m.v,m.f,process=False);m.v=m.v+t.vertex_normals*k;return m
+def headscale_(rig,x):
+    """только точки, кости уже не трогать"""
+    keep=rig.pos.copy();headscale(rig,x);rig.pos[:]=keep
 def headscale(rig,m,k=1.16,c=(0,1.55,.01)):
     own=[n for n in('Maw','LidsL','LidsR') if n in rig.names]      # морды нечисти: их кости тоже растут вместе с головой
     c=np.array(c);i=rig.i('Head');h=m.w[:,i:i+1]+m.w[:,[rig.i(n) for n in('Tail1','Tail2','Tail3',*FACE,*own)]].sum(1,keepdims=True);m.v=m.v+(m.v-c)*(k-1)*h

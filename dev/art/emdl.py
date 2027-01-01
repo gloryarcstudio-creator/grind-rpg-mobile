@@ -8,14 +8,16 @@ def vf(p): return np.asarray(p,float)*np.array([-1,1,1])
 from rig import Rig
 EXTRA={'Cape1','Cape2','Cape3','Tail1','Tail2','Tail3','Tail4','Tail6','Ear1.L','Ear1.R','Lids','Mouth'}
 UPPER={'Torso','Chest','Neck','Head','Neck1','Neck2','Neck3','Ear1.L','Ear1.R'}|{b+s for b in('Shoulder','UpperArm','LowerArm','Wrist') for s in('.L','.R')}
+def drape_(*q):
+    import muffler;return muffler.ease(*q)          # внутри: muffler сам берёт этот файл через sculpt
 def write_model(path,rig,m,rigname,height,springs={},strength=.55,rootscale=1.,grade=.16):
-    cv=getattr(m,'cv',None);eyes=getattr(rig,'eyes',[]);u,i=np.unique(m.f,return_inverse=True);cv=1. if cv is None else cv[u];m=M(m.v[u],i.reshape(-1,3),m.fc,m.w[u],m.em,m.cr,m.nn,m.cc)
+    cv=getattr(m,'cv',None);eyes=getattr(rig,'eyes',[]);cloth=getattr(rig,'cloth',[]);u,i=np.unique(m.f,return_inverse=True);cv=1. if cv is None else cv[u];m=M(m.v[u],i.reshape(-1,3),m.fc,m.w[u],m.em,m.cr,m.nn,m.cc)
     used=m.w.sum(0)>1e-6;need=used.copy()
     for i in range(len(rig.names)-1,-1,-1):
         if need[i] and rig.par[i]>=0: need[rig.par[i]]=True
     keep=[i for i,n in enumerate(rig.names) if need[i] or n not in EXTRA or n in getattr(rig,'keep',())]
     if len(keep)<len(rig.names): rig=Rig([rig.names[i] for i in keep],{rig.names[i]:(rig.names[rig.par[i]] if rig.par[i]>=0 else None) for i in keep},{rig.names[i]:rig.pos[i] for i in keep},{rig.names[i]:rig.rot[i] for i in keep});m.w=m.w[:,keep]
-    a=1-(1-ao(m,strength))*cv;a=np.where(m.w[:,rig.i('Lids')]>.5,np.maximum(a,.93),a) if 'Lids' in rig.names else a;a=glance.ease(a,m,rig,eyes,path);N=corner_normals(m.v,m.f,m.cr);N=N if m.nn is None else np.where(np.isnan(m.nn),N,m.nn);h=m.v[:,1].max();a=a*(1-grade+grade*np.clip(m.v[:,1]/max(h,1e-6)*1.6,0,1))
+    a=1-(1-ao(m,strength))*cv;a=np.where(m.w[:,rig.i('Lids')]>.5,np.maximum(a,.93),a) if 'Lids' in rig.names else a;a=glance.ease(a,m,rig,eyes,path);a=drape_(a,m,rig,cloth,path);N=corner_normals(m.v,m.f,m.cr);N=N if m.nn is None else np.where(np.isnan(m.nn),N,m.nn);h=m.v[:,1].max();a=a*(1-grade+grade*np.clip(m.v[:,1]/max(h,1e-6)*1.6,0,1))
     if m.w.shape[1]<4: m.w=np.hstack([m.w,np.zeros((len(m.w),4-m.w.shape[1]))])
     order=np.argsort(-m.w,axis=1)[:,:4];W=np.take_along_axis(m.w,order,1);W/=W.sum(1,keepdims=True);W8=np.round(W*255).astype(int);W8[:,0]+=255-W8.sum(1);order=np.where(W8>0,order,0)
     key={};vo=[];idx=[]
