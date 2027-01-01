@@ -189,6 +189,21 @@ def nap(a,b,cool=False):
     """рисунок короткого меха: к корню теплее и темнее, к концу светлее, волоски едва заметны"""
     n=lambda f,g,q:noise(np.c_[a*f+q,b*g+q*.7,np.full(len(a),q)],(1,1,1))
     s=.6*n(.10,1.1,5.)+.4*n(.30,2.0,17.);s=np.tanh((s-s.mean())/(s.std()+1e-6)*.8);return (1+.075*s)[:,None]*(lambda q:q+(np.array([.99,1.02,1.07] if cool else [1.03,1.03,1.03])-q)*sm(0,.8,b)[:,None])(np.array([.82,.90,1.02] if cool else [.93,.91,.90]))
+def jewel(p,n,hues=(0x2B8FD0,0x7FD4F6,0x1A62AC,0x4FB4E6)):
+    """гранёный камень, как на портрете: светлая площадка, клинья граней разной светлоты, белые рёбра и блик"""
+    c=(p.max(0)+p.min(0))/2;z=unit(n.mean(0));x=unit(np.cross([0,1.,0],z));y=np.cross(z,x);u=(p-c)@x;v=(p-c)@y;u=u/np.abs(u).max();v=v/np.abs(v).max();r=np.hypot(u,v);a=(np.degrees(np.arctan2(v,u))+360)%360;N_=8;i=(a//(360/N_)).astype(int)%N_;w=np.abs((a%(360/N_))-180/N_)/(180/N_)          # w: 1 на ребре, 0 посередине грани
+    H_=np.array([hexc(q) for q in hues]);o=H_[(i*3+1)%4];T_=.56;j=(((a+180/N_)//(360/N_)).astype(int)*5+2)%4;Z_=lambda q:np.tile(np.asarray(q,float),(len(u),1));top=mix(mix(Z_(H_[1]),Z_([.93,.99,1.]),sm(-.55,.50,v-u*.8)*.85),H_[j],.28);o=mix(o,top,sm(T_+.015,T_-.015,r))
+    e=np.maximum(sm(.10,.02,(1-w)*r*.75)*(r>T_),sm(.045,.012,np.abs(r-T_)));e=np.maximum(e,.55*sm(.06,.01,np.abs(np.abs((a%90)-45)/45*r-.02))*(r<T_));o=mix(o,Z_([.90,.98,1.]),e*.62);o=mix(o,Z_([1,1,1]),sm(.17,.06,np.hypot(u+.26,v-.34)));return np.clip(o*(1-.30*sm(.90,1.,r))[:,None],0,1)
+def eyelid(skin,col,r,el,on,face,A):
+    """верх века: он выезжает на глаз, когда герой моргает. Не плоский кружок, а выпуклое веко: светлая середина, складка под бровью, края переходят в краску глазницы. r: точка от центра глаза в покое, el: её угол вверх, face: (место, цвет) кожи вокруг глаза, A: на сколько градусов веко опускается"""
+    from scipy.spatial import cKDTree as KD_
+    az=np.abs(np.degrees(np.arcsin(np.clip(r[:,0]/np.maximum(np.linalg.norm(r,axis=1),1e-6),-1,1))));th=el-A;v=np.clip((th+26)/82,0,1)          # v: 0 у ресниц, 1 под бровью, когда глаз закрыт
+    s=on&(el>19)&(el<29)&(az<40);b=np.asarray(skin,float).reshape(-1);b=.22*np.median(col[s],0)+.78*b if s.sum()>12 else b
+    k=np.interp(v,(0,.08,.30,.52,.68,.82,1.),(.88,.96,1.04,1.0,.90,.86,.84))*(1-.10*sm(36,68,az));lid=np.clip(b*k[:,None]**np.array([.85,1.08,1.10]),0,1)
+    R_=np.hypot(r[:,1],r[:,2]);q=np.c_[r[:,0],R_*np.sin(np.radians(th)),R_*np.cos(np.radians(th))]          # где эта точка окажется на закрытом глазу
+    if len(face[0])>60:
+        d,n=KD_(face[0]).query(q,24);c=face[1][n];c=np.median(c,1);c=c*np.maximum(1,.66*b.mean()/np.maximum(c.mean(1),.02))[:,None];lid=mix(lid,np.clip(c,0,1),sm(.0125,.0030,d[:,:6].mean(1))*.92)
+    return lid
 def tresses(P,T,hot):
     """пряди-трубки: у каждой середина и сечение вдоль длины, чтобы волоски бежали от корня к кончику и сходились в нём. hot: треугольники волос"""
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import dijkstra
@@ -299,6 +314,12 @@ def along(H,p,src,w,tri,seed=0):
         for n,(fr,sl) in enumerate(((62,2.2),(150,2.6),(270,3))): R=a['wide']*fr;b=noise(np.c_[q*R+sd+n*3,z*sl+sd],(1,1,1));out[n,j]=np.tanh((b-b.mean())/(b.std()+1e-6)*.9)
         ok[j]=True
     return out,ok
+def wink(h):
+    """на сколько градусов опускается верхнее веко, чтобы лечь на нижнее: у каждого своё (те же числа в Look.Winks)"""
+    import mien,coifs,kin
+    h=h.replace('folk_','').replace('hero_','');f=dict(mien.BASE);g=dict(coifs.FACES[h][1] if h in coifs.FACES else kin.FACES_[h][1] if h in kin.FACES_ else MORE.get(h,{}))
+    if g.pop('fem',0): f.update(mien.FEM)
+    f.update(g);return float(np.clip((f['lid']+f['low'])*f['eyes']+.5*abs(f['tilt'])+2.,26,47))
 def marks(h,L,side,X,Y,n):
     """где отмеченные места лица на самой модели: считается из чисел, по которым mien.py её лепит"""
     import mien,coifs,kin
@@ -360,6 +381,7 @@ def paint(h):
     if h in DUSK: C=C.copy();z_=C[:,3]==248;C[z_,:3]=C[z_,:3]*DUSK[h]
     if h=='folk_rada': C=C.copy();C[(C[:,3]>4)&(C[:,3]<60),:3]=(255,150,60)
     if h=='sever': C=C.copy();C[(C[:,3]>=140)&(C[:,3]<185),:3]=(190,228,250)          # лёд одного цвета: весь рисунок на листе, иначе пятна цвета точек проступают поверх него
+    if h=='vikhr': C=C.copy();gem_=(np.round(C[:,3])==97)&(np.arange(len(P))>=na);C[gem_,:3]=(150,214,244)          # камень на тюрбане: огранку рисует jewel, точкам нужен светлый цвет
     P=P.astype(float);x=P[T];m=x.mean(1);N=unit(N);lit=Light(P,N,T,stand(a,P,N,S));ray=lit.a[0][0];vis=lit.seen(32,12)
     lock=np.zeros(len(P),bool) if h not in HAIR else HAIR[h](*hsv(C[:,:3]/255.),P,np.round(C[:,3]).astype(int),np.arange(len(P))>=na)          # точки волос: у них в шейдере свой блеск
     wl=weld(P);cl=comps(wl,T);cv=np.zeros(len(P),int);cv[T.ravel()]=np.repeat(cl,3);pl=np.round(C[:,3])==(248 if folk or h in OUTLAWS else 255);z=np.bincount(cv,pl)+1e-9;lock=((np.bincount(cv,lock&pl)/z>.29)&(np.bincount(cv,(C[:,3]>248.5)&~pl,minlength=len(z))<1)&(np.bincount(cv,np.abs(C[:,3]-187.)<6,minlength=len(z))<.2*np.bincount(cv))&(np.bincount(cv,np.abs(P[:,0]),minlength=len(z))/(np.bincount(cv)+1e-9)<.45))[cv]&pl          # метка на весь локон: на стыке меток альфа прошла бы через металл
@@ -367,6 +389,7 @@ def paint(h):
     for q_ in wool: ring|=q_['tri']
     lock[T[ring].ravel()]=False
     ca=C[T].mean(1);q=head(m);skin=(np.abs(ca[:,3]-187)<6);fc=skin&(q[:,1]>1.56)&(q[:,2]>.0);grow=np.where((vis<.025)&~fc,.22,np.where(fc,3.7,np.where(lock[T].all(1),3.4,np.where(q[:,1]>1.60,1.7,1.))))
+    if h=='vikhr': grow[gem_[T].all(1)]=4.5          # камню нужно место под огранку
     HL=tresses(P,T,lock[T].all(1)) if lock.any() else None;tube=np.zeros(len(T),bool)
     if HL and HL[2]:
         wp=np.zeros((wl.max()+1,3));wp[wl]=P;ls,lx,lw,lg,lf=locks(HL,wl,T,wp,len(P));tube=(lg[T]>=0).all(1)
@@ -386,6 +409,8 @@ def paint(h):
     p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int)
     # треугольники развёртки идут в том же порядке, что и были
     sv=vis>.02;mv=np.zeros(wl.max()+1,bool);mv[wl[T[sv]].ravel()]=True;sv|=mv[wl[T]].any(1)          # соседей видимого тоже красим: в глубине складки ткани оставались светлые прямоугольники
+    lb=bone(a['head'],'Lids')
+    if lb>=0: sv|=b2w(S,T,lb)>.5          # верх века в покое спрятан, но выезжает при моргании: без краски там оставалось светлое пятно
     v=sv[t];see=v|((np.abs(al-187)<6)&(head(p)[:,1]>1.56)&(nn[:,2]>.05));print(h,inf,'точек',len(vm),'из',len(P),'закрашено',len(i),'видно',int(see.sum()))
     o=np.ones((len(p),3))*c
     idx=np.where(see)[0];p=p[idx];nn=nn[idx];c0=c[idx];al=al[idx];tt=t[idx]
@@ -431,7 +456,9 @@ def paint(h):
     # края: у светлого кромка протёрта, в углах грязь; между двумя цветами тёмная линия
     wear=sm(.30,.62,bulge);kk=np.isin(k,(2,3,4));col=np.where(kk[:,None],mix(col,np.clip(col*1.5+.10,0,1),wear*np.where(k==2,.75,.42)*(.55+.45*sm(-.3,.4,mid))),col);col=np.where((k==0)[:,None],mix(col,np.clip(col*1.22+.03,0,1),wear*.40),col)
     seam=np.exp(-(de/.0032)**2)*np.where((k==1)|(k==5),.0,.42);col=col*(1-seam[:,None])
-    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.62+.38;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;air=np.where(hair,AIRY.get(h,0.),0.);air=np.maximum(air,.8*((k==0)&(np.abs(p[:,0])>.13)&(np.abs(p[:,0])<.46)&(y>1.25))) if h=='sever' else air;air=np.maximum(air,.85*((k<2)&(y>1.690)&(np.abs(p[:,0])<.10))) if h=='veresk' else air;air=np.maximum(air,.92*((k!=1)&(y>1.475)&(y<1.685)&(q[:,2]>.07)&(np.abs(p[:,0])<.125))) if h=='vikhr' else air          # рука с чакрамом и нос давали на платке тёмное пятно с одной стороны
+    if h=='voron': S3=1-c0.min(1)/np.maximum(c0.max(1),.02);air=np.maximum(air,.78*((c0.min(1)>.45)&(S3<.34)&(y>1.50)&(y<1.90)&(q[:,2]>-.02)))          # кость маски без грязных разводов: тень от клюва даёт сама сцена
+    ao=ao+(1-ao)*air;ac=ac+(1-ac)*air*.6;col=tint(col,ao*ac*np.clip(light,0,1.12))
     if h=='sever' and hair.any(): L_=col[hair].mean(1);col[hair]=mix(col[hair]*[.62,.84,1.22]+[.03,.06,.12],col[hair],sm(.18,.74,L_))      # седина в тени голубая, а не чёрная
     # --- лицо
     if h in LANDS:
@@ -442,7 +469,7 @@ def paint(h):
             from scipy.spatial import cKDTree as KD_;up_=q[j][:,1]>1.685;u_=np.where(up_)[0];B_=KD_(q[j][u_]);m_=pc[u_].mean(1);o_=np.array([np.percentile(m_[i_],60) for i_ in B_.query(q[j][u_],160)[1]]);r=np.clip(tone.mean()*.94/np.maximum(o_,.02),1,3.);print('   лоб',r.min().round(2),np.median(r).round(2),r.max().round(2),'вес',np.median(pw[u_]).round(2));d_=m_/np.maximum(o_,.02);g_=sm(1.722,1.737,q[j][u_,1])*(.30+.62*sm(.62,.92,d_));x_=pc[u_]*(1+(r-1)*g_)[:,None];w_=(g_*sm(1.05,1.9,r)*sm(.70,.95,d_)*.55)[:,None];pc[u_]=mix(x_,x_.mean(1,keepdims=True)*tone/tone.mean(),w_[:,0])
         f=np.where(k==1)[0];r=np.clip(tone*gain/base,.5,1.6);col[f]=np.clip(col[f]*r,0,1);soft=np.clip(ao[j]*.35+.65,0,1);soft=soft+(1-soft)*AIRY.get(h,0.);col[j]=mix(col[j],np.clip(pc*gain,0,1)*soft[:,None],pw)
         # верх века спрятан под бровью и виден, только когда герой моргает: там чистая кожа, а не бровь с портрета
-        import mien;lb=bone(a['head'],'Lids');wl=(b2w(S,src[idx][j],lb)>.5) if lb>=0 else np.zeros(len(j),bool);e_=mien.EYE*np.c_[np.sign(p[j][:,0]),np.ones((len(j),2))];r_=q[j]-e_;el=np.degrees(np.arctan2(r_[:,1],r_[:,2]));kl=sm(24,36,el)*wl;lid=np.clip(tone*gain*(.80+.10*sm(75,30,el))[:,None]*[1.,.95,.94],0,1);col[j]=mix(col[j],lid,kl);print('   веки',int((kl>.5).sum()))
+        import mien;lb=bone(a['head'],'Lids');wl=(b2w(S,src[idx][j],lb)>.5) if lb>=0 else np.zeros(len(j),bool);e_=mien.EYE*np.c_[np.sign(p[j][:,0]),np.ones((len(j),2))];r_=q[j]-e_;el=np.degrees(np.arctan2(r_[:,1],r_[:,2]));kl=sm(24,36,el)*wl;rn_=np.linalg.norm(r_,axis=1)/mien.BALL;ring_=(rn_>1.32)&(rn_<1.95)&~wl&(pw>.5);g_=col[j][ring_];g_=g_[g_.mean(1)>np.percentile(g_.mean(1),62)];sd_=np.sign(p[j][:,0]);ro_=r_*np.c_[sd_,np.ones((len(j),2))];out_=~wl&(rn_>1.16)&(rn_<2.3)&(pw>.3);lid=col[j].copy();lid[wl]=eyelid(np.median(g_,0),col[j][wl],ro_[wl],el[wl],wl[wl],(ro_[out_],col[j][out_]),wink(h));kl=sm(25,38,el)*wl;col[j]=mix(col[j],lid,kl);print('   веки',int((kl>.5).sum()))
         import coifs          # у героинь под носом мягкая тень, а не тёмное пятно
         if h in coifs.FACES: Q=q[j]*1000;e_=sm(20,12,np.abs(Q[:,0]))*sm(1634,1640,Q[:,1])*sm(1666,1656,Q[:,1]);T_=np.clip(tone*gain,0,1)*[.74,.66,.64];col[j]=mix(col[j],np.maximum(col[j],T_),e_)
         if h=='sever':          # радужка светлее: под бровями и венцом она тонула в тени, а на портрете глаза ледяные
@@ -451,6 +478,7 @@ def paint(h):
     if ice.any(): col[ice]=mix(col,np.clip(a_,0,1),.6)[ice]
     f=(al<60)&(h not in('voron','folk_rada'))&((h!='zola')|(q[:,1]<1.74));col[f]=(c0*(1+.10*mid)[:,None])[f]
     for j,g in glass: col[j]=np.clip(g*1.08,0,1)          # янтарные стёкла светятся, тень полей на них не ложится
+    if h=='vikhr': f=(al==97)&(p[:,1]>1.75);col[f]=jewel(p[f],nn[f]);print('   камень',int(f.sum()))
     if h=='bulat':          # глаз дракона горит целиком, без зрачка: белый жар в середине, рыжий край
         c_=np.c_[np.sign(q[:,0])*.0745,np.tile([1.781,.124],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.66,np.tile([.29,-.70],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.030,v_/.0130)
         eye_=mix(mix(np.tile(hexc(0xFFF8C8),(len(q),1)),np.tile(hexc(0xFFC83C),(len(q),1)),sm(.20,.65,r_)),np.tile(hexc(0xF06A0C),(len(q),1)),sm(.65,1.10,r_));f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))

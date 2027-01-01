@@ -77,7 +77,8 @@ def veil(m):
         x,y,z=i.x,i.y,i.z;ax=np.sqrt(x*x+.00006);d=blend(i.egg((0,1.655,.040),(.103,.066,.106)),i.rod((0,1.680,.120),(0,1.640,.128),.013,.022),.12)
         # косынка: два полотна сходятся ребром от переносицы к острому концу на груди
         w=.104*sm(1.478,1.655,y)**.80+.004;zs=.151-.06*np.maximum(1.66-y,0)-.10*np.maximum(y-1.665,0)-.62*ax-2.2*ax*ax;lo=np.maximum(np.maximum(z-zs,zs-.016-z)*.80,np.maximum(ax-w,np.maximum(1.486-y,y-1.668)))/K
-        d=blend(d,lo,.09);ang=np.arctan2(y-1.700,abs(x)+.010);f=.0026*np.sin(ang*9+abs(x)*20)*sm(.02,.07,np.hypot(x,y-1.69));return d-f/K
+        d=blend(d,lo,.09);ang=np.arctan2(y-1.700,abs(x)+.010);r_=np.hypot(x,y-1.690);q=np.abs(np.sin(ang*4.6+.55+x*3.));f=.0078*(q**.55-.62)*sm(.018,.060,r_)*sm(1.480,1.520,y)          # складки веером от переносицы: острые ложбины, пологие гребни (версия 380)
+        e=np.hypot(abs(x)-.100,y-1.668);f=f+.0042*(np.abs(np.sin(e*78+.4))**.6-.62)*sm(.100,.030,e);return d-f/K
     def s(i):
         top=1.6735-.02*np.maximum(abs(i.x)-.020,0)+.010*sm(.026,.0,abs(i.x));d=base(i);bk=-(i.z+.055)/K;d=np.maximum(d,bk);cutt=(i.y-top)/K*.95;body=np.maximum(d,cutt);hem=np.maximum(np.maximum(base(i)-.0022/K,abs(i.y-top+.003)/K-.0048/K),bk)
         return [(body,'ind'),(hem,'hem')]

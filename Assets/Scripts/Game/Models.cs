@@ -8,6 +8,14 @@ namespace Ember.Game
     public class Look
     {
         public string File, Idle = "Idle", Special, Slam;
+        /// <summary>На сколько градусов опускается верхнее веко, когда глаз закрыт. У героев разрез глаз свой, числа считает wink в art/skins.py.</summary>
+        public const float Winked = 47;
+        static readonly Dictionary<string, float> Winks = new Dictionary<string, float>
+        {
+            { "hero_iskra", 43 }, { "hero_lisa", 40 }, { "hero_grom", 33 }, { "hero_klyk", 37 }, { "hero_sever", 36 },
+            { "hero_yara", 39 }, { "hero_vikhr", 34 }, { "hero_zola", 40 }, { "hero_mara", 36 },
+        };
+        public static float Wink(string file) { float w; return file != null && Winks.TryGetValue(file, out w) ? w : Winked; }
         /// <summary>Как герой стоит на помосте в своём окне.</summary>
         public string Stand = "IdleSword";
         /// <summary>Как герой радуется победе.</summary>

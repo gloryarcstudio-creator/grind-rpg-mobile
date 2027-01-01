@@ -65,6 +65,7 @@ def weigh(r,n,k,bone='Mouth'):
 def ball(s,a,f,R_): a=np.radians(a);f=np.radians(f);return EYE*[s,1,1]+R_*np.stack([np.sin(a),np.cos(a)*np.sin(f),np.cos(a)*np.cos(f)],-1)
 def eye_(r,s,sk,f,col,lash,low=False):
     """один глаз: белок, радужка, зрачок, блик, верхнее веко на кости, нижнее на месте, ресницы. s — сторона"""
+    on_=0. if f.get('blind')==s else 1.          # под повязкой веко не двигается: иначе оно протыкало ткань при моргании
     o=[];k=f['eyes'];R_=BALL;top=f['lid']*k;bot=f['low']*k;t=f['tilt'];N=5 if low else 11;A=np.linspace(-72,72,N);sl=f['slant'];z=np.zeros
     up=lambda a:top+a*s*sl*.10-t*.10*(-a*s)/7.2          # злой прищур опускает веко у переносицы
     dn=lambda a:-bot+a*s*sl*.10
@@ -76,14 +77,15 @@ def eye_(r,s,sk,f,col,lash,low=False):
     look=(-1.5*s,-1.5);pu=f.get('pupil',.36);cap([.01,ir*.48,ir*.82,ir],[c*1.18+.07,c*1.18+.07,c*.94,c*.36],R_*1.010,look);cap([.01,ir*pu],[0x0B090C]*2,R_*1.020,look,n_=6 if low else 14)          # зрачок на портретах маленький: большой делает взгляд кукольным
     cap([.01,ir*.15],[0xFFFFFF]*2,R_*1.034,(look[0]+ir*.30,look[1]+ir*.36),1.,5 if low else 10)
     # веки
-    L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.03*(q>60)-.055*(abs(a)/72)**5)) for a in A] for q in S]);o.append(sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],1,'Lids')))
+    L=skinned(sk,f,.80);S=[0,12,30,52,95] if not low else [0,24,52,95];P=np.array([[ball(s,a,up(a)+q,R_*(1.105-.0011*max(0,q-30)-.055*(abs(a)/72)**5)) for a in A] for q in S]);m=sheet(r,P,np.array([[L*(.86 if q==0 else 1.) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],on_,'Lids'));z_=np.radians(top+bot+.5*abs(t)+2.);c_,s_=np.cos(z_),np.sin(z_);dw=lambda k:np.c_[k[:,0],k[:,1]*c_-k[:,2]*s_,k[:,1]*s_+k[:,2]*c_];upw=lambda k:np.c_[k[:,0],k[:,1]*c_+k[:,2]*s_,-k[:,1]*s_+k[:,2]*c_]
+    k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=dw(k)*[.50,.45,1]+[0,.12,.40];k=upw(k/np.linalg.norm(k,axis=1)[:,None]);m.nn=k[m.f];o.append(m)      # свет на закрытом веке как на лбу и щеке: пологое, не шарик (считается для опущенного века и поворачивается обратно)
     S=[0,.12,.5,1.];P=np.array([[ball(s,a,dn(a)+(-76-dn(a))*q,R_*(1.078-.075*q*q-.050*(abs(a)/72)**4)) for a in A] for q in S]);m=sheet(r,P,np.array([[np.clip(hexc(sk)*(1.05 if q==0 else 1.),0,1) for a in A] for q in S]),weigh(r,P.shape[0]*P.shape[1],0))
     k=m.v-EYE*[s,1,1];k/=np.linalg.norm(k,axis=1)[:,None];k=k*[.45,.10,1]+[0,.10,.35];m.nn=(k/np.linalg.norm(k,axis=1)[:,None])[m.f];o.append(m)      # свет на нижнем веке как на щеке, без мешков под глазами
     lw=f['lash'];wing=f['wing'];tk=lambda a:lw*(.35+.65*np.cos(np.radians(a*1.15)))*(1+.5*(a*s>20)*(wing>0))
     P=np.array([[ball(s,a,up(a)+q*tk(a)-1.5,R_*h) for a in A] for q,h in((0,1.115),(.45,1.17),(1,1.125))])
     if wing>0:      # стрелка у внешнего угла: ресницы выходят за глаз вбок и вверх
         k=-1 if s>0 else 0;e=P[1,k]+V(s*.0040,.0060,.0010)*min(1.5,wing);P[:,k]=[e-[0,.0002,0],e,e+[0,.0002,0]]
-    o.append(sheet(r,P,hexc(lash),weigh(r,P.shape[0]*P.shape[1],1,'Lids'),30))
+    o.append(sheet(r,P,hexc(lash),weigh(r,P.shape[0]*P.shape[1],on_,'Lids'),30))
     if not low: P=np.array([[ball(s,a,dn(a)-q*2.2*np.cos(np.radians(a)),R_*1.10) for a in A] for q in(0,1)]);o.append(sheet(r,P,mix(L,hexc(lash),.55),weigh(r,P.shape[0]*P.shape[1],0)))
     return o
 def skinned(sk,f,k=1.): return np.clip(hexc(sk)*mix(np.array([.80,.66,.62]),np.ones(3),k),0,1)
