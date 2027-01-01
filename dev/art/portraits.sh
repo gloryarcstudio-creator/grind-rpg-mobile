@@ -29,4 +29,6 @@ beasts() { local W=$(mktemp -d) L=() k; mkdir -p $W/{0,1,2,3,c}; for x in $B_; d
 for k in 0 1 2 3; do [ -n "${L[$((k*15))]}" ] || continue; PX=1024 TWIST='{"Maw":3}' node view.js $W/$k portrait ${L[@]:$((k*15)):15} & done; wait; mv $W/[0-3]/*.png $W/c/; py/bin/python foes.py $W/c "$I"; } # карточка в манере портретов героев: foes.py
 # что рубят и ломают: ель, медь, лёд, кактус, обсидиан, гриб. Нужны «Характеристикам», когда больше всех даёт гриб
 growths() { local W=$(mktemp -d); PX=1024 node view.js $W portrait fir:Idle:.2:3.42:.40:.16 copper:Idle:.2:3.42:.56:.0 rime:Idle:.2:3.42:.46:.06 bloom:Idle:.2:3.42:.40:.12 glass:Idle:.2:3.42:.46:.06 shroom:Idle:.2:3.42:.46:.08; py/bin/python foes.py $W "$I"; }
-for part in ${@:-heroes pets bosses folk beasts growths}; do $part; done
+# Версия 374: у кого есть картина в painted/ (b_X босс, t_X питомец, v_X житель), тому значки делает gallery.py поверх снимков
+paint() { py/bin/python gallery.py "$I"; }
+for part in ${@:-heroes pets bosses folk beasts growths}; do $part; done; case " ${*:-pets bosses folk} " in *" pets "*|*" bosses "*|*" folk "*) paint;; esac
