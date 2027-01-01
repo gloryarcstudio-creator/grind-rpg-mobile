@@ -46,29 +46,6 @@ def iskra(m):
         i=swept(i,.34);ar=armbone(i,ARM,[.034,.036,.031,.026,.012]);o,g_=stud(At((i.p[0],i.p[1],abs(i.p[2]))),(.105,.055,.030),(0,0,1),.034);cl=i.horn([(.520,.340,0),(.566,.372,0),(.578,.430,0)],[.020,.015,.0015],8);bn=low(*[i.egg((C[int(u*59)][0],C[int(u*59)][1],0),(.041,.041,.043)) for u in(.42,.72)])
         return [(low(ar,cl,o,bn),'gold'),(g_,'gem')]
     return s
-# ================================================================ Лиса: шесть золотых хвостов
-@wing('lisa',(-.10,-.62,-.34),(.98,.94,.13),3600)
-def lisa(m):
-    P=[[(.02,-.34),(.10,-.12),(.170,.16),(.200,.44),(.260,.62),(.250,.80)],[(.03,-.36),(.20,-.20),(.380,.02),(.500,.26),(.610,.40),(.650,.56)],[(.04,-.40),(.24,-.34),(.480,-.24),(.680,-.08),(.810,-.01),(.880,.12)]];R=[.022,.058,.086,.092,.060,.004]
-    Q=[curve(q,26) for q in P]
-    def near(x,y):
-        """до каждого хвоста: расстояние до оси, доля длины и с какой стороны"""
-        b=[]
-        for c in Q:
-            D=np.full(x.shape,9.,F);U=np.zeros(x.shape,F);S=np.zeros(x.shape,F)
-            for k in range(25):
-                e=c[k+1]-c[k];t=np.clip(((x-c[k,0])*e[0]+(y-c[k,1])*e[1])/(e@e),0,1);dx=x-c[k,0]-e[0]*t;dy=y-c[k,1]-e[1]*t;d=np.hypot(dx,dy);w=d<D;D=np.where(w,d,D);U=np.where(w,(k+t)/25,U);S=np.where(w,np.sign(e[0]*dy-e[1]*dx),S)
-            b.append((D,U,S))
-        return b
-    def tone(p):
-        n=near(p[0]*K,p[1]*K);d=np.stack([a[0] for a in n]);k=np.argmin(d,0);u=np.take_along_axis(np.stack([a[1] for a in n]),k[None],0)[0];j=.07*(fbm(p[0]*9,p[1]*9,p[2]*9,2)-.5)*2;c=mix(mix(rgb(0xE06A1C),rgb(0xFFB22E),sm(.10,.55,u)[:,None]),rgb(0xFFF8E2),sm(.66,.72,u+j)[:,None]);return c*(.86+.28*fbm(p[0]*20,p[1]*20,p[2]*20,2))[:,None]
-    m.update(tail=Mat(tone,shine=.35,edge=.7));m['tail'].lit=.16
-    def s(i):
-        i=At((i.p[0],i.p[1],i.p[2]+.18*np.maximum(i.p[0],0)));o=[]
-        for k,(d,u,sg) in enumerate(near(i.x,i.y)):
-            z=i.z+.034*(k-1);r=np.hypot(d,z);th=np.arctan2(z,d*sg);R_=np.interp(u,np.linspace(0,1,6),R);n=5;w=np.abs(((th*n/(2*np.pi)+.5*k)%1)*2-1);row=u*7.5+.55*w;f=row%1;env=np.clip(u*7,0,1)*np.clip((1-u)*6,0,1);o.append((r-R_*(1+env*(.20*f-.10-.10*sm(.80,1.,f))))/K*.60)     # ряды прядей: каждая расходится к кончику
-        return [(blend(blend(o[0],o[1],.03),blend(o[2],i.egg((.01,-.37,.0),(.075,.060,.055)),.05),.03),'tail')]
-    return s
 # ================================================================ Вереск: крылья бабочки
 @wing('veresk',(-.02,-.62,-.32),(.98,.92,.08),3600)
 def veresk(m):

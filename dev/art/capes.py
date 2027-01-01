@@ -1,7 +1,7 @@
 """Плащи героев: сукно с круглыми складками, широкая кайма с витым шнуром и литой знак на спине.
 mantle(...) шьёт плащ и запоминает выкройку в LAST; crest(H,'имя') отливает знак и кладёт его на эту же выкройку, под знаком складки расправлены.
 Оси знака: x вправо и y вверх для того, кто смотрит в спину, z к смотрящему, начало в середине знака, размеры в метрах."""
-import numpy as np,forge
+import os,numpy as np,forge
 from kiln import *
 from crowns import bright,hornmat,K,low,IRON,SILVER
 from weapons import At,fire_mat,tongue,stud,feather_mat,bark
@@ -270,7 +270,7 @@ def _(m):
         return [(pad(i,fl,.0085),'a'),(pad(i,low(petal(i,-.004,-.070,-6,.140,.026,-.30,.34),petal(i,.020,-.066,22,.086,.016,.4,.36)),.0045,.010,.0090),'b'),(low(pad(i,hn,.0085),pad(i,pr,.0065,.008)),'h'),(pad(i,dn,.0065,.008),'h')]
     return s
 def brush(m,P,R,name='tail'):
-    """лисий хвост в своей плоскости: x и y в плоскости, z поперёк; пряди лежат рядами и расходятся к кончику"""
+    """лисий хвост в своей плоскости: x и y в плоскости, z поперёк; пряди лежат рядами и расходятся к кончику. Осталось для шапки охотника, хвосты Лисы в foxtail.py"""
     Q=curve(P,26)
     def near(x,y):
         D=np.full(x.shape,9.,F);U=np.zeros(x.shape,F);S=np.zeros(x.shape,F)
@@ -281,17 +281,14 @@ def brush(m,P,R,name='tail'):
     def s(i):
         d,u,sg=near(i.x,i.y);r=np.hypot(d,i.z);th=np.arctan2(i.z,d*sg);R_=np.interp(u,np.linspace(0,1,len(R)),R);w=np.abs(((th*5/(2*np.pi))%1)*2-1);row=u*7.5+.55*w;f=row%1;env=np.clip(u*7,0,1)*np.clip((1-u)*6,0,1);return [((r-R_*(1+env*(.20*f-.10-.10*sm(.80,1.,f))))/K*.60,name)]
     return s
-def hung(H,o):
-    """хвост висит на тех же пружинах, что и плащ"""
-    y=o.v[:,1];a=np.clip((y-.62)/.26,0,1);b=np.clip((y-.36)/.26,0,1);o.w[:]=0;o.w[:,H.i('Cape1')]=a;o.w[:,H.i('Cape2')]=(1-a)*b;o.w[:,H.i('Cape3')]=(1-a)*(1-b);return o
 def tail(H):
-    """свой хвост Лисы: плоскость поперёк спины"""
-    m={};g=brush(m,[(.110,1.03),(.230,.92),(.325,.72),(.350,.52),(.335,.36),(.400,.235)],[.026,.058,.090,.098,.064,.004]);return hung(H,forge.cast(H,'Body',lambda p:g(At(p)),m,(np.array([[0,0,1.],[0,1,0],[-1,0,0]])*K,np.array([.0,0,0])),At.P((.05,.19,-.14)),At.P((.50,1.07,.14)),3400,.022,.03,up=(0,1,0)))
+    """свой хвост Лисы висит на тех же пружинах, что и плащ. Мех собран клоками, см. foxtail.py"""
+    import foxtail
+    foxtail.LOG.clear();o=foxtail.own(H);os.makedirs('models/skin/feathers',exist_ok=True);np.save('models/skin/feathers/tail_lisa.npy',np.array(foxtail.LOG));y=o.v[:,1];a=np.clip((y-.62)/.26,0,1);b=np.clip((y-.36)/.26,0,1);o.w[:]=0;o.w[:,H.i('Cape1')]=a;o.w[:,H.i('Cape2')]=(1-a)*b;o.w[:,H.i('Cape3')]=(1-a)*(1-b);return o
 def tails(H):
-    """третья звезда Лисы: ещё два хвоста по бокам"""
-    o=[]
-    for s in(1,-1): m={};g=brush(m,[(.030,.040),(.110,-.110),(.240,-.250),(.300,-.400),(.275,-.530),(.350,-.640)],[.026,.056,.084,.088,.056,.004]);o.append(forge.cast(H,'Cape2',lambda p:g(At(p)),m,(np.diag([s*1.,1.,1.])*K,np.array([0,1.02,-.205])),At.P((-.03,-.67,-.13)),At.P((.45,.10,.13)),2400,.022,.03,up=(0,1,0)))      # игра вешает их на Cape2 целиком, см. Models.Stars
-    return o
+    """третья звезда Лисы: ещё два хвоста по бокам, игра вешает их на Cape2 целиком, см. Models.Stars"""
+    import foxtail
+    return foxtail.pair(H)
 def quiver(H,at,tilt,kind,cols=None):
     """колчан за спиной: кожа, оковка, стрелы с оперением. Начало чертежа у дна, y к устью, z от спины"""
     fox=kind=='fox';m=dict(hide=Mat(cloudy(*((0x9A5C30,0x5E3418) if fox else (0x5A3630,0x30191A)),4),shine=.4,rise=lambda p:.012*fbm(p[0]*8,p[1]*8,p[2]*8,3)),gold=GOLD if fox else BRONZE,wood=Mat(grain(0xD8B07A,0x9A6C3E,1,6.),shine=.3),f1=feather_mat(*((0xFFF4DA,0xE0C48E) if fox else (0xE84A3A,0x8E1E22))),f2=feather_mat(*((0xFF8A2E,0xC84A14) if fox else (0xE8DCC0,0xA8926A))),gem=gem(0x7CF07A if fox else 0xFF4A3A),lace=Mat(cloudy(0xE8D2A0,0xC0A060,4),shine=.3))

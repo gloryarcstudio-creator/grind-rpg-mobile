@@ -492,7 +492,12 @@ def paint(h):
         c_=np.c_[np.sign(q[:,0])*drakehelm.EYE[0],np.tile([drakehelm.EYE[1]-.001,drakehelm.EYE[2]],(len(q),1))];d_=q-c_;ax=np.c_[np.sign(q[:,0])*.66,np.tile([.26,-.70],(len(q),1))];ax/=np.linalg.norm(ax,axis=1)[:,None];u_=(d_*ax).sum(1);v_=d_[:,1]-u_*ax[:,1];r_=np.hypot(u_/.0325,v_/.0145)
         eye_=mix(mix(np.tile(hexc(0xFFF8C8),(len(q),1)),np.tile(hexc(0xFFB424),(len(q),1)),sm(.12,.52,r_)),np.tile(hexc(0xE8540A),(len(q),1)),sm(.50,.98,r_));f=(al<60)&(np.linalg.norm(d_,axis=1)<.055);col[f]=eye_[f];print('   глаз',int(f.sum()))
     # с высоты боя рисунок не должен быть темнее самой краски: средняя светлота вещей возвращается на место, контраст остаётся
-    f=(k!=1)&(al>240);m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
+    tail_=np.zeros(len(p),bool)
+    if h=='lisa':          # свой хвост: волоски вдоль и тёплая тень, см. foxtail.py
+        import foxtail;Q_=np.load(f'{RAW}/skin/feathers/tail_lisa.npy')*np.r_[np.tile([-1,1,1],3),1,1];H_,S_,V_=hsv(c0);tail_=(al>=254)&(p[:,2]<-.09)&(foxtail.find(p,Q_)[3]<1.5)&((H_<48)|(S_<.2));e_=.58+.42*(ao*ac)[tail_];col[tail_]=np.clip(foxtail.painted(p[tail_],c0[tail_],Q_)*(e_/e_.mean())[:,None]**np.array([.8,1.1,1.25]),0,1);print('   на хвосте точек',int(tail_.sum()))
+    if h=='lisa':          # мех ушей на капюшоне: так же, по осям из vixen.py
+        Q_=np.load(f'{RAW}/skin/feathers/ears_lisa.npy')*np.r_[np.tile([-1,1,1],3),1,1];qe=head(p);r_=foxtail.find(qe,Q_)[3];ear_=(al>=254)&(qe[:,1]>1.765)&(r_<1.9)&(src[idx][:,0]>=na)&~hair;ear_&=(np.bincount(cl)[cl]<30)[tt];e_=.55+.45*(ao*ac)[ear_];col[ear_]=np.clip(foxtail.painted(qe[ear_],c0[ear_],Q_)*(e_/e_.mean())[:,None]**np.array([.85,1.05,1.15]),0,1);print('   на ушах точек',int(ear_.sum()));tail_=tail_|ear_
+    f=(k!=1)&(al>240)&~tail_;m0=c0[f].mean(1).mean();m1=col[f].mean(1).mean();print('   светлота',round(m1/m0,3));col[f]=np.clip(col[f]*(1.02*m0/m1),0,1)
     o[idx]=col;ratio=np.clip(o/np.maximum(2*c,.02),0,1);img=np.full((SIZE*SIZE,3),.5);img[i]=ratio;ok=np.zeros(SIZE*SIZE,bool);ok[i]=True
     if tube.any():
         yy,xx=np.mgrid[0:SIZE,0:SIZE]+.5;d_=np.c_[xx.ravel(),yy.ravel()]-X0;pa=(d_@Xa)/(wa*wa);pb=(d_@Xb)/(wb*wb);j=np.where((pa>-2/wa)&(pa<1+2/wa)&(pb>-2/wb)&(pb<1+2/wb))[0];hl_=lv[~lf[lv]];hc=np.median(C[hl_ if len(hl_) else lv][:,:3],0)/255.;r_=comb(pa[j]*wa,np.clip(pb[j],0,1),None,hc,STRAND.get(h,1.),h=='sever',SOFT.get(h,1.),DEEP.get(h,(.62,.24,.32)))/np.maximum(2*hc,.02);fr_=pa[j]>1-FUR;r_[~fr_]*=.52/r_[~fr_].mean();rf=nap(pa[j][fr_]*wa,np.clip(pb[j][fr_],0,1),h=='sever');r_[fr_]=rf*.52/rf.mean();img[j]=np.clip(r_,0,1);ok[j]=True
@@ -563,7 +568,7 @@ TONES=dict(
 # где волосы и мех: по ним рисунок идёт прядями. H, S, V — цвет, p — место, al — метка, hat — это шапка
 HAIR=dict(
     iskra=lambda H,S,V,p,al,hat:(al==255)&(H<26)&(S>.42)&(p[:,1]>1.05),
-    lisa=lambda H,S,V,p,al,hat:(al==255)&hat&(S<.42)&(V>.4)|(al==255)&~hat&((H<27)&(S>.48)&(p[:,1]>1.17)|(H<50)&(S<.5)&(p[:,1]>1.15)&(p[:,1]<1.4)&(p[:,2]>.06)|(H<50)&(p[:,1]<1.05)&(p[:,2]<-.10)),
+    lisa=lambda H,S,V,p,al,hat:(al==255)&~hat&((H<27)&(S>.48)&(p[:,1]>1.17)|(H<50)&(S<.5)&(p[:,1]>1.15)&(p[:,1]<1.4)&(p[:,2]>.06)),
     grom=lambda H,S,V,p,al,hat:(al==255)&~hat&(H<42)&(S>.55)&(p[:,1]>1.15),
     klyk=lambda H,S,V,p,al,hat:(al==255)&(((S<.32)&~((S>.12)&(V>.045))&(p[:,1]>1.545))|((S<.30)&(V>.22)&(p[:,1]>1.32)&(p[:,1]<1.62))),
     vikhr=lambda H,S,V,p,al,hat:(al==255)&~hat&(V<.20)&((H>290)|(H<20))&(p[:,1]>1.60)&(p[:,2]<.085),

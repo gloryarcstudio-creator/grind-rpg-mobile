@@ -1,6 +1,8 @@
 """Капюшон Лисы по портрету: две половины ткани сходятся швом от макушки к затылку. Край стоит ромбом: вершина над лбом, углы у челюсти, оттуда ткань уходит под косы.
 Край подвёрнут валиком, вдоль него тёмная строчка, сзади кожаная полоса со шнуровкой. Уши отдельно: рыжая раковина с тёмным краем, внутри мех веером.
 Посмотреть: python vixen.py ПАПКА, затем view.js с моделью hero_lisa"""
+import os
+import os
 from sculpt import *
 from tress import C0,RAD,curve,weights,lock
 sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -81,7 +83,7 @@ wide=lambda v:.076*np.maximum(1-v,0)**.66*(1+.42*v)          # полушири�
 def _ears():
     import crowns
     from crowns import crown,fur,blend,K
-    @crown('foxears',(-.28,1.76,-.16),(.28,2.11,.14),4200,cell=.0125)
+    @crown('foxears',(-.28,1.76,-.16),(.28,2.11,.14),2600,cell=.0125)
     def foxears(m):
         m.update(ear=fur(0xD0702C,0x9C4618,16,.05),pale=fur(0xA88462,0x8A6648,16,.04),tip=fur(0x4A2616,0x32180E,14,.04))
         def s(i):
@@ -89,24 +91,46 @@ def _ears():
             v=np.clip(V_/l,0,1);w=wide(v)+.002;o=np.sqrt(U**2+(W/.56)**2)-w;o=np.maximum(np.maximum(o,V_-l),-V_-.050);n=np.sqrt(U**2+((W-.022*(1-v)-.006)/.56)**2)-w*.86;n=np.maximum(n,-(V_+.046));sh=np.maximum(o,-n)/K*.6
             pl=np.maximum(np.maximum(o+.003,abs(n)-.0055),V_-l*.90)/K*.6
             # тёмный кант: верх уха и наружная кромка, вниз сходит на нет
-            e=np.maximum(o-.0016,-(V_-l*(.74-.50*sm(.0,.8,U/np.maximum(w,.01)))+.010*np.sin(U*260+V_*90)*.5))/K*.6;e=np.maximum(e,-n/K*.6);return [(sh,'ear'),(pl,'pale'),(e,'tip')]
+            e=np.maximum(o-.0012,-(V_-l*(.66-.24*sm(.0,.8,U/np.maximum(w,.01)))))/K*.6;e=np.maximum(e,-n/K*.6);return [(sh,'ear'),(pl,'pale'),(e,'tip')]
         return s
 def ears(r):
-    """мех в ушах, как на портрете: снизу серо-рыжий подшёрсток, поверх длинные светлые пряди от внутреннего края и от основания, у корня уха рыжие клочья ложатся на капюшон"""
-    o=[];rng=np.random.default_rng(8);wd=lambda v:wide(min(max(v,0.),.99))
-    under=[0x8A6548,0xA8825E,0xC4A27A];mid=[0xA8845F,0xCFB28C,0xE8D6B8];top=[0xC0A27E,0xE4D2B4,0xF8F0E0];fox=[0xA44E1C,0xC86A28,0xE08A3C]
-    for s in(-1,1):
-        P=lambda u,v,h:(E0+SD*(u*wd(v))+AX*(LONG*v)+FR*h)*[s,1,1];L=[]
-        for n,u in enumerate(np.linspace(-.84,.84,9)): L.append((u*.9,-.08,u*.92,.92-.46*abs(u)**1.3+.04*np.sin(n*2.1),.022,.0165,under))
-        for n in range(10): v=-.04+.64*n/9;L.append((-.94,v,-.10+.26*np.sin(n*1.3),min(v+.36+.05*np.sin(n*2.7),.93),.032+.004*(n%2),.0112,mid if n%3 else top))      # от внутреннего края наискось вверх
-        for n in range(5): v=.02+.40*n/4;L.append((.92,v,.40+.14*np.sin(n*1.9),min(v+.32,.88),.030,.0100,under if n%2 else mid))                     # от наружного края короче
-        for n,u in enumerate(np.linspace(-.72,.60,9)): L.append((u*.60-.06,-.16,u*.96-.10,.54-.26*abs(u+.1)+.11*(n%2)+.05*np.sin(n*2.9),.042+.006*(n%2),.0112,top if n%3 else mid))      # от основания веером
-        for i,(u0,v0,u1,v1,h,w,c) in enumerate(L): m=(u0+u1)/2+.05*np.sin(i*2.3);q=(v0+v1)/2;o.append(lock(r,[P(u0,v0,h*.5),P(m,q,h),P(u1+.05*np.sin(i*1.7),v1,h*.72)],w,c,n=7,t=.26,shape=(.60,.98,1.05,.92,.66,.34,.02),leaf=.048,out=tuple(P(0,.3,-.12)),seed=300+i+60*(s>0)))
-        for i in range(26):          # рыжие клочья у корня: тонкие, вниз и наружу
-            g=i/25*2-1;u=1.02*np.sign(g)*abs(g)**.5;v=.24-.44*(1-abs(g))**.8+.03*np.sin(i*2.1);h=.012+.034*(1-abs(g))**.7;a=P(u*.94,v+.10,h*.9);b=P(u*1.06,v-.03,h+.004);d=P(u*(1.16+.05*np.sin(i*1.7)),v-.17-.05*(i%3),h-.003)
-            o.append(lock(r,[a,b,d],.0068,fox if i%3 else [0x8A3E18,0xB05A22,0xC87432],n=5,t=.34,shape=(.6,1.,.92,.56,.03),leaf=.05,out=tuple(P(0,.0,-.14)),seed=420+i+40*(s>0)))
-    from coifs import hair
-    return hair(r,o,5200)
+    """мех ушей (версия 395), как на портрете: спинка рыжая, верх тёмно-бурый с рваной границей, внутри песочный подшёрсток и кремовые пряди от корня и от внутреннего края, по наружному краю они торчат бахромой.
+    Каждая прядь лежит на поверхности уха: back и face дают точку по (u поперёк −1…1, v вверх 0…1, h над поверхностью)"""
+    from foxtail import RED
+    from sculpt import wrow
+    rng=np.random.default_rng(8);wd=lambda v:float(wide(min(max(v,0.),.985)));C=lambda *c:np.array([rgb(x) for x in c],float)
+    back=lambda u,v,h:E0+SD*((wd(v)+.0025+h)*np.sin(u*np.pi/2))+AX*(LONG*v)-FR*(.56*(wd(v)+.0025+h)*np.cos(u*np.pi/2))
+    face=lambda u,v,h:E0+SD*(u*wd(v)*.96)+AX*(LONG*v)+FR*(wd(v)*(.20+.10*max(0,1-u*u))+.005+h)
+    v_=[];f_=[];N_=[];C_=[];SH=((0,.60),(.16,.96),(.38,1.04),(.62,.86),(.82,.50))
+    def strand(S,a,b,w,c,s=1.,lift=.006,bow=0.,sag=.0012):
+        """прядь от a до b по поверхности S: w полуширина в метрах, lift насколько отходит кончик, bow прогиб вбок"""
+        n0=len(v_);a=np.array(a,float);b=np.array(b,float);d_=b-a;at=lambda t,k=0.,h=0.:(lambda q:S(q[0],q[1],h))(a+d_*t+np.array([bow*4*t*(1-t),0])+np.array([k/wd(a[1]+d_[1]*t),0]))
+        for t,g in SH:
+            p=at(t);d=unit(at(t+.02)-at(t-.02));n=unit(at(t,0,.01)-p);x=np.cross(d,n);h=.0016+lift*max(0,t-.35)**1.5;o=c[0]+(c[1]-c[0])*min(1,t*2.2) if t<.45 else c[1]+(c[2]-c[1])*(t-.45)/.55
+            for z in(-1,0,1): v_.append(p+x*w*g*z+n*(h+(.22*w if z==0 else -sag)));N_.append(unit(n+x*z*.22));C_.append(o*s*(1.03 if z==0 else .93))
+        v_.append(at(1.)+unit(at(1.,0,.01)-at(1.))*(.0016+lift*.55));N_.append(N_[-2]);C_.append(c[2]*s)
+        for i in range(4):
+            for k in(0,1): q=n0+3*i+k;f_.extend([[q,q+1,q+4],[q,q+4,q+3]])
+        q=n0+12;f_.extend([[q,q+1,q+3],[q+1,q+2,q+3]])
+    fox=C(0xB4561C,0xD8702A,0xEC8E40)/1.28;dark=C(0x42200F,0x542814,0x74401F)/1.28          # skins.py высветляет рыжее на капюшоне в 1.36 раза, см. TONES
+    sand=C(0x9A7A58,0xBFA07A,0xDCC6A2);cream=C(0xC4A884,0xEADAC0,0xFFF8EA)
+    for k,v0 in enumerate((-.10,.04,.17,.30,.43,.55,.66,.76,.84)):          # спинка: ярусы снизу вверх
+        n=(8,8,8,7,7,6,5,4,3)[k]
+        for i in range(n):
+            u=(i+.5*(k%2)+rng.uniform(-.15,.15)+.25)/n*2-1;u=np.clip(u,-.97,.97);e=v0+rng.uniform(-.02,.02);c=dark if e+.24*max(0,u)>.56+.05*np.sin(i*2.9+k) else fox;strand(back,(u,e),(u*.90+rng.uniform(-.05,.05),min(e+rng.uniform(.24,.30),1.045)),wd(e+.06)*np.pi/2/n*rng.uniform(1.15,1.4)*.9,c,rng.uniform(.94,1.05),lift=.010)
+    for i,u in enumerate(np.linspace(-.86,.86,11)): strand(face,(u*.92,-.10),(u*.88,.90-.34*abs(u)**1.4+.03*np.sin(i*2.1)),.0098,sand,.92+.06*(i%2),lift=.002)          # подшёрсток
+    for i in range(7): v=.30+.56*i/6;strand(face,(.80,v),(.34,min(v+.22,.97)),.0066,sand,1.,lift=.004)
+    for i in range(15):          # от внутреннего края наискось вверх
+        v=-.06+.80*i/14;strand(face,(-.97,v),(-.14+.20*np.sin(i*1.9)-.30*max(0,v-.45),min(v+.30+.05*np.sin(i*2.7),.96)),.0068,cream,rng.uniform(.95,1.03),lift=.012,bow=.10)
+    for k,(v0,m,ln) in enumerate(((-.14,11,.50),(-.10,10,.38),(-.10,9,.27))):          # от корня веером
+        for i in range(m): u=(i+.5)/m*2-1;strand(face,(u*.72,v0),(u*1.02-.05,v0+ln*(1-.30*abs(u+.1))+.05*(i%2)+rng.uniform(-.03,.03)),.0066,cream if (i+k)%4 else sand,rng.uniform(.94,1.03),lift=.014+.004*k,bow=.06*np.sign(u))
+    for i in range(20):          # бахрома по наружному краю: неровная, вверх сходит на нет
+        v=-.12+.60*(i/19)**1.15;g=rng.uniform(.55,1.)*(1-.45*i/19);strand(face,(.74+.10*(i%2),v),(.90+.34*g,v+.10+.12*rng.uniform(.5,1.)),.0042+.0024*rng.uniform(0,1),(cream,cream,sand,cream,fox)[int(rng.integers(0,5))] if i>3 else cream,rng.uniform(.95,1.03),lift=.004+.008*rng.uniform(0,1),bow=-.05)
+    for S,us in((face,np.linspace(-.9,.98,9)),(back,np.linspace(-.5,.98,8))):          # рыжие клочья корня ложатся на капюшон и прячут низ раковины
+        for i,u in enumerate(us): strand(S,(u*.94,.05+.05*max(0,u)),(u*1.06,-.24-.12*max(0,u)-.05*(i%2)),.0095,fox,rng.uniform(.94,1.04),lift=.003)
+    v=np.array(v_);f=np.array(f_);N=np.array(N_);c=np.clip(np.array(C_),0,1);k=len(v);v=np.vstack([v,v*[-1,1,1]]);N=np.vstack([N,N*[-1,1,1]]);c=np.vstack([c,c]);f=np.vstack([f,f+k]);g=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);bad=(g*N[f].mean(1)).sum(1)<0;f[bad]=f[bad][:,::-1]
+    Q=[np.array([np.r_[(E0+AX*(LONG*q))*[z,1,1],AX*[z,1,1],SD*[z,1,1],max(.012,wd(q)*.82),LONG*q] for q in np.linspace(-.18,1.05,60)]) for z in(-1,1)];os.makedirs('models/skin/feathers',exist_ok=True);np.save('models/skin/feathers/ears_lisa.npy',np.array(Q))          # оси ушей: по ним skins.py рисует волоски
+    o=M(v,f,c[f].mean(1),wrow(r,len(v),'Head'),np.zeros(len(f)),80,N[f],c[f]);o.pen=True;print('   уши: треугольников',len(f));return [o]
 def build(r):
     import crowns
     if 'foxears' not in crowns.ITEMS: _ears()
