@@ -153,7 +153,7 @@ def bear(body):
         q,p=up(a,fr,hd,dz,dy);z=Pose(r0,q,p);z.turn('Neck1',R.from_euler('yz',(yaw*.6,roll),degrees=True));z.turn('Head',R.from_euler('yz',(yaw*.6,roll),degrees=True));return z.out()
     C['Roar']=dict(keys([(0,I_),(.34,side(-9,-6,24,0,0,-.06,-.10)),(.62,side(20,-16,-20,0,0,-.10,.03),'o')]+[(.62+.14*(i+1),side(20,-16,-20+4*(-1)**i,16*(-1)**i,5*(-1)**i,-.10,.03)) for i in range(5)]+[(1.75,I_)]),loop=False,hit=.62/1.75,stride=0)
     C['Dizzy']=dict(keys([(i*.4,side(3+4*np.sin(i*np.pi/2),-2,16+5*np.cos(i*np.pi/2),22*np.sin(i*np.pi/2),14*np.cos(i*np.pi/2),0,-.10)) for i in range(5)]),loop=True,hit=0,stride=0)
-    return save('bear',r,m,C,2.5,springs=sp)
+    return save('bear',r,m,C,2.5,.32,springs=sp)
 def loftbox3(r,c,h,col,b): 
     v=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)])*h+c;return solid(r,v,[[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]],col,b)
 def wool(r,cs,col,seed=1):

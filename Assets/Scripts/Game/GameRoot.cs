@@ -842,7 +842,7 @@ namespace Ember.Game
         }
 
         /// <summary>До какой высоты достаёт макушка босса, который выше кадра: верхняя шторка в 120 точек не должна срезать ему голову.</summary>
-        static float BossCrown(Body b) { return b == Body.Necro ? 6.85f : b == Body.FrostLord ? 5f : 0; }
+        static float BossCrown(Body b) { return b == Body.Necro ? 6.85f : b == Body.FrostLord ? 5f : b == Body.Bear ? 4.85f : 0; }
 
         /// <summary>
         /// Пока камера смотрит боссу в лицо, бойцы расступаются к краям кадра: видно и их спины, и его самого. k — насколько камера уже опустилась,
