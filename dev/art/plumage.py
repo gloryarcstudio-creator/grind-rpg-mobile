@@ -57,8 +57,8 @@ def face(r,skin,k,shift=(0,0,0),seed=1,ears=True):
     # брови: белые у клюва, к виску уходят в цвет оперения
     for row,(dy,L,tilt,n,a) in enumerate(BR):
         for i in range(n):
-            u=.02+.80*(i+.3*(row%2))/n;g,tn=along(BROW,u);p,nn=sit(g+[0,dy,0],.006+.004*(row==1));p=p*(1-max(0,u-.55))+(g+[0,dy,0])*max(0,u-.55);w=np.clip((u-.30)/.60+a*.5,0,1);c=bw*(1-w)+(lv*.45+ed*.55)*w
-            Q.append(fleece(p,unit(nn+[0,.25,.45]),unit(tn+[0,tilt,0]+rng.normal(size=3)*.05),L*(.72+.5*u)*j(.1),L*.27,.20,c*j(.04),T if w>.5 else TC,(.84,1.,1.08),sink=.03,even=.3,tip=.65))
+            u=.02+.80*(i+.3*(row%2))/n;g,tn=along(BROW,u);p,nn=sit(g+[0,dy,0],.006+.004*(row==1));p=p*(1-max(0,u-.55))+(g+[0,dy,0])*max(0,u-.55);w=np.clip((u-.30-k.get('snow',0.)*(row>0))/.60+a*(.5 if row or not k.get('snow') else 2.),0,1);c=bw*(1-w)+(lv*.45+ed*.55)*w
+            Q.append(fleece(p,unit(nn+[0,.25,.45]),unit(tn+[0,tilt,0]+rng.normal(size=3)*.05),L*k.get('brow_',1.)*(.72+.5*u)*j(.1),L*k.get('brow_',1.)*.27,.20,c*j(.04),T if w>.5 else TC,(.84,1.,1.08),sink=.03,even=.3,tip=.65))
     o=[bunch(r,'Head',Q)]
     if ears:
         A=[]

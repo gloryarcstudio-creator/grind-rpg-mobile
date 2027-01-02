@@ -164,7 +164,7 @@ def talon(r,bone,e,k,col,clc,up=.05,tris=300,cell=.0040):
     return piece(r,bone,f,dict(sk=Mat(lambda p_:rc(col)*(.88+.20*np.sin((p_[2]-e[2])/k*34))[:,None],shine=.4,edge=.6),cl=Mat(clc,shine=.6)),e-[k*1.1,k*.28,k*1.1],e+[k*1.1,max(up,0)+k*.25,k*1.4],tris,cell)
 def owl(r):
     """совёнок: лицевые диски лучами, брови-ушки, крючковатый клюв, крап на груди"""
-    LV,DP,CR,TN=(rgb(x) for x in(0x6E68AC,0x3A3468,0xF8EEDA,0xD0B490));EC=(.077,.482,.182);ER=(.048,.050,.032);L=[];D0=(.080,.478)
+    LV,DP,CR,TN=(rgb(x) for x in(0x6E68AC,0x3A3468,0xF8EEDA,0xD0B490));EC=(.077,.482,.182);ER=(.054,.057,.034);L=[];D0=(.080,.478)
     TF=[([(.016,.566,.180),(.052,.588,.176),(.094,.598,.150),(.134,.600,.112),(.166,.610,.076)],.0130),([(.022,.578,.176),(.058,.603,.164),(.098,.618,.132),(.136,.632,.092),(.166,.660,.056)],.0140),([(.080,.604,.138),(.112,.636,.102),(.134,.670,.070),(.148,.706,.046),(.154,.740,.030)],.0175),([(.102,.600,.110),(.136,.632,.076),(.158,.662,.048),(.174,.694,.026),(.184,.722,.010)],.0155)]     # брови: пряди перьев от клюва к ушкам
     def pol(q): dx,dy=q[0]-D0[0],(q[1]-D0[1])*.96;return np.hypot(dx,dy),np.arctan2(dy,dx)
     def f(p_):
@@ -176,7 +176,7 @@ def owl(r):
         ed=low(ro-.106,np.maximum(x-.070,np.abs(y-.470)-.090));d=np.maximum(d+.018*sm(-.016,0,ed),ed*.8)
         return [(np.maximum(d,.045+.065*sm(.105,.150,x)-z),'fc'),(rf,'rf'),(fz,'fz'),(bw,'bw'),(b2,'b2')]
     def fcc(p_):
-        q=X_(p_);ro,a=pol(q);r_=.5+.5*np.sin(a*26);c=mix(CR*1.02,TN,(sm(.050,.088,ro)*(.45+.55*r_))[:,None]);c=mix(c,rgb(0xF2B9A0),(.5*sm(.034,.012,np.hypot(q[0]-.112,(q[1]-.418)*1.3)))[:,None]);return mix(c,DP*.7,(.80*sm(ER[0]*1.62,ER[0]*1.18,ball(q,(.078,.486,.182),0))*(.25+.75*sm(.470,.500,q[1])))[:,None])
+        q=X_(p_);ro,a=pol(q);r_=.5+.5*np.sin(a*26);c=mix(CR*1.02,TN,(sm(.050,.088,ro)*(.45+.55*r_))[:,None]);c=mix(c,rgb(0xF2B9A0),(.5*sm(.034,.012,np.hypot(q[0]-.112,(q[1]-.418)*1.3)))[:,None]);return mix(c,DP*.7,(.55*sm(ER[0]*1.34,ER[0]*1.12,ball(q,(.079,.484,.182),0))*(.15+.85*sm(.470,.510,q[1])))[:,None])
     st=lambda p_,k=60:streak((p_[0],p_[2],p_[1]),k,24)-.5
     m=dict(fc=Mat(fcc,shine=.1,edge=.3),rf=Mat(lambda p_:mix(DP*1.2,LV*1.05,np.clip(.45+.55*np.sin(pol(X_(p_))[1]*18.),0,1)[:,None]),shine=.1,edge=.7),fz=Mat(lambda p_:CR*(.95+.3*st(p_))[:,None],edge=.5),bw=Mat(lambda p_:mix(mix(TN,CR,np.clip(.5+2.4*st(p_,90),0,1)[:,None]),LV*1.1,np.clip(sm(.055,.115,np.abs(p_[0]))+.9*st(p_),0,1)[:,None]),edge=.6),b2=Mat(lambda p_:mix(LV,DP,np.clip(sm(.60,.70,p_[1])+.8*st(p_),0,1)[:,None]),edge=.6));lo,hi=(-.22,.355,-.02),(.22,.735,.225)
     L.append(('=Head',piece(r,'Head',f,m,lo,hi,2300,.0054,only=('fc','fz'))))          # венчик, брови и ушки с версии 377 собраны из перьев: plumage.face

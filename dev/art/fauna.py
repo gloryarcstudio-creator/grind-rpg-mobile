@@ -529,7 +529,7 @@ def kid(H,p,S,z=1.):
         q=X_(p_);x,y,zz=q;d=egg(q,*S['skull']);d=blend(d,egg(q,*S['cheek']),.045);a,b,ra,rb=S['muz'];d=blend(d,rod(q,a,b,ra,rb),.040);a,b,ra,rb=S['bridge'];d=blend(d,rod(q,a,b,ra,rb),.026);d=blend(d,egg(q,*S['puff']),.012)
         for c,r in S.get('extra',()): d=blend(d,egg(q,c,r),.025)
         d=np.maximum(d,np.where(zz>mz_+.012,y0(zz)-y,-1.));d=np.maximum(d,-egg(q,EC,ER));no=blend(egg(q,NC,NR),rod(q,NC,(0,y0(NC[2])+.010,NC[2]+NR[2]*.55),NR[0]*.20,NR[0]*.14),.006);no=np.maximum(no,-egg(q,(NR[0]*.52,NC[1]-NR[1]*.25,NC[2]+NR[2]*.95),(NR[0]*.26,NR[1]*.24,NR[2]*.4)))
-        lp=horn(q,S['lip'],[.0042,.0050,.0052,.0050,.0044,.0015],12);r=[(d,'sk'),(no,'no'),(lp,'lp')]
+        lp=horn(q,S['lip'],[S.get('lipr',1.)*x for x in(.0042,.0050,.0052,.0050,.0044,.0015)],12);r=[(d,'sk'),(no,'no'),(lp,'lp')]
         if S.get('fang'): fx,fz,fl=S['fang'];r.append((horn(q,[(fx,y0(fz)+.008,fz),(fx+.001,y0(fz)-fl*.5,fz+.002),(fx-.001,y0(fz)-fl,fz)],[.0068,.0055,.001],6),'te'))
         return r
     def skc(p_):

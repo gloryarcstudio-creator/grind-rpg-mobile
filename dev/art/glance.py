@@ -31,6 +31,7 @@ def parts(eyes,P,T,cp,cnt,C,lid=None):
         a,f,l=polar(e,P)
         for i in range(cnt):
             v=np.unique(T[o[b[i]:b[i+1]]])
+            if lid is not None and lid[v].mean()>.9 and (al[v]==251).mean()>.9: continue          # ресницы (tots.py)
             if lid is not None and lid[v].mean()>.9:          # верхнее веко сидит на своей кости
                 if l[v].max()<1.5: k[i]=3;own[i]=j
                 continue
@@ -69,8 +70,8 @@ def paint(eyes,p,o,c1,ct,kind,own,al,n=''):
         g=(k==2)&(w==j);o[g]=1.
         g=(k==3)&(w==j);a,f,_=polar(e,p[g]);v=f-(e['open']+e['frown']*a*e['s']/60);h=1+.07*hairs(a,f)+.05*noise_(p[g]);c=top*(np.interp(v,(0,14,40,62,72,95),(.86,.97,1.0,.92,.78,.82))*h*(1-.16*sm(40,78,np.abs(a))))[:,None];o[g]=mix(np.clip(c,0,1),np.tile(lash,(g.sum(),1)),sm(e.get('lash',16.),e.get('lash',16.)*.62,v))
         g=(k==4)&(w==j);a,f,_=polar(e,p[g]);v=-e['under']-f;c=low*(np.interp(v,(0,10,40),(.92,1.,.96))*(1+.05*hairs(a,f)))[:,None];o[g]=mix(np.clip(c,0,1),np.tile(lash,(g.sum(),1)),sm(5.,2.2,v)*.85)
-        l=np.linalg.norm(p*[-1,1,1]-np.array(e['c']),axis=1)/e['rad'];g=fur&(l<(1.2 if owl else 1.75));y=(p[g,1]-e['c'][1])/e['rad'];b=mix(np.tile(low,(g.sum(),1)),np.tile(top,(g.sum(),1)),sm(-.7,.7,y))          # вокруг глаза обычная шерсть, у самого края тонкая тёмная кромка
-        o[g]=mix(o[g],b*(.97+.06*noise_(p[g]))[:,None],sm(1.70,1.28,l[g])*(0. if owl else .9 if e.get('fine') else .45));o[g]=mix(o[g],np.tile(lash,(g.sum(),1)),sm(1.17,1.03,l[g])*.85)
+        l=np.linalg.norm(p*[-1,1,1]-np.array(e['c']),axis=1)/e['rad'];g=fur&(l<(1.8 if e.get('rim') else 1.2 if owl else 1.75));y=(p[g,1]-e['c'][1])/e['rad'];b=mix(np.tile(low,(g.sum(),1)),np.tile(top,(g.sum(),1)),sm(-.7,.7,y))          # вокруг глаза обычная шерсть, у самого края тонкая тёмная кромка
+        o[g]=mix(o[g],b*(.97+.06*noise_(p[g]))[:,None],sm(1.70,1.28,l[g])*(0. if owl else .9 if e.get('fine') else .45));o[g]=mix(o[g],np.tile(rgb(e['rim']),(g.sum(),1))*(.93+.06*np.sin(18*np.arctan2(y,(p[g,0]*-1-e['c'][0])/e['rad']))-.16*sm(.35,1.1,y))[:,None],sm(1.75,1.35,l[g])*.85) if e.get('rim') else o[g];o[g]=mix(o[g],np.tile(lash,(g.sum(),1)),sm(1.17,1.03,l[g])*.85)
     return o
 LIVE=('pet_cub','pet_pup','pet_fawn','pet_owl','pet_fire','pet_stone','pet_drake','pet_mosol','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear','dragon','king','sheep','hedgehog','grouse','snowowl','sandowl','ashowl','graveowl')          # у кого глаза рисуются на листе
 def ease(a,m,rig,eyes,path):
@@ -83,6 +84,6 @@ def ease(a,m,rig,eyes,path):
         if b in rig.names: p=np.asarray(rig.pos[rig.names.index(b)],float);k=p[1]/e['c'][1];e.update(c=(p*1.).tolist(),rad=e['rad']*k) if abs(k-1)>.01 else None
     L=[i for i,x in enumerate(rig.names) if x in('LidsL','LidsR')]
     if n in LIVE and L:          # веко в вершинах светлее: роспись поднимает цвет не больше чем вдвое
-        g=(m.w[:,L].sum(1)>.5)[m.f].all(1);m.fc=m.fc.copy();m.fc[g]=np.maximum(m.fc[g],.5)
+        g=(m.w[:,L].sum(1)>.5)[m.f].all(1)&~(np.abs(np.asarray(m.em if np.ndim(m.em)<2 else m.em.max(1))-4.2/255)<1e-4);m.fc=m.fc.copy();m.fc[g]=np.maximum(m.fc[g],.5)
         if m.cc is not None: m.cc=m.cc.copy();m.cc[g]=np.maximum(m.cc[g],.5)
     save(n,eyes);return 1-(1-a)*clear(m.v,eyes) if n in LIVE else a
