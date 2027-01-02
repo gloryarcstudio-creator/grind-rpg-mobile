@@ -56,7 +56,7 @@ def boss(n,k,H,S,V,al,size,plain,glow):
     warm=(H<46)|(H>345)
     if n=='bear': k[plain&warm&(V<.75)&(S>.18)&(al==255)&(k!=GEM)]=TUFT;k[(k==TUFT)&(size>=.30)]=HAIR;k[plain&(H>12)&(H<62)&(S<.40)&(V>.50)&(al==251)]=HORN;k[plain&warm&(S>.62)&(V>.45)&(size<.30)]=HIDE;k[plain&warm&(al==255)&(size>=.55)]=HAIR
     if n=='golem': k[plain&((H<66)|(H>340)|(S<.25))]=ROCK;k[plain&(H>16)&(H<36)&(S>.56)&(size>.40)&(size<.98)]=WOOD;k[plain&warm&(S>.62)&(size<.14)]=HIDE;k[glow]=CINDER;k[glow&(H>12)&(H<62)&(S<.95)&(size>.12)&(size<.98)]=ICE          # тёсаный камень, рукоять кирки и ствол, листья, янтарь
-    if n=='frost': k[plain&(S<.30)&(V>.34)]=CINDER;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH;k[(al==251)&(S>=.30)&(H>170)&(H<260)&(V>.34)&(size>.10)]=ICE
+    if n=='frost': k[plain&(S<.30)&(V>.34)]=CINDER;k[plain&(S>=.30)&(H>170)&(H<260)]=CLOTH;k[(al==251)&(S>=.30)&(H>170)&(H<260)&(V>.34)&(size>.10)]=METAL
     if n=='king': k[(al!=250)&(H>225)&(H<300)&(S>.3)]=SHELL;k[plain&warm&(S>.45)&(size>.10)]=SHELL;k[plain&(H>12)&(H<62)&(S<.46)&(V>.36)]=HORN
     if n=='dragon': k[(al!=250)&((H<26)|(H>335))&(S>.45)]=SCALE;k[(al!=250)&((H<30)|(H>330))&(S>.4)&(size>.9)]=HIDE;k[plain&(H>12)&(H<62)&(S<.55)&(V>.25)]=HORN
     if n=='necro': k[plain&(H>12)&(H<70)&(S<.52)&(V>.18)]=HORN;k[(al!=250)&(H>100)&(H<180)&(size>.10)]=CLOTH
@@ -133,6 +133,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         q=(1+.20*dab+.13*big+.07*mid+.13*grain_)[:,None]*(1-.52*cut)[:,None];col[f]=mix(c0*q,np.clip(c0*1.38+.07,0,1),np.clip(.55*lip+.40*chip,0,1))[f]
     f=k==MOSS;tuft=noise(p,190.)-.5;col[f]=(col*(1+.34*mid+.62*tuft+.20*big)[:,None])[f]
     f=k==ICE            # лёд: у корня густой и синий, к кончику белее, внутри облака и светлые трещины
+    if n=='frost' and f.any():          # лёд Хозяина Стужи как на портрете: у каждой грани свой тон от глубокой синевы до голубого, к острию и рёбрам белее, внутри светлые жилы вдоль роста
+        import frostwork as FW;col[f]=FW.boss(p[f],nn[f],bulge[f],rel[f],np.load(f'{RAW}/skin/tufts/frost_ice.npz'));f=f&False
     if n.startswith('star_sever') and f.any():          # лёд Севера как на портрете: в глубине голубой, к острым краям и кверху почти белый
         az=np.arctan2(nn[:,0],nn[:,2]);fac=.5+.5*np.sin(az*3.1+3.9*nn[:,1]+1.);hh=np.clip(rel[:,1],0,1);a_=mix(mix(np.tile([.22,.62,.92],(len(p),1)),np.tile([.50,.79,.96],(len(p),1)),hh),np.tile([.80,.93,1.],(len(p),1)),np.clip(.62*sm(.24,.50,bulge)+.42*fac*(.35+.65*hh)+.10*sm(.04,.0,np.abs(fbm(p,17.,3))),0,1));col[f]=a_[f];f=f&False
     t=np.clip(rel[:,1],0,1);cr=np.abs(fbm(p,17.,3));v=.76+.34*t+.30*big+.16*mid;col[f]=np.clip(mix(col*v[:,None]*mix(np.tile([.80,.93,1.06],(len(p),1)),one,sm(.0,.7,t)),np.clip(col*1.4+.16,0,1),(.75*sm(.05,.0,cr)*sm(.35,.6,noise(p+4,11.)))),0,1)[f]
@@ -170,6 +172,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
     if n=='golem': col[f&(al<236)]=keep[f&(al<236)]
+    if n=='frost' and f.any(): z=(np.array([.74,.86,.98])+(np.array([1.,1.,1.])-np.array([.74,.86,.98]))*np.clip(.60+.34*nn[:,1]+.40*big+.25*mid,0,1)[:,None]);col[f]=mix(z,one,sm(.80,.92,noise(p+7,120.))*.9)[f]          # снег: белый, в ямках голубой, с искрами
     f=k==GRILL          # еда и глазурь: мягкие пятна, зажаристые места
     col[f]=(col*(1+.10*big+.10*mid+.06*fine)[:,None]*mix(one,np.tile([.72,.56,.42],(len(p),1)),sm(.15,.65,fbm(p+2,34.,3))*np.where((al==251)|(H>70)&(H<300),.0,.7)))[f]
     tail_=np.zeros(len(p),bool)
@@ -179,8 +182,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if os.path.exists(f'{RAW}/skin/feathers/{n}.npy'):
         import feathers;Q_=np.load(f'{RAW}/skin/feathers/{n}.npy');q_,pen=feathers.painted(p0,c0,Q_*np.r_[np.tile([-1,1,1],4),np.ones(6)]);pen&=(al!=250)&(al!=251)&(al!=97);col[pen]=q_[pen];k[pen]=HAIR;print('   на перьях точек',int(pen.sum()),'из',len(p))
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
-    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER))|((n=='frost')&(k==ICE)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where((k==CINDER)|(k==HAIR)|(k==TUFT),.42*d_+.58,d_) if n=='frost' else d_;d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     if neat.any(): dn=np.maximum(d_,.58);col[neat]=tint(c0*(1+.06*big+.04*mid+.06*weave)[:,None],dn*np.clip(.86+.24*up,0,1.08))[neat]
     if tail_.any(): q_=foxtail.painted(p0[tail_],c0[tail_],np.load(f'{RAW}/skin/feathers/{n.replace("star_","tails_")}.npy')*np.r_[np.tile([-1,1,1],3),1,1]);e=.62+.38*d_[tail_];col[tail_]=np.clip(q_*(e/e.mean())[:,None]**np.array([.8,1.1,1.25]),0,1)          # у хвостов тень тёплая, без синевы
     for g in(~glow&~tail_,glow&~tail_):          # средняя светлота вещи остаётся прежней
@@ -283,7 +286,9 @@ def chart(Q,T,N,DENS,co,area,gk,cp):
 def crumbs(P,N,T,grow,size):
     """развёртка; если точек выходит больше, чем может быть у модели, самые мелкие детали остаются без рисунка: все их точки встанут на одно серое место листа (uv меньше нуля). Последним отдаёт треугольники, которым рисунок достался"""
     for least,inner in((0,0),(0,1),(.012,1),(.018,1),(.025,1),(.035,1),(.05,1),(.08,1)):          # сначала без рисунка остаётся то, чего не видно снаружи (grow<.3)
-        on=np.where((size>=least)&((grow>.3)|(not inner)))[0];use,b=np.unique(T[on],return_inverse=True);vm,ix,uv,lost=K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on]);vm=use[vm];u,back=np.unique(np.delete(T,on,0),return_inverse=True)
+        on=np.where((size>=least)&((grow>.3)|(not inner)))[0];use,b=np.unique(T[on],return_inverse=True)
+        if least<.08 and K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on],True)+len(np.unique(np.delete(T,on,0)))>=65400: continue          # сначала только счёт: раскладка по листу в десять раз дольше
+        vm,ix,uv,lost=K.unwrap(P[use],N[use],b.reshape(-1,3),grow[on]);vm=use[vm];u,back=np.unique(np.delete(T,on,0),return_inverse=True)
         if len(vm)+len(u)<65400: break
     full=np.zeros_like(T);full[on]=ix;off=np.ones(len(T),bool);off[on]=False;full[off]=back.reshape(-1,3)+len(vm);print(f'без рисунка то, чего не видно, и детали мельче {2*least} м') if inner else None;return np.r_[vm,u],full,np.r_[uv,np.full((len(u),2),-1.)],lost,on
 def back_(n,c,g):
@@ -321,7 +326,7 @@ def tile(n,DENS):
     tri=ix[t];src=vm[tri];p=(P[src]*w[...,None]).sum(1);nn=unit((N[src]*w[...,None]).sum(1));c0=(C[src][...,:3]*w[...,None]).sum(1)/255;al=np.round(C[src[:,0],3]).astype(int);see=vis[t]>.02;see=see|wool[cp[t]] if n in TUFTED else see;o=c0.copy();s=np.where(see)[0]
     p=p[s];nn=nn[s];c1=c0[s];al=al[s];src=src[s];w=w[s];ct=cp[t[s]];ax=axis[ct];rel=np.c_[(p*ax).sum(1)-lo[ct],((p*ax).sum(1)-lo[ct])/ln[ct],(p-mid[ct])/half[ct],np.random.default_rng(3).random(cnt)[ct],((p-mid[ct])*flat[ct]).sum(1)/wide[ct],half[ct]]
     far=lit.at(src,w,20,.30*u*u,1);near=lit.at(src,w,14,.035*u,2);bulge=1-shade(ray,p-nn*.0015*u,-nn,12,.012*u,off=.0,seed=3);de,_=cKDTree(K.edges(P,T,C,N)).query(p,workers=1);k=stuff(n,c1,al,size[ct],(mid[ct][:,1]-P[:,1].min())/np.ptp(P[:,1]))
-    if n in TUFTED: k[wool[ct]&(al!=250)]=HAIR
+    if n in TUFTED: k[wool[ct]&(al!=250)]=HAIR;d_,_=cKDTree(TUFTED[n]['fur']*[-1,1,1]).query(P,workers=1);k[(np.bincount(sh,d_<.0025,minlength=cnt)>.8*np.maximum(np.bincount(sh,minlength=cnt),1))[ct]&wool[ct]&(al!=250)]=TUFT          # меха: матовые клочья без шёлкового блеска волос, иначе опушка читалась стальными осколками
     if n=='ghost': k[(np.bincount(ct,np.abs(al-189)<1,minlength=cnt)>0)[ct]]=HAIR
     D=K.flow(P,N,T) if (k==HAIR).any() else None
     vest=np.load(f'{RAW}/skin/coat/{n}.npz') if os.path.exists(f'{RAW}/skin/coat/{n}.npz') else None

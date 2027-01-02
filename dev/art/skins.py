@@ -38,14 +38,22 @@ class Rays:
     def __init__(s,P,T): s.s=EmbreeScene();TriangleMesh(s.s,P[T].astype(F))
     def hit(s,o,d,far): return s.s.run(o.astype(F),d.astype(F),dists=np.full(len(o),far,F),query='OCCLUDED')>=0
     def first(s,o,d): r=s.s.run(o.astype(F),d.astype(F),output=True);return r['primID'],r['tfar'],r['u'],r['v']
-def fan(n,k,seed=0,wide=1.):
+def fan(n,k,seed=0,wide=1.,spin=None):
     """k лучей вокруг каждой нормали, гуще к середине"""
-    rng=np.random.default_rng(seed);a=np.where(np.abs(n[:,:1])<.9,np.array([[1.,0,0]]),np.array([[0,1.,0]]));x=unit(np.cross(n,a));y=np.cross(n,x);turn=rng.random(len(n))*6.283
+    rng=np.random.default_rng(seed);a=np.where(np.abs(n[:,:1])<.9,np.array([[1.,0,0]]),np.array([[0,1.,0]]));x=unit(np.cross(n,a));y=np.cross(n,x);turn=(rng.random(len(n)) if spin is None else spin)*6.283
     for i in range(k): r=np.sqrt((i+.5)/k)*wide;t=turn+i*2.39996;yield x*(r*np.cos(t))[:,None]+y*(r*np.sin(t))[:,None]+n*np.sqrt(max(1-r*r,.02))
 def shade(ray,p,n,k,far,off=.0012,seed=0,wide=.98):
+    if LANES>1 and len(p)>40000:          # то же самое в несколько процессов: случайные повороты раздаются кусками, поэтому ответ не меняется
+        import multiprocessing as mp;spin=np.random.default_rng(seed).random(len(n));E=np.linspace(0,len(p),LANES+1).astype(int);cx=mp.get_context('fork');J=[]
+        for a,b in zip(E[:-1],E[1:]):
+            r,w=cx.Pipe(False);q=cx.Process(target=lambda a=a,b=b,w=w:w.send_bytes(lane(ray,p[a:b],n[a:b],k,far,off,seed,wide,spin[a:b]).tobytes()));q.start();w.close();J.append((r,q))
+        z=np.concatenate([np.frombuffer(r.recv_bytes(),F) for r,_ in J]);[q.join() for _,q in J];return z/k
+    return lane(ray,p,n,k,far,off,seed,wide)/k
+LANES=int(os.environ.get('LANES',1))          # сколько ядер занять под лучи
+def lane(ray,p,n,k,far,off,seed,wide,spin=None):
     o=p+n*off;s=np.zeros(len(p),F)
-    for d in fan(n,k,seed,wide): s+=~ray.hit(o,d,far)
-    return s/k
+    for d in fan(n,k,seed,wide,spin): s+=~ray.hit(o,d,far)
+    return s
 class Light:
     """свет и тень меряются в двух позах: в привязке (руки в стороны) и в стойке, берётся что светлее.
     В привязке рука закрывает наплечник сбоку, и раньше он выходил тёмным и мутным, а в игре руки опущены и бок на виду"""
@@ -86,13 +94,14 @@ def comps(w,T):
     n=w.max()+1;e=w[T];_,l=connected_components(coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,2]])),shape=(n,n)),False);return l[e[:,0]]
 PAD=2                # зазор между кусками; у героев 1: рисунок выходит на пятую часть подробнее
 COST=[6.,.6]          # чем больше первое и меньше второе, тем крупнее куски развёртки и меньше раздвоенных точек
-def unwrap(P,N,T,grow):
-    """развёртка: grow — во сколько раз крупнее рисовать каждый треугольник (по кускам)"""
+def unwrap(P,N,T,grow,count=False):
+    """развёртка: grow — во сколько раз крупнее рисовать каждый треугольник (по кускам); count — только число точек, оно от плотности не зависит"""
     import xatlas
     c=comps(weld(P),T);k=np.array([np.average(grow[c==i]) for i in range(c.max()+1)]);v=np.zeros(len(P),int);v[T.ravel()]=np.repeat(c,3);Z=30.;Q=P*k[v][:,None]*Z          # крупно и у самого начала координат: раньше куски стояли через 7 метров, точности не хватало, и мелочь сжималась в точку
     a=xatlas.Atlas();a.add_mesh(Q.astype(F),T.astype(np.uint32),N.astype(F));co=xatlas.ChartOptions();co.max_cost=COST[0];co.normal_seam_weight=COST[1];po=xatlas.PackOptions();po.resolution=SIZE;po.padding=PAD;po.bilinear=True
     lo,hi=20./Z,4000./Z           # ищем самую крупную раскладку, которая ещё входит в лист
     a.generate(co,po);import math
+    if count: return len(a[0][0])
     t=float(a.texels_per_unit);best=None
     for _ in range(9):
         po.texels_per_unit=t;a.generate(co,po)
