@@ -34,10 +34,11 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if m is not None: m=relief(m)
     if m is not None and n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
     if cast: m=M.join(([] if m is None else [m])+cast)
-    if n in('brute','butcher','smith','stoker'): import hulkskin;m=hulkskin.flesh(n,m)
+    if n in('brute','butcher','smith','stoker','imp','imp_archer'): import hulkskin;m=hulkskin.flesh(n,m)
     import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
     if n in('brute','butcher','smith','stoker'): st=.36          # громилы были бурыми: тень вершин гасила кожу и ткань
     if n=='frost': st=.28          # борода, меха и снег серели: вершины были втрое темнее своего цвета
+    if n in('imp','imp_archer'): st=.34
     if n=='golem': st=.34
     if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
@@ -53,13 +54,13 @@ def imp(H,S):
     """пепельник: рогатая морда с трещинами жара, тлеющая дубина, огонь на хвосте (вещи в ashlings.py)"""
     import brawn,gaunt,ashlings as AL
     r=hum(H,.88,.86,.95,1.12,1.12,1.1,1,.10);b=brawn.grow(H,r,gaunt.imp(H),1.04,1.04,1.0);h=r.pos[r.i('Head')]+V(0,.09,.015);r=jaw(r,h,1.18,-.066,.020)
-    g,z,x,bn=hand('.R');g=r.pos[r.i('Wrist.R')]+(g-H.pos[H.i('Wrist.R')])*1.04;tail=gaunt.imptail(r,0x4A434A);e=AL.imp(r,h,g,z,x,bn,lambda n:r.pos[r.i(n)],gaunt.TAILEND(r))
+    g,z,x,bn=hand('.R');g=r.pos[r.i('Wrist.R')]+(g-H.pos[H.i('Wrist.R')])*1.04;tail=gaunt.imptail(r,0xA63A32);e=AL.imp(r,h,g,z,x,bn,lambda n:r.pos[r.i(n)],gaunt.TAILEND(r))
     return r,(M.join(flatl([b,tail,e])),AL.pour()),1.85,springs(False,True,.2)
 def imp_archer(H,S):
     """пепельный стрелок: огненный гребень, лук из рога, тлеющие стрелы"""
     import brawn,gaunt,capes,ashlings as AL
     r=hum(H,.9,.9,.95,1.05,1.0,1.,1,.07);b=brawn.grow(H,r,gaunt.imp_archer(H),.97,.96,.94);h=r.pos[r.i('Head')]+V(0,.10,.015);r=jaw(r,h,1.08,-.066,.020);r=strung(r,'.L');e=AL.imp_archer(H,r,h)
-    AL.put(lambda:reshape(H,r,capes.quiver(H,(.03,1.27,-.235),-28,'klyk',AL.RF.QUIV['ember'])));AL.put(lambda:reshape(H,r,capes.mantle(H,0x7E2A22,0xE8862E,0x2A1214,top=1.46,bot=.86,w0=.16,w1=.27,jag=.13,wrap=.09,z1=-.22,seed=8,cord=0xE8A048,tris=1900)))
+    AL.put(lambda:reshape(H,r,capes.quiver(H,(.03,1.27,-.235),-28,'klyk',AL.RF.QUIV['ember'])));AL.put(lambda:reshape(H,r,capes.mantle(H,0x2E6E78,0xE8B048,0x1A3A44,top=1.46,bot=.86,w0=.16,w1=.27,jag=.13,wrap=.09,z1=-.22,seed=8,cord=0xE8A048,tris=1900)))
     return r,(M.join(flatl([b,e,AL.RF.cord(r,'.L')])),AL.pour()),1.8,springs(True)
 def spirit(H,S):
     """дух метели: лицо изо льда в капюшоне, венец, борода из сосулек (вещи в wraiths.py)"""

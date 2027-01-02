@@ -60,7 +60,8 @@ def candlecrown(m,R=.158):
             u,_,w=around(i,n,R+.012,1.06,0.,ph);rr=np.hypot(u,w);p=np.arctan2(w,u);h=hh+.010*np.sin(a*3+1);y1=.012
             CU.append(np.maximum(np.hypot(np.maximum(rr-.020,0),y-y1)-.0100,-9)/K*.8);dr=y1+.012+.55*hh*(.5+.5*np.sin(p*3+a*2));wx=np.maximum(rr-(.0205+.0048*sm(dr-.006,dr+.010,y)+.004*sm(.03,.0,y-y1)),np.maximum(y1-y,y-h))-.0015;W.append(np.maximum(wx,-(np.hypot(rr,y-h-.004)-.0125))/K*.8);WK.append(np.maximum(rr-.0030,np.maximum(h-.012-y,y-h-.014))/K)
             FL.append(flamelet(u,y-h-.004,w,.088 if hh>.1 else .074,.0185 if hh>.1 else .0165,.14))
-        u,_,w=around(i,8,R+.002,1.06,0.,np.pi/8);SP.append(np.maximum(np.hypot(u,w*1.2)-np.interp(y,[-.02,.02,.05,.062],[.016,.0145,.0040,.0006]),np.maximum(-.030-y,y-.062))/K*.75)
+        u,_,w=around(i,8,R+.002,1.06,0.,np.pi/8);SP.append(np.maximum(np.hypot(u,w*1.2)-np.interp(y,[.010,.022,.050,.066],[.024,.0210,.0062,.0006]),np.maximum(.010-y,y-.066))          # зубец растёт из обруча вверх: сквозной выглядел крестиком
+                /K*.75)
         return [(ho/K*.85,'ir'),(low(rg/K*.8,*SP,*CU),'go'),(low(*W),'wax'),(low(*WK),'wk'),(low(*FL),'fl')]
     return s
 @thing('embersickle',(-.105,-.22,-.05),(.44,.58,.05),3600,cell=.0118)

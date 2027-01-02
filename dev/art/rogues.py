@@ -63,14 +63,14 @@ def raider(H):
     f.bracer(.400,.555,le,fu,.012,n=8,lace=0xE8D2A0);f.hands(sk)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(le,0x241A16,.42,None,straps=3,strapc=fu,toe=l2);return f.done()
 def zealot(H):
-    bk=0x453E50;b2=0x322C3C;ru=0x8A4630;br=0xD08C34;ir=0x5C5868;sk=0xB98A6A;cr=0xC23A22
+    bk=0xD2BE98;b2=0xA88C66;ru=0xA23A2A;br=0xD08C34;ir=0x5C5868;sk=0xB98A6A;cr=0xC23A22
     f=Lean(H,False,1.0,.98,puff=.010,cuff=.020);T=f.T;f.trunk(bk,y0=.90,fold=pleat(.003,9,.2,1.1,.95))
-    f.add(T.shell(np.r_[1.05,1.11,1.18,1.25,1.32,1.38],14,lambda u,t:ru if abs((t+180)%360-180)<58 else 0x5E3024,off=lambda U,t:.013+.010*smooth(1.10,1.05,U),shade=lit(1.03,1.32,.84,1.10),rim=.010,crease=38),T.band(1.378,.016,.019,br,14),*[T.strap([(1.09+.075*i,s_*4),(1.115+.075*i,s_*22),(1.105+.075*i,s_*46)],.013,.019,br,taper=True) for i in range(3) for s_ in(-1,1)],gem(T,1.325,0,.019,0xFF8A2A,br,.018,sy=1.2))
+    f.add(T.shell(np.r_[1.05,1.11,1.18,1.25,1.32,1.38],14,lambda u,t:ru if abs((t+180)%360-180)<58 else 0x74281E,off=lambda U,t:.013+.010*smooth(1.10,1.05,U),shade=lit(1.03,1.32,.84,1.10),rim=.010,crease=38),T.band(1.378,.016,.019,br,14),*[T.strap([(1.09+.075*i,s_*4),(1.115+.075*i,s_*22),(1.105+.075*i,s_*46)],.013,.019,br,taper=True) for i in range(3) for s_ in(-1,1)],gem(T,1.325,0,.019,0xFF8A2A,br,.018,sy=1.2))
     f.belt(1.018,.050,0x2A2026,br,off=.030);f.sleeve(bk,x1=.41,k=6,fold=creases(.004,1.1,.5,.31,.05,1.));f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.40,.57,4),7,b2,.004)]);f.bracer(.405,.560,ir,br,.012,flare=.012,n=8);f.hands(0x2E2830,glove=True,plate=(ir,ir))
     f.add(rod(H,[H.pos[H.i('Neck')]+V(0,-.05,0),H.pos[H.i('Neck')]+V(0,.02,.0),H.pos[H.i('Neck')]+V(0,.10,.01)],[.098,.074,.070],[b2,bk],'Neck',9))
     f.legs(b2,y1=.90,k=6,n=7);f.boots(0x4A3028,0x1A1416,.38,None,straps=2,strapc=br,toe=ir,point=.6);return f.done()
 def pyro(H):
-    sh=0x9A4E34;s2=0x74382A;ap=0x7A5238;a2=0x50341F;br=0xD08C34;dk=0x36323E;le=0x4A2E22;sk=0xC58A62
+    sh=0xE0CFA6;s2=0xB49A6C;ap=0x2C7C86;a2=0x5A3A26;br=0xE0A040;dk=0xC4AC7E;le=0x6A4028;sk=0xD89A70
     f=Lean(H,False,1.02,1.04,ak=1.10,baggy=.030,tuck=.38,puff=.006);T=f.T;f.trunk(sh,y0=.90,fold=both(creases(.004,1.4,.4,1.12,.08,1.),creases(.0035,1.2,2.,1.40,.05,1.)))
     bib(f,[(1.02,56),(1.12,48),(1.22,41),(1.32,35),(1.355,33)],ap,br,.024,n=6);braces(f,29,1.345,.026,a2,.030,rgb(a2,1.4));f.add(hem(T,.52,1.03,11,ap,br,-60,60,.032,.090,5,0,.007,4,lambda t:.05*(np.abs(t)/60)**3,legs=f.L),T.box(1.12,0,.050,.034,.008,a2,.034),*[T.box(1.155+.010*(i%2),t,.008,.026,.008,c,.036) for i,(t,c) in enumerate(((-11,0xC8643A),(-1,0xE0B04A),(9,0xC8643A)))],*[T.box(y,t,.016,.010,.003,0x2E2220,.027,k_) for y,t,k_ in((1.24,-20,20),(1.18,26,-30),(1.29,14,50))])      # подпалины
     f.belt(1.025,.048,0x2E2220,br,off=.038,buckle=(.032,.027));f.add(T.pouch(.995,80,.032,.034,.018,a2,le,br,.038))

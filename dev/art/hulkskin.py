@@ -5,14 +5,14 @@ from scipy.spatial import cKDTree
 from sculpt import *
 from kiln import rgb
 LEATHER=68/255.
-HUES=dict(brute=((0xE0A57E,0xC88262),.060),smith=((0xCE8A64,0xB06A48,0xD8966E),.055),stoker=((0x9C86B4,0x746090,0xA48EBC,0x8A74A6,0x4E4068,0x6A5688),.045),butcher=((0x9CBA7C,0x7EA064,0xE0B49A,0xD8977C,0xE8B49A),.060))
+HUES=dict(brute=((0xE0A57E,0xC88262),.060),smith=((0xCE8A64,0xB06A48,0xD8966E),.055),stoker=((0x9C86B4,0x746090,0xA48EBC,0x8A74A6,0x4E4068,0x6A5688),.045),imp=((0xD25238,0xDC5A3C,0xE87850,0xF08A5C,0xA43432,0x8A3030,0xA63A32),.070),imp_archer=((0xD45A3C,0xDC5A3C,0xF08A5C,0xA43432,0x92322E),.070),butcher=((0x9CBA7C,0x7EA064,0xE0B49A,0xD8977C,0xE8B49A),.060))
 def flesh(n,m):
     """пометить кожу. Сталь, светящееся и волосы не трогаем"""
     import polish
     c=polish.tint(m);e=m.em if m.em.ndim==1 else m.em.max(1);f=np.zeros(len(c),bool);cols,far=HUES[n]
     for q in cols: f|=polish.like(c,q,far)
     if n=='stoker': h_,s_,_=polish.hsv(c);f|=(h_>253)&(h_<305)&(s_>.10)
-    f&=(e<(.0215 if n=='stoker' else .0185))&(c.max(1)>.22)          # лиловую кожу кочегара polish принимал за сталь
+    f&=(e<(.0215 if n in('stoker','imp','imp_archer') else .0185))&(c.max(1)>.22)          # лиловую кожу кочегара polish принимал за сталь
     m.em=m.em.copy();m.em[f]=LEATHER
     if os.environ.get('LOG'): print('кожа',n,int(f.sum()),'из',len(f))
     return m

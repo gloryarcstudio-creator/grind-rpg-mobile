@@ -240,7 +240,7 @@ def grain(p,ax):
 K.TONES['gear']=((338,376,.55,1.01,2,.96,.84,None),(255,300,.40,1.01,0,.95,.90,None),(160,185,.60,1.01,4,.90,.84,None),(70,120,.60,1.01,-8,.86,.80,None))          # чистые краски чуть глуше, как у самих героев
 MAGMA=249          # альфа камня с раскалёнными трещинами: рыжие точки рисунка светятся сами, см. EmberLit.shader
 # кто ещё с жаром внутри: какие точки камень или чешуя (H,S,V), во что их перекрасить (None — как есть), насколько густо идут трещины
-EMBER=dict(lavabeetle=(lambda H,S,V:(H>195)&(H<285)&(S>.12),(.54,.48,.58),.45),lavaturtle=(lambda H,S,V:(H>195)&(H<300)&(S<.6),(.56,.50,.60),.6),cinder=(lambda H,S,V:(V<.5),(.80,.76,.82),1.),salamander=(lambda H,S,V:((H<16)|(H>325))&(V<.62),None,.7))
+EMBER=dict(lavabeetle=(lambda H,S,V:(H>195)&(H<285)&(S>.12),(.98,.78,.86),.75),lavaturtle=(lambda H,S,V:(H>195)&(H<300)&(S<.6),(.56,.50,.60),.6),cinder=(lambda H,S,V:(V<.5),(.80,.76,.82),1.),salamander=(lambda H,S,V:((H<16)|(H>325))&(V<.62),None,.7))
 def smoulder(m,n):
     ok,tint,_=EMBER[n];P=(m['P']*m['sc']).astype(float);C=m['C']=m['C'].copy();a=C[:,3].astype(int);H,S,V=hsv(C[:,:3]/255.);hot=(a<200)&((H<56)|(H>345))&(S>.5)&(V>.5);f=((a==255)|(a==251))&ok(H,S,V);m['seam']=P[hot] if hot.any() else np.full((1,3),99.)
     if tint: C[f,:3]=np.round(255*np.clip(V[f][:,None]*np.array(tint),0,1))

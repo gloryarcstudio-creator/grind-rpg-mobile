@@ -10,9 +10,9 @@ from ruffians import un
 from fiend import eyes_at
 F=np.float32
 # ================================================================ краски
-ASH=lambda:hidemat(0x74656E,0x352C36,0x978690,0xA0563C,(((0,.0,.17),.070,.55,0x9C4A34),((.10,-.03,.10),.05,.35,0x8A4234),((.052,.018,.13),.055,.60,0x241C24)),.35,3.)
+ASH=lambda:hidemat(0xDC5A3C,0xA43432,0xF08A5C,0xF0704A,(((0,.0,.17),.070,.55,0xE2683E),((.10,-.03,.10),.05,.35,0xD8502E),((.052,.018,.13),.055,.66,0x3A1018)),.12,3.)          # версия 408: кожа как раскалённый уголь, раньше пепельная терялась на камне
 EMB=lambda lit=.93:bright(lambda p:mix(rgb(0xFF4A08),rgb(0xFFC23A),sm(.38,.66,fbm(p[0]*5,p[1]*5,p[2]*5,2))[:,None]),lit)
-HORN=lambda a,b:hornmat(0x231C22,0x57464A,0xC98A5A,lambda p:p[1]*1.,a,b)
+HORN=lambda a,b:hornmat(0x3A2420,0xA8865C,0xF2DCAE,lambda p:p[1]*1.,a,b)
 def groove(d,s,z,w=0.,deep=.0085):
     """прорезать трещину s в теле d и положить на дно жар: (тело, жар)"""
     c=np.where(z>0,s-w,.3);return np.maximum(d,-np.maximum(c,-(d*K+deep))/K*.9),np.maximum(np.maximum(c-.0012,d*K+.0030),-(d*K+deep+.004))/K*.8
@@ -22,7 +22,7 @@ CR=[[(.020,.150),(.034,.118),(.026,.094)],[(.034,.118),(.060,.112)],[(-.052,.146
 @thing('impface',(-.36,-.10,-.19),(.36,.23,.235),7600,cell=.0112)
 def impface(m,wide=1.):
     """череп, надбровный гребень, нос летучей мыши, скулы, уши-паруса, верхние клыки; на лбу и скулах раскалённые трещины"""
-    m.update(sk=ASH(),so=EMB(),tooth=TOOTH,ro=ember_(.90,8.),ring=GOLD_(),inn=Mat(cloudy(0x8A3E30,0x4A1E20,6.),shine=.35,edge=.4))
+    m.update(sk=ASH(),so=EMB(),tooth=TOOTH,ro=ember_(.90,8.),ring=GOLD_(),inn=Mat(cloudy(0x8E3440,0x541A2A,6.),shine=.35,edge=.4))
     def s(i):
         X=i.x;x=abs(X);y,z=i.y,i.z;d=blend(i.egg((0,.042,-.014),(.134,.120,.142)),i.egg((0,-.046,.062),(.090,.046,.086)),.035);d=blend(d,i.egg((.080,-.022,.076),(.042,.030,.044),True),.03)
         d=blend(d,i.horn([(0,.040,.140),(.040,.048,.146),(.088,.084,.112),(.128,.128,.050)],[.014,.0260,.0230,.007],12,True),.014)
@@ -59,7 +59,7 @@ def imphorns(m,big=1.,crest=True):
 def imphead(r,h,k,big=1.,crest=True,beard=True):
     """голова пепельника целиком: глаза с веками ставятся сразу, остальное в очередь"""
     put(lay,r,'Head','impface',h,k);put(lay,r,'Maw','impjaw',h,k,None,beard);put(lay,r,'Head','imphorns',h,k,None,big,crest)
-    return eyes_at(r,tuple(h+np.array([.0525,.0170,.1265])*k),.0315*k,0xFFB21E,out=15,up=2,glow=.85,lid=0x4A3C46,frown=22,open_=22,pupil=(9,23),white=0xFFE2A0)
+    return eyes_at(r,tuple(h+np.array([.0525,.0170,.1265])*k),.0315*k,0xFFB21E,out=15,up=2,glow=.85,lid=0x7A2224,frown=22,open_=22,pupil=(9,23),white=0xFFE2A0)
 # ================================================================ пепельник: обугленная дубина, огонь на хвосте
 @thing('cinderclub',(-.20,-.26,-.20),(.20,.92,.20),6400,cell=.0150,relief=('wd',))
 def cinderclub(m):

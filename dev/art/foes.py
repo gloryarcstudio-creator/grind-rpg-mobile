@@ -11,7 +11,7 @@ LAND=((0x16160E,0x66782E,0xA8601C,0xFFDC94),(0x12181E,0x3E6A92,0x8E6C3A,0xFFE2B4
 BOSS=dict(bear=0,golem=1,frost=2,king=3,dragon=4,necro=5)
 # где морда и какого она размера, если не посередине; сколько света ей добавить
 SPOT=dict(bear=(.60,.56,.20,.16),dragon=(.62,.50,.18,.14),king=(.50,.48,.26,.18),frost=(.50,.50,.18,.14),golem=(.50,.46,.20,.16),necro=(.54,.56,.16,.24))
-LIT=dict(bandit=.5,bowman=.5,chief=.5,hunter=.45,robber=.7,raider=.4,imp=.7,imp_archer=.7,cinder=.6,stoker=.6,smith=.8,brute=.6,ashgoat=.8,hound=.5,lavabeetle=.7,gravebeetle=.5,tomb=.5,zealot=.6,sheep=.05)
+LIT=dict(bandit=.5,bowman=.5,chief=.5,hunter=.45,robber=.7,raider=.4,imp=.45,imp_archer=.45,cinder=.6,stoker=.6,smith=.8,brute=.6,ashgoat=.8,hound=.4,lavabeetle=.5,gravebeetle=.5,tomb=.5,zealot=.45,sheep=.05)
 PALE=dict(sheep=.24)          # общая светлота, если шерсть выцветает (обычно .38)
 IRON=(.66,.62,.70)
 # питомцы и Титан: земля, откуда пришёл, и рамка по редкости (PetRank в PetWindow.cs), сколько света мордочке

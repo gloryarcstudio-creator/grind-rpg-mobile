@@ -15,7 +15,7 @@ BLK=0x2C2831;BLK2=0x3C3642;RUST=0x6A3A2A;BRONZE=0xC98A32;IR=0x3E3A46;IR2=0x5C586
 def lit(m,k=1): m.em[:]=k;return m
 def zealot(H,Sr):
     """огнепоклонник: чёрная ряса, горящая изнутри личина, капюшон, венец из свечей, два раскалённых серпа (вещи в cultists.py)"""
-    b=rogues.zealot(H);rb=robe(H,BLK2,CR,(BRONZE,0xE86A2A),top=1.03,bot=.34,r0=.160,r1=.285,seed=21,dz=.86,inner=0x1E1618,front=.06,k=9,teeth=20)
+    b=rogues.zealot(H);rb=robe(H,0xDCCAA2,CR,(BRONZE,0xE86A2A),top=1.03,bot=.34,r0=.160,r1=.285,seed=21,dz=.86,inner=0x1E1618,front=.06,k=9,teeth=20)
     CT.zealot(H,H.pos[H.i('Head')]+V(0,.100,.004));return H,(M.join(flatl([b,rb])),CT.pour()),1.98,springs(True)
 def pyro(H,Sr):
     """поджигатель: шлем-бомба с фитилём, горящие очки, оскал на платке, короб горшков за спиной, один в руке (вещи в cultists.py)"""
