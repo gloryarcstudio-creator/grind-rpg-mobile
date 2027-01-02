@@ -177,11 +177,11 @@ def scorpion():
     return desert.scorp('scorpion',body,1.0,False,1.15)
 def king():
     """Царь отлит по формулам (tyrants.py), из мягких частей остались живые глаза с веками"""
-    import tyrants as T
+    import sovereign as Q
     def body(r):
         o=[]
-        for s in(-1,1): o+=orb(r,(.108,.448,.540),s,.056,0x9CFF4A,out=20,up=8,glow=.9,lid=0x4B369A,open_=28,frown=18)
-        return o+T.king(r,desert.TP)
+        for s in(-1,1): o+=orb(r,Q.up((.116,.450,.580)),s,.063*Q.KH,0x6CD41E,out=14,up=11,glow=.45,lid=0x3C2450,open_=30,frown=20,fine=True,pupil=(8,34))
+        return o+Q.king(r,desert.TP)
     return desert.scorp('king',body,2.35,True,3.4)
 JOBS=dict(scorpion=scorpion,king=king,cactusman=cactusman)
 def one(n): return JOBS[n]()

@@ -171,6 +171,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if f.any(): e=np.linalg.norm(rel[:,2:5]*rel[:,7:10],axis=1);rm=np.maximum(rel[:,7:10].max(1),1e-4);g=e/rm;q=np.sin(e*(420 if n=='hearth1' else 900)+3.2*fbm(p,9.,2)+1.5*mid);an=np.arctan2(rel[:,2]*rel[:,7],rel[:,4]*rel[:,9]);cr=np.abs(np.sin(an*2.5+1.3*fbm(p,7.,2)));col[f]=(col*(1.02+.17*q+.10*mid+.06*fine)[:,None]*(1-.45*sm(.05,.0,cr)*sm(.05,.5,g)*sm(1.,.7,g))[:,None]*mix(one,np.tile([.80,.66,.52],(len(p),1)),sm(.86,.97,g)))[f]
     f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
+    if n=='king': import royalwork as RW;col=RW.paint(p0,nn,c0,col,k,al,bulge,K)          # Царь-скорпион по портрету
     if n=='dragon': import scalework as SW
     if n=='dragon': col=SW.paint(p0,nn,c0,col,k,al,bulge,rel,K,np.load(f'{RAW}/skin/tufts/dragon.npz'),SCALE,HORN)          # Огнекрыл по портрету
     if n=='golem' and os.path.exists(f'{RAW}/skin/tufts/golem.npz'):          # Голем карьера по портрету: cragwork.py
@@ -193,7 +194,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if tail_.any(): q_=foxtail.painted(p0[tail_],c0[tail_],np.load(f'{RAW}/skin/feathers/{n.replace("star_","tails_")}.npy')*np.r_[np.tile([-1,1,1],3),1,1]);e=.62+.38*d_[tail_];col[tail_]=np.clip(q_*(e/e.mean())[:,None]**np.array([.8,1.1,1.25]),0,1)          # у хвостов тень тёплая, без синевы
     for g in(~glow&~tail_,glow&~tail_):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
-        if e.sum()>50 and n not in('golem','dragon'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
+        if e.sum()>50 and n not in('golem','dragon','king'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
 PLUSH=('pet_cub','pet_pup','pet_fawn','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear')          # детёныши с мягкой шерстью (версия 383): длинные тихие пряди и тонкие волоски вместо чешуек
 def fells(z,p,nn,col,body=None,soft=False):

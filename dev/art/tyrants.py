@@ -29,6 +29,7 @@ class Spines:
             for P,_,l,w in s.L: a=P[3]-P[0];k=np.clip((X-P[0])@a/(a@a),0,1);d=np.linalg.norm(X-P[0]-k[:,None]*a,axis=1);i=d<b;b[i]=d[i];t[i]=k[i]
             t=np.clip((t-.08)/.92,0,1)*(len(s.c)-1);i=np.minimum(t.astype(int),len(s.c)-2);C=np.array(s.c);return (C[i]*(1-(t-i))[:,None]+C[i+1]*(t-i)[:,None]).astype(F)
         return Mat(col,shine=.5,edge=.5)
+TIPS=(0xE59F2A,0xFFF6DC);FING=None          # острия ног, краска пальцев клешни: у Царя свои (sovereign.py)
 TILE=(0x2FC4BA,0x2B62B8,0x2FC4BA,0xE0603C)
 def tiles(ix):
     """мозаика: ix(p) — номер плитки"""
@@ -179,7 +180,7 @@ def tail(H,TP):
         co=low(np.hypot(r-.066,t-L*.97)-.0170,np.hypot(r-.070,t-L*.90)-.0110,np.maximum(np.abs(r-.068)-.010,np.abs(t-L*.94)-.024));cl=low(*[horn(q,[(np.sin(a)*.070,np.cos(a)*.070,L*.95),(np.sin(a)*.074,np.cos(a)*.074,L*1.06),(np.sin(a)*.056,np.cos(a)*.056,L*1.18)],[.015,.012,.002],5) for a in np.arange(5)*2*np.pi/5])
         E_=lambda a,b,c:tuple(e+V(a,b,c));hk=horn(p,[E_(0,.045,.255),E_(0,.050,.35),E_(0,.000,.435),E_(0,-.110,.468),E_(0,-.215,.440),E_(0,-.305,.385)],[.058,.056,.046,.031,.017,.0025],18)+.007*g_(x,.012)*(p[2]>e[2]+.36);dr=low(egg(p,E_(0,-.300,.392),(.017,.036,.017)),egg(p,E_(.004,-.372,.386),(.011,.018,.011)))
         return [(sh,'ch'),(inn,'ve'),(low(bz,co,cl),'go'),(hk,'hk'),(dr,'dr'),(sp(p),'sp')]
-    def hc(p): a=np.stack(p,1)-e;t=np.clip((.06-a[:,1])/.33,0,1)[:,None];return mix(mix(rgb(0xF0AE34),rgb(0xFFF6DA),sm(.0,.40,t)),rgb(0xA6F046),sm(.62,.95,t))
+    def hc(p): a=np.stack(p,1)-e;t=np.clip((.06-a[:,1])/.33,0,1)[:,None];return mix(mix(rgb(TIPS[0]),rgb(TIPS[1]),sm(.0,.40,t)),rgb(0xA6F046),sm(.62,.95,t))
     split(o,H,'Tail4',f,dict(ch=chitin(lambda p:.30+.30*sm(-.05,.12,p[1]-e[1])+.18*np.cos(np.arctan2(p[0],p[1]-e[1]-.02)*9),9.),ve=venom(.85),go=GOLD,hk=Mat(hc,shine=.6,edge=.4),dr=venom(1.),sp=sp.mat()),e+V(-.20,-.42,-.09),e+V(.20,.30,.54),(('ch','ve'),1300),1700,cell=.0088,colour=.05,ao=.7);return o
 # ================================================================ клешни и ноги (левые; правые зеркалом)
 def claw(H,k=1.18):
@@ -194,6 +195,7 @@ def claw(H,k=1.18):
         return d,low(*te)
     TT=((.20,.034,.018),(.32,.052,.023),(.44,.038,.018),(.55,.050,.021),(.66,.032,.016),(.77,.028,.013),(.87,.018,.010))
     def fc(p):      # пальцы: хитин, дальше золото, кончик светлый
+        if FING: return FING(p,P)
         t=np.clip((p[2]-P(0,0,.98)[2])/(P(0,0,1.33)[2]-P(0,0,.98)[2]),0,1)[:,None];a=chitin(lambda p:.34+.35*sm(P(0,.36,0)[1],P(0,.44,0)[1],p[1]),4.).color(p);return mix(mix(a,rgb(0xEFA92E)*(.85+.3*fbm(p[0]*26,p[1]*26,p[2]*26,2))[:,None],sm(.34,.56,t)),rgb(0xFFF8E0),sm(.70,1.,t))
     fm=Mat(fc,shine=.6,edge=.7)
     def f(p):
@@ -202,10 +204,10 @@ def claw(H,k=1.18):
         d1,te=fing(p,FX,-1,TT);d=low(d,np.maximum(d1,P(0,0,.90)[2]-p[2]-.02)+0*d)if False else d
         b0,b1=.045*L,.225*L;bm=(b0+b1)/2;bw=(b1-b0)/2;Rb=w*np.interp(u,[.0,.05,.13,.22,.30],[.72,.80,.93,1.04,1.10]);q=(r-Rb)*.86;band=np.maximum(np.abs(t-bm)-bw,np.abs(q)-.009);ed=low(np.hypot(q-.008,t-b0)-.0120,np.hypot(q-.008,t-b1)-.0135);st=2*np.pi/14;j=th/st;fr_=np.abs(j-np.floor(j)-.5);tl=np.maximum(np.maximum(np.abs(t-bm)-bw+.015,q-.0245),(fr_-.39)*st*w*.86)
         ck=np.hypot(r-w*.80,t-L*.925)*.85-.0135
-        return [(d,'ch'),(d1,'fi'),(te,'bo'),(low(band,ed,ck) if BAND else low(ed,ck),'go'),(tl,'ti'),(A(p),'sp')]
+        return [(d,'ch'),(d1,'fi'),(te,'bo'),(low(band,ed,ck) if BAND else low(ed,ck),'go'),(tl,'ti'),(A(p),'sp')]+([(egg(p,tuple(P(.480,.384,.905)),(.083*k,.073*k,.066*k))+.0035*np.cos(p[2]*210),'jo')] if FING else [])          # мягкая перепонка под подвижным пальцем
     def tone(p): x,v,t=loc(p,fr);u=t/L;th=np.arctan2(x,v/.8);a=np.abs(th);return .16+.34*sm(.24,.55,u)*(1-.4*sm(.8,.97,u))+.40*(g_(th,.12)+g_(a-.62,.11)+.8*g_(a-1.25,.11)+.4*g_(a-2.1,.14))
     ix=lambda p:(np.floor(np.arctan2(loc(p,fr)[0],loc(p,fr)[1]/.8)/(2*np.pi/14))+28)*3
-    t=[];split(t,H,'Fore.L',f,dict(ch=chitin(tone,4.),fi=fm,bo=BONE_,go=GOLD,ti=tiles(ix),sp=A.mat()),(.28,.13,.55),(.86,.68,1.52),(('ch','fi'),2000),1500,cell=.0108,colour=.05,ao=.7);o+=[('Fore',i) for i in t]
+    t=[];split(t,H,'Fore.L',f,dict(ch=chitin(tone,4.),fi=fm,bo=BONE_,go=GOLD,ti=tiles(ix),sp=A.mat(),jo=JOINT()),(.28,.13,.55),(.86,.68,1.52),(('ch','fi'),2000),1500,cell=.0108,colour=.05,ao=.7);o+=[('Fore',i) for i in t]
     def g(p):
         d,te=fing(p,PN,1,TT);b=egg(p,tuple(P(.470,.384,.93)),(.074*k,.066*k,.074*k))-gran(p,46,.004);return [(low(d,b),'fi'),(te,'bo'),(ringon(p,PN,[.074*k,.074*k,.054*k,.032*k,.0028],.16,.006,.0125),'go')]
     o.append(('Pinch',shoot(H,'Pinch.L',g,dict(fi=fm,bo=BONE_,go=GOLD),(.24,.24,.86),(.62,.53,1.48),1150,.0108,colour=.05,ao=.7)))
@@ -222,7 +224,7 @@ def legs(H,r):
             x,y,z=p;dd=horn(p,PU,[.044,.067,.062,.043],11);t=((x-u[0])*(q_[0]-u[0])+(z-u[2])*(q_[2]-u[2]))/((q_[0]-u[0])**2+(q_[2]-u[2])**2);top=u[1]+(q_[1]-u[1])*t+.050*np.sin(np.clip(t,0,1)*np.pi);dd=dd-gran(p,46,.005)-.010*np.exp(-((z-u[2]-(q_[2]-u[2])*t)/.014)**2)*(y>top)*(.6+.4*np.sin(x*150));return [(dd,'ch'),(low(ringon(p,PU,[.044,.067,.062,.043],.86,.005,.0105),ringon(p,PU,[.044,.067,.062,.043],.94,.004,.0085)),'go'),(A(p),'sp')]
         def g(p,PL=PL,B_=B_,q_=q_,d=d):
             x,y,z=p;dd=horn(p,PL,[.038,.050,.036,.018,.003],15);t=np.clip(((x-q_[0])*d[0]+(y-q_[1])*d[1]+(z-q_[2])*d[2])/(d@d),0,1);dd=dd-gran(p,46,.004)*(t<.6)-.0035*np.sin(t*95)*(t>.55)*(t<.85);jo=egg(p,tuple(q_+V(0,.006,0)),(.050,.047,.050))+.004*np.cos(y*190);return [(dd,'lg'),(jo,'jo'),(ringon(p,PL,[.038,.050,.036,.018,.003],.55,.004,.0085),'go'),(B_(p),'sp')]
-        def lc(p,q_=q_,d=d): t=np.clip(((p[0]-q_[0])*d[0]+(p[1]-q_[1])*d[1]+(p[2]-q_[2])*d[2])/(d@d),0,1)[:,None];a=chitin(lambda p:.42+.0*p[0],i*1.).color(p);return mix(mix(a,np.broadcast_to(rgb(0xE59F2A),a.shape),sm(.46,.64,t)),rgb(0xFFF6DC),sm(.74,1.,t))
+        def lc(p,q_=q_,d=d): t=np.clip(((p[0]-q_[0])*d[0]+(p[1]-q_[1])*d[1]+(p[2]-q_[2])*d[2])/(d@d),0,1)[:,None];a=chitin(lambda p:.42+.0*p[0],i*1.).color(p);return mix(mix(a,np.broadcast_to(rgb(TIPS[0]),a.shape),sm(.46,.64,t)),rgb(TIPS[1]),sm(.74,1.,t))
         jm=JOINT();lo=np.minimum(u,q_)-[.06,.09,.08];hi=np.maximum(u,q_)+[.06,.19,.08];o.append((f'Up{i}',shoot(H,f'Up{i}.L',f,dict(ch=chitin(lambda p,u=u,q_=q_:.20+.55*sm(-.02,.10,p[1]-u[1]-(q_[1]-u[1])*np.clip((np.abs(p[0])-u[0])/(q_[0]-u[0]),0,1)),i*3.),go=GOLD,sp=A.mat()),lo,hi,540,.0100,colour=.06,ao=.7)))
         lo=np.minimum(q_,f0)-[.06,.01,.08];hi=np.maximum(q_,f0)+[.14,.12,.08];o.append((f'Lo{i}',shoot(H,f'Lo{i}.L',g,dict(lg=Mat(lc,shine=.6,edge=.7),jo=jm,go=GOLD,sp=B_.mat()),lo,hi,640,.0100,colour=.06,ao=.7)))
     return o

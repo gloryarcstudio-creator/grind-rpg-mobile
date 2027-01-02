@@ -70,7 +70,7 @@ TP=[(0,.42,-.44),(0,.60,-.74),(0,.92,-.94),(0,1.26,-.92),(0,1.50,-.68)] # сус
 def scorp(n,body,k=1.,boss=False,height=1.):
     """скелет и движения скорпиона и Царя, тело(скелет) -> части строит sting.py"""
     L=[('.L',1),('.R',-1)];d={'Body':(None,(0,.34,0)),'Head':('Body',(0,.36,.34))};d.update(Maw=('Head',(0,.335,.455)))
-    if boss: d.update(Lids=('Head',(0,.445,.545)))
+    if boss: import sovereign as Q;d.update(Maw=('Head',Q.up((0,.335,.455))),Lids=('Head',Q.up((0,.450,.580))))
     for i,q in enumerate(TP): d[f'Tail{i}']=('Body' if i==0 else f'Tail{i-1}',q)
     for sd,s in L:
         d['Arm'+sd]=('Body',(s*.20,.33,.34));d['Fore'+sd]=('Arm'+sd,(s*.52,.36,.56));d['Pinch'+sd]=('Fore'+sd,(s*.50,.38,.96))
@@ -134,7 +134,7 @@ def scorp(n,body,k=1.,boss=False,height=1.):
             for sd,s in L: rot['Arm'+sd]=EU(-40*k,s*30*k);rot['Fore'+sd]=EU(-22*k);rot['Pinch'+sd]=EU(0,s*30*k)
             return (0,-1.0*o_+.40*k,.05*k),rot
         C['Roar']=author(r,1.7,roar,hit=.32);C['Dive']=author(r,.85,dive,hit=.98);C['Emerge']=author(r,1.0,emerge,hit=.12)
-    scale_all(r,m,C,k);return save(n,r,m,C,height)
+    scale_all(r,m,C,k);return save(n,r,m,C,height,.28 if boss else .55)
 # ---------- кактусник ----------
 def cactusman(body,height=1.5):
     """скелет и движения кактусника, тело(скелет) -> части строит sting.py"""
