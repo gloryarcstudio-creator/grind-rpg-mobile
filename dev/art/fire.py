@@ -12,10 +12,10 @@ import own,quads,shells,drakehelm,pelage
 COAL,SOOT,ASH,LAVA,HOT,SUN=0x37323A,0x231F26,0x6A6068,0xFF5A14,0xFF8A22,0xFFC24A
 # ---------- звери ----------
 # масть пса: по хребту сажа, подол и холка с тлеющими кончиками
-HOUND=[(lambda q:np.minimum(.30+.05*q.zig(6)-q.a,np.minimum(q.s-.05,1.-q.s)),0xA2949A),(lambda q:np.minimum(q.a-.74-.03*q.zig(5),.5-q.on('Tail','Neck')),0xB8401E)]
+HOUND=[(lambda q:np.minimum(.30+.05*q.zig(6)-q.a,np.minimum(q.s-.05,1.-q.s)),0xB0948A),(lambda q:np.minimum(q.a-.74-.03*q.zig(5),.5-q.on('Tail','Neck')),0xB8401E)]
 def hound():
     """угольный пёс: волчье тело, по хребту горит огонь, на боках трещины"""
-    import quads as QK_;QK_.silky()
+    import quads as QK_;QK_.silky();QK_.FUR_.SOW[0]=.32
     k=.47;Z=k/.43;g,s,p=srcw();ey=0xFFB02E;from lupine import body;import fauna;MAIN,LITE,DEEP=0x5C4E58,0xA2969A,0x2C2228
     r,m,ez,G=body(s,k,MAIN,LITE,DEEP,tris=1200,cast=True);C,head=fauna.canine(r,lambda n:r.pos[r.i(n)],Z,MAIN,LITE,DEEP,muzzle=0x9A8C90,tip=0xF0782A,nose=0x120E14,claws=0xE8842A,inner=0x7A3626,hot=0xFF7A1E)
     o=[];top=lambda z:m.v[(np.abs(m.v[:,2]-z)<.10*k)&(np.abs(m.v[:,0])<.14*k)][:,1].max()

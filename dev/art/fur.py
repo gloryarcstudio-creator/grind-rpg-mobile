@@ -172,11 +172,12 @@ def tresses(r,S,L,sz,nm,G,C,T,rng,stray,mix):
     import mane as MN
     v=[];f=[];N=[];K=[];ws=[]
     for p,q,w_,c,b_ in S:
-        t_=nm[b_][:4]=='Tail';l=L*sz[b_]*rng.uniform(.95,1.45)*(1.05 if t_ else 1.25 if nm[b_][:4] in('Tors','Back') else 1.);c=C[T.query(p)[1]]*(1+rng.uniform(-mix,mix)*.6);d=unit(unit(G(nm[b_],p,q))+np.array([0,-.10,0])+rng.normal(size=3)*stray*.9);P=p*[1,1,1]
-        o=MN.lock(p,q,d,l,l*rng.uniform(.135,.185),.20,.10 if t_ else .18,lambda t:np.clip(c*np.interp(t,(0,.35,.8,1.),(.80,1.,1.12,1.30))+max(0,t-.6)*np.array([.10,.09,.07]),0,1),rng,2,.50);z=len(v);v+=o[0];f+=[[a+z for a in x] for x in o[1]];N+=o[2];K+=o[3];ws+=[w_]*len(o[0])
+        t_=nm[b_][:4]=='Tail';up_=q[1]>-.20 and not t_ and SOW[0]>.01;l=L*sz[b_]*rng.uniform(.95,1.45)*(1.05 if t_ else CLOAK[0] if up_ else 1.25 if nm[b_][:4] in('Tors','Back') else 1.);c=C[T.query(p)[1]]*(1+rng.uniform(-mix,mix)*.6);d=unit(unit(G(nm[b_],p,q))+np.array([0,-.10,0])+rng.normal(size=3)*stray*.9);P=p*[1,1,1]
+        o=MN.lock(p,q,d,l,l*rng.uniform(.135,.185)*(CLOAK[1] if up_ else 1.),.20,.10 if t_ else .18,lambda t:np.clip(c*np.interp(t,(0,.35,.8,1.),(.80,1.,1.12,1.30))+max(0,t-.6)*np.array([.10,.09,.07]),0,1),rng,2,.50);z=len(v);v+=o[0];f+=[[a+z for a in x] for x in o[1]];N+=o[2];K+=o[3];ws+=[w_]*len(o[0])
     v=np.array(v);f=np.array(f);N=np.array(N);K=np.clip(np.array(K),0,1);g=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);bad=(g*N[f].mean(1)).sum(1)<0;f[bad]=f[bad][:,::-1]
     if os.environ.get('LOG'): print('прядей',len(S),'треугольников',len(f))
     return M(v,f,K[f].mean(1),np.array(ws),np.full(len(f),MN.HAIR_),80,N[f],K[f])
+CLOAK=[.95,1.22]          # длина и полнота прядей, рассыпанных по спине и бокам, когда SOW больше .01 (кабан версии 419)
 SOW=[float(os.environ.get('SOW','.07'))]          # какая доля гладких мест всё же получает клок: у детёнышей редкие мягкие клоки по всему телу (версия 383)
 dice=lambda p:(np.sin(p[0]*911.+p[1]*577.+p[2]*733.)*43758.5)%1.
 unit_=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)

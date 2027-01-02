@@ -105,7 +105,10 @@ WOOD=[(0x7E5A44,0x3E281E),(0x7A5448,0x3A2420),(0xF2EDE4,0xB9AFA6),(0x745A42,0x38
 def tree(i,s,rng,h,bl,r):
     """ствол и ветви лиственного дерева; зовётся из props.tree вместо нарисованных трубок"""
     top=V(.36*r,h*.62,0);bm,bh=bark(*WOOD[i],f=6.)
-    if i==2: bm=Mat(cloudy(0xF6F1E8,0xCFC6BC,3.),shine=.15,edge=.5);bh=lambda p:0*p[0]
+    if i==2:                                 # берёза: белый ствол, а у земли и на корнях тёмная грубая кора
+        A_,D_=cloudy(0xF6F1E8,0xCFC6BC,3.),cloudy(0x6E5C50,0x3C3232,9.);bh=lambda p:0*p[0]
+        def skin(p): a=np.arctan2(p[2],p[0]);t=sm(.46,.20,p[1]+.09*np.sin(a*5+1)+.05*np.sin(a*11))[:,None];return A_(p)*(1-t)+D_(p)*t
+        bm=Mat(skin,shine=.15,edge=.5)
     tr=bole(h,r*1.02,r*.55,5,20+i,1.05,.05 if i!=2 else .03,bh,y1=h)
     def f(p):
         d=tr(p)
