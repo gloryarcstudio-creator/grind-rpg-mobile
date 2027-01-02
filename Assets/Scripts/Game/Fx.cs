@@ -397,6 +397,22 @@ namespace Ember.Game
             Bits.Emit(Particles.Glow, Particles.Pose.Camera, at + Around(0.16f * R, (R - 0.5f) * 0.2f), Around(0.15f, lift * (0.4f + R)), 0.5f + R * 0.5f, size * (0.6f + R * 0.6f), 0.02f, Fade(color, 0.85f), Fade(color, 0), true, 0, 1f);
         }
 
+        /// <summary>Золотой зверь искрится: пару раз в секунду на нём вспыхивает звёздочка.</summary>
+        public void Gilded(Actor a, V2 at, float wide, float dt)
+        {
+            if (R > dt * 2.4f) return;
+            Vector3 p = Gfx.W(at, Mathf.Max(0.3f, a.Tall * (0.3f + 0.6f * R))) + Around(wide * Mathf.Sqrt(R), 0);
+            Twinkle(p - cam.transform.forward * (wide + 0.2f), 0.6f);
+        }
+
+        /// <summary>Звёздочка на золоте: вспыхивает и гаснет на месте.</summary>
+        public void Twinkle(Vector3 at, float size)
+        {
+            size *= 0.7f + R * 0.6f;
+            Bits.Emit(Particles.Star, Particles.Pose.Camera, at, Vector3.zero, 0.34f + R * 0.2f, size, 0.02f, new Color(1f, 0.97f, 0.8f, 1f), new Color(1f, 0.8f, 0.35f, 0.5f), true, 0, 0, R * 1.5f, 2f);
+            Bits.Emit(Particles.Glow, Particles.Pose.Camera, at, Vector3.zero, 0.4f, size * 0.9f, size * 0.3f, new Color(1f, 0.8f, 0.35f, 0.5f), new Color(1f, 0.7f, 0.2f, 0f), true);
+        }
+
         public void Slash(V2 at, V2 dir, Color color, float size, bool flip)
         {
             Flash f = slashes[nextSlash++ % slashes.Count];

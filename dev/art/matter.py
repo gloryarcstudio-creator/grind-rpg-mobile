@@ -10,6 +10,7 @@ SKIP=re.compile(r'^(shrineglow|shrineheart|gear_|hat_|star_|wear_|hen\d|hit_|big
 FEW=re.compile(r'^(drift|snowrock|tussock|berries|pebbles2)')                 # здесь рисунок только у снега и камня
 CLOTH=re.compile(r'^(tent[012]|yurt|awning|standard|ragwall|carpet|hearse|stand)')
 STRAW=re.compile(r'^(hay|yurt|house|shed|wagon|well|den|nest)')
+PRECIOUS=('gate5','leaf5','seal5_l','seal5_r','giltpost0','riches0','riches1')
 CLAY=re.compile(r'^(jars|pots)')
 STONY=re.compile(r'^(shrine|rock|wall|sandrock|sandwall|basalt|menhir|dolmen|stela|column|pillar|obelisk|ruin|grave|statue|crypt|altar|cairn|obsidian|lavarock|pebbles|summit|plaza|arch|chapel|colossus|block|kiln|anvil|gravewall|vaultfloor|vent|colossus|bridge|hearth|tower|gate\d|grey|ice\d)')
 BONY=re.compile(r'^(bones|skulls|dskull|mammoth|ribs|bonefence|bonethrone|claw|tongue|wyrm)')
@@ -20,6 +21,7 @@ def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     """порода куска. L — его размеры от большего к меньшему, iso — насколько поровну он смотрит во все стороны, al — средняя прозрачность вершин, low — низ куска"""
     if n.startswith('shrine'): return 0 if al<252.5 or L[0]<.30 or 58<h<172 and s>.25 else 5 if n=='shrine3' and s>.62 else 1      # святыни: рисунок только у камня и глины, раковина, рога и бронза гладкие
     if L[0]<.10 or al<246 and not sway and not n.startswith(('standard','ragwall')): return 0
+    if n in PRECIOUS and 248.5<al<251.5: return 0                       # золото и жемчуг VIP-зон блестят сами
     if n.startswith('deadtree'): return 2 if s<.5 and area>.02 else 0
     if sway and n.startswith('snowpine') and s<.24 and v>.78 and 180<h<240: return 7   # снег на лапах
     if sway: return 2 if low<.7 and s>.2 and 8<h<46 and v>.16 and area>.12 and not(h>28 and s>.6) else 0      # у деревьев рисунок только на стволе

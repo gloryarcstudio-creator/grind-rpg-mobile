@@ -71,10 +71,12 @@ def seal(i,side):
     s=S();ms=[];sg=1 if side=='r' else -1;pl,rm,gl=SEAL[i];rng=np.random.default_rng(4100+i);R0=.60
     arc=[(sg*np.sin(t)*R0,-np.cos(t)*R0) for t in np.linspace(.10,np.pi-.10,9)];jag=[(x,y) for x,y in JAG][::-1]
     ms.append(prism([JAG[0]]+arc+jag[:-1],.05,-.045,pl,0,tuple_mix(pl,.7)))
-    a=np.linspace(.12,np.pi-.10,11);ms.append(rod(RG,[V(sg*np.sin(t)*.585,-np.cos(t)*.585,-.035) for t in a],[.082]*11,rm,B,6,crease=34))
+    a=np.linspace(.12,np.pi-.10,11);ms.append(rod(RG,[V(sg*np.sin(t)*.585,-np.cos(t)*.585,-.035) for t in a],[.082]*11,rm,B,10 if i==5 else 6,crease=60 if i==5 else 34))
     for t in(.55,1.05,1.57,2.09,2.59): ms.append(rivet((sg*np.sin(t)*.585,-np.cos(t)*.585,-.105),.042,tuple_mix(rm,1.35)))
     e=np.linspace(.18,np.pi-.18,9);ms.append(rod(RG,[V(sg*np.sin(t)*.475,-np.cos(t)*.475,-.050) for t in e],[.013]*9,gl,B,4,em=.8))
     for P,deep in sign(i): P=np.array(P)*np.array([sg,1]);ms.append(prism(P,-.03,-.085 if deep else -.070,tuple_mix(pl,.42) if deep else gl,0 if deep else 1,tuple_mix(gl,.55)))
+    if i==5:
+        for m in ms: m.em[:]=np.where(m.em>.05,m.em,5.2/255)       # печать сокровищницы золотая и блестит
     s.mesh(ms,.35,dist=.25);return s.save(f'seal{i}_{side}')
 def chain(i=0):
     """цепь длиной 2.05 от столба к печати, чуть провисла"""

@@ -1407,6 +1407,7 @@ namespace Ember.Game
                 if (on && e.Alive) Coat(e, a);
                 if (on && e.Alive) fx.Essences(a, hud.WindowOpen ? 0 : dt);
                 if (on && e.Alive) fx.Gaze(a, hud.WindowOpen && !hud.Scene ? 0 : dt);
+                if (on && e.Alive && e.Def.Vip > 0 && !hud.WindowOpen) fx.Gilded(a, e.Pos, e.Def.Radius, dt);
                 if (on && e.Alive && Thicket.Takes(e.Def)) thicket.Trim(e, a);
                 if (on) a.Chill(!e.Alive ? 0 : e.Frozen > 0 && a.Iced ? 1 : e.Chill > 0 ? 0.6f : 0);
                 // Врага за деревом видно, пока он рядом или гонится за отрядом

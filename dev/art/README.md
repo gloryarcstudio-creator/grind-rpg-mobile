@@ -722,3 +722,9 @@
 - Йети: `snowbeast.coat` включает `quads.silky(1.12)`, грива, борода, брови и воротник в `snowbeast.mane` прядями `mane.lock`. Больше прядей не влезает: предел 65500 точек.
 - Сборка: `bandits.py brute`, `dead.py butcher`, `cult.py smith`, `fire.py stoker` (дальше lean, hem, lean, kit, press), `monsters.py yeti` (lean, kit, press), затем портреты `portraits.sh … beasts`.
 - Посмотреть рядом: `SAVE=saves/necro.txt WIDE=1 PITCH=38 DY=6.5 DPR=2 W=1000 H=400 GAP=2.6 node beasts.js ИМЯ 0,22 brute,butcher 3.3`; глазами боя: `RAW=1 DY=3.6 W=720 H=1280`.
+
+## Золото VIP-зон (версия 407)
+
+- `gilding.py` точит золотые детали: `turned` (точёная по профилю), `orb`, `hoop`, `scroll`, `petal`, `coronet` (корона), `finial` (шар на столбе), `jewel(точка, куда смотрит, радиус, цвет, грани, список золота)` сразу кладёт оправу в список. `metal()` ставит метку 250 и тон: снизу теплее, сверху бледнее; `m.calm` ослабляет тень по вершинам, без него золото уходит в болото.
+- `vault.py ИМЯ`, затем `matter.py ИМЯ` (золото без рисунка камня, список `PRECIOUS`) и `press.py env/ИМЯ`. Печать калитки: `gates.py seal5_l seal5_r`.
+- У монеты (`penny`) нет дна, гора `riches0` весит 9 тысяч треугольников.

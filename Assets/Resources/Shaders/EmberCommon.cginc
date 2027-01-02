@@ -110,20 +110,6 @@ half3 EmberEdge (half3 albedo, half3 n, half3 view, half hair)
     return _Edge.rgb * (smoothstep(0.36 + 0.10 * stage, 0.72 + 0.10 * stage, r) * (0.25 - 0.2 * stage + (0.75 + 0.2 * stage) * saturate(dot(n, from))) * (1 - stage * smoothstep(0.6, 0.9, n.y)) * (albedo * 0.88 + (0.12 + 0.10 * stage) * (1 - 0.9 * hair * stage))) * (1 - 0.38 * hair * stage); // земля и помост контура не ловят
 }
 
-// Золото: от своей окраски остаётся только светлое и тёмное, остальное рисует воображаемое небо, которое в нём отражается.
-// Верх светлый, бока жёлтые, под брюхом бурая тень, и раз в три секунды по телу пробегает блик. glint — сколько этого блика здесь
-half3 EmberGold (half3 own, half3 n, half3 view, float3 at, out half glint)
-{
-    half3 away = reflect(-view, n);
-    half sky = smoothstep(-0.25, 0.85, away.y), tone = sqrt(saturate(dot(own, half3(0.3, 0.55, 0.15)))) * 0.66 + sky * 0.56 - 0.04;
-    half3 c = lerp(half3(0.26, 0.11, 0.03), half3(0.76, 0.43, 0.07), saturate(tone * 2.9));
-    c = lerp(c, half3(1, 0.74, 0.16), saturate((tone - 0.35) * 2.9));
-    c = lerp(c, half3(1, 0.93, 0.6), saturate((tone - 0.72) * 3));
-    float run = frac(dot(at, float3(0.13, 0.22, 0.09)) - _Wind.x * 0.33);
-    glint = smoothstep(0, 0.035, run) * (1 - smoothstep(0.05, 0.11, run)) * saturate(away.y + 0.45);
-    return c;
-}
-
 // Металл на героях и вещах (альфа вершины 250 из 255, метит art/polish.py): красит вещь отражение воображаемого неба. Внизу тёмная земля, дальше резкая
 // черта горизонта, над ней яркая полоса, выше небо глуше, по бокам светлые окна, край ярче середины. Цвет у металла свой, в тени он гуще, у золота и эмали
 // он ярче, чем у стали. worn — сколько света на рисунке: протёртое блестит, грязное нет. spark — блик солнца
@@ -147,6 +133,25 @@ half3 EmberMetal (half3 own, half3 n, half3 view, half3 light, half worn, float2
     half top = max(own.r, max(own.g, own.b)), low = min(own.r, min(own.g, own.b));
     own *= 1 + 0.42 * (1 - low / max(top, 0.02)) * (1 - top * 0.6);
     return own * lerp(own * 0.45 + 0.02, half3(1.16, 1.16, 1.16), saturate(e * 1.02)) * (0.3 + 0.86 * e) + top * 0.3 * max(e - 0.8, 0);
+}
+
+// Золото зверей VIP: тот же металл с отражением неба, а шерсть на нём выгравирована: рисунок листа слегка наклоняет нормаль. Тёмное на звере становится
+// червонным золотом, светлое бледным, рога, копыта и носы (251) белым золотом. Раз в три секунды по телу пробегает блик, glint — сколько его здесь.
+// own — своя окраска, h — светлота рисунка, made — метка вещи, at — место в мире, uv — место на рисунке в его точках
+half3 EmberGold (half3 own, half h, half made, half3 n, half3 view, half3 light, float3 at, float2 uv, out half glint, out half spark)
+{
+    float3 px = ddx(at), py = ddy(at), a = cross(py, n), b = cross(n, px);
+    float det = dot(px, a);
+    half3 m = normalize(abs(det) * n - sign(det) * (ddx(h) * a + ddy(h) * b) * 0.0085 + n * 1e-7);
+    half t = saturate(dot(own, half3(0.3, 0.55, 0.15)) * 1.5);
+    half3 g = made == 251 ? half3(0.95, 0.87, 0.66)
+        : lerp(lerp(half3(0.6, 0.28, 0.05), half3(0.92, 0.55, 0.1), smoothstep(0.03, 0.36, t)), half3(1, 0.7, 0.22), smoothstep(0.45, 1, t));
+    half3 c = EmberMetal(g * (0.62 + 0.76 * h), m, view, light, saturate(h * 1.1 - 0.05), uv, spark);
+    half low = saturate(0.5 - 0.5 * reflect(-view, m).y);
+    c += g * half3(1, 0.55, 0.22) * (0.16 * low * low);
+    float run = frac(dot(at, float3(0.13, 0.22, 0.09)) - _Wind.x * 0.33);
+    glint = smoothstep(0, 0.035, run) * (1 - smoothstep(0.05, 0.11, run)) * saturate(reflect(-view, n).y + 0.45) * (0.35 + 1.3 * h);
+    return c;
 }
 
 // Язык пламени: альфа от 236 у кончика до 247 у корня и один из двух цветов огня, живого или мёртвого. Метки ставит art/flame.py, другие вещи таких пар не занимают

@@ -88,6 +88,8 @@ vec3 px=dFdx(p),py=dFdy(p);float m=dot(textureGrad(uMatter,vec2(dot(p,ac),dot(p,
 #endif
 #ifdef SKIN
 uniform sampler2D uSkin,uKit,uScar;
+#elif defined(COVER)
+uniform sampler2D uScar;
 #endif
 varying vec4 vC;varying float vB;varying vec3 vN,vP;uniform vec4 uHole,uFire,uRect,uTint,uFlash,uEdge;uniform vec3 uFireC,uOwn,uSky,uSide,uLow,uSun,uL;uniform sampler2D uMap,uDetail,uSoil,uKind,uTread;uniform vec4 uCloud;uniform vec4 uLines,uBendA,uBendB,uBendC,uBendD;uniform vec4 uWind,uGap[10],uView;uniform float uRain;float clamp01(float v){return clamp(v,0.,1.);}
 #include <common>
@@ -101,8 +103,11 @@ body=face*(1.-.3*rise)+.25-.35*rise+n*(.75+.7*rise);vec3 deep=key*key*vec3(.92,.
 float silk(vec3 n,vec3 view,float lock){vec3 t=normalize(vec3(0.,-1.,0.)+n*(n.y+.0001)+vec3(.001,0.,0.));float w=(lock-.5)*.5;vec3 a=normalize(t+n*(w+.10)),b=normalize(t+n*(w-.16));float x=dot(a,normalize(uL+view)),y=dot(b,normalize(view+vec3(0.,.55,0.)));return(pow(max(1.-x*x,.001),46.)*.75+pow(max(1.-y*y,.001),26.)*.34)*clamp(lock*1.9-.35,0.,1.4)*clamp(dot(n,view)*1.6,0.,1.);}
 vec3 metal(vec3 own,vec3 n,vec3 view,float worn,float scar,out float spark){vec3 r=reflect(-view,n);float y=r.y+.10*sin(r.x*2.6+r.z*1.7)+clamp((worn-.5)*.3+scar*.5,-.2,.2),sky=smoothstep(-.06,.06,y),e=mix(.20+.34*smoothstep(-.9,-.1,y),.46+.92*exp(-pow((y-.21)/.17,2.))+.22*smoothstep(.72,1.,y),sky),h=max(dot(r,uL),0.),side=smoothstep(.72,.95,abs(r.x)*.92+r.y*.25);e+=side*.55+.3*pow(1.-clamp(dot(n,view),0.,1.),3.);float lamp=dot(n,normalize(view+uL*.35+vec3(0.,.55,0.)))+scar*.07;e*=(.84+.32*worn)*(1.+scar*.9);e=e*.9+.42*smoothstep(.86,.985,lamp)+.5*smoothstep(.97,.999,lamp);e-=.45*max(e-1.,0.);spark=(pow(h,70.)*1.25+pow(h,9.)*.26)*(.6+.8*worn);float top=max(own.r,max(own.g,own.b)),low=min(own.r,min(own.g,own.b));own*=1.+.42*(1.-low/max(top,.02))*(1.-top*.6);return own*mix(own*.45+vec3(.02),vec3(1.16),clamp(e*1.02,0.,1.))*(.30+.86*e)+vec3(top*.30)*max(e-.8,0.);}
 vec3 fire(vec3 n){vec3 t=uFire.xyz-vP;float d=length(t),a=clamp(1.-d/max(uFire.w,.01),0.,1.);return uFireC*a*a*(.35+.65*clamp(dot(n,t/max(d,.01)),0.,1.));}
-vec3 gold(vec3 own,vec3 n,vec3 v,vec3 at,out float glint){vec3 away=reflect(-v,n);float sky=smoothstep(-.25,.85,away.y),tone=sqrt(clamp(dot(own,vec3(.3,.55,.15)),0.,1.))*.66+sky*.56-.04;vec3 c=mix(vec3(.26,.11,.03),vec3(.76,.43,.07),clamp(tone*2.9,0.,1.));c=mix(c,vec3(1.,.74,.16),clamp((tone-.35)*2.9,0.,1.));c=mix(c,vec3(1.,.93,.6),clamp((tone-.72)*3.,0.,1.));
-float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035,run)*(1.-smoothstep(.05,.11,run))*clamp(away.y+.45,0.,1.);return c;}
+vec3 gold(vec3 own,float h,float made,vec3 n,vec3 v,vec3 at,float scar,out float glint,out float spark){
+vec3 px=dFdx(at),py=dFdy(at),a=cross(py,n),b=cross(n,px);float det=dot(px,a);vec3 m=normalize(abs(det)*n-sign(det)*(dFdx(h)*a+dFdy(h)*b)*.0085+n*1e-7);
+float lum=dot(own,vec3(.3,.55,.15)),t=clamp(lum*1.5,0.,1.);vec3 g=made==251.?vec3(.95,.87,.66):mix(mix(vec3(.60,.28,.05),vec3(.92,.55,.10),smoothstep(.03,.36,t)),vec3(1.,.70,.22),smoothstep(.45,1.,t));
+vec3 c=metal(g*(.62+.76*h),m,v,clamp(h*1.1-.05,0.,1.),scar*.6,spark);float low_=clamp(.5-.5*reflect(-v,m).y,0.,1.);c+=g*vec3(1.,.55,.22)*(.16*low_*low_);
+float run=fract(dot(at,vec3(.13,.22,-.09))-uWind.x*.33);glint=smoothstep(0.,.035,run)*(1.-smoothstep(.05,.11,run))*clamp(reflect(-v,n).y+.45,0.,1.)*(.35+1.3*h);return c;}
 #if defined(SWAY)&&!defined(FIRM)||defined(HOLE)
 #define LEAFY 1.
 #else
@@ -170,17 +175,25 @@ fiery=vB>.99;if(fiery){float body;c=flame(vC.rgb,(.96863-vC.a)*23.18,vP,abs(dot(
 #endif
 float hot=0.;vec3 heat=vec3(0.);if(uTint.a<.999){vec3 w=vec3(vP.x,vP.y,-vP.z),a=abs(n);vec2 q=a.y>max(a.x,a.z)?w.xz:a.x>a.z?w.zy:w.xy;vec3 s=texture2D(uLava,q*.62+w.yx*.11).rgb;float h=.01+s.g*.66+(1.-smoothstep(0.,.55,s.r))*.32;if(h>uTint.a)discard;hot=smoothstep(uTint.a-.13,uTint.a,h)*(1.-.8*smoothstep(.06,.34,s.r));heat=dot(uFlash.rgb,vec3(1.))>.01?uFlash.rgb:vec3(1.,.8,.4);}
 float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),flash=uFlash.a<0.?-uFlash.a*(.45+.55*turned):uFlash.a,frost=clamp(uTint.a-1.,0.,1.);bool gilt=uTint.b>1.5;float glint=0.,sheen=0.;float spark=0.,made=floor(vC.a*255.+.5);vec3 paint=c*uTint.rgb;
-#if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
-if(made==250.){float worn=drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5;paint=metal(mix(paint,vC.rgb*uTint.rgb*(dot(ink_,vec3(.1))+.85),.62*drawn),n,normalize(cameraPosition-vP),worn,scar_,spark);}else if(made==248.){spark=silk(n,normalize(cameraPosition-vP),drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5);sheen=spark;spark=0.;}else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
+#ifdef COVER
+made=made>249.5&&made<251.5?made:0.;if(made==250.)scar_=texture2D(uScar,vec2(vP.x-vP.z*.7,vP.y-vP.z*.45)*.55).r-.5;
 #endif
-c=mix(gilt?gold(c,n,normalize(cameraPosition-vP),vP,glint):paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));c*=mix(1.,clamp(.36/max(max(c.r,max(c.g,c.b)),.03),1.,5.),max(bare,LEAFY*(1.-seen))*.85);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
+#if !defined(SWAY)&&!defined(HOLE)
+if(made==250.){float worn=drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5;paint=metal(mix(paint,vC.rgb*uTint.rgb*(dot(ink_,vec3(.1))+.85),.62*drawn),n,normalize(cameraPosition-vP),worn,scar_,spark);
+#ifdef COVER
+float low_=clamp(.5-.5*reflect(normalize(vP-cameraPosition),n).y,0.,1.);paint=paint*1.1+vC.rgb*vec3(1.,.72,.4)*(.09+.30*low_*low_);
+#endif
+}else if(made==248.){spark=silk(n,normalize(cameraPosition-vP),drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5);sheen=spark;spark=0.;}else if(made==251.){float h=max(dot(reflect(-normalize(cameraPosition-vP),n),uL),0.);spark=pow(h,22.)*.30+pow(h,4.)*.07;}
+#endif
+if(gilt){if(vC.a<.02){gilt=false;paint=vec3(.06,.9,.8)*smoothstep(.03,.5,dot(c,vec3(.3,.55,.15)))*1.4+c*.35;}else if(vC.a>.1&&vC.a<.2||vC.a>.45&&vC.a<.66){gilt=false;paint=c*1.15;}else{float h_=drawn>.5?clamp(dot(ink_,vec3(.34)),0.,1.):.5;paint=gold(c,h_,made,n,normalize(cameraPosition-vP),vP,scar_,glint,spark);if(made!=248.)made=250.;}}
+c=mix(paint,uFlash.rgb,flash);c=mix(c,heat,hot*.8);c=mix(c,c*.6+vec3(.4,.37,.3),(1.-smoothstep(.05,.14,cut))*(1.-LEAFY));c*=mix(1.,clamp(.36/max(max(c.r,max(c.g,c.b)),.03),1.,5.),max(bare,LEAFY*(1.-seen))*.85);if(frost>.001)c=mix(mix(c,c*vec3(.62,.84,1.06)+vec3(.01,.05,.1),frost),vec3(.8,.92,1.),smoothstep(.7-.45*frost,1.05,n.y+.1*turned)*frost*.7);
 #ifndef SWAY
 glow=fiery?1.:1.-vC.a;
 #endif
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 c=c*(1.+max(uEdge.w,0.))+uEdge.rgb*(.14*max(uEdge.w,0.));
 #endif
-float r=turned;rim=vec3(.3,.68,1.)*(r*r*.6*frost)+vec3(.55,.62,.75)*(r*r*r*.35*(.4+.6*clamp(n.y+.3,0.,1.)))*(c*.7+.3)+heat*(hot*hot*.9)+magma*(1.-flash)+uFlash.rgb*flash*.6+vec3(1.,.86,.5)*(glint*.7)+(gilt?c*.16:vec3(0.))+(made==250.?c*.10+spark*(c*.6+.4)*uSun*.55:sheen>0.?sheen*(1.12-1.1*dot(c,vec3(.3,.55,.15)))*(c*.85+vec3(.11,.09,.08))*uSun*.9:spark*(c*.5+.5)*uSun*.5);
+float r=turned;rim=vec3(.3,.68,1.)*(r*r*.6*frost)+vec3(.55,.62,.75)*(r*r*r*.35*(.4+.6*clamp(n.y+.3,0.,1.)))*(c*.7+.3)+heat*(hot*hot*.9)+magma*(1.-flash)+uFlash.rgb*flash*.6+vec3(1.,.86,.5)*(glint*.7)+(gilt?c*.06:vec3(0.))+(made==250.?c*.10+spark*(c*.6+.4)*uSun*.55:sheen>0.?sheen*(1.12-1.1*dot(c,vec3(.3,.55,.15)))*(c*.85+vec3(.11,.09,.08))*uSun*.9:spark*(c*.5+.5)*uSun*.5);
 #if !defined(SWAY)&&!defined(HOLE)&&!defined(COVER)
 if(!fiery){float stage=clamp(-uEdge.w,0.,1.);rim+=uEdge.rgb*(made>185.&&made<196.?1.-.75*stage:made>247.&&made<249.?1.-.38*stage:1.)*(smoothstep(.36+.10*stage,.72+.10*stage,r)*(.25-.2*stage+(.75+.2*stage)*clamp(dot(n,mix(vec3(0.,.55,-.83),vec3(.88,.14,-.45),stage)),0.,1.))*(1.-stage*smoothstep(.6,.9,n.y))*(c*.88+(.12+.10*stage)*(made>247.&&made<249.?1.-.9*stage:1.)));}
 #endif

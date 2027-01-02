@@ -130,7 +130,8 @@ Shader "Ember/Lit"
             half glow = _Sway > 0.5 ? 0 : 1 - IN.color.a;
             half3 n = normalize(IN.worldNormal), view = normalize(IN.viewDir), edge = 0;
             half turned = 1 - saturate(dot(n, view)), flash = _Flash.a < 0 ? -_Flash.a * (0.45 + 0.55 * turned) : _Flash.a;
-            half glint = 0, spark = 0, sheen = 0, made = _Sway > 0.5 || _Cover > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 248 волосы, 250 металл, 251 глянец
+            half glint = 0, spark = 0, sheen = 0, made = _Sway > 0.5 || _Hole > 0.5 ? 0 : floor(IN.color.a * 255 + 0.5); // 248 волосы, 250 металл, 251 глянец
+            if (_Cover > 0.5 && (made < 249.5 || made > 251.5)) made = 0; // у построек блестят только золото, сталь и глянец
             half3 raw = IN.color.rgb;
             half drawn = IN.uv_Skin.x > 0.0005 && IN.uv_Skin.x < 2 ? 1 : 0; // у точки есть рисунок
             half3 magma = 0, ink = 0.5;
@@ -161,12 +162,31 @@ Shader "Ember/Lit"
             #endif
             half3 paint = raw * _Tint.rgb;
             if (made == 250) // рисунок на металле приглушён: блеск рисует отражение, а от рисунка остаются царапины, грязь и протёртые края
+            {
                 paint = EmberMetal(lerp(paint, IN.color.rgb * _Tint.rgb * (0.85 + dot(ink, 0.1)), 0.62 * drawn), n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)),
-                    IN.uv_Skin.x > 1 ? (IN.uv_Skin - float2(1, 0)) * _Kit_TexelSize.zw : IN.uv_Skin * _Skin_TexelSize.zw, spark);
+                    _Cover > 0.5 ? float2(IN.worldPos.x + IN.worldPos.z * 0.7, IN.worldPos.y + IN.worldPos.z * 0.45) * 60.5 : IN.uv_Skin.x > 1 ? (IN.uv_Skin - float2(1, 0)) * _Kit_TexelSize.zw : IN.uv_Skin * _Skin_TexelSize.zw, spark);
+                if (_Cover > 0.5) // постройки не обведены контуром и стоят в тени: земля подсвечивает золото снизу тёплым
+                {
+                    half low = saturate(0.5 - 0.5 * reflect(-view, n).y);
+                    paint = paint * 1.1 + IN.color.rgb * half3(1, 0.72, 0.4) * (0.09 + 0.3 * low * low);
+                }
+            }
             else if (made == 248) sheen = EmberSilk(n, view, _WorldSpaceLightPos0.xyz, saturate(dot(ink, 0.34)));
             else if (made == 251) spark = EmberGloss(n, view, _WorldSpaceLightPos0.xyz);
-            half3 own = _Tint.b > 1.5 ? EmberGold(raw, n, view, IN.worldPos, glint) : paint;
-            half3 c = lerp(own, _Flash.rgb, flash);
+            bool gilt = _Tint.b > 1.5;
+            if (gilt)
+            {
+                half a = IN.color.a;
+                if (a < 0.02) { paint = half3(0.06, 0.9, 0.8) * smoothstep(0.03, 0.5, dot(raw, half3(0.3, 0.55, 0.15))) * 1.4 + raw * 0.35; gilt = false; } // глаза: бирюза
+                else if (a > 0.1 && a < 0.2 || a > 0.45 && a < 0.66) { paint = raw * 1.15; gilt = false; } // самоцветы и лёд остаются собой
+                else
+                {
+                    paint = EmberGold(raw, saturate(dot(ink, 0.34)), made, n, view, _WorldSpaceLightPos0.xyz, IN.worldPos,
+                        IN.uv_Skin.x > 1 ? (IN.uv_Skin - float2(1, 0)) * _Kit_TexelSize.zw : IN.uv_Skin * _Skin_TexelSize.zw, glint, spark);
+                    if (made != 248) made = 250;
+                }
+            }
+            half3 c = lerp(paint, _Flash.rgb, flash);
             c = lerp(c, heat, hot * 0.8);
             half frost = saturate(_Tint.a - 1), rime = 0;
             if (frost > 0.001)
@@ -179,7 +199,7 @@ Shader "Ember/Lit"
             c *= lerp(1, clamp(0.36 / max(max(c.r, max(c.g, c.b)), 0.03), 1, 5), bare * 0.85); // внутри кроны светлее: видны листья, а не чёрная изнанка
             if (_Cover < 0.5) { half lift = max(_Edge.w, 0); c = c * (1 + lift) + _Edge.rgb * (0.14 * lift); edge = IN.burns > 0.99 ? 0 : EmberEdge(c, n, view, made > 247 && made < 249 ? 1 : 0) * (made > 185 && made < 196 ? 1 - 0.75 * saturate(-_Edge.w) : 1); } // на помосте кожа контрового света почти не ловит: иначе крыло носа горит полосой; волосы ловят его только светлыми местами: в просветах между прядями цветных полос нет
             o.Albedo = c * (1 - glow) * (_Cover < 0.5 ? 1 + _Own.rgb : 1);
-            o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (_Tint.b > 1.5 ? c * 0.16 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : made == 248 ? sheen * (1.12 - 1.1 * dot(c, half3(0.3, 0.55, 0.15))) * (c * 0.85 + half3(0.11, 0.09, 0.08)) * _LightColor0.rgb * 0.9 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
+            o.Emission = c * (1.25 * glow) + magma * (1 - flash) + heat * (hot * hot * 0.9) + _Flash.rgb * (flash * 0.6) + half3(1, 0.86, 0.5) * (glint * 0.7) + (gilt ? c * 0.06 : 0) + (made == 250 ? c * 0.1 + spark * (c * 0.6 + 0.4) * _LightColor0.rgb * 0.55 : made == 248 ? sheen * (1.12 - 1.1 * dot(c, half3(0.3, 0.55, 0.15))) * (c * 0.85 + half3(0.11, 0.09, 0.08)) * _LightColor0.rgb * 0.9 : spark * (c * 0.5 + 0.5) * _LightColor0.rgb * 0.5) + (half3(0.3, 0.68, 1) * (turned * turned * 0.6 * frost) + EmberRim(c, n, view) + edge + c * EmberFire(IN.worldPos, n)) * (1 - glow);
             o.Gloss = EmberCloud(IN.worldPos) * (_Cover < 0.5 ? 0.6 : 1); // бойцы темнеют слабее, их должно быть видно
             o.Specular = _Cover < 0.5 && _Sway < 0.5 ? (made > 185 && made < 196 ? 1.55 : 1) : 0; // 187 и 194 — кожа
             o.Alpha = 1;
