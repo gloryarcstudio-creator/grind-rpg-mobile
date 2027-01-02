@@ -1,5 +1,6 @@
 """Огненная гора вблизи: мостовая с жаром в трещинах, мост, плавильня. Столбы, жерла и обсидиан лежат в basalt.py, огонь в чашах в strikes.py (fire_*).
 scorch.py [имена] собирает только нужное."""
+from molten import pool
 from tombs import *
 from own import EU
 from titan import flame
@@ -63,7 +64,7 @@ def kiln():
     ms+=[PR.block(rng,(.02,.07,1.46),(.21,.07,.38),BA[1],.03,.5),P_(loftbox3(RG,V(.02,.146,1.46),V(.120,.010,.35),SUN,B))]
     bw=V(1.28,.52,.15);W2=0x5A3A2A;ms+=[loft(RG,[np.array([bw+V(.02+.42*u,np.sin(a)*(.10+.26*u),np.cos(a)*(.08+.17*u)) for a in np.arange(8)*np.pi/4]) for u in(0,.25,.5,.75,1)],[0x7A4A32,0x4A2C20,0x7A4A32,0x4A2C20],B,crease=14),rod(RG,[bw+V(-.30,-.06,0),bw+V(.04,0,0)],[.045,.060],IRN,B,6),rod(RG,[bw+V(.45,-.52,0),bw+V(.45,.35,0),bw+V(.78,.52,0)],[.045,.045,.035],W2,B,5)]
     an=V(-1.30,0,.35);ms+=[rod(RG,[an,an+V(0,.38,0)],[.21,.18],W2,B,8,crease=22),loftbox3(RG,an+V(0,.46,0),V(.11,.08,.10),IRN,B),loftbox3(RG,an+V(0,.58,0),V(.22,.055,.12),IRN2,B),rod(RG,[an+V(-.20,.59,0),an+V(-.42,.61,0)],[.085,.004],IRN2,B,5,crease=16),P_(loftbox3(RG,an+V(.05,.648,.0),V(.14,.012,.022),HOTC,B))]
-    s.mesh(ms,.6,dist=.7);return s.save('kiln0')
+    s.mesh(ms,.6,dist=.7);pool(s,(0,2.755,-.10),.29,n=14,seed=3);return s.save('kiln0')
 ALL=dict(bridge0=(bridge,),kiln0=(kiln,))
 def one(n): f,*a=ALL[n];return f(*a)
 if __name__=='__main__':

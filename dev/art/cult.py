@@ -10,6 +10,7 @@ from titan import flame
 from folk import apron
 from hero_defs import held
 from facets import chip,ember
+from molten import pool
 from fiend import eyes_at,jaw
 BLK=0x2C2831;BLK2=0x3C3642;RUST=0x6A3A2A;BRONZE=0xC98A32;IR=0x3E3A46;IR2=0x5C5868;CR=0xB83420;CR2=0x7A1E18
 def lit(m,k=1): m.em[:]=k;return m
@@ -52,13 +53,13 @@ def grate(i):
 def bowl():
     """чаша с углями на трёх железных лапах"""
     s=St();n=12;q=np.arange(n)*2*np.pi/n;rg=lambda y,r_:np.c_[np.cos(q)*r_,np.full(n,y),np.sin(q)*r_]
-    ms=[loft(RG,[rg(.34,.10),rg(.38,.28),rg(.56,.50),rg(.70,.56),rg(.74,.60),rg(.80,.58),rg(.72,.50)],[SOOT,IR,IR,IR2,BRONZE,IR],B,cap=False,crease=22),lit(sculpt(RG,[ell((0,.66,0),(.49,.12,.49),LAVA,B,k=.02)],.07,110))]
+    ms=[loft(RG,[rg(.34,.10),rg(.38,.28),rg(.56,.50),rg(.70,.56),rg(.74,.60),rg(.80,.58),rg(.72,.50)],[SOOT,IR,IR,IR2,BRONZE,IR],B,cap=False,crease=22)]
     rng=np.random.default_rng(1900)
     for k in range(11): a_=k*2.4;r_=.40*np.sqrt((k+.5)/11);ms.append((chip if k%3 else ember)(rng,np.cos(a_)*r_,np.sin(a_)*r_,.098,y=.755+.05*(1-r_/.4)))
     for a_ in(.5,2.6,4.7):
         d=V(np.cos(a_),0,np.sin(a_));ms+=[rod(RG,[d*.58+V(0,.80,0),d*.66+V(0,.55,0),d*.44+V(0,.25,0),d*.62+V(0,.02,0),d*.74+V(0,.03,0)],[.018,.040,.034,.040,.012],[BRONZE,IR,IR,IR2],B,5,crease=20)]
         for g_ in(.35,.55,.75): ms.append(rod(RG,[d*(.60+.02)+V(0,g_+.02,0)+V(-d[2],0,d[0])*.0,d*.70+V(0,g_+.05,0)],[.022,.002],IR2,B,4,crease=14))
-    s.mesh(ms,.6,dist=.6);return s.save('brazier1')
+    s.mesh(ms,.6,dist=.6);pool(s,(0,.735,0),.50,n=20,seed=11);return s.save('brazier1')
 BUILD=[(shot,()),(grate,(0,)),(grate,(1,)),(grate,(2,)),(bowl,()),(tower,(True,)),(standard,(0,True)),(standard,(1,True))]
 def one(n):
     H,Sr=load();H=held(H,('.R',)) if n=='pyro' else H;r,m,h,sp=globals()[n](H,Sr)

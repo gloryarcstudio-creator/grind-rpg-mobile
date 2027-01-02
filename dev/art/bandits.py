@@ -261,7 +261,7 @@ def palisade(i):
     s.mesh(ms,.6,moss=(0x5E7C38,.62,1.2),dist=.6);return s.save(f'palisade{i}')
 def tower(cult=0):
     """сторожевая вышка: четыре столба, помост с перилами, крыша, лестница и фонарь. cult: 1 — из обугленных брёвен под железной крышей, 2 — кладбищенская, из серых досок под сланцем"""
-    g_=globals();W1,W2,W3=((g_["W1"],g_["W2"],g_["W3"]),(0x5E4A48,0x3E3034,0x6E5856),(0x6A625A,0x463F3C,0x7C746A))[int(cult)];RF=((0xC39A3E,0xB48B38,0xCFA544),(0x7A2A22,0x8E3428,0x66221E),(0x4C5862,0x5A6670,0x424C58))[int(cult)]
+    g_=globals();W1,W2,W3=((g_["W1"],g_["W2"],g_["W3"]),(0x8A5A4A,0x573A3C,0xA8705A),(0x8C829A,0x5C546E,0xA69CB2))[int(cult)];RF=((0xC39A3E,0xB48B38,0xCFA544),(0xB4382A,0xD04A30,0x962C26),(0x6A58A6,0x7E6ABC,0x574890))[int(cult)]
     s=St();rng=np.random.default_rng(1510);ms=[];H0=2.35
     for sx in(-1,1):
         for sz in(-1,1): ms.append(rod(RG,[V(sx*.92,-.08,sz*.92),V(sx*.70,H0,sz*.70),V(sx*.66,H0+1.62,sz*.66)],[.105,.095,.070],W2,B,7,crease=26))
@@ -285,7 +285,10 @@ def tower(cult=0):
     for sx in(-.17,.17): ms.append(rod(RG,[V(sx,-.05,1.42),V(sx,H0+.10,.86)],[.040,.036],W2,B,5))
     for k in range(8): u=(k+.6)/8.4;ms.append(rod(RG,[V(-.20,H0*u,1.42-.56*u),V(.20,H0*u,1.42-.56*u)],[.028,.028],W3,B,5))
     L=lantern(RG,(.88,H0+1.42,.88),B,1.7);ms+=flatl(L)
-    s.mesh(ms,.55,dist=.8);return s.save(f'tower{int(cult)}')
+    if cult:                                                                  # полотнища на перилах с трёх сторон: у культа пламя, на погосте завиток
+        from outposts import drapery
+        for q in((1,2,3) if cult==1 else (2,1)): ms+=drapery(rng,EU(0,90*q,0),(0,H0+.66,.775),.86,1.15,int(cult)-1)
+    s.mesh(ms,.50,dist=.8);return s.save(f'tower{int(cult)}')
 def booty():
     """добыча: ящики, бочка, мешки, сундучок с монетами и оружие в связке"""
     s=St();rng=np.random.default_rng(1520);ms=[]

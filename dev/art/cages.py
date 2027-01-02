@@ -66,7 +66,11 @@ class Forest(Cage):
         return o
     def litter(s,rng): return [wob(rng,(.30,.16,.95),(1.02,.05,.62),.036,(0xB98850,),.02),wob(rng,(-.95,.05,.10),(-1.05,.06,.75),.036,(0xA87642,),.02)]
 class Quarry(Cage):
-    def floor(s,rng): return [rock(RG,V(0,.03,0),(.98,.11,.98),SLT[1],B,71,turn(4),j=.05,sub=1,bev=.93),boxy((0,.13,0),(.80,.025,.80),0x8A98A8)]+[boxy((x,.15,0),(.02,.012,.78),0x5F7084) for x in(-.26,.26)]+[rod(RG,[V(x,.14,z),V(x,.175,z)],[.05,.03],IRO[2],B,6) for x in(-.70,.70) for z in(-.70,.70)]+bowl(.40,.42,0x7A8294)
+    def floor(s,rng):                   # глыба сланца, на ней пёстрый дощатый настил под железными полосами и рваная рогожа
+        W=(0xB98A4E,0x5E8E90,0xC9A468,0x8C6A48,0xA8B0AC,0xC07A3C);e=np.arange(11)*2*np.pi/11;M_=lambda k,y:np.c_[.10+.46*k*np.cos(e+.2)*(1+.14*np.sin(e*3)),np.full(11,y)+.008*np.sin(e*4),-.12+.38*k*np.sin(e+.2)*(1+.12*np.sin(e*5+1))]
+        o=[rock(RG,V(0,.03,0),(.98,.11,.98),0x6E88A6,B,71,turn(4),j=.05,sub=1,bev=.93)]+[boxy((-.66+.264*k,.135+rng.uniform(-.008,.008),rng.uniform(-.03,.03)),(.124,.030,.80),W[k],turn(rng.uniform(-1.5,1.5))) for k in range(6)]
+        o+=[boxy((0,.172,z),(.80,.010,.050),0xB4602E) for z in(-.56,.56)]+[rod(RG,[V(x,.17,z),V(x,.20,z)],[.026,.016],0x5A6272,B,6) for z in(-.56,.56) for x in(-.66,-.13,.40)]
+        return o+[loft(RG,[M_(1.,.168),M_(.97,.188),M_(.62,.194),M_(.58,.190)],[0x8E5A34,0xD8BE8C,0xB4543A,0xE2CC9C],B,crease=34)]+[rod(RG,[V(x,.14,z),V(x,.175,z)],[.05,.03],IRO[2],B,6) for x in(-.70,.70) for z in(-.70,.70)]+bowl(.40,.42,0x7A8294)
     def post(s,x,z,h,br):
         g=np.random.default_rng(int(abs(x*7+z*13+20)*3+br));o=[between((x,-.02,z),(x,h,z),.055,.055,IRO[1],(1,0,0))]+[between((x*1.075,y,z*1.075),(x*1.075,y+.07,z*1.075),.03,.03,RUST[0],(1,0,0)) for y in(.12,)]
         if br: return o+[rock(RG,V(x+.03,h+.02,z),(.06,.05,.055),RUST[1],B,5,turn(20),j=.2,sub=0)]
@@ -121,7 +125,17 @@ class Desert(Cage):
         return o+mask(g,(0,TOP+.12,H+.06),.78,pitch=0)
     def litter(s,rng): return cane(rng,(.40,.05,1.02),(1.05,.06,.52),.034)+cane(rng,(-1.0,.05,.0),(-.94,.05,.72),.034)
 class Forge(Cage):
-    def floor(s,rng): return [boxy((0,.02,0),(.90,.05,.90),BLK[1]),boxy((0,.09,0),(.84,.03,.84),BLK[0])]+[boxy((x,.125,0),(.035,.012,.70),BLK[2]) for x in(-.54,-.36,-.18,0,.18,.36,.54)]+[lit_(boxy((x,.112,0),(.055,.010,.68),0xFF6A26),.55) for x in(-.45,-.27,.27,.45)]+bowl(.42,.42,0x474854)
+    def floor(s,rng):                   # базальтовая плита с жаром в жёлобе и ковёр огнепоклонников с золотой каймой
+        P=lambda u,v:V(-.56+1.12*u,.150+.010*np.sin(u*9)+.010*np.sin(v*7),-.62+1.24*v);RED,GLD,DRK=0xB8242C,0xE8AC3C,0x5A1A2C
+        def dye(u,v):
+            a,b=abs(u-.5)*2,abs(v-.5)*2
+            return GLD if a>.80 or b>.86 else DRK if a>.62 or b>.74 else RED
+        o=[PR.block(rng,(0,.03,0),(.92,.075,.92),0x5C4C5C,.045,.5,turn(2)),boxy((0,.10,0),(.82,.012,.82),0x3A2C36)]
+        o+=[lit_(boxy((sg*.69,.112,0),(.055,.012,.78),0xFF7A22),.8) for sg in(-1,1)]+[lit_(boxy((0,.112,sg*.72),(.74,.012,.050),0xFF7A22),.8) for sg in(-1,1)]
+        o+=[PR.block(rng,(sg*.69,.118,z),(.070,.024,.050),(0x6E5C6A,0x4A3C48)[k%2],.02,.4,turn(rng.uniform(-14,14))) for sg in(-1,1) for k,z in enumerate((-.46,-.16,.14,.44))]
+        F=np.array([(0,.38),(-.17,.34),(-.27,.20),(-.26,.04),(-.17,-.10),(-.19,-.26),(-.06,-.16),(.02,-.46),(.10,-.20),(.20,-.28),(.20,-.08),(.27,.06),(.26,.22),(.16,.34)])   # язык пламени, нашитый на ковёр
+        for k_,y,cs in((1.,.176,(0xC8741E,0xF2B63E)),(.58,.186,(0xE07A1E,0xFFDF9A))): o.append(loft(RG,[np.c_[F[:,0]*k_*q,np.full(14,y+dy),(F[:,1]-.08)*k_*q+.05] for q,dy in((1.,-.014),(.97,0),(.5,.004))],[cs[0],cs[1],cs[1]],B,crease=34))
+        return o+[cloth(P,11,13,dye,.62,shade=lambda u,v:1.,out=lambda p:V(0,1,0))]+bowl(.42,.42,0x8A5A3A)
     def post(s,x,z,h,br):
         g=np.random.default_rng(int(abs(x*7+z*13+20)*3+br));o=[rod(RG,[V(x,-.02,z),V(x,.14,z),V(x,.20,z)],[.13,.12,.075],[BLK[2],BLK[1]],B,4,crease=8),rod(RG,[V(x,.18,z),V(x,h,z)],[.066,.060],BLK[0],B,6,crease=8)]
         if br: return o+[lit_(rock(RG,V(x,h,z),(.055,.045,.055),0xFF8A3A,B,4,j=.25,sub=0),.7)]
@@ -140,7 +154,13 @@ class Forge(Cage):
 class Grave(Cage):
     """грудная клетка великана: рёбра сходятся к хребту, спереди и сзади кости, на хребте рогатый череп"""
     ZS=(.60,.30,0,-.30,-.60)
-    def floor(s,rng): return [rock(RG,V(0,.02,0),(1.0,.10,.98),0x8F8C9E,B,73,turn(-5),j=.06,sub=1,bev=.93),boxy((0,.12,0),(.72,.02,.72),0xA7A2B2)]+[rock(RG,V(x,.12,z),(r_,.03,r_*.8),0x6E8E4A,B,8+k,j=.25,sub=0) for k,(x,z,r_) in enumerate(((-.80,.66,.14),(.84,-.2,.12),(.60,.82,.10),(-.5,-.84,.14)))]+bowl(-.40,.42,0x5C5A6C,0x8AA64C)
+    def floor(s,rng):                   # старая плита из шести камней, фиолетовое рваное покрывало и зелёные огарки
+        e=np.arange(13)*2*np.pi/13;M_=lambda k,y:np.c_[-.04+.50*k*np.cos(e)*(1+.12*np.sin(e*4)),np.full(13,y)+.008*np.sin(e*3),-.14+.40*k*np.sin(e)*(1+.14*np.sin(e*5+1))];L=(0xA79CC4,0x8A80AC,0xB8B0CC,0x9890B8)
+        q=[(1.7*np.pi*t,.05+.20*t) for t in np.linspace(0,1,13)];sp=rod(RG,[V(-.04+np.cos(a)*r*1.15,.212,-.14+np.sin(a)*r) for a,r in q],[.016]*13,0xE8C870,B,4,crease=14)
+        o=[rock(RG,V(0,.00,0),(1.0,.10,.98),0x7E76A0,B,73,turn(-5),j=.06,sub=1,bev=.93)]+[PR.block(rng,(-.49+.49*a,.11,-.36+.72*b),(.235,.045,.35),L[(a+b*2+(a==2))%4],.03,.5,turn(rng.uniform(-3,3))) for a in range(3) for b in range(2)]
+        o+=[loft(RG,[M_(1.,.158),M_(.97,.190),M_(.80,.198),M_(.76,.200)],[0x3A2054,0xE0B050,0x6E3A9E,0x7E48B0],B,crease=34),sp]
+        for x,z,h_ in((.56,.52,.20),(.66,.42,.12),(.48,.62,.09)): o+=[rod(RG,[V(x,.13,z),V(x,.15+h_,z)],[.045,.036],0xF0E8D0,B,7),lit_(rod(RG,[V(x,.15+h_,z),V(x,.20+h_,z),V(x,.28+h_,z)],[.012,.030,.002],0x7CFFB8,B,5),.95)]
+        return o+[rock(RG,V(x,.12,z),(r_,.03,r_*.8),0x6E8E4A,B,8+k,j=.25,sub=0) for k,(x,z,r_) in enumerate(((-.80,.66,.14),(.84,-.2,.12),(.60,.82,.10),(-.5,-.84,.14)))]+bowl(-.40,.42,0x5C5A6C,0x8AA64C)
     def rib(s,sg,z,b=1.,col=0):
         P=[V(sg*.66,.02,z*1.02),V(sg*.86,.50,z*1.05),V(sg*.92,1.10,z*1.06),V(sg*.76,1.74,z*1.03),V(sg*.42,2.16,z),V(sg*.05,2.32,z)];n=max(2,int(len(P)*b+.5));return rod(RG,P[:n],[.070,.058,.054,.056,.060,.066][:n],[tuple_mix(BNC[col%3],.72 if k==0 else 1.) for k in range(n-1)],B,6,crease=28,sy=1)
     def build(s):

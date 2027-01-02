@@ -264,7 +264,10 @@ def barrel(x,y,z,k=1.,col=WD,hoop=IRN,full=None,lying=False):
     m=[b]+[loft(RG,[rg(h-u,R_(h-u)+.003),rg(h-u,R_(h-u)+.017),rg(h+u,R_(h+u)+.017),rg(h+u,R_(h+u)+.003)],[tuple_mix(hoop,.8),hoop,tuple_mix(hoop,1.15)],B,cap=False,crease=20) for h,u in((.065,.026),(.185,.019),(.455,.019),(.575,.026))]
     return move(m,R.from_euler('x',90,degrees=True) if lying else None,(x,y,z))
 def crate(rng,x,y,z,h,yaw,col=0xA87B4C):
-    o=[box((0,h,0),(h*.94,h*.94,h*.94),tuple_mix(col,.72))]
+    o=[box((0,h,0),(h*.90,h*.90,h*.90),tuple_mix(col,.50))]
+    for sg in(-1,1):                     # стенки набраны из досок разного тона, между ними тёмные щели
+        for k in(-1,0,1):
+            a,b=(tuple_mix(col,rng.uniform(.84,1.12)) for _ in range(2));o+=[box((k*h*.50,h,sg*h*.915),(h*.232,h*.80,h*.035),a),box((sg*h*.915,h,k*h*.50),(h*.035,h*.80,h*.232),b)]
     for sg in(-1,1):
         o+=[box((sg*h*.86,h,sz*h*.95),(h*.13,h,h*.06),col) for sz in(-1,1)]+[box((0,h+sg*h*.86,sz*h*.95),(h,h*.13,h*.06),tuple_mix(col,1.06)) for sz in(-1,1)]+[box((sg*h*.95,h+q*h*.86,0),(h*.06,h*.13,h),tuple_mix(col,.94)) for q in(-1,1)]
     o+=[box(((-.66+.44*k)*h,2*h,0),(h*.20,h*.05,h),tuple_mix(col,rng.uniform(.94,1.1))) for k in range(4)];return move(o,turn(yaw),(x,y,z))

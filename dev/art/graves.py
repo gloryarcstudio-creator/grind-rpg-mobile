@@ -13,6 +13,7 @@ from roofs import plane,tiles,COOL
 STONE=(0x9E9AAC,0x86849A,0xB4AEB8,0xA49A9C);STD=0x5C5A6C;MOSSG=0x5E7A42;SOIL=0x4E3D30;SOIL2=0x5E4A3A;IRN=0x2E3238;IRN2=0x454B52;WOOD=0x5A4A3E;WOOD2=0x74604E
 def P_(m): m.em[:]=1;return m
 from facets import chip
+from molten import pool,GHOUL
 from relics import skull0,bone0,rib,horn,put
 # ---------- звери ----------
 def paledeer():
@@ -121,7 +122,7 @@ def gravebrazier():
     """чаша нежити: треножник из костей, черепа у подножия; зелёное пламя живое, его рисует игра (Bonfire)"""
     s=St();ms=[];bn=[];rng=np.random.default_rng(3210)
     for k in range(3): a=k*2.094+.5;d=V(np.cos(a),0,np.sin(a));bn+=[rib([d*.36+V(0,.90,0),d*.315+V(0,.74,0),d*.29+V(0,.44,0),d*.38+V(0,.20,0),d*.50+V(0,.05,0)],[.072,.050,.040,.046,.066],.8,7,3)]+[rib([d*.49+V(0,.055,0),d*.58+t*.05*q+V(0,.045,0),d*.66+t*.10*q+V(0,-.01,0)],[.040,.034,.004],.10,5,2) for t in(np.cross(d,V(0,1,0)),) for q in(-1,0,1)]
-    ms.append(loft(RG,[ring(V(0,y,0),q,12) for y,q in((.72,.10),(.76,.26),(.90,.42),(1.02,.46),(1.04,.40),(.94,.34))],[IRN,IRN2,IRN2,0x9A8248,IRN],B,crease=26));m=rod(RG,[V(0,.93,0),V(0,.96,0)],[.35,.32],GL2,B,12);ms.append(P_(m))
+    ms.append(loft(RG,[ring(V(0,y,0),q,12) for y,q in((.72,.10),(.76,.26),(.90,.42),(1.02,.46),(1.04,.40),(.94,.34))],[IRN,IRN2,IRN2,0x9A8248,IRN],B,crease=26));pool(s,(0,.95,0),.36,GHOUL,n=16,seed=5)
     for a,q,k in((.0,.62,1.),(1.5,.66,.9),(2.7,.58,1.1),(4.2,.64,.95),(5.3,.60,1.)): bn+=skull0((np.cos(a)*q,.12*k,np.sin(a)*q),k,-np.degrees(a)-90,k>1.0,120)
     s.mesh(ms,.6,dist=.6);put(s,bn);return s.save('brazier2')
 def gravebanner(i):

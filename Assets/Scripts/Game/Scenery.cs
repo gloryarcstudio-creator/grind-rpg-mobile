@@ -849,7 +849,7 @@ namespace Ember.Game
             float r = MeshKit.Hash(seed * 17 + 3), q = MeshKit.Hash(seed * 23 + 5);
             if (r < 0.3f) return;
             bool big = r > 0.62f;
-            Place(big ? glow : plain, big ? "lavarock" + seed % 2 : "pebbles4", at + new V2((q - 0.5f) * 0.4f, (MeshKit.Hash(seed * 31) - 0.5f) * 0.3f), q * 360, big ? 0.2f + q * 0.17f : 1.1f + q * 0.7f, big ? -0.05f : 0);
+            Place(big ? glow : plain, big ? "slag" + seed % 2 : "pebbles4", at + new V2((q - 0.5f) * 0.4f, (MeshKit.Hash(seed * 31) - 0.5f) * 0.3f), q * 360, big ? 0.2f + q * 0.17f : 1.1f + q * 0.7f, big ? -0.05f : 0);
         }
 
         /// <summary>Искры и дым над лавой: точка выбирается наугад рядом с отрядом, вне лавы ничего не летит.</summary>
