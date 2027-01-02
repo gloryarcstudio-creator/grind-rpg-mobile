@@ -433,6 +433,8 @@ namespace Ember.Game
 
         /// <summary>Каменный исполин, в которого превращается ведущий.</summary>
         public static readonly Look Titan = new Look { File = "titan", Ends = Ending.Embers, Gait = "Titan", Maw = 28, Idle = "GuardTitan", Hurt = "HitTitan", Stand = "StandTitan", Cheer = "CheerTitan", Attacks = new[] { "Maul", "Swat" }, Special = "Quake", Lead = 0.46f, Fists = 0.44f };
+        /// <summary>Он же, пока алтарь спит: холодный камень во мху, стоит только в своём окне.</summary>
+        public static readonly Look Idol = new Look { File = "titan_idol", Ends = Ending.Embers, Gait = "Titan", Maw = 28, Idle = "GuardTitan", Hurt = "HitTitan", Stand = "StandTitan", Cheer = "CheerTitan", Attacks = new[] { "Maul", "Swat" }, Special = "Quake", Lead = 0.46f, Fists = 0.44f };
 
         /// <summary>Клетки: у каждой земли своя.</summary>
         static readonly Look[] cages = { new Look { File = "cage0" }, new Look { File = "cage1" }, new Look { File = "cage2" }, new Look { File = "cage3" }, new Look { File = "cage4" }, new Look { File = "cage5" } };

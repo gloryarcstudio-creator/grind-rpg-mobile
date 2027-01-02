@@ -156,7 +156,7 @@ float turned=1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.);rim=c*.12+uFlas
 
 float drawn=0.;vec3 magma=vec3(0.),ink_=vec3(.5);float scar_=0.;
 #ifdef SKIN
-if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb;c*=ink*2.;drawn=1.;ink_=ink;scar_=texture2D(uScar,(vU.x>1.?(vU-vec2(1.,0.))*vec2(textureSize(uKit,0)):vU*vec2(textureSize(uSkin,0)))/110.).r-.5;if(floor(vC.a*255.+.5)==249.)magma=mix(vec3(1.,.2,.02),vec3(1.,.7,.22),clamp(ink.g*1.5-.35,0.,1.))*(clamp((ink.r-ink.b)*1.5-.35,0.,1.)*(1.05+.3*sin(uWind.x*1.9+vP.y*2.6+vP.x*1.7)));}
+if(vU.x>.0005&&vU.x<2.){vec3 ink=(vU.x>1.?texture2D(uKit,vU-vec2(1.,0.)):texture2D(uSkin,vU)).rgb;c*=ink*2.;drawn=1.;ink_=ink;scar_=texture2D(uScar,(vU.x>1.?(vU-vec2(1.,0.))*vec2(textureSize(uKit,0)):vU*vec2(textureSize(uSkin,0)))/110.).r-.5;if(floor(vC.a*255.+.5)==249.){float seam=clamp((ink.r-ink.b)*1.5-.35,0.,1.),alive=smoothstep(.55,.95,uTint.r);magma=mix(vec3(1.,.2,.02),vec3(1.,.7,.22),clamp(ink.g*1.5-.35,0.,1.))*(seam*alive*(1.05+.3*sin(uWind.x*1.9+vP.y*2.6+vP.x*1.7)));c*=1.-.85*clamp(seam*2.,0.,1.)*(1.-alive);}}
 #endif
 #ifdef MATTER
 if(vU.x>=2.&&uGrain>.5)c*=matter(vP,n,vU,c);

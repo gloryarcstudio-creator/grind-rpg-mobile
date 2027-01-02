@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 import lean,thin,glance,smelt,skins as K
 from skins import sm,mix,unit,hexc,fbm,noise,tint,hsv,shade,RAW,GAME,F
 TILES=RAW+'/skin/kit'
-BOSS=('bear','golem','frost','king','dragon','necro','titan')
+BOSS=('bear','golem','frost','king','dragon','necro','titan','titan_idol')
 MOB={n:(kin,size) for kin,size,row in(('fur',512,'rabbit hedgehog'),('fur',1024,'sheep boar deer wolf goat ram snowwolf camel ashgoat hound paledeer yeti'),('bird',512,'grouse'),('bird',1024,'snowowl sandowl ashowl graveowl'),('bug',1024,'beetle scorpion lavabeetle gravebeetle'),('rep',1024,'turtle sandturtle lavaturtle boneturtle varan salamander cactusman'),
     ('man',1024,'bandit bowman brute butcher chief goblin hunter raider robber rider courser zealot pyro smith stoker imp imp_archer tomb djinn'),('bone',1024,'skeleton bonearcher bonemage graveguard'),('soul',1024,'spirit cinder ghost'),
     ('fur',1024,'pet_cub pet_pup pet_fawn'),('bird',1024,'pet_owl pet_fire'),('rep',1024,'pet_stone pet_drake'),('bone',1024,'pet_mosol'),('folk',1024,'folk_kuzma folk_marta folk_miron folk_rada folk_savva folk_toivo folk_zarina dw_hewer dw_wife dw_kid')) for n in row.split()}          # рядовые враги, питомцы и жители: род и размер листа
@@ -174,6 +174,9 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
     if n=='king': import royalwork as RW;col=RW.paint(p0,nn,c0,col,k,al,bulge,K)          # Царь-скорпион по портрету
     if n=='bear': import bearwork as BW;col=BW.paint(p0,nn,c0,col,k,al,bulge,K,np.load(f'{RAW}/skin/tufts/bear.npz')['Q'])          # Шатун по портрету
+    if n=='titan': import cragwork as CW;f=(k==ROCK)&(al==249);col[f]=np.clip(CW.stone(p0[f],nn[f],c0[f],bulge[f],K)*1.05*[1.06,.97,.93],0,1)          # базальт тем же колотым камнем, что у голема и спящей статуи
+    if n=='titan_idol':          # спящий Титан: idolwork.py
+        import idolwork as IW;cc=np.round(c0*255);gn=(cc[:,1]-cc[:,2])>50;e_=np.zeros(len(p));col=IW.paint(p0,nn,c0,bulge,far,near,K,gn,(cc[:,0]-cc[:,2])>6,(np.abs(cc[:,0]-124)<2)&~gn,e_);k[:]=ROCK;k[gn]=MOSS
     if n=='necro': import gravework as GW;col=GW.paint(p0,nn,c0,col,k,al,bulge,K,hsv)          # Морок по портрету
     if n=='dragon': import scalework as SW
     if n=='dragon': col=SW.paint(p0,nn,c0,col,k,al,bulge,rel,K,np.load(f'{RAW}/skin/tufts/dragon.npz'),SCALE,HORN)          # Огнекрыл по портрету
@@ -197,7 +200,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if tail_.any(): q_=foxtail.painted(p0[tail_],c0[tail_],np.load(f'{RAW}/skin/feathers/{n.replace("star_","tails_")}.npy')*np.r_[np.tile([-1,1,1],3),1,1]);e=.62+.38*d_[tail_];col[tail_]=np.clip(q_*(e/e.mean())[:,None]**np.array([.8,1.1,1.25]),0,1)          # у хвостов тень тёплая, без синевы
     for g in(~glow&~tail_,glow&~tail_):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
-        if e.sum()>50 and n not in('golem','dragon','king','necro','bear'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
+        if e.sum()>50 and n not in('golem','dragon','king','necro','bear','titan_idol'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
 PLUSH=('pet_cub','pet_pup','pet_fawn','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear')          # детёныши с мягкой шерстью (версия 383): длинные тихие пряди и тонкие волоски вместо чешуек
 def fells(z,p,nn,col,body=None,soft=False):

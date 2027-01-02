@@ -139,7 +139,13 @@ Shader "Ember/Lit"
                 ink = IN.uv_Skin.x > 1 ? tex2D(_Kit, IN.uv_Skin - float2(1, 0)).rgb : tex2D(_Skin, IN.uv_Skin).rgb;
                 raw *= ink * 2;
                 // 249: камень с лавой внутри. Рыжее на рисунке светится само и медленно дышит
-                if (made == 249) magma = lerp(half3(1, 0.2, 0.02), half3(1, 0.7, 0.22), saturate(ink.g * 1.5 - 0.35)) * (saturate((ink.r - ink.b) * 1.5 - 0.35) * (1.05 + 0.3 * sin(_Time.y * 1.9 + IN.worldPos.y * 2.6 + IN.worldPos.x * 1.7)));
+                if (made == 249)
+                {
+                    // У спящего Титана тон тёмный: жар в его трещинах гаснет, и остаются чёрные щели
+                    half seam = saturate((ink.r - ink.b) * 1.5 - 0.35), alive = smoothstep(0.55, 0.95, _Tint.r);
+                    magma = lerp(half3(1, 0.2, 0.02), half3(1, 0.7, 0.22), saturate(ink.g * 1.5 - 0.35)) * (seam * alive * (1.05 + 0.3 * sin(_Time.y * 1.9 + IN.worldPos.y * 2.6 + IN.worldPos.x * 1.7)));
+                    raw *= 1 - 0.85 * saturate(seam * 2) * (1 - alive);
+                }
             }
             #ifndef UNITY_PASS_SHADOWCASTER
             bool fiery = IN.burns > 0.99;

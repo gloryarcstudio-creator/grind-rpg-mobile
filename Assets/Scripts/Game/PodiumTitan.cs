@@ -21,13 +21,15 @@ namespace Ember.Game
         const float TitanSize = 1.12f, ArchWide = 1.78f, ArchHigh = 1.86f, ArchFrom = 1.98f, FlyFor = 0.42f, GemWide = 0.6f;
         /// <summary>Сколько места нужно в кадре арке с самоцветами: в высоту и в ширину.</summary>
         const float TitanRoom = 4.7f, TitanWide = 4.5f;
-        static readonly Color rock = new Color(0.27f, 0.265f, 0.31f, 1), hot = new Color(1f, 0.55f, 0.16f, 1);
+        static readonly Color hot = new Color(1f, 0.55f, 0.16f, 1);
 
+        /// <summary>Тот из двух, кто сейчас на помосте: живой или спящий в камне.</summary>
         Actor titan;
+        Actor live, idol;
         Jewel[] jewels;
         Transform stand;
         readonly Transform[] braziers = new Transform[2];
-        float stone, quake, swell, heat;
+        float quake, swell, heat;
         bool asleep;
         int chosen;
 
@@ -59,7 +61,7 @@ namespace Ember.Game
 
         void BuildTitan()
         {
-            titan = new Actor(Models.Titan, TitanSize, root, "Titan", true);
+            titan = live = new Actor(Models.Titan, TitanSize, root, "Titan", true);
             jewels = new Jewel[Content.GemCount];
             var h = new MeshKit();
             const int sides = 20;
@@ -110,12 +112,12 @@ namespace Ember.Game
             root.gameObject.SetActive(true);
             foreach (var kv in actors) kv.Value.Go.SetActive(false);
             if (titan == null) BuildTitan();
+            if (!awake && idol == null) idol = new Actor(Models.Idol, TitanSize, root, "Titan idol", true);
+            Swap(awake);
             bool fresh = now != titan;
             glow = awake ? hot : MeshKit.Hex(0x7A86B8);
             asleep = !awake;
-            stone = awake ? 0 : 1;
             quake = swell = 0;
-            titan.Go.SetActive(true);
             titan.Frozen = asleep;
             if (fresh) { Demo.Clear(); fx.Clear(at); titan.Face(new V2(0, -1)); titan.Reborn(false); turn = turnWant = 10; }
             now = titan;
@@ -134,6 +136,14 @@ namespace Ember.Game
             chosen = party ? -1 : chosen;
         }
 
+        /// <summary>Ставит на помост живого Титана или спящего.</summary>
+        void Swap(bool awake)
+        {
+            titan = awake ? live : idol;
+            live.Go.SetActive(awake);
+            if (idol != null) idol.Go.SetActive(!awake);
+        }
+
         /// <summary>Под Титана помост шире, а чаши с огнём стоят дальше.</summary>
         void Fit(bool big)
         {
@@ -141,7 +151,9 @@ namespace Ember.Game
             for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (big ? 2.5f : 2.15f), -0.6f, big ? 1.7f : 0.9f);
             if (jewels == null) return;
             foreach (var j in jewels) { j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false); }
-            if (!big) titan.Go.SetActive(false);
+            if (big) return;
+            live.Go.SetActive(false);
+            if (idol != null) idol.Go.SetActive(false);
         }
 
         public void Choose(int gem) { chosen = gem; if (gem >= 0) jewels[gem].Flash = 0.6f; }
@@ -155,10 +167,18 @@ namespace Ember.Game
             Vector3 mid = root.position + Chest;
             fx.Burst(mid + new Vector3(0, 0.3f, 0), MeshKit.Hex(0x8A8590), asleep ? 34 : 12, 5.2f, 0.26f);
             fx.Burst(mid, MeshKit.Hex(0xE8641E), 16, 4.4f, 0.16f);
+            if (asleep) fx.Burst(mid + new Vector3(0, 0.5f, 0), MeshKit.Hex(0x7C9A3C), 14, 3.6f, 0.2f); // и мох слетает вместе с коркой
             fx.Rise(root.position + new Vector3(0, 0.1f, 0), hot, 46, 1.3f);
+            if (asleep)
+            {
+                // Корка осыпалась: на месте статуи тот же Титан, только живой, и смотрит туда же
+                Swap(true);
+                now = titan;
+                titan.Face(new V2(Mathf.Sin((180 + turn) * Mathf.Deg2Rad), Mathf.Cos((180 + turn) * Mathf.Deg2Rad)));
+                titan.Reborn(false);
+            }
             asleep = false;
             titan.Frozen = false;
-            stone = 0;
             swell = heat = 1;
             glow = hot;
             titan.Glint(Color.white);
@@ -173,14 +193,14 @@ namespace Ember.Game
             quake = Mathf.MoveTowards(quake, 0, dt * 3.2f);
             swell = Mathf.MoveTowards(swell, 0, dt * 1.5f);
             heat = Mathf.MoveTowards(heat, asleep ? 0 : 0.35f, dt * 0.8f);
-            // Камень холодный и серый, но с каждым самоцветом внутри разгорается жар
+            // Камень холодный и тёмный, но с каждым самоцветом в его трещинах разгорается жар
             float share = 0;
             foreach (var j in jewels) share += j.Lit / jewels.Length;
             float beat = 0.5f + 0.5f * Mathf.Sin(time * 2.2f);
             if (asleep)
             {
-                Color inside = Color.Lerp(rock, new Color(0.62f, 0.32f, 0.16f, 1), share * (0.2f + 0.35f * beat) + quake * 0.5f);
-                titan.Gild(new Color(0.55f, 0.54f, 0.6f, 1), new Color(inside.r, inside.g, inside.b, 0.78f * stone));
+                float warm = Mathf.Clamp01(share * (0.72f + 0.2f * beat) + quake * 0.5f), tone = Mathf.Lerp(0.62f, 1f, warm);
+                titan.Gild(new Color(tone, tone, tone, 1), new Color(1f, 0.5f, 0.15f, 0.28f * quake));
                 titan.Face(new V2(Mathf.Sin((180 + turn) * Mathf.Deg2Rad), Mathf.Cos((180 + turn) * Mathf.Deg2Rad)));
             }
             else titan.Gild(Color.white, new Color(1f, 0.6f, 0.2f, 0.05f + 0.35f * swell));
