@@ -5,19 +5,19 @@ strata.py [имена]; потом etch.py, shades.py (sandrock, pillar), matter
 from canyon import *
 TC,AP,BR,PL,CR,RS=0xD27A46,0xE39C58,0xB4512F,0x86405A,0xF2C886,0xC96A52
 SANDY=0xF0D09A
-def beds(lo,hi,h,rng,first=0):
+def beds(lo,hi,h,rng,first=0,hard=(BR,TC,AP,RS,TC,AP),soft=(CR,PL,CR,PL)):
     """пласты снизу вверх: низ, верх, вынос, цвет. Твёрдые толстые, между ними мягкие тонкие, внутри толстых ещё тонкая цветная жилка без выноса"""
-    o=[];y=lo;k=first;hard=(BR,TC,AP,RS,TC,AP);soft=(CR,PL,CR,PL)
+    o=[];y=lo;k=first
     while y<hi:
-        t=h*rng.uniform(.75,1.35);c=hard[k%6];e=rng.uniform(.65,1.)
-        if t>h*.95: a=t*rng.uniform(.52,.70);v=h*.13;o+=[(y,y+a,e,c,k),(y+a,y+a+v,e,(CR,PL)[k%2],k),(y+a+v,y+t,e,c,k)]
+        t=h*rng.uniform(.75,1.35);c=hard[k%len(hard)];e=rng.uniform(.65,1.)
+        if t>h*.95: a=t*rng.uniform(.52,.70);v=h*.13;o+=[(y,y+a,e,c,k),(y+a,y+a+v,e,soft[k%2],k),(y+a+v,y+t,e,c,k)]
         else: o.append((y,y+t,e,c,k))
-        y+=t;t=h*rng.uniform(.28,.46);o.append((y,y+t,-rng.uniform(.55,1),soft[k%4],k+.5));y+=t;k+=1
+        y+=t;t=h*rng.uniform(.28,.46);o.append((y,y+t,-rng.uniform(.55,1),soft[k%len(soft)],k+.5));y+=t;k+=1
     return o
-def carve(f,lo,hi,cell,tris,seed,h=.30,ledge=.10,tilt=(.05,.03),joint=.10,rough=.03,foot=.25,crease=34,step=.80,blur=.45,keen=.75,dust=.62,first=0):
+def carve(f,lo,hi,cell,tris,seed,h=.30,ledge=.10,tilt=(.05,.03),joint=.10,rough=.03,foot=.25,crease=34,step=.80,blur=.45,keen=.75,dust=.62,first=0,hard=(BR,TC,AP,RS,TC,AP),soft=(CR,PL,CR,PL),top=SANDY,deep=0x6A2A3C,low=None,worn=(1.28,.10)):
     rng=np.random.default_rng(seed);lo,hi=np.array(lo,float),np.array(hi,float);n=np.ceil((hi-lo)/cell).astype(int)+1;ax=[lo[i]+np.arange(n[i])*cell for i in range(3)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3)
     warp=lambda p:p[:,1]+p[:,0]*tilt[0]+p[:,2]*tilt[1]+(noise(p,(.8,.0,.8),seed+1)-.5)*h*.9
-    L=beds(lo[1]-.4,hi[1]+.4,h,rng,first);u=warp(G);a=np.array([q[0] for q in L]);b=np.array([q[1] for q in L])
+    L=beds(lo[1]-.4,hi[1]+.4,h,rng,first,hard,soft);u=warp(G);a=np.array([q[0] for q in L]);b=np.array([q[1] for q in L])
     K=sorted({q[4] for q in L});A=np.array([min(q[0] for q in L if q[4]==k) for k in K]);Z=np.array([max(q[1] for q in L if q[4]==k) for k in K]);E_0=np.array([next(q[2] for q in L if q[4]==k) for k in K])      # жилка не делит пласт
     i=np.clip(np.searchsorted(A,u)-1,0,len(K)-1);q=np.clip((u-A[i])/(Z[i]-A[i]),0,1);z=q**3/(q**3+(1-q)**3);P=G.copy();P[:,1]+=step*(A[i]+(Z[i]-A[i])*z-u)
     d=f(P);gy=np.gradient(f(G).reshape(n),cell,axis=1).ravel();wall=np.clip(1.25-np.abs(gy)*1.35,0,1);e=E_0[i]
@@ -30,18 +30,26 @@ def carve(f,lo,hi,cell,tris,seed,h=.30,ledge=.10,tilt=(.05,.03),joint=.10,rough=
         if len(t)>tris*1.05: v,t=fast_simplification.simplify(v.astype(np.float32),t.astype(np.int32),target_count=tris,agg=ag)
     v=v.astype(float);at=lambda p,F=D:map_coordinates(F,((p-lo)/cell).T,order=1,mode='nearest')
     E_=gaussian_filter(D,keen);GR=np.gradient(E_,cell);g=np.stack([at(v,q) for q in GR],1);k=at(v)[:,None]*g/((g*g).sum(1)[:,None]+1e-6);v=v-np.clip(k,-cell*.5,cell*.5)
+    a=a.copy()                                                                # цвет меняется не на самой полке, а чуть дальше неё, иначе край зубчатый
+    for k in range(len(L)):
+        if L[k][2]<0:
+            a[k]+=h*.07
+            if k+1<len(L): a[k+1]-=h*.07
     for k in range(1,len(L)):
-        if lo[1]<L[k][0]<hi[1]+.3: v,t=cleave(v,t,warp(v)-L[k][0])
+        if lo[1]<a[k]<hi[1]+.3: v,t=cleave(v,t,warp(v)-a[k],.003)
     g=np.stack([at(v,q) for q in GR],1);ar=trimesh.triangles.area(v[t]);t=t[ar>1e-6];m=solid(RG,v,t,TC,B,0,crease)
     N=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);N/=np.linalg.norm(N,axis=1)[:,None]+1e-12;g/=np.linalg.norm(g,axis=1)[:,None]+1e-9;g=g*(np.sign((g[t]*N[:,None]).sum()) or 1)
     p=v[t].reshape(-1,3);F_=np.repeat(N,3,0);nn=g[t].reshape(-1,3);k=np.clip((.45-(nn*F_).sum(1))/.4,0,1)[:,None];nn=nn*(1-k)+F_*k;nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-9;m.nn=nn.reshape(-1,3,3)
     ao=np.mean([np.clip(at(p+nn*s)/s,0,1) for s in(.06,.14,.30,.5)],0);ed=np.mean([np.clip(1+at(p-nn*s)/s,0,1) for s in(.05,.10)],0);y=np.clip(p[:,1]/hi[1],0,1)
     w=np.repeat(warp(v)[t].mean(1),3);i=np.clip(np.searchsorted(a,w)-1,0,len(L)-1);HC=np.array([hexc(q[3]) for q in L]);C=HC[i]*(.90+.20*noise(p,(1.1,.9,1.1),seed+8))[:,None]*(.80+.26*np.clip(y*1.5,0,1))[:,None]
     C=C*np.interp(nn[:,1],(-.6,-.1,.45,.85),(.74,.95,1.0,1.10))[:,None]
-    C=C*(1-(1-ao)[:,None]*.50)+hexc(0x6A2A3C)*((1-ao)[:,None]*.30)                                                        # в щелях тень уходит в сливовый
-    g=(np.clip((ed-.44)*2.2,0,.8)*np.clip((ao-.45)*5,0,1))[:,None];C=C*(1-g)+np.minimum(C*1.28+.10,1)*g                 # стёртое ребро светлее своего пласта
-    g=(np.clip((nn[:,1]-.62)*3.4,0,1)*np.clip(2.6*noise(p,(1.1,1.,1.1),seed+5)-.95,0,1)*np.clip(ao*1.6-.4,0,1)*dust)[:,None];C=C*(1-g)+hexc(SANDY)*g
-    g=(np.clip(1-p[:,1]/foot,0,1)*.55)[:,None];C=C*(1-g)+hexc(SANDY)*.90*g;m.cc=np.clip(C,0,1).reshape(-1,3,3);m.field=(at,GR);return m
+    C=C*(1-(1-ao)[:,None]*.50)+hexc(deep)*((1-ao)[:,None]*.30)                                                        # в щелях тень уходит в сливовый
+    g=(np.clip((ed-.44)*2.2,0,.8)*np.clip((ao-.45)*5,0,1))[:,None];C=C*(1-g)+np.minimum(C*worn[0]+worn[1],1)*g                 # стёртое ребро светлее своего пласта
+    g=(np.clip((nn[:,1]-.62)*3.4,0,1)*np.clip(2.6*noise(p,(1.1,1.,1.1),seed+5)-.95,0,1)*np.clip(ao*1.6-.4,0,1)*dust)[:,None];C=C*(1-g)+hexc(top)*g
+    g=(np.clip(1-p[:,1]/foot,0,1)*.55)[:,None];C=C*(1-g)+(hexc(SANDY)*.90 if low is None else hexc(low))*g;m.cc=np.clip(C,0,1).reshape(-1,3,3);m.field=(at,GR);m.cells=(D,lo,cell)
+    def rift(p):      # насколько точка сидит в трещине между глыбами, 0..1
+        j=np.clip(np.searchsorted(A,warp(p))-1,0,len(K)-1);R=p.copy();R[:,1]=j*3.37;r=1-np.abs(2*noise(R,(1.55,1.,1.55),seed+3)-1);return np.clip((r-.84)/.16,0,1)*(E_0[j]>0)
+    m.rift=rift;m.crest=p;m.bed=(HC[i].reshape(-1,3,3),np.array([q[2] for q in L])[i].reshape(-1,3),ao.reshape(-1,3));return m
 def scree(rng,L,tone='top'):
     """обломки тех же пластов"""
     o=[]

@@ -13,7 +13,7 @@ STRAW=re.compile(r'^(hay|yurt|house|shed|wagon|well|den|nest)')
 PRECIOUS=('gate5','leaf5','seal5_l','seal5_r','giltpost0','riches0','riches1')
 CLAY=re.compile(r'^(jars|pots)')
 STONY=re.compile(r'^(shrine|rock|wall|sandrock|sandwall|basalt|menhir|dolmen|stela|column|pillar|obelisk|ruin|grave|statue|crypt|altar|cairn|obsidian|lavarock|pebbles|summit|plaza|arch|chapel|colossus|block|kiln|anvil|gravewall|vaultfloor|vent|colossus|bridge|hearth|tower|gate\d|grey|ice\d)')
-STRATA=re.compile(r'^(sandrock\d|pillar0|root0|root2)$')
+STRATA=re.compile(r'^(sandrock\d|pillar0|root0|root2|lavarock\d)$')
 BONY=re.compile(r'^(bones|skulls|dskull|mammoth|ribs|bonefence|bonethrone|claw|tongue|wyrm)')
 def hsv(c):
     m=c.max(-1);d=m-c.min(-1);r,g,b=c.T;q=np.where(d<1e-6,1,d);h=np.where(m==r,((g-b)/q)%6,np.where(m==g,(b-r)/q+2,(r-g)/q+4))*60;return np.where(d<1e-6,0,h),d/np.maximum(m,1e-6),m

@@ -771,3 +771,7 @@
 - Порядок: `strata.py ИМЕНА`, `etch.py ИМЕНА`, `shades.py` (sandrock, pillar), `matter.py ИМЕНА`, `trim.py ИМЯ:6 …`, `press.py env/ИМЯ` (и `env/ИМЯ_s`). Породу им ставит `STRATA` в `matter.py`.
 - Кровля навеса `shed3`: `palmy` (острые сухие листья рядами) и `rug` (тканая дорожка) в `village.py`; порядок `village.py shed3`, `lean.py env/shed3`, `matter.py`, `trim.py shed3:5`, `press.py env/shed3`.
 - После правки скал: даль `far.py build|paint ПАПКА 2` с `far.js`, карта `tools/atlas.js` по частям (`0 4`, `5 9`, `10 14`, `15 19` одновременно, у каждой свой PORT) и `atlas.py`, открытки `tools/postcards.js`, `postcards.py`, `chart.views()`.
+
+## Камни леса, карьера, перевала и пекла (версия 416)
+`crags.py [имена]`: форма из `gauge`, `tube` и `smin`, слои и трещины из `strata.carve` (та же нарезка, что у скал пустыни, цвета в таблицах WOOD, SLATY, COLD, EMBERS). `carve` возвращает решётку расстояний `m.cells`, по ней `blanket` натягивает мох или снег: толщина, доля занятых мест `patch`, под карнизами пусто. `sprout` травинки, `bloom` цветы, `icicles` сосульки по краю снега. Порядок: `crags.py` → `lean.py env/ИМЯ` → `matter.py ИМЕНА` → `trim.py ИМЯ:4` → `press.py env/ИМЯ`. Светящимся слоям рисунок камня даёт правило `STRATA` в `matter.py`. Лавовый натёк поверх камня пробовал: издали он похож на жёлтую крышку, убран.
+Где на карте стоят предметы одного вида: `PORT=… node tools/spots.js Rock LavaRock SnowRock`.
