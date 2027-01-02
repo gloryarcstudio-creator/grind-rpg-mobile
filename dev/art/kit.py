@@ -171,6 +171,8 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if f.any(): e=np.linalg.norm(rel[:,2:5]*rel[:,7:10],axis=1);rm=np.maximum(rel[:,7:10].max(1),1e-4);g=e/rm;q=np.sin(e*(420 if n=='hearth1' else 900)+3.2*fbm(p,9.,2)+1.5*mid);an=np.arctan2(rel[:,2]*rel[:,7],rel[:,4]*rel[:,9]);cr=np.abs(np.sin(an*2.5+1.3*fbm(p,7.,2)));col[f]=(col*(1.02+.17*q+.10*mid+.06*fine)[:,None]*(1-.45*sm(.05,.0,cr)*sm(.05,.5,g)*sm(1.,.7,g))[:,None]*mix(one,np.tile([.80,.66,.52],(len(p),1)),sm(.86,.97,g)))[f]
     f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
+    if n=='dragon': import scalework as SW
+    if n=='dragon': col=SW.paint(p0,nn,c0,col,k,al,bulge,rel,K,np.load(f'{RAW}/skin/tufts/dragon.npz'),SCALE,HORN)          # Огнекрыл по портрету
     if n=='golem' and os.path.exists(f'{RAW}/skin/tufts/golem.npz'):          # Голем карьера по портрету: cragwork.py
         import cragwork as CW;z=np.load(f'{RAW}/skin/tufts/golem.npz');g=al<236;f=g;col[f]=CW.lava(p0[f],K);f=k==ROCK;col[f]=CW.stone(p0[f],nn[f],c0[f],bulge[f],K,p0[k==MOSS][::5]);f=k==MOSS;col[f]=CW.moss(p0[f],nn[f],c0[f],bulge[f],K);d_=np.min([np.linalg.norm(np.cross(p0*[-1,1,1]-a,(b-a)/np.linalg.norm(b-a)),axis=1)/r+9*((((p0*[-1,1,1]-a)@(b-a))/((b-a)@(b-a))-.5)**2>.36) for a,b,r in zip(z['a'],z['b'],z['r'])],0);f=g&(d_<1.35);col[f]=CW.amber(p0[f],nn[f],bulge[f],rel[f],z)
         f=g&(np.abs(np.abs(p0[:,0]+z['eye'][3])-z['eye'][0])<z['rad'][0]*1.15)&(np.abs(p0[:,1]-z['eye'][1])<z['rad'][1]*1.3)&(np.abs(p0[:,2]-z['eye'][2])<z['rad'][2]*1.6);col[f]=CW.eyes(p0[f],z)
@@ -186,12 +188,12 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         import feathers;Q_=np.load(f'{RAW}/skin/feathers/{n}.npy');q_,pen=feathers.painted(p0,c0,Q_*np.r_[np.tile([-1,1,1],4),np.ones(6)]);pen&=(al!=250)&(al!=251)&(al!=97);col[pen]=q_[pen];k[pen]=HAIR;print('   на перьях точек',int(pen.sum()),'из',len(p))
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
     seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER))|((n=='frost')&(k==ICE)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
-    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where((k==CINDER)|(k==HAIR)|(k==TUFT),.42*d_+.58,d_) if n=='frost' else d_;d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
+    ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where((k==CINDER)|(k==HAIR)|(k==TUFT),.42*d_+.58,d_) if n=='frost' else d_;d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,SW.HOT[0]) if n=='dragon' else d_;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     if neat.any(): dn=np.maximum(d_,.58);col[neat]=tint(c0*(1+.06*big+.04*mid+.06*weave)[:,None],dn*np.clip(.86+.24*up,0,1.08))[neat]
     if tail_.any(): q_=foxtail.painted(p0[tail_],c0[tail_],np.load(f'{RAW}/skin/feathers/{n.replace("star_","tails_")}.npy')*np.r_[np.tile([-1,1,1],3),1,1]);e=.62+.38*d_[tail_];col[tail_]=np.clip(q_*(e/e.mean())[:,None]**np.array([.8,1.1,1.25]),0,1)          # у хвостов тень тёплая, без синевы
     for g in(~glow&~tail_,glow&~tail_):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
-        if e.sum()>50 and n!='golem': col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
+        if e.sum()>50 and n not in('golem','dragon'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
 PLUSH=('pet_cub','pet_pup','pet_fawn','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear')          # детёныши с мягкой шерстью (версия 383): длинные тихие пряди и тонкие волоски вместо чешуек
 def fells(z,p,nn,col,body=None,soft=False):
@@ -225,7 +227,7 @@ def grain(p,ax):
 K.TONES['gear']=((338,376,.55,1.01,2,.96,.84,None),(255,300,.40,1.01,0,.95,.90,None),(160,185,.60,1.01,4,.90,.84,None),(70,120,.60,1.01,-8,.86,.80,None))          # чистые краски чуть глуше, как у самих героев
 MAGMA=249          # альфа камня с раскалёнными трещинами: рыжие точки рисунка светятся сами, см. EmberLit.shader
 # кто ещё с жаром внутри: какие точки камень или чешуя (H,S,V), во что их перекрасить (None — как есть), насколько густо идут трещины
-EMBER=dict(lavabeetle=(lambda H,S,V:(H>195)&(H<285)&(S>.12),(.54,.48,.58),.45),lavaturtle=(lambda H,S,V:(H>195)&(H<300)&(S<.6),(.56,.50,.60),.6),cinder=(lambda H,S,V:(V<.5),(.80,.76,.82),1.),dragon=(lambda H,S,V:((H<22)|(H>335))&(S>.5),None,.55),salamander=(lambda H,S,V:((H<16)|(H>325))&(V<.62),None,.7))
+EMBER=dict(lavabeetle=(lambda H,S,V:(H>195)&(H<285)&(S>.12),(.54,.48,.58),.45),lavaturtle=(lambda H,S,V:(H>195)&(H<300)&(S<.6),(.56,.50,.60),.6),cinder=(lambda H,S,V:(V<.5),(.80,.76,.82),1.),salamander=(lambda H,S,V:((H<16)|(H>325))&(V<.62),None,.7))
 def smoulder(m,n):
     ok,tint,_=EMBER[n];P=(m['P']*m['sc']).astype(float);C=m['C']=m['C'].copy();a=C[:,3].astype(int);H,S,V=hsv(C[:,:3]/255.);hot=(a<200)&((H<56)|(H>345))&(S>.5)&(V>.5);f=((a==255)|(a==251))&ok(H,S,V);m['seam']=P[hot] if hot.any() else np.full((1,3),99.)
     if tint: C[f,:3]=np.round(255*np.clip(V[f][:,None]*np.array(tint),0,1))
@@ -277,6 +279,7 @@ def thing(n):
         P=m['P']*m['sc'];t=lean.fewer(P,m['T'],int(len(m['T'])*SLIM[n]),.0025,np.c_[m['C'][:,:3]/255.,m['N']].astype('f4'));u,t=np.unique(t,return_inverse=True);m['T']=t.reshape(-1,3);m.update({q:m[q][u] for q in 'PNCS'})
     if n=='titan': m=molten(m)
     if n in EMBER: m=smoulder(m,n)
+    if n=='dragon': import scalework as SW;m=SW.label(m,np.load(f'{RAW}/skin/tufts/dragon.npz'),MAGMA)
     return m,f,mk
 def chart(Q,T,N,DENS,co,area,gk,cp):
     """развёртка с заданной плотностью, размер листа какой выйдет"""

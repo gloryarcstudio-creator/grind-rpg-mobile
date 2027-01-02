@@ -72,7 +72,7 @@ def paint(eyes,p,o,c1,ct,kind,own,al,n=''):
         l=np.linalg.norm(p*[-1,1,1]-np.array(e['c']),axis=1)/e['rad'];g=fur&(l<(1.2 if owl else 1.75));y=(p[g,1]-e['c'][1])/e['rad'];b=mix(np.tile(low,(g.sum(),1)),np.tile(top,(g.sum(),1)),sm(-.7,.7,y))          # вокруг глаза обычная шерсть, у самого края тонкая тёмная кромка
         o[g]=mix(o[g],b*(.97+.06*noise_(p[g]))[:,None],sm(1.70,1.28,l[g])*(0. if owl else .9 if e.get('fine') else .45));o[g]=mix(o[g],np.tile(lash,(g.sum(),1)),sm(1.17,1.03,l[g])*.85)
     return o
-LIVE=('pet_cub','pet_pup','pet_fawn','pet_owl','pet_fire','pet_stone','pet_drake','pet_mosol','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear','sheep','hedgehog','grouse','snowowl','sandowl','ashowl','graveowl')          # у кого глаза рисуются на листе
+LIVE=('pet_cub','pet_pup','pet_fawn','pet_owl','pet_fire','pet_stone','pet_drake','pet_mosol','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear','dragon','sheep','hedgehog','grouse','snowowl','sandowl','ashowl','graveowl')          # у кого глаза рисуются на листе
 def ease(a,m,rig,eyes,path):
     """тени в вершинах: у глаз из LIVE глазница не чернеет, её рисует paint. Заодно глаза записываются для росписи"""
     n=os.path.basename(path).split('.')[0]

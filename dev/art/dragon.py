@@ -10,7 +10,7 @@ B='Body'
 TAIL=[(0,1.16,-.62),(0,1.02,-1.14),(0,.84,-1.68),(0,.66,-2.22),(0,.54,-2.76)];TIP=V(0,.50,-3.36)
 SD=(('.L',1),('.R',-1))
 def skeleton():
-    d=dict(Body=(None,(0,1.16,-.28)),Chest=('Body',(0,1.26,.20)),Neck1=('Chest',(0,1.44,.66)),Neck2=('Neck1',(0,1.78,.94)),Neck3=('Neck2',(0,2.12,1.06)),Head=('Neck3',(0,2.36,1.22)),Jaw=('Head',(0,2.27,1.32)))
+    d=dict(Body=(None,(0,1.16,-.28)),Chest=('Body',(0,1.26,.20)),Neck1=('Chest',(0,1.44,.66)),Neck2=('Neck1',(0,1.78,.94)),Neck3=('Neck2',(0,2.12,1.06)),Head=('Neck3',(0,2.36,1.22)),Jaw=('Head',(0,2.252,1.351)))
     for i,q in enumerate(TAIL): d[f'Tail{i}']=(B if i==0 else f'Tail{i-1}',q)
     for sd,s in SD:
         d['WingA'+sd]=('Chest',(s*.24,1.62,.12));d['WingB'+sd]=('WingA'+sd,(s*.92,2.08,-.06));d['WingC'+sd]=('WingB'+sd,(s*1.62,2.42,.16))
@@ -21,10 +21,10 @@ def skeleton():
 def norm(v): v=np.array(v,float);return v/np.linalg.norm(v)
 def dragon(body):
     """скелет и движения Огнекрыла; тело лепит body(скелет), оно в lords.py"""
-    r0=skeleton();r=hinge(r0,Lids=('Head',(0,2.478,1.485)));o=body(r)
-    m=M.join(o);k=1.55;r.pos=r.pos*k;r0.pos=r0.pos*k;m.v=m.v*k;C=moves(r0)
+    r0=skeleton();r=hinge(r0,Lids=('Head',(0,2.521,1.591)));o=body(r)
+    m=M.join(o);k=1.55;r.pos=r.pos*k;r0.pos=r0.pos*k;m.v=m.v*k;[e.update(c=(np.array(e['c'])*k).tolist(),rad=e['rad']*k) for e in r.eyes];C=moves(r0)
     for c in C.values(): c['p']=c['p']*k;c['stride']*=k
-    return save('dragon',r,m,C,4.6,.5)
+    import scalework;scalework.note(k);return save('dragon',r,m,C,4.6,.20)
 def moves(r):
     """движения дракона. u идёт от 0 до 1 за клип"""
     def tail(f): return {f'Tail{i}':f(i) for i in range(5)}

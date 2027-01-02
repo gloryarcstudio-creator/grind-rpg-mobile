@@ -73,11 +73,11 @@ def fingers(s):
 def wing(r,s,sd,arm,claw):
     p=lambda n:r.pos[r.i(n)];A,E_,W=p('WingA'+sd),p('WingB'+sd),p('WingC'+sd);lt=mix(arm,1.35)
     o=[sculpt(r,[cone(A-V(s*.06,.04,0),E_,.140,.078,arm,'WingA'+sd,k=.06),ell((A*.6+E_*.4)+V(0,-.04,.02),(.16,.09,.10),arm,'WingA'+sd,k=.06),ell(E_,(.098,.098,.098),arm,'WingB'+sd,k=.04),cone(E_,W,.082,.058,arm,'WingB'+sd,k=.04),ell((E_*.62+W*.38)+V(0,-.02,.02),(.12,.08,.085),arm,'WingB'+sd,k=.05),ell(W,(.082,.082,.082),arm,'WingC'+sd,k=.03)],.030,420,crease=34)]
-    b=o[0];o.append(pelt(r,b,.150,.46,.17,.52,WARM,calm=0.,n=5000,flow=lambda b_,q,u:(E_-A if 'WingA' in b_ else W-E_),paint=lambda q,b_,u,c_:lerp(0x86180F,0x4C1016,step(u[1],.1,.8)),ok=lambda q,b_,u:u[1]>-.45 and 'WingC' not in b_,under=.62,mix=.10,k=(.42,.95,1.20),crease=16,piece=wyrm.scute,stray=.05,order=lambda q,b_:-s*q[0]));return o      # пальцы, крюки и перепонка в wyrm.py
+    b=o[0];o.append(pelt(r,b,.150,.46,.17,.52,WARM,calm=0.,n=5000,flow=lambda b_,q,u:(E_-A if 'WingA' in b_ else W-E_),paint=lambda q,b_,u,c_:lerp(0x8A161A,0x440E16,step(u[1],.1,.8)),ok=lambda q,b_,u:u[1]>-.45 and 'WingC' not in b_,under=.62,mix=.10,k=(.42,.95,1.20),crease=16,piece=wyrm.scute,stray=.05,order=lambda q,b_:-s*q[0]));return o      # пальцы, крюки и перепонка в wyrm.py
 def wyrmbody(r):
     p=lambda n:r.pos[r.i(n)];o=[]
     ps=[ell((0,1.20,-.34),(.36,.36,.46),RED,B,k=.14),ell((0,1.30,.16),(.43,.46,.50),RED,'Chest',k=.16),ell((0,1.36,.46),(.34,.37,.30),RED,'Chest',k=.12),
-        cone((0,1.38,.50),(0,1.78,.92),.290,.210,RED,'Chest','Neck1',k=.10),cone((0,1.76,.90),(0,2.12,1.06),.210,.170,RED,'Neck1','Neck2',k=.07),cone((0,2.10,1.05),(0,2.36,1.20),.170,.155,RED,'Neck2','Neck3',k=.06),
+        cone((0,1.38,.50),(0,1.78,.92),.292,.212,RED,'Chest','Neck1',k=.10),cone((0,1.76,.90),(0,2.12,1.06),.212,.178,RED,'Neck1','Neck2',k=.07),cone((0,2.10,1.05),(0,2.36,1.20),.178,.172,RED,'Neck2','Neck3',k=.06),
         ell((0,1.50,-.10),(.20,.18,.62),BACK,'Chest',k=.10,bias=.012),ell((0,1.42,-.50),(.18,.14,.30),BACK,B,k=.10,bias=.012)]
     T=[V(*q) for q in D.TAIL]+[D.TIP];R_=[.27,.215,.165,.12,.080,.030]
     for i in range(5): ps.append(cone(T[i],T[i+1],R_[i],R_[i+1],RED if i<3 else BACK,f'Tail{i}',f'Tail{min(4,i+1)}',k=.07))
@@ -99,7 +99,7 @@ def wyrmbody(r):
         return V(0,-.10-.35*np.clip(1-abs(u[1]),0,1),-1)
     size={'Head':.36,'Neck3':.62,'Neck2':.70,'Neck1':.82,'Tail0':.95,'Tail1':.85,'Tail2':.72,'Tail3':.58,'Tail4':.46,'Arm':.78,'Fore':.55,'Hip':.92,'Knee':.66,'Hock':.5,'Wing':.6}
     def paint(q,b_,u,c_):
-        y=u[1];k=lerp(0x981A14,0xBC3818,np.clip(-y+.3,0,1));k=lerp(k,0x4C1016,step(y,.40,.90))
+        y=u[1];k=lerp(0x84141A,0xA8241C,np.clip(-y+.3,0,1));k=lerp(k,0x3C0C14,step(y,.40,.90))
         if b_ in('Fore.L','Fore.R','Hock.L','Hock.R','Tail3','Tail4'): k=lerp(k,0x34121A,.65)
         return k
     def row(q,b_): return q[2] if b_[:4] in('Body','Ches','Tail') else q[1]      # от хвоста к голове и от лап вверх, чтобы ряд ложился на ряд
@@ -107,7 +107,7 @@ def wyrmbody(r):
     f=pelt(r,b,.178,.46,.17,.50,WARM,short=size,n=16000,ok=ok,flow=flow,paint=paint,under=.62,mix=.10,k=(.42,.95,1.20),crease=16,piece=wyrm.scute,stray=.05,order=row)
     o+=[b,f]
     for s in(-1,1):
-        o+=orb(r,(.108,h[1]+.058,h[2]+.172),s,.062,0xFFC22E,out=44,up=2,glow=.9,lid=0x2A1218,frown=20,open_=30)
+        c_=wyrm.PV+(V(.104,h[1]+.064,h[2]+.176)-wyrm.PV)*wyrm.KH;o+=orb(r,tuple(c_),s,.068*wyrm.KH,0xE27C0A,out=40,up=2,glow=.3,lid=0x5A1216,frown=20,open_=30,under=24,fine=True,pupil=(9,36));r.eyes[-1]['fine']=False
     side_=[]
     for s in(-1,1):
         for x,y,z,b_ in((.235,1.70,.34,'Chest'),(.26,1.705,.10,'Chest'),(.255,1.65,-.14,'Chest'),(.235,1.57,-.36,B),(.205,1.47,-.55,B)): side_.append(((s*x,y,z),(s*.55,.85,-.55),.25,.060,b_,.5))
@@ -121,7 +121,7 @@ def wyrmbody(r):
     tp=D.TIP
     tail=[(tp+V(0,0,.10),d,L,w,'Tail4',k) for d,L,w,k in((V(0,.05,-1),.84,.115,.0),(V(.62,.10,-1),.58,.090,.25),(V(-.62,.10,-1),.58,.090,.25),(V(0,.72,-1),.48,.085,.2),(V(1,.05,-.25),.34,.065,.3),(V(-1,.05,-.25),.34,.065,.3))]
     for sd,s in D.SD: o+=wing(r,s,sd,0x661A16,0xE8D6B0)
-    o+=wyrm.dragon(r,p,h,belly,S,tail,fingers(1),V(.24,1.10,-.62),B)
+    line=[(a_,b_+(.022 if d_[:4]=='Neck' else 0),c_,w_*1.28,d_) for a_,b_,c_,w_,d_ in belly];o+=wyrm.dragon(r,p,h,line,S,tail,fingers(1),V(.24,1.10,-.62),B);wyrm.tuck(b,line,r.names)
     if '-v' in sys.argv: print('чешуек',len(f.f)//4,'частей',sorted([(len(x.f),i) for i,x in enumerate(flatl(o))])[-9:])
     return o
 def dragon(): return D.dragon(wyrmbody)
