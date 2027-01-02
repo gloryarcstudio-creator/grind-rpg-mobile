@@ -764,3 +764,10 @@
 ## Гоблины пустыни (версия 414)
 
 Пеший: `bandits.py goblin`, на ящере: `bandits.py rider`, на гиене: `coursers.py`, потом `lean.py`, `hem.py` (наездникам не нужен: у них нет костей ног, скрипт это скажет и ничего не изменит), `kit.py`, `press.py` и иконки `WHO="goblin rider courser" bash portraits.sh ПАПКА_ИКОНОК beasts`. Тень вершин .38: у пешего в `monsters.hsave`, у наездников прямо в вызове `write_model`. `kit.py` узнаёт чешую ящера по тону от 25 до 56 градусов: красить его краснее нельзя, иначе чешуя станет кожей.
+
+## Скалы пустыни (версия 415)
+
+- `strata.py` лепит `sandrock0`, `sandrock1`, `pillar0`, `root0` (арка), `root2` вместо `canyon.py` (там остались сланцы `grey0`, `grey1`). `beds` чередует твёрдые и мягкие пласты с цветом, `carve` режет сетку по границам пластов, поэтому полосы ровные. `dune` намёт песка у подножия, `greens` сочные розетки по уступам, `vines` плети с цветами: стебель идёт по полю расстояний и свешивается через край.
+- Порядок: `strata.py ИМЕНА`, `etch.py ИМЕНА`, `shades.py` (sandrock, pillar), `matter.py ИМЕНА`, `trim.py ИМЯ:6 …`, `press.py env/ИМЯ` (и `env/ИМЯ_s`). Породу им ставит `STRATA` в `matter.py`.
+- Кровля навеса `shed3`: `palmy` (острые сухие листья рядами) и `rug` (тканая дорожка) в `village.py`; порядок `village.py shed3`, `lean.py env/shed3`, `matter.py`, `trim.py shed3:5`, `press.py env/shed3`.
+- После правки скал: даль `far.py build|paint ПАПКА 2` с `far.js`, карта `tools/atlas.js` по частям (`0 4`, `5 9`, `10 14`, `15 19` одновременно, у каждой свой PORT) и `atlas.py`, открытки `tools/postcards.js`, `postcards.py`, `chart.views()`.

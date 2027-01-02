@@ -28,6 +28,9 @@ def ridged(x,y,s=0,n=6,g=.52,l=2.05):
     for k in range(n): r=(1-np.abs(noise(x*l**k+k*11.7,y*l**k+k*5.3,s+k)))**2*w;w=np.clip(r*1.6,0,1);o=o+r*g**k;t+=g**k
     return o/t
 # ---------- сцена ----------
+def stony(c):
+    """где на модели голый камень: листья и малиновые цветы трещин не получают"""
+    r,g,b=c.T;return np.where((g>r*1.02)|(g<r*.36)&(b>r*.5),0.,1.)
 class Scene:
     def __init__(s,eye,seed): s.eye=eye;s.T=[];s.C=[];s.N=[];s.K=[];s.dirt=1.;s.rng=np.random.default_rng(seed);s.H=None
     def at(s,sx,z): return sx*(D-z)/D
@@ -55,7 +58,10 @@ class Scene:
         for k in((0,1,2),(0,2,3)): s.tris(S(P,*k),S(C,*k),W(E,*k),S(N,*k),s.dirt)
     def model(s,name,x,z,k,yaw=0.,y=None,tint=1.,own=None):
         P,N,C,I=env(name);c,n=np.cos(yaw),np.sin(yaw);M=np.array([[c,0,n],[0,1,0],[-n,0,c]]);y=float(s.H(np.array([x]),np.array([z]))[0]) if y is None else y
-        q=P@M.T*k+[x,y,z];col=C[I][...,:3]*tint;s.tris(q[I],np.clip(col,0,1),(1-C[I][...,3])*(not name.startswith(LEAFY)) if own is None else own,(N@M.T)[I],1. if name.startswith(('pillar','root0','sandrock')) else 0.)
+        q=P@M.T*k+[x,y,z];col=C[I][...,:3]*tint;Nn=(N@M.T)[I];rk=0.
+        if name.startswith(('pillar','root0','sandrock')):
+            rk=stony(C[I][...,:3].mean(1));g=rk<.5;Nn[g]=Nn[g]*np.where(Nn[g].mean(1)[:,2]<0,-1.,1.)[:,None,None]+[0,.5,.3]      # листья двусторонние: свет берём с той стороны, что к нам
+        s.tris(q[I],np.clip(col,0,1),(1-C[I][...,3])*(not name.startswith(LEAFY)) if own is None else own,Nn,rk)
     # простые тела: P это нижнее и верхнее кольцо
     def ring(s,rings,col,cap=True,em=0.,jit=.06):
         R=[np.asarray(r,float) for r in rings];n=len(R[0])
@@ -140,7 +146,7 @@ def sands():
     r=s.rng
     for cx,z0 in((-11.6,-16),(2.9,-18),(8.4,-26),(-4.6,-30)):
         for _ in range(7): z=z0+r.uniform(-5,5);s.model(['palm0','palm1'][r.integers(2)],s.at(cx+r.uniform(-1.1,1.1),z),z,r.uniform(.5,.85),r.uniform(0,6.28))
-    return s,dict(rock=(.8,1.5,.34,.45),kin=(1,.06,.25),cut=(.97,.72))
+    return s,dict(rock=(.8,1.5,.24,.26),kin=(1,.06,.25),cut=(.97,.72))
 def volcano():
     s=Scene(3.,9);z0=-58;cx=s.at(2.6,z0);TOPV=s.high(4.6,z0);R0=s.at(11.5,z0);rim=s.at(1.05,z0)
     L=[spot(s,-11,-84,3.4,5.4),spot(s,-5.4,-104,2.7,4.2),spot(s,13.4,-90,3.5,5.2),spot(s,-13.4,-34,1.7,5),spot(s,12,-26,1.2,4)]

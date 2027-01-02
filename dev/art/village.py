@@ -3,6 +3,7 @@
 import os,sys
 from concurrent.futures import ProcessPoolExecutor
 from road import *
+from roofs import Q,frame_,hue,unit,WARM
 PAPER=0xEADCB4;SKETCH=0x4A382A;CREAM=0xE9DDC2;WARMW=0xFFC868
 def move(ms,rot=None,at=(0,0,0)):
     for m in ms: m.v=(rot.apply(m.v) if rot is not None else m.v)+V(*at)
@@ -65,12 +66,32 @@ def logs(rng,hx,hz,y0,n,r,col,gap=()):
 def lampon(x,y,z,k=1.7,glow=0xFFC45A): return [rod(RG,[V(x,y+.06,z+.18),V(x,y+.10,z+.02),V(x,y,z)],[.02,.018,.012],IRN,B,5)]+flatl(lantern(RG,(x,y,z),B,k,glow))
 # кровля каждой земли: рыжая черепица, сланец, дранка под снегом, солома, железные листы, лиловая черепица остриём
 STRAW=(0xCFA544,0xC39A3E,0xD8B254,0xB48B38);CLAY=(0xB4613C,0xA2522F,0xC47248,0x96492C);SLATE=(0x6E7C8C,0x5E6C7C,0x8290A0,0x66707E);SHAKE=(0x7A563C,0x6B4A34,0x8A6448);IRON=(0x5C5564,0x4E4856,0x6A6072);PURP=(0x54425F,0x463850,0x64507A,0x4C3D5A)
+PALMY=(0xE0B04A,0xCE983A,0xEFC763,0xB9822F,0x9DAA4A)
+def palmy(rng,P,rows,per,L=.50,W=.034):
+    """кровля из сухих пальмовых листьев: ряды острых перьев внахлёст, под каждым рядом тень, свес лохматый, кое-где лист ещё зелёный"""
+    o=Q()
+    for r in range(rows,-1,-1):
+        for i in range(per):
+            u=np.clip((i+.5*(r%2)+rng.uniform(.1,.9))/per,.0,1.);v=np.clip(min(1,(r+.1)/rows)-rng.uniform(0,.35)/rows,0,1);n,d,x=frame_(P,u,v);l=L*rng.uniform(.82,1.2)*(1.05 if r==rows else 1);w=W*rng.uniform(.8,1.35)
+            d=unit(d+x*(rng.normal()*.13+(u-.5)*.22));e=unit(d+n*rng.uniform(.03,.13)-(V(0,.55,0) if r==rows else 0));c=hexc(PALMY[4 if rng.random()<.10 else int(rng.integers(4))])*rng.uniform(.92,1.08)
+            a=P(u,v)+n*(.012+.02*rng.random())-d*l*.10;m=a+e*l*.52+n*.012;t=a+e*l-n*.02-(V(0,.03,0) if r==rows else 0);z=n*w*.35;N=[n,unit(n+x*.45),unit(n-x*.45),unit(n+d*.25)]
+            K=[hue(c,.56,WARM),hue(c,.98,WARM),hue(c,.80,WARM),hue(c,1.16,WARM),hue(c,.84,WARM)]
+            o.poly([a,m+x*w-z,m,m-x*w-z,t],[n,N[1],n,N[2],N[3]],[K[0],K[1],K[4],K[2],K[3]],[[0,1,2],[0,2,3],[2,1,4],[3,2,4]],n)
+    return o.mesh()
+def rug(P,lift=.060,nu=24,nv=30):
+    """тканая дорожка поперёк кровли: полосы, зигзаги и ромбы, по свесу язычки"""
+    R_,W_,T_,Y_,V_=0xC8402E,0xF4E4BE,0x2A8C90,0xEDB844,0x7A3E86;q=lambda u,v:P(.5+(u-.5)*.40,.02+v*1.0)+V(0,lift+.012*np.sin(v*9),.0)+V(0,0,.05)*v
+    def col(u,v):
+        b=min(4,int(v*5));t=v*5%1;z=abs((u*4)%1-.5)*2
+        if t<.17: return (Y_,W_)[b%2]
+        g,k=((R_,W_),(T_,Y_),(V_,W_),(R_,Y_),(T_,W_))[b];w=(t-.17)/.83;return k if (abs(w-.2-.6*z)<.17 if b%2==0 else abs(w-.5)*1.2+z*.6<.42) else g
+    m=cloth(q,nu,nv,col,.5,crease=60,shade=lambda u,v:1.06-.12*abs(u-.5)*2+.05*np.sin(v*9));return [m,fringe(q,9,lambda i:(Y_,R_,T_)[i%3],.13,trim=W_)]
 def cover(rng,kind,P,rows,cols,snowy=1.):
     """кровля по виду земли на готовом скате"""
     if kind==0: return [deck(P,0x5C3526,3,3),tiles(rng,P,rows+1,cols+1,CLAY,'round',odd=(0x7C8A44,.05))]
     if kind==1: return [deck(P,0x3E4650,3,3),tiles(rng,P,rows+2,cols+2,SLATE,'slab',lap=1.35,th=.03,tone=COOL,odd=(0x7E8C4A,.05),skew=3)]
     if kind==2: return [deck(P,0x3E2A20,3,3),tiles(rng,P,rows,cols,SHAKE,'shake',lap=1.4,skew=3),snow(rng,P,14,8,.15*snowy,bare=.16)]
-    if kind==3: return [deck(P,0x8A6A28,3,3),thatch(rng,P,rows+1,cols*6,STRAW)]
+    if kind==3: return [deck(P,0x6E4A22,3,3),palmy(rng,P,rows+1,cols*6)]
     if kind==4: return [deck(P,0x2A2630,3,3),tiles(rng,P,max(2,rows-2),max(3,cols-3),IRON,'slab',lap=1.15,th=.03,lift=.03,tone=COOL,odd=(0x9A5636,.14),k=(.66,1.,1.12),skew=.6)]
     return [deck(P,0x2A2232,3,3),tiles(rng,P,rows+2,cols+2,PURP,'point',tone=COOL,odd=(0x6E7E52,.06),skew=2.5)]
 # ---------- Дома ----------
@@ -196,6 +217,9 @@ def shed(kind):
     for sx in(-1,1): ms+=[rod(RG,[V(sx*.92,-.04,.52),V(sx*.92,1.22,.52)],[.055,.048],P,B,6),rod(RG,[V(sx*.92,-.04,-.56),V(sx*.92,1.56,-.56)],[.055,.048],P,B,6)]
     ms+=[rod(RG,[V(-1.02,1.56,-.56),V(1.02,1.56,-.56)],[.045,.045],P,B,5),rod(RG,[V(-1.02,1.22,.52),V(1.02,1.22,.52)],[.045,.045],P,B,5)]
     s.mesh(cover(rng,kind,plane((-1.16,1.74,-.96),(1.16,1.74,-.96),(1.16,1.21,.90),(-1.16,1.21,.90),sag=.05),5,8),.6,moss=None if kind!=0 else (0x7A9440,.99,4.),dist=.6)
+    if kind==3:             # дорожка через кровлю и верёвки, что держат листья
+        Pl=plane((-1.16,1.74,-.96),(1.16,1.74,-.96),(1.16,1.21,.90),(-1.16,1.21,.90),sag=.05);s.mesh(rug(Pl),.5,dist=.3)
+        ms+=[rod(RG,[Pl(t,v)+V(0,.075+.01*(k%2),0) for k,t in enumerate(np.linspace(0,1,9))],[.017]*9,ROPE,B,5) for v in(.30,.72)]
     if kind in(0,2,5):      # поленница
         for y in range(4):
             for k in range(7-(y%2)): x=-.76+.255*k+.127*(y%2);z=rng.uniform(-.03,.03);c=tuple_mix((0x8A5E3A,0x74503A,0x74503A,0,0,0x6A5A50)[kind],rng.uniform(.85,1.12));ms.append(rod(RG,[V(x,.13+.215*y,-.38+z),V(x,.13+.215*y,.40+z)],[.118,.118],c,B,7));ms.append(rod(RG,[V(x,.13+.215*y,-.395+z),V(x,.13+.215*y,-.39+z)],[.092,.092],0xE0B884 if kind!=5 else 0xB8A890,B,7))
