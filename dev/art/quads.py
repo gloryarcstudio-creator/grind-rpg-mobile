@@ -59,6 +59,8 @@ WOLF=dict(Idle=('Idle',True,0),Look=('Idle_2',True,0),Walk=('Walk',True,0),Run=(
 STAG=dict(Idle=('Idle',True,0),Look=('Idle_2',True,0),Walk=('Walk',True,0),Run=('Gallop',True,0,dict(air=1.)),Attack=('Attack_Headbutt',False,.5),Hit=('Idle_HitReact_Left',False,0),Death=('Death',False,0),Eat=('Eating',True,0))
 import os;OUT=os.environ.get('OUT','out')
 from fur import strand
+import fur as FUR_,mane as MN_
+def silky(rare=1): MN_.LOG.clear();MN_.ID[0]=0;FUR_.LOCKS[0]=rare;FUR_.SOW[0]=.0001          # шкура версии 405: гладкая, с длинными прядями по краям
 def save(n,rig,m,C,height,st=.55,springs={}):
     import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
     a=write_model(f'{OUT}/{n}.bytes',rig,m,n,height,springs,st);b=write_anims(f'{OUT}/{n}.anim.bytes',getattr(rig,'base',rig),C);return n,a,b,{k:(round(float(c['T']),2),round(c['stride'],2)) for k,c in C.items() if c['stride']}
@@ -67,6 +69,7 @@ def scaled(src,k): return Rig(src.names,{n:(src.names[src.par[i]] if src.par[i]>
 WOLFMAW=dict(teeth=((.80,.050,.011),(.93,.018,.007),(.62,.022,.008),(.45,.020,.008)),low=((.74,.036,.010),(.55,.018,.007)),line=.004)
 def wolf(n='wolf',main=0x6A6E7A,light=0xA29A91,eye=0xFFC24A,k=.43):
     """туловище гибкое, шерсть прядями; голова, уши и ноги отлиты в fauna.canine"""
+    silky()
     from lupine import body
     import fauna
     g,s,p=srcw();z=k/.43;cold=n=='snowwolf';dark=0x2A3A66 if cold else 0x363A47;r,m,ez,G=body(s,k,main,light,dark,tris=1100,cast=True)
@@ -77,6 +80,7 @@ def wolf(n='wolf',main=0x6A6E7A,light=0xA29A91,eye=0xFFC24A,k=.43):
     return save(n,r,M.join([m,f]+C+gaze(r,head,V(.082,.966,.985)*z,.0335*z,eye,out=36,up=6,sink=-.15,glow=.6,lid=0x22305A if cold else 0x2A2C36,frown=22,open_=30)),clips(g,s,r,WOLF,k),1.2)
 def snowwolf(): return wolf('snowwolf',0x4A66A2,0xD3DFF2,0x6FD8FF,.46)
 def deer():
+    silky()
     import fauna
     g,s,p=beast('stag');k=.44;r=deerhead(s,k);MAIN,DK,LT=0xB4703E,0x5A3322,0xF4E4C6;m=fauna.stagbody(r,1.,MAIN,LT,DK);K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],1.,MAIN,DK,LT)
     f=coat_(r,m,1.,WARM,k=(.80,.98,1.08));m,f=wear(r,m,f,HIDE['deer']+[fauna.dapple(FAWN,0xFBE9CC)])
@@ -106,6 +110,7 @@ def stagfur(r,m,k,belt,dots,tone,ok=None,**o):
     grows=lambda q,b,u:(b!='Head' or q[1]<1.72*k/.44 and q[2]<.80*k/.44) and (ok is None or ok(q,b,u));sleek(r,m,tone,grows,paint);z=k/.44
     return fleece(r,m,.200*z,.056*z,tone,(.62,1.,1.26),grows,neck=(1.48,.80,7),arc=.80,step=.17,back=(),belly=((.70,.82,.15),(.52,.84,.15)),throat=.45,tail=(3,5,.75),leg=.80,lift=.13,legs=[('BackUpper',.80,.5),('BackUpper',.80,-.4),('BackUpper',.45,.2),('BackLeg',.45,.7),('FrontUpper',.45,.2)],**o)
 def boar():
+    silky()
     g,s,p=srcw();r=quad(s,.4,[(.78,-.5),(.80,-.2),(.86,.12),(.84,.42)],[(.80,.58),(.76,.68),(.72,.76),(.70,.86)],(.17,.60,.42),(.17,.62,-.42),foot=.05,ears=V(.13,.90,.80),tail=[(.80,-.68),(.76,-.78),(.70,-.86)]);r=hinge(r,True,Maw=('Head',V(0,.585,.94)));c=0x6E4A38;d=0x4A3129
     import fauna
     ps=[ell((0,.70,-.36),(.27,.29,.36),c,'Back',k=.1),ell((0,.74,.02),(.29,.32,.38),c,'Torso',k=.12),ell((0,.80,.36),(.29,.34,.30),c,'Torso2',k=.12),ell((0,.55,.0),(.23,.17,.48),0x8A6450,'Torso',k=.08),ell((0,.76,.62),(.21,.23,.22),c,'Neck2',k=.1),ell((0,.76,.80),(.13,.13,.10),c,'Head',k=.06)]
@@ -123,6 +128,7 @@ def boar():
     te=[clump_(r,V(0,.60,-.81),V(0,-1,-.1),.13,.030,d,'Tail4')] if False else []
     m=M.join([b,f]+h+K_+te+[gaze(r,head,(.128,.806,.962),.033,0xD8702E,out=42,up=4,sink=-.10,glow=.3,lid=0x2E1E1C,frown=24,open_=30)]);return save('boar',r,m,clips(g,s,r,WOLF,.32),1.15)
 def rabbit():
+    silky()
     g,s,p=srcw();r=quad(s,.2,[(.34,-.2),(.36,-.08),(.36,.04),(.36,.14)],[(.40,.19),(.44,.22),(.48,.25),(.52,.28)],(.07,.26,.14),(.095,.28,-.12),foot=.03,ears=V(.05,.64,.24),tail=[(.34,-.32),(.35,-.36),(.35,-.4)]);r=hinge(r,True,Maw=('Head',V(0,.488,.345)));c=0xBE9870;l=0xF3E4CC
     import fauna
     ps=[ell((0,.32,-.12),(.17,.185,.2),c,'Back',k=.06),ell((0,.33,.06),(.135,.15,.17),c,'Torso2',k=.07),ell((0,.25,.06),(.10,.10,.17),l,'Torso2',k=.04),ell((0,.42,.18),(.09,.11,.09),c,'Neck2',k=.05),ell((0,.52,.25),(.06,.06,.07),c,'Head',k=.03),ell((0,.36,-.33),(.080,.075,.070),0xFFFFFF,'Tail1',k=.015),ell((0,.38,.215),(.06,.08,.05),l,'Neck2',k=.03)]
@@ -176,6 +182,7 @@ def sheep():
     m=M.join([F]+K_+[gaze(r,head,V(.093,1.394,.790)+V(*SH),.0345,0xE0B452,out=54,sink=-.05,up=4,lid=0x33262A,frown=-6,open_=44,pupil=(30,10)),band,*bell]);D_=os.environ.get('CURLS',os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/curls'));os.makedirs(D_,exist_ok=True);np.save(f'{D_}/sheep.npy',curls);return save('sheep',r,m,clips(g,s,r,STAG,.21),1.25)
 def goat(n='goat'):
     """козёл, горный баран и пепельный козёл: одна порода, разные рога, масть и длина шерсти"""
+    silky()
     import fauna
     g,s,p=beast('stag');r=hinge(quad(s,.42,[(.98,-.48),(.98,-.18),(.98,.12),(1.0,.38)],[(1.06,.48),(1.16,.56),(1.27,.64),(1.36,.72)],(.14,.70,.34),(.14,.74,-.40),foot=.055),True,Maw=('Head',V(0,1.268,.86)))
     c,d,l,t_=dict(goat=(0xB59A80,0x4A3530,0xDCCFB8,WARM),ram=(0x8A6048,0x5A3C30,0xE2D3BA,WARM),ashgoat=(0xB4AAA8,0x3A3036,0x8E8584,COOL))[n]
@@ -185,12 +192,12 @@ def goat(n='goat'):
     f=pelt(r,b,.205 if shag else .180,.235,.15,.47,t_,piece=fauna.lock3,skip=('FF','Head'),short={'BackLeg':.92,'BackUpper':.68,'FrontUpper':.72},long={'Neck':1.36 if n!='ram' else 1.20,'Torso2':1.16,'Tail':.90},under=.60,n=14000,k=(.44,.96,1.20),stray=.10,ok=lambda q,b_,u:not(b_[:4]=='Neck' and q[2]>.74),
         paint=lambda q,b_,u,c_:c_*(1+.12*np.clip((.86-q[1])/.25,0,1)))
     # подол: длинные пряди свисают с брюха и груди
-    h=[];rows=[(.62,.0),(.84,.10)] if shag else [(.74,.05)]
+    h=[];rows=[]
     for a_,off in rows:
         for sg in(-1,1):
             for i in range(9):
                 z=-.46+.80*(i+off*5)/8.5;x=.205*np.sin(np.arccos(np.clip((a_-.5)*1.6,-1,1)))*sg;y=.80-.13*a_;bn='Back' if z<-.25 else 'Torso' if z<.10 else 'Torso2';v_,f_,a__,n_,c_=strand(V(x,y,z),V(sg,-.15,0)/np.linalg.norm([1,.15]),V(sg*.10,-1,-.28),.230 if shag else .165,.052,.16,hexc(l if n!='ashgoat' else c),t_,(.44,.96,1.22));h.append(M(v_,f_,a__,wrow(r,len(v_),bn),None,24,np.array(n_),np.array(c_)))
-    f=M.join([f]+h);b,f=wear(r,b,f,HIDE[n]);o=[]
+    b,f=wear(r,b,f,HIDE[n]);o=[]          # подол теперь тоже из длинных прядей fur.tresses
     if n=='ashgoat': f=fauna.cinders(f,.15,(0xB8341A,0xFF9A2C),lambda q:q[:,2]<.40);from fire import ashfire;o=ashfire(r)
     if os.environ.get('LOG'): print('тело',len(b.f),'шерсть',len(f.f))
     m=M.join([b,f]+K_+o+[gaze(r,head,(.093,1.394,.790),.0345,0xE6A83E if n=='goat' else 0xD8C27A if n=='ram' else 0xFFB03A,out=54,sink=-.05,up=2,glow=.8 if n=='ashgoat' else 0.,lid=0x4A362E if n!='ashgoat' else 0x2A2228,frown=2 if n=='goat' else 20,open_=38,pupil=(30,10))]);return save(n,r,m,clips(g,s,r,STAG,.26),1.6)

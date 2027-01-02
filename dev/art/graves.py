@@ -16,6 +16,7 @@ from facets import chip
 from relics import skull0,bone0,rib,horn,put
 # ---------- звери ----------
 def paledeer():
+    import quads as QK_;QK_.silky()
     import fauna
     g,s,p=beast('stag');k=.46;Z=k/.44;r=QS.deerhead(s,k);MAIN,DK,LT=0x98A49C,0x465450,0xDDE6DC;m=fauna.stagbody(r,Z,MAIN,LT,DK)
     K_,head,tips=fauna.cervid(r,lambda n:r.pos[r.i(n)],Z,MAIN,DK,LT,nose=0x232A2A,horny=0x2A3230,inner=0x6E9A86,soot=.8,horns=fauna.antler(cols=(0x5E625A,0xC4BCA0,0xE4F4D8)))

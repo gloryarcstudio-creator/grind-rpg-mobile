@@ -39,9 +39,10 @@ def lock3(p,n,d,L,W,lift,c,t,k=(.62,.95,1.12),sink=.05,round_=.75,even=0.):
     return v,f,[c]*len(f),[[N[a] for a in q] for q in f],[[C[a] for a in q] for q in f]
 def cinders(f,share,cols,ok,seed=3):
     """у части клоков тлеют концы: середина пряди краснеет, кончик рыжий. ok(корни) — где"""
-    from fur import CLUMP as q_
-    n=len(f.v)//q_;g=np.random.default_rng(seed);on=(g.random(n)<share)&ok(f.v.reshape(n,q_,3)[:,0]);T=np.zeros(q_)
-    if q_==15: T[[10,12,14]]=1.;T[[11,13]]=.72;T[5:10]=.42
+    from fur import CLUMP as q_,LOCKS
+    q_=16 if LOCKS[0] else q_;n=len(f.v)//q_;g=np.random.default_rng(seed);on=(g.random(n)<share)&ok(f.v.reshape(n,q_,3)[:,0]);T=np.zeros(q_)
+    if q_==16: T[15]=1.;T[12:15]=.90;T[9:12]=.55;T[6:9]=.22          # длинная прядь mane.lock
+    elif q_==15: T[[10,12,14]]=1.;T[[11,13]]=.72;T[5:10]=.42
     else: T[[9,16,23]]=1.;T[6:9]=.62;T[[13,14,15,20,21,22]]=.45
     t=T[f.f%q_]*on[f.f//q_];a,b=rgb(cols[0]),rgb(cols[1]);h=(a+(b-a)*t[...,None]);f.cc=f.cc*(1-np.minimum(t*1.3,1)[...,None])+h*np.minimum(t*1.3,1)[...,None];return f
 streak=lambda p,a=40,b=11:fbm(p[0]*a,p[1]*a,p[2]*b,2)
@@ -180,13 +181,18 @@ def fused(ds,k):
     return d
 def soft(H,bone,A,col,z=1.,shift=(0,0,0),seed=3,k=(.84,1.,1.12)):
     """баки, чёлки и бороды мягкими остроконечными клоками fur.fleece вместо литых прядей (версия 376): A тот же чертёж, что у tufts. Между соседями встаёт ещё по клоку, у корней второй ряд покороче"""
-    from fur import fleece,WARM,COOL;from sculpt import M as M_,wrow;rng=np.random.default_rng(seed);I=[(np.array(P,float),max(R_)) for P,R_ in A];I+=[((a+b)/2,(u+w)/2) for (a,u),(b,w) in zip(I,I[1:]) if a.shape==b.shape and np.linalg.norm(a[0]-b[0])<5.5*max(u,w)];C=np.mean([P[0][1] for P,_ in I]);vs=[];fs=[];cs=[];ns=[];cc=[];q=0
+    from fur import fleece,WARM,COOL,LOCKS;import mane as MN;from sculpt import M as M_,wrow;rng=np.random.default_rng(seed);I=[(np.array(P,float),max(R_)) for P,R_ in A];I+=[((a+b)/2,(u+w)/2) for (a,u),(b,w) in zip(I,I[1:]) if a.shape==b.shape and np.linalg.norm(a[0]-b[0])<5.5*max(u,w)];C=np.mean([P[0][1] for P,_ in I]);vs=[];fs=[];cs=[];ns=[];cc=[];q=0
     for P,w in I:
         for sd in((1,-1) if P[:,0].max()>w*.35 else (1,)):
             P_=P*[sd,1,1];d=P_[-1]-P_[0];l=np.linalg.norm(d);d/=l;n=sum(e-d*(e@d) for e in(P_[1]-P_[0],P_[2]-P_[0]));n=unit(n) if np.linalg.norm(n)>.10*l else unit(np.array([P_[0][0]*2,P_[0][1]-C,.02])+1e-6);n=unit(n-d*(n@d)+1e-9)
             for back,sc in((-.30,.80),(.0,.94)):
-                h=1+rng.uniform(-.06,.06);d_=unit(d+rng.normal(size=3)*.10);p=P_[0]+d*l*back+n*w*(.10 if back<0 else .30);m=P_[0]+d*l*(back+.55*sc);c=np.asarray(col(tuple(np.array([t]) for t in m)),float)[0];L_=l*sc*rng.uniform(.92,1.14);o=fleece((p+np.array(shift))*z,n,d_,L_*z,w*1.16*z,.20*rng.uniform(.8,1.25),c,COOL if c[2]>c[0]*1.02 else WARM,tuple(x*h for x in k),sink=.05,even=.45,tip=.35)
+                h=1+rng.uniform(-.06,.06);d_=unit(d+rng.normal(size=3)*.10);p=P_[0]+d*l*back+n*w*(.10 if back<0 else .30);m=P_[0]+d*l*(back+.55*sc);c=np.asarray(col(tuple(np.array([t]) for t in m)),float)[0];L_=l*sc*rng.uniform(.92,1.14)
+                if LOCKS[0]:          # у диких зверей версии 405 те же длинные пряди, что на шее
+                    o=MN.lock((p+np.array(shift))*z,n,d_,L_*z*1.10,w*.98*z,.22*rng.uniform(.8,1.2),.06,lambda t,c=c,h=h:np.clip(c*h*np.interp(t,(0,.3,.75,1.),(.74,1.,1.14,1.34))+max(0,t-.55)*np.array([.12,.11,.09]),0,1),rng,3 if LOCKS[0]<=1 else 2,.45);vs+=o[0];fs+=[[a+q for a in t] for t in o[1]];cs+=[c]*len(o[1]);ns+=o[2];cc+=o[3];q+=len(o[0]);continue
+                o=fleece((p+np.array(shift))*z,n,d_,L_*z,w*1.16*z,.20*rng.uniform(.8,1.25),c,COOL if c[2]>c[0]*1.02 else WARM,tuple(x*h for x in k),sink=.05,even=.45,tip=.35)
                 vs+=o[0];fs+=[[a+q for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];q+=len(o[0])
+    if LOCKS[0]:
+        V=np.array(vs);f=np.array(fs);N=np.array(ns);c=np.clip(np.array(cc),0,1);g=np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]);b=(g*N[f].mean(1)).sum(1)<0;f[b]=f[b][:,::-1];return M_(V,f,c[f].mean(1),wrow(H,len(V),bone),np.full(len(f),MN.HAIR_),80,N[f],c[f])
     return M_(vs,fs,cs,wrow(H,len(vs),bone),None,80,np.array(ns),np.array(cc))
 def mug(nose,eye,lip,size,skc,z=1.,shift=(0,0,0),**k):
     """нарисованный мех на морде: см. fur.faced и fur.portrait. Числа в метрах чертежа"""

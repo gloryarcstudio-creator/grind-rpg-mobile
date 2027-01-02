@@ -77,6 +77,7 @@ def racer(H):
     """седок: гоблин в шлеме с очками, шарф по ветру, кривая сабля (вещи в greenskins.py)"""
     r=hum(H,.82,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,True)+GS.racer(H,r,h);return r,M.join(flatl(o)+RF.pour())
 def courser(H,Sr):
+    import quads as QK_;QK_.silky(1.45)
     gob,m=racer(H);m,P=astride(gob,m,(-.22,.10,-.04),1.3);n0,s_,g_,skin,body,top,head=hyena();ax=n0.base if hasattr(n0,'base') else n0
     rr,m=saddled(gob,m,P,ax,V(0,top(.10)+.045,.06))
     ext=[n for n in n0.names if n not in ax.names];full=hinge(rr,True,Maw=('Head',n0.pos[n0.i('Maw')]))

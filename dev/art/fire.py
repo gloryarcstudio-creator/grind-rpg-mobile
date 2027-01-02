@@ -15,6 +15,7 @@ COAL,SOOT,ASH,LAVA,HOT,SUN=0x37323A,0x231F26,0x6A6068,0xFF5A14,0xFF8A22,0xFFC24A
 HOUND=[(lambda q:np.minimum(.30+.05*q.zig(6)-q.a,np.minimum(q.s-.05,1.-q.s)),0x20213A),(lambda q:np.minimum(q.a-.80-.03*q.zig(5),.5-q.on('Tail','Neck')),0x5A2E34)]
 def hound():
     """угольный пёс: волчье тело, по хребту горит огонь, на боках трещины"""
+    import quads as QK_;QK_.silky()
     k=.47;Z=k/.43;g,s,p=srcw();ey=0xFFB02E;from lupine import body;import fauna;MAIN,LITE,DEEP=0x343654,0x4E4A68,0x1A1B2C
     r,m,ez,G=body(s,k,MAIN,LITE,DEEP,tris=1200,cast=True);C,head=fauna.canine(r,lambda n:r.pos[r.i(n)],Z,MAIN,LITE,DEEP,muzzle=0x6A6480,tip=0xF0782A,nose=0x120E14,claws=0xE8842A,inner=0x7A3626,hot=0xFF7A1E)
     o=[];top=lambda z:m.v[(np.abs(m.v[:,2]-z)<.10*k)&(np.abs(m.v[:,0])<.14*k)][:,1].max()

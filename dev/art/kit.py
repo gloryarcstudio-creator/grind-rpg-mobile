@@ -149,7 +149,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         t_=np.radians(22);xl=np.abs(p0[:,0])-.215;yl=p0[:,1]-1.505;a_=xl*np.cos(t_)-yl*np.sin(t_);b_=xl*np.sin(t_)+yl*np.cos(t_);f=(k==HIDE)|(k==CLOTH)|(k==WOOD)|(k==HAIR);f&=(hsv(c0)[2]<.45);k[f]=HIDE
         col[f]=(c0*(K.quilting(p0[:,2]-.006,np.arctan2(a_,b_+.040)*.118,.034)*(1+.14*big+.10*mid))[:,None])[f]
     if (k==HAIR).any():
-        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.10 if n in TOTS else .34 if n.startswith('pet_') else .42 if furry(n) and n!='courser' else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
+        W=np.where(k==HAIR)[0];wd=D[src[W]];wd=wd*np.sign((wd*wd[:,:1]).sum(-1,keepdims=True));dd=unit((wd*w[W][...,None]).sum(1));g1,g2=K.strands(p0[W],dd,P,D,None,f=(150,70) if n.startswith('gear') else (270,140) if n.startswith('pet_') else (190,90));s_=(.60*g1+.58*g2)*(.10 if n in SILK else .34 if n.startswith('pet_') else .42 if furry(n) and n!='courser' else .62 if n in MOB and MOB[n][0]!='folk' else 1);tb=np.zeros(len(W),bool)
         if tube is not None: (t1,t2,t3),tb=K.along(tube[0],p0[W],src[W],w[W],tube[1][W]);s_=np.where(tb,np.tanh(.50*t1+.85*t2+.65*t3-.10),s_)          # волосы жителей такими же прядями, как у героев
         pale=sm(.45,.80,col[W].max(1))*sm(.45,.20,S[W]);b_=col[W]*(1+(np.where(tb,.50,.40)-np.where(tb,.20,.18)*pale)*s_)[:,None];l_=np.clip(1+(.4-.2*pale)*s_,0,1);b_=np.where((S[W]<(.6 if n in TUFTED else .32))[:,None],tint(b_,l_,(.36,.44,.62)),tint(b_,l_,(.62,.26,.30))) if n in MOB or n in TUFTED else tint(b_,l_,(.62,.26,.30));col[W]=mix(b_,np.clip(col[W]*1.35+np.array([.14,.10,.05]),0,1),sm(.30,.95,s_)*.42)*(1+.12*big[W])[:,None]
     t=np.clip(rel[:,1],0,1);own=rel[:,5]*2-1;side=np.clip(np.abs(rel[:,6]),0,1)
@@ -174,7 +174,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
     if n=='king': import royalwork as RW;col=RW.paint(p0,nn,c0,col,k,al,bulge,K)          # Царь-скорпион по портрету
     if n=='bear': import bearwork as BW;col=BW.paint(p0,nn,c0,col,k,al,bulge,K,np.load(f'{RAW}/skin/tufts/bear.npz')['Q'])          # Шатун по портрету
-    if n in TOTS and (al==248).any(): import bearwork as BW;col=BW.paint(p0,nn,c0,col,k,al,bulge,K,np.load(f'{RAW}/skin/tufts/{n}.npz')['Q'])          # пряди питомцев
+    if n in SILK and (al==248).any() and os.path.exists(f'{RAW}/skin/tufts/{n}.npz'): import bearwork as BW;col=BW.paint(p0,nn,c0,col,k,al,bulge,K,np.load(f'{RAW}/skin/tufts/{n}.npz')['Q'])          # пряди питомцев
     if n=='titan': import cragwork as CW;f=(k==ROCK)&(al==249);col[f]=np.clip(CW.stone(p0[f],nn[f],c0[f],bulge[f],K)*1.05*[1.06,.97,.93],0,1)          # базальт тем же колотым камнем, что у голема и спящей статуи
     if n=='titan_idol':          # спящий Титан: idolwork.py
         import idolwork as IW;cc=np.round(c0*255);gn=(cc[:,1]-cc[:,2])>50;e_=np.zeros(len(p));col=IW.paint(p0,nn,c0,bulge,far,near,K,gn,(cc[:,0]-cc[:,2])>6,(np.abs(cc[:,0]-124)<2)&~gn,e_);k[:]=ROCK;k[gn]=MOSS
@@ -204,8 +204,10 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
         if e.sum()>50 and n not in('golem','dragon','king','necro','bear','titan_idol'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
 TOTS=('pet_cub','pet_fawn')          # питомцы по портретам (версия 404): пряди mane.py и волоски totwork.py
+SILK=TOTS+('wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser')          # звери, у которых шкура нарисована волосками totwork.silk, а клоков мало (версия 405)
+SIZE_=dict(rabbit=1.1)          # во сколько раз волоски зверя крупнее, чем у питомцев
 PLUSH=('pet_cub','pet_pup','pet_fawn','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear')          # детёныши с мягкой шерстью (версия 383): длинные тихие пряди и тонкие волоски вместо чешуек
-def fells(z,p,nn,col,body=None,soft=False):
+def fells(z,p,nn,col,body=None,soft=False,suit=None):
     """нарисованная шерсть гладкого зверя (версия 372): мягкие пряди внахлёст вдоль роста, корень в тени соседней, кончик светлее. Прядь красится по своему корню, поэтому пятна сходятся зубцами меха. Куда растёт и какой длины, записал fur.record"""
     X_=np.array([-1,1,1.]);P,N_,D_,S=z['P']*X_,z['N']*X_,z['D']*X_,z['S'];T=cKDTree(P);rng=np.random.default_rng(5);pk=rng.permutation(len(p))[:60000];q=p[pk];_,j=T.query(q,workers=1);R=S[j]*(.21 if soft else .27);keep=[];off=np.zeros(len(q),bool);t=cKDTree(q)
     for i in range(len(q)):
@@ -217,6 +219,7 @@ def fells(z,p,nn,col,body=None,soft=False):
     if soft: shade=.85+.24*sm(-.05,.95,u)-.07*sm(.55,1.,np.abs(v)/w)+.030*own[i]+.04*np.clip(fbm(p,9.,2)*1.5,-1,1)
     if 'Q' in z: TQ=cKDTree(z['Q']*X_);CQ=z['CQ'];e_,g_=TQ.query(p,workers=1);root=CQ[TQ.query(c,workers=1)[1]][i];on=(np.clip(1.6-e_/.012,0,1) if body is None else np.where(body,1.,np.clip(1.6-e_/.012,0,1)))[:,None];k_=1+(np.clip((np.where(hit[:,None],root,CQ[g_])+.01)/(col+.01),.12,2.2)-1)*on;hit_=np.ones(len(p),bool)      # масть берётся из облака точек, вершины сами по себе гладкие
     else: k_=np.clip((own_[i]+.02)/(col+.02),.42,2.2);hit_=hit
+    if suit is not None: k_=1+(suit(z,p,nn,col,K)-1)*(on if 'Q' in z else 1.)          # границы пятен отдельными волосками (версия 405)
     near_=T.query(p,workers=1)[1];
     if 'FQ' in z: FT=cKDTree(z['FQ']*X_);FC=z['FC'];a_,b_=FT.query(c,workers=1);root=np.where((a_<.012)[:,None],FC[b_],own_)[i];d_,g_=FT.query(p,workers=1);flat_=FC[g_];k_=np.where(z['face'][near_][:,None]&(d_<.012)[:,None],np.clip((np.where(hit[:,None],root*(.45 if soft else .8)+flat_*(.55 if soft else .2),flat_)+.01)/(col+.01),.12,2.4),k_)
     elif 'face' in z: k_=np.where(z['face'][near_][:,None],np.clip((own_[i]+.02)/(col+.02),.42,2.2),k_)
@@ -352,8 +355,8 @@ def tile(n,DENS):
         al_=np.round(C[:,3]);cv=sh;pl=(al_==255)&(n.startswith('folk_') or n in TUFTED)|(al_==248);lock=(np.bincount(ct,k==HAIR,minlength=cnt)>.6*np.maximum(np.bincount(ct,minlength=cnt),1))&(np.bincount(cv,~pl,minlength=cnt)<1);tube=(K.tresses(P,T,lock[cp]),t[s])
     if vest is not None and 'FQ' in vest: e_,j_=cKDTree(vest['P']*[-1,1,1]).query(p,workers=1);k=np.where((k==TUFT)&(al==255)&vest['mug'][j_]&(vest['M'][j_]>0)&(cKDTree(vest['FQ']*[-1,1,1]).query(p,workers=1)[0]<.010),HAIR,k)          # морда с прядями такая же шерсть, как на боках
     o[s]=coat(n,p,nn,c1,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u,tube)
-    if vest is not None: f=(k==HAIR)&(al>=236)&~((n=='bear' or n in TOTS)&(al==248));g_,c_=fells(vest,p[f],nn[f],c1[f],(np.bincount(sh,minlength=cnt)>120)[ct][f],n in PLUSH);o[s[f]]=np.clip(o[s[f]]*(1+(g_-1)*(.25 if n=='pet_fawn' else .55 if n in TOTS else 1.))[:,None]*c_,0,1)
-    if vest is not None and n in TOTS: import totwork;o[s[f]]=totwork.coat(vest,p[f],nn[f],o[s[f]],c1[f],K,.5 if n=='pet_fawn' else 1.)          # волоски вдоль шерсти, как на портрете
+    if vest is not None: f=(k==HAIR)&(al>=236)&~((n=='bear' or n in SILK)&(al==248));g_,c_=fells(vest,p[f],nn[f],c1[f],(np.bincount(sh,minlength=cnt)>120)[ct][f],n in PLUSH,(lambda *a:__import__('totwork').suit(*a,SIZE_.get(n,2.1))) if n in SILK and n not in TOTS else None);o[s[f]]=np.clip(o[s[f]]*(1+(g_-1)*(.25 if n=='pet_fawn' else .55 if n in TOTS else .30 if n in SILK else 1.))[:,None]*c_,0,1)
+    if vest is not None and n in SILK: import totwork;o[s[f]]=totwork.coat(vest,p[f],nn[f],o[s[f]],c1[f],K,.5 if n=='pet_fawn' else 1.,1. if n in TOTS else SIZE_.get(n,2.1))          # волоски вдоль шерсти, как на портрете
     if vest is not None and os.environ.get('LOG'): h_=(np.bincount(sh,minlength=cnt)>120)[ct][f];far_=vest['far'][cKDTree(vest['P']*[-1,1,1]).query(p[f],workers=1)[1]] if 'far' in vest else np.zeros(f.sum(),bool);q_=(o[s[f]].mean(1)/np.maximum(c1[f].mean(1),.01));print('свет: шкура %.3f клоки %.3f голова %.3f'%(np.median(q_[h_&~far_]),np.median(q_[~h_&~far_]),np.median(q_[far_]) if far_.any() else 0),np.median(c1[f][h_&~far_],0).round(2),np.median(c1[f][~h_&~far_],0).round(2));z_=~(np.bincount(sh,minlength=cnt)>120)[ct];print('мелкие куски: породы',np.bincount(k[z_]),'метки',np.unique(al[z_].round(),return_counts=True))
     if n.startswith('folk_') or n in TUFTED or n in K.LANDS: o[s]=visage(n.replace('folk_',''),p,nn,o[s],c1,al,near)
     if n=='titan': o[s]=magma(p,nn,o[s],c1,k,al,size[ct],far,near,bulge,m['seam'],rel)

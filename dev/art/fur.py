@@ -152,11 +152,31 @@ def velvet(r,m,L,W,lift,gap,tone,sz,bare,G,seed,n,ok,paint,stray,crease,mix,hem=
     up=np.clip(N[:,1],-1,1);C=np.clip(C*(1+.06*up)[:,None],0,1);m.v,m.f,m.w,m.fc,m.em=v,f,w,C[f].mean(1),em;m.cr=np.full(len(f),80.);m.nn=N[f];m.cc=C[f]
     D=np.array([G(nm[b[i]],v[i],N[i]) for i in range(len(v))],float);D=D-N*(D*N).sum(1)[:,None];D=unit_(soft(unit_(D),3));D=unit_(D-N*(D*N).sum(1)[:,None]);VEST.clear();VEST.update(r=r,G=G,P=v,N=N,D=D,S=np.where(fat>0,L*sz[b],L*.5),L=L)
     tb=[x for x in nm if x[:4] in('Tors','Back')];z1=max([r.pos[nm.index(x)][2] for x in nm if x=='Neck1'] or [9.]);z0=min([r.pos[nm.index(x)][2] for x in tb] or [0.]);front=z0+(z1-z0)*.72;Q=bones(r);low={x:Q[y+x[-2:]][1] for x in nm for z_,y in(('FrontLower','FF'),('BackLower','FFB')) if x.startswith(z_)};knee={x:Q[x.replace('Upper','Lower')][1]+L*.55 for x in nm if x.replace('Upper','Lower') in Q and 'Upper' in x}
-    S=spots(m,n,lambda p,b,q:L*sz[b]*gap*.70,lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (hem(nm[b],p,q,front) if hem else fringe(nm[b],p,q,front,knee.get(nm[b],-9.)) or SOW[0]>0 and dice(p)<SOW[0] and nm[b]!='Head') and (ok is None or ok(p,nm[b],q)),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0;T=cKDTree(v);old=tone;tone=tuple(1+(x-1)*.45 for x in tone);SUN[tone]=SUN[old]      # клок того же цвета, что нарисованная шкура рядом
+    S=spots(m,n,lambda p,b,q:L*sz[b]*gap*.70*max(1,LOCKS[0]),lambda p,b,q:not bare[b] and p[1]-L*sz[b]*.75>low.get(nm[b],-9) and (hem(nm[b],p,q,front) if hem else (edges if LOCKS[0] else fringe)(nm[b],p,q,front,knee.get(nm[b],-9.)) or SOW[0]>0 and dice(p)<SOW[0] and nm[b]!='Head') and (ok is None or ok(p,nm[b],q)),seed);vs=[];fs=[];cs=[];ws=[];ns=[];cc=[];z=0;T=cKDTree(v)
+    if LOCKS[0]: return tresses(r,S,L,sz,nm,G,C,T,rng,stray,mix)
+    old=tone;tone=tuple(1+(x-1)*.45 for x in tone);SUN[tone]=SUN[old]      # клок того же цвета, что нарисованная шкура рядом
     for p,q,w_,c,b_ in S:
         l=L*sz[b_]*rng.uniform(.78,1.08)*(1. if nm[b_][:4]=='Tail' else .80);c=C[T.query(p)[1]];g=1+rng.uniform(-mix,mix)*.5;s_=SOW[0]>0;l*=1.14 if s_ else 1.;d=unit(unit(G(nm[b_],p,q))+rng.normal(size=3)*stray*.8);o=fleece(p,q,d,l,l*W*(.72 if s_ else .95),lift*1.15,c,tone,((.96*g,1.*g,1.045*g) if SOW[0]>0 else (.90*g,1.*g,1.07*g)),sink=.02,even=.5)
         vs+=o[0];fs+=[[a+z for a in t] for t in o[1]];cs+=o[2];ns+=o[3];cc+=o[4];ws+=[w_]*len(o[0]);z+=len(o[0])
     return M(vs,fs,cs,np.array(ws),None,crease,np.array(ns),np.array(cc))
+LOCKS=[0]          # больше 1 — пряди реже; 1: вместо клоков длинные пряди mane.lock (звери версии 405)
+def edges(b,p,n,front,knee=-9.):
+    """где у гладкой шкуры пряди: хвост, грива по бокам и низу шеи, грудь, подол, задний край ног. На холке и спине их нет: там они торчали чешуйками"""
+    if b[:4]=='Tail': return True
+    if b[:4]=='Neck': return n[1]<.10 or abs(n[0])>.80 and n[1]<.35
+    if b=='Head': return False
+    if 'Leg' in b or 'Lower' in b or 'Upper' in b or 'FF' in b: return n[2]<-.55 or p[1]<knee
+    return p[2]>front and n[2]>.45 and n[1]<-.05 or -.80<n[1]<-.22
+def tresses(r,S,L,sz,nm,G,C,T,rng,stray,mix):
+    """длинные заострённые пряди по краю силуэта: корень темнее шкуры, конец светлее. Роспись bearwork.paint, оси лент пишет record"""
+    import mane as MN
+    v=[];f=[];N=[];K=[];ws=[]
+    for p,q,w_,c,b_ in S:
+        t_=nm[b_][:4]=='Tail';l=L*sz[b_]*rng.uniform(.95,1.45)*(1.05 if t_ else 1.25 if nm[b_][:4] in('Tors','Back') else 1.);c=C[T.query(p)[1]]*(1+rng.uniform(-mix,mix)*.6);d=unit(unit(G(nm[b_],p,q))+np.array([0,-.10,0])+rng.normal(size=3)*stray*.9);P=p*[1,1,1]
+        o=MN.lock(p,q,d,l,l*rng.uniform(.135,.185),.20,.10 if t_ else .18,lambda t:np.clip(c*np.interp(t,(0,.35,.8,1.),(.80,1.,1.12,1.30))+max(0,t-.6)*np.array([.10,.09,.07]),0,1),rng,2,.50);z=len(v);v+=o[0];f+=[[a+z for a in x] for x in o[1]];N+=o[2];K+=o[3];ws+=[w_]*len(o[0])
+    v=np.array(v);f=np.array(f);N=np.array(N);K=np.clip(np.array(K),0,1);g=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);bad=(g*N[f].mean(1)).sum(1)<0;f[bad]=f[bad][:,::-1]
+    if os.environ.get('LOG'): print('прядей',len(S),'треугольников',len(f))
+    return M(v,f,K[f].mean(1),np.array(ws),np.full(len(f),MN.HAIR_),80,N[f],K[f])
 SOW=[float(os.environ.get('SOW','.07'))]          # какая доля гладких мест всё же получает клок: у детёнышей редкие мягкие клоки по всему телу (версия 383)
 dice=lambda p:(np.sin(p[0]*911.+p[1]*577.+p[2]*733.)*43758.5)%1.
 unit_=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
@@ -187,9 +207,30 @@ def fuzz(r,m,c,L,W,lift,gap,ok,tone=WARM,seed=1,bone='Head',k=(.90,1.,1.08),size
 def twin(m,r,bone):
     """те же клоки с другой стороны"""
     return M(m.v*[-1,1,1],m.f[:,::-1].copy(),m.fc.copy(),wrow(r,len(m.v),bone),None,80,(m.nn*[-1,1,1])[:,::-1].copy(),m.cc[:,::-1].copy())
+def clear_eyes(r,m,near=1.22):
+    """пряди щёк отъезжают вдоль себя, пока не откроют глаз целиком"""
+    import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc_
+    em=np.asarray(m.em,float);em=em if em.ndim<2 else em.max(1);F=m.f[np.abs(em-7.2/255)<1e-4]
+    if not len(F) or not getattr(r,'eyes',()): return
+    e=np.vstack([F[:,[0,1]],F[:,[1,2]]]);k,own=cc_(sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(m.v),)*2),directed=False);by={}
+    for f in F: by.setdefault(own[f[0]],[]).append(f)
+    C=np.array([q['c'] for q in r.eyes],float);R=np.array([q['rad'] for q in r.eyes],float);moved=0
+    for f in by.values():
+        f=np.array(f);i=np.unique(f);P=m.v[i];
+        if np.linalg.norm(P[:,None]-C[None],axis=2).min()>R.max()*6: continue
+        d=unit(m.v[i.max()]-m.v[i.min():i.min()+3].mean(0));B=np.array([[1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.33,.33,.34]]);t=0
+        while t<14:
+            q=np.einsum('kj,njd->nkd',B,m.v[f]).reshape(-1,3)+d*t*.25*R.max()
+            if all((np.linalg.norm(q-c,axis=1)>s*near).all() for c,s in zip(C,R)): break
+            t+=1
+        if t: m.v[i]=m.v[i]+d*t*.25*R.max();moved+=1
+    if os.environ.get('LOG'): print('прядей отъехало от глаз',moved,'из',len(by),'радиус',R.round(3),C.round(2).tolist())
 def record(n,m,folder):
     """для росписи: у каждой вершины готовой модели куда растёт шерсть и какой длины прядь"""
     if not VEST: return
+    import mane as MN
+    if LOCKS[0]: clear_eyes(VEST['r'],m,1.45 if n in('goat','ram','ashgoat') else 1.22)
+    if LOCKS[0] and MN.LOG: d_=os.path.join(os.path.dirname(folder),'tufts');os.makedirs(d_,exist_ok=True);np.savez_compressed(f'{d_}/{n}.npz',Q=np.array(MN.LOG,'f4'));MN.LOG.clear()
     os.makedirs(folder,exist_ok=True);N=normals(m.v,m.f);d,i=cKDTree(VEST['P']).query(m.v);G=VEST['G'];nm=VEST['r'].names;b=m.w.argmax(1);import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc_
     e=np.vstack([m.f[:,[0,1]],m.f[:,[1,2]]]);_,own_=cc_(sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(m.v),)*2),directed=False);size=np.bincount(own_);skin=np.bincount(own_,d<1e-4)/size
     far=((size>CLUMP+3)&(skin<.5))[own_]|(d>VEST['L']*.9)      # голова, уши и лапы отлиты отдельно: у них своя роспись, даже если шкура рядом
