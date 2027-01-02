@@ -94,17 +94,7 @@ def rails(L,ms,ry=0,wood=WD2,iron=0x6A6E7C):
     for k in range(int(L/.30)): ms.append(slat((0,.045,-L/2+.18+.30*k),(.46,.035,.075),tuple_mix(wood,.9+.2*(k*7%5)/5),turn(((k*13)%7-3)*1.2)))
     for sg in(-1,1): ms.append(loftbox3(RG,V(sg*.28,.105,0),V(.022,.030,L/2),iron,B))
 def minecart(kind=0):
-    """вагонетка на рельсах: 0 — с медной рудой, 1 — из кузницы, с горячими углями"""
-    s=S();rng=np.random.default_rng(3150+kind);ms=[];rails(3.6,ms,wood=(WD2,0x3E3034)[kind]);c=(WD,0x4A4450)[kind];z0=.35;q=lambda y,x,z:np.array([V(-x,y,z0-z),V(x,y,z0-z),V(x,y,z0+z),V(-x,y,z0+z)])
-    ms.append(loft(RG,[q(.30,.30,.42),q(.84,.44,.62),q(.845,.39,.57),q(.66,.36,.52)],[c,IRN,0x2A2422],B,crease=20))
-    for y,x,z in((.36,.325,.455),(.80,.442,.622)): ms.append(loft(RG,[q(y-.035,x-.006,z-.006),q(y+.035,x+.018,z+.018)],IRN,B,cap=False))
-    for sg in(-1,1):
-        for z in(-.26,.26): ms+=wheel(V(sg*.29,.26,z0+z),.14,col=IRN,w=.03,n=10,spokes=2)
-        ms.append(loftbox3(RG,V(sg*.40,.58,z0),V(.025,.24,.05),IRN,B))
-    ore=((0xC98050,0x7E7884,0x8A8490,0xD8935C,0x6E6874),(0xFF7A2A,0x3A3440,0x4A4450,0xFF9A3A,0x3A3440))[kind]
-    for k in range(11): m=rock(RG,V(rng.uniform(-.24,.24),.80+rng.uniform(0,.12)+.10*(k<3),z0+rng.uniform(-.40,.40)),np.array([.15,.12,.14])*rng.uniform(.8,1.25),ore[k%5],B,3160+k,turn(k*40),j=.18);m.em[:]=.9 if kind and k%5 in(0,3) else 0;ms.append(m)
-    for k in range(5): ms.append(rock(RG,V((-1)**k*rng.uniform(.62,.85),.06,rng.uniform(-1.2,1.0)),np.array([.13,.11,.12])*rng.uniform(.8,1.2),ore[(k+1)%5 if not kind else 1],B,3180+k,j=.18))
-    s.mesh(ms,.65,dist=.6);return s.save(f'minecart{kind}')
+    import trolley;return trolley.minecart(kind)
 def crane():
     """деревянный кран каменотёсов: стрела, ворот и глыба на верёвке"""
     s=S();ms=[]
@@ -126,16 +116,15 @@ def ribbons(top,L,seed=0):
     return ms
 RED=(0xD8382E,0xB02820);YEL=(0xF0BA3E,0xC88A26);WHT=(0xF2EADC,0xD2C4B0)
 def waypole(kind):
-    """вешка: жердь с лентами в снежной куче, по ним находят путь в метель. 0 — красные ленты, 1 — еловая ветка и жёлтая лента, 2 — сломанная"""
+    """вешка: жердь с лентами в снежной куче, по ним находят путь в метель. 0 — красные ленты, 1 — фонарь и жёлтая лента, 2 — сломанная"""
     s=S();H=(2.15,1.95,1.10)[kind];lean=(.05,-.07,.16)[kind];P=lambda y:V(lean*y,y,.02*np.sin(y*2));n=7;ms=[]
     for i in range(n):      # полосы краски: тёмная и светлая, издали видно на снегу
         a,b=H*i/n,H*(i+1)/n;r=lambda y:.052-.012*y/H;ms.append(rod(RG,[P(a-(.08 if i==0 else 0)),P(b)],[r(a),r(b)],(0x5C3C26,0xB9402F,0x5C3C26,0xE6D9C4,0x5C3C26,0xB9402F,0x7A5232)[(i+kind)%7],B,6))
     if kind==2: ms+=[rod(RG,[P(H),P(H)+V(.10,.10,.02)],[.038,.006],0xB98A54,B,5),rod(RG,[V(.30,.045,.40),V(.66,.06,1.05)],[.042,.034],0xB9402F,B,6)]
     else: ms+=[rock(RG,P(H)+V(0,.045,0),(.075,.06,.075),SNOW,B,3270+kind,j=.10)]
     if kind==1:
-        for k in range(7):   # пучок лапника под макушкой
-            a=k*.9;d=V(np.cos(a),-.62,np.sin(a));d/=np.linalg.norm(d);x=V(-np.sin(a),0,np.cos(a));ms.append(blade(RG,P(H-.12-.05*(k%3)),d,x,.40,.085,.02,0x2F6A56,0x4F9078,B))
-        for q in np.linspace(0,1,2): ms.append(rod(RG,[P(H-.16-.07*q)-V(.06,0,0),P(H-.16-.07*q)+V(.06,0,0)],[.030,.030],ROPE,B,6))
+        t=P(H-.16);e=t+V(.34,.10,.06);ms+=[rod(RG,[t-V(.05,.015,0),e],[.026,.020],WD,B,6),rod(RG,[P(H-.42),P(H-.42)*.25+(t*.35+e*.65)*.75],[.018,.015],WD,B,5)]+flatl(lantern(RG,tuple(e-V(.05,.02,0)),B,1.9))        # перекладина с фонарём: огонёк видно в метель. Пучок лапника сверху был похож на пальму
+        for q in np.linspace(0,1,2): ms.append(rod(RG,[t+V(-.06,.02-.05*q,0),t+V(.06,.02-.05*q,0)],[.030,.030],ROPE,B,6))
     s.mesh(ms,.5,dist=.4)
     rng=np.random.default_rng(3290+kind);sn=[ell((0,.0,0),(.34,.15,.30),SNOW,B,k=.06),ell((.16,.0,.12),(.24,.10,.20),0xDCE8F4,B,k=.06)]+([ell((.48,.0,.72),(.22,.08,.20),SNOW,B,k=.05)] if kind==2 else [])
     s.mesh([sculpt(RG,sn,.075,150,noise=.012,nf=6,jit=.02,crease=40)],.4,dist=.4)

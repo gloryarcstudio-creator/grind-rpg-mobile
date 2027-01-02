@@ -8,10 +8,10 @@ const cut=async why=>{if(C)return;if(t<(+process.env.FROM||0))return;const f=nam
 while(t<mins*60&&Date.now()-wall<lim){const s=await g.state();
 
  if(s.dead){if(!seen.dead){seen.dead=1;await g.step(60);t+=2;await cut('поражение');}else{await g.step(36);t+=1.2;}await tap('rise');await g.step(12);t+=.4;continue;}
- const key=s.talk>=0?'talk':s.scene?'scene':s.unbox?'unbox':s.feast?'feast':s.window||'';
+ const key=s.talk>=0?'talk':s.window==='spoils'?'spoils':s.scene?'scene':s.unbox?'unbox':s.feast?'feast':s.window||'';
   if(await g.p.evaluate(()=>{game.ex.Draw();return game.ex.Has('titan done');})){if(!seen.wake){seen.wake=1;await g.step(110);await cut('Титан проснулся');}await tap('titan done');await g.step(12);t+=.4;continue;}
  if(key){if(!seen[key+s.quest]&&t>=(+process.env.FROM||0)){seen[key+s.quest]=1;await g.step(14);t+=.5;await cut('окно '+key);}
-  if(s.window==='welcome'){await g.step(50);await tap('fight');await g.step(50);}else if(key==='talk')await tap('talk');else if(key==='scene')await tap('tour');else if(key==='unbox'){await tap('unbox');await tap('unbox done');}else if(key==='feast')await tap('feast');else await tap('close');await g.step(12);t+=.4;continue;}
+  if(s.window==='welcome'){await g.step(50);await tap('fight');await g.step(50);}else if(key==='talk')await tap('talk');else if(key==='spoils')await tap('onward');else if(key==='scene')await tap('tour');else if(key==='unbox'){await tap('unbox');await tap('unbox done');}else if(key==='feast')await tap('feast');else await tap('close');await g.step(12);t+=.4;continue;}
  if(t>=next){next+=every;await cut(last+` hp ${s.hp}/${s.max} побед ${s.kills} задание ${s.quest} отряд ${s.team}`);}
  last=await g.p.evaluate(n=>game.ex.Play(n),Math.max(.1,Math.min(C?.5:5,next-t)));t+=parseFloat(last);
  // свободные кристаллы и бесплатные наборы тратим, как обычный игрок, раз в две минуты собираем лучший отряд

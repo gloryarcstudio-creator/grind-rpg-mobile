@@ -98,12 +98,19 @@ def rib(P,rs,dirt=.5,n=6,sub=3,c=CB):
 def put(s,ms,ao=.6,dist=.4,**k):
     """кости отдельной сеткой: метка KEEP бережёт мягкие нормали от trim.py"""
     s.mesh(ms,ao,sway=lambda v:1-KEEP,dist=dist,**k)
+def aged(ms,seed,k=.9):
+    """старая кость: бурые разводы и потёки, чистое белое остаётся пятнами"""
+    from hewn import noise
+    for m in ms:
+        if m.cc is None: continue
+        p=m.v[m.f].reshape(-1,3);c=m.cc.reshape(-1,3);w=np.clip((noise(p,(9.,6.,9.),seed)-.42)*2.6,0,1)*.62+np.clip((noise(p,(34.,8.,34.),seed+5)-.60)*4,0,1)*.45;w=(w*(c.mean(1)>.45))[:,None]
+        m.cc=np.clip((c*(1-w)+c*hexc(0xC99A5C)*1.02*w)*k,0,1).reshape(-1,3,3);m.fc=m.cc.mean(1)
 def skulls():
     """кучка черепов и костей"""
     s=S();ms=[]
-    for x,z,y,k,a,w in((-.01,-.06,.135,1.14,8,30),(.225,.05,.125,1.04,-38,26),(-.215,.04,.120,1.0,44,34),(.02,.08,.310,1.06,-12,22)): ms+=skull0((x,y,z),k,a,False,118,nod=w)
-    for k in range(5): a=k*1.3+.2;p=V(np.cos(a)*.32,.030+.012*(k%2),np.sin(a)*.32);d=V(np.cos(a+1.),.05*(k%2),np.sin(a+1.))*(.17-.02*(k%3));ms+=bone0(p-d,p+d,.021)
-    s.mesh(ms,.6,sway=lambda v:1-KEEP,moss=(0x5E7A42,.96,3.),dist=.35);return s.save('skulls')
+    for x,z,y,k,a,w in((-.01,-.06,.135,1.14,8,30),(.225,.05,.125,1.04,-38,26),(-.215,.04,.120,1.0,44,34),(.02,.08,.310,1.06,-12,22)): ms+=skull0((x,y,z),k,a,False,230,nod=w)
+    for k in range(5): a=k*1.3+.2;p=V(np.cos(a)*.32,.030+.012*(k%2),np.sin(a)*.32);d=V(np.cos(a+1.),.05*(k%2),np.sin(a+1.))*(.17-.02*(k%3));ms+=bone0(p-d,p+d,.021,tris=90)
+    aged(ms,3);s.mesh(ms,.6,sway=lambda v:1-KEEP,moss=(0x5E7A42,.985,3.),dist=.35);return s.save('skulls')
 def hornskull():
     """череп рогатого зверя в пустыне: длинная морда, пустые глазницы, кручёные рога, рядом рёбра в песке"""
     s=S();c=(0x9A7A50,0xDCC498,0xFBF0D6);ho=[ell((g*.098,.165,.075),(.040,.044,.050),PIT,B,k=.010,sub=True) for g in(-1,1)]+[cone((g*.026,.105,.405),(g*.030,.135,.300),.018,.012,PIT,B,k=.008,sub=True) for g in(-1,1)]

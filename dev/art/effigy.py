@@ -33,6 +33,32 @@ def stoned(m,tris,seed,cols,streak=.07):
     rng=np.random.default_rng(seed);_,j=K.query(v,k=6);l=L0[j].mean(1);l=(l-np.median(l))/(l.std()+1e-6);y=v[:,1];h=y.max()
     tone=(.86+.16*np.clip(y/h,0,1)**.7+streak*np.sin(v[:,0]*23+np.sin(v[:,1]*3)*2)*np.sin(v[:,2]*19+1)*np.clip(1.2-y/h,0,1))[f]+(.045*np.clip(l,-1.4,1.4))[f]+.07*np.clip(nn[...,1],0,1)
     cc=np.clip(hexc(cols[0])*tone[...,None],0,1);return M(v,f,cc.mean(1),wrow(RG,len(v),B),np.zeros(len(f)),58,nn,cc)
+def carved(m,tris,seed,cols,cell=.0105,cut=None,k=1.):
+    """изваяние из одного куска: герой переводится в сплошную глыбу и сглаживается, как вытертый камень. В складках темно, на рёбрах светло.
+    cut — на какой высоте статуя разломана: тогда вернёт нижнюю и верхнюю половины с рваным сколом"""
+    import fast_simplification
+    from scipy import ndimage as ND
+    from skimage import measure
+    from hewn import noise
+    v=m.v*k;f=m.f;u=np.unique(f);lo=v[u].min(0)-cell*8;n=np.ceil((v[u].max(0)+cell*8-lo)/cell).astype(int);t=v[f];ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
+    g=np.random.default_rng(seed);N=int(ar.sum()/(cell*.42)**2);j=g.choice(len(f),N,p=ar/ar.sum());a,b=g.random((2,N));q=a+b>1;a[q],b[q]=1-a[q],1-b[q];P=t[j,0]+(t[j,1]-t[j,0])*a[:,None]+(t[j,2]-t[j,0])*b[:,None]
+    G=np.zeros(n,bool);G[tuple(np.floor((P-lo)/cell).astype(int).T)]=True;G=ND.binary_closing(G,ND.generate_binary_structure(3,2),2);G=ND.binary_fill_holes(np.stack([ND.binary_fill_holes(G[:,y]) for y in range(n[1])],1));L,c=ND.label(G)
+    if c>1: z=np.bincount(L.ravel());z[0]=0;G=(L>0)&(z[L]>z.max()*.02)
+    o=[]
+    for side in((0,) if cut is None else (-1,1)):
+        A=G.astype(np.float32)
+        if side:
+            X,Y,Z=(lo[i]+(np.arange(n[i])+.5)*cell for i in range(3));xz=np.stack(np.meshgrid(X,Z,indexing='ij'),-1).reshape(-1,2);h=cut+.085*(noise(np.c_[xz[:,0],0*xz[:,0],xz[:,1]],(9.,9.,9.),seed+4).reshape(n[0],n[2])-.5)+.10*xz[:,0].reshape(n[0],n[2]);A*=((Y[None,:,None]-h[:,None,:])*side>0)
+        S_=ND.gaussian_filter(A,.80);W=ND.gaussian_filter(A,5.)*.5+ND.gaussian_filter(A,2.4)*.5;vv,ff,_,_=measure.marching_cubes(S_,.5);T_=tris if not side else int(tris*.6)
+        for ag in(4,6,8): vv,ff=fast_simplification.simplify(vv.astype(np.float32),ff.astype(np.int32),target_count=T_,agg=ag) if len(ff)>T_*1.05 else (vv,ff)
+        vv=vv.astype(float)
+        D=np.stack([ND.map_coordinates(ND.gaussian_filter(A,1.15,order=[int(i==x) for i in range(3)]),vv.T,order=1) for x in range(3)],-1);D=-D/(np.linalg.norm(D,axis=1)[:,None]+1e-9)
+        e=np.cross(vv[ff[:,1]]-vv[ff[:,0]],vv[ff[:,2]]-vv[ff[:,0]]);ok=np.linalg.norm(e,axis=1)>1e-9;ff=ff[ok];ff=ff if (e[ok]*D[ff].sum(1)).sum()>0 else ff[:,::-1]
+        cv=ND.map_coordinates(W,vv.T,order=1);p=lo+(vv+.5)*cell;y=p[:,1];H_=y.max();w=noise(p,(3.,3.,3.),seed);d=noise(p,(16.,3.,16.),seed+1)
+        tone=1.0-2.3*np.clip(cv-.43,-.12,.25)+.13*np.clip(D[:,1],-.6,1)+.10*(w-.5)-.16*np.clip(d-.58,0,.3)*2*np.clip(1.15-D[:,1],0,1);C=hexc(cols[0])*(1-np.clip((w-.45)*3,0,1))[:,None]+hexc(cols[2])*np.clip((w-.45)*3,0,1)[:,None];C=np.clip(C*np.clip(tone,.42,1.24)[:,None],0,1)
+        if side: fr=np.clip((side*-D[:,1]-.55)*3,0,1)*(np.abs(y-cut)<.16);C=C*(1-fr[:,None])+hexc(0xE8DAB4)*fr[:,None]
+        o.append(M(p,ff,C[ff].mean(1),wrow(RG,len(p),B),np.zeros(len(ff)),58,D[ff],C[ff]))
+    return o[0] if cut is None else o
 def slabrod(P,rs,cols,side,flat=.24,n=6):
     """плоская гладкая лопасть вдоль ломаной P: перо, доска, лист. side — куда смотрит широкая сторона"""
     P=np.array(P,float);D=np.gradient(P,axis=0);G=[]

@@ -53,10 +53,12 @@ def scraps():
     for k in range(4): a=k*1.6+.4;ms.append(chip(rng,np.cos(a)*.21,np.sin(a)*.21,.11,SL[k]))
     s.mesh(ms,.4,dist=.3);return o,s.save('crystal')
 STN=(0xBFAB86,0xAA9672,0xCDBA94);COP=(0x4F9484,0x7CBFA8)
-def figure(*a,**k):
-    was=SI.stoned;SI.stoned=lambda m,tris,seed:EF.stoned(m,tris,seed,STN)
-    try: return SI.figure(*a,**k)
+def figure(n,pose,k=1.22,tris=5000,seed=0,cut=None):
+    """герой в камне: поза, потом сплошная глыба (effigy.carved)"""
+    was=SI.stoned;SI.stoned=lambda m,t,q:m
+    try: m,H=SI.figure(n,pose,1.,0,0)
     finally: SI.stoned=was
+    return EF.carved(m,tris,seed,STN,.0108,cut,k),H
 def plinth(rng,ms,h=.52,w=.62):
     """постамент из тёсаных блоков: ступень, четыре камня тела с угловыми швами, карниз. Спереди медная табличка с глазом"""
     ms+=[PR.block(rng,(0,.08,0),(w+.18,.10,w+.18),STN[1],.05,.6,turn(rng.uniform(-2,2)),True),PR.block(rng,(0,.225,0),(w+.06,.055,w+.06),STN[2],.03,.5,None,True)]
@@ -65,39 +67,37 @@ def plinth(rng,ms,h=.52,w=.62):
     m=PR.block(rng,(0,.28+h+.05,0),(w+.05,.055,w+.05),STN[2],.03,.6);ms.append(m);ms.append(loftbox3(RG,V(0,.28+h*.52,w-.055),V(.24,.13,.012),COP[0],B))
     ms+=[rod(RG,[V(np.cos(a)*.13,.28+h*.52+np.sin(a)*.065,w-.040) for a in np.linspace(0,2*np.pi,9)],[.010]*9,COP[1],B,4),rock(RG,V(0,.28+h*.52,w-.040),(.030,.030,.014),COP[1],B,3,j=.02,sub=0)];return .28+h+.105
 def statue(i):
-    s=S();rng=np.random.default_rng(2500+i);ms=[];k=1.22
+    s=S();rng=np.random.default_rng(2500+i);ms=[];fine=[];k=1.22
     if i==0:         # воин опирается на меч
         top=plinth(rng,ms,.50);W={}
         def pose(H):
             y=1.06;a,W['R']=SI.reach(H,'.R',(-.045,y,.33),(-1,-.35,.1));b,W['L']=SI.reach(H,'.L',(.045,y+.05,.33),(1,-.35,.1));return {**a,**b,'Head':turn(0,10),'Neck':turn(0,6)}
-        m,H=figure('grom',pose,k,2600,1);m.v[:,1]+=top;ms.append(m);q=V(0,top+1.06*k,.40*k)
+        m,H=figure('grom',pose,k,5200,1);m.v[:,1]+=top;fine.append(m);q=V(0,top+1.06*k,.40*k)
         ms+=[blade(RG,q+V(0,-.10,0),(0,-1,0),(1,0,0),1.10,.105,.028,COP[0],COP[1],B,tip=.14),loftbox3(RG,q+V(0,-.10,0),V(.30,.04,.05),COP[1],B),rod(RG,[q+V(0,-.10,0),q+V(0,.20,0)],[.04,.036],STN[1],B,6),rock(RG,q+V(0,.24,0),(.075,.075,.075),STN[2],B,5,j=.05,bev=.9)]
         SI.moss(ms,rng,((.34,.10,.52,.20),(-.50,.10,.30,.17),(-.38,top,.30,.13),(.20,top+1.72*k,-.06,.10),(-.28,top+1.42*k,-.05,.10)))
     elif i==1:       # крылатая дева с чашей
         top=plinth(rng,ms,.62)
         def pose(H): a,_=SI.reach(H,'.R',(-.30,2.06,.16),(-1,-.2,-.3));b,_=SI.reach(H,'.L',(.26,1.02,.16),(1,0,-.5));return {**a,**b,'Head':turn(-14,-8)}
-        m,H=figure('iskra',pose,k,2400,2);m.v[:,1]+=top;ms.append(m)
+        m,H=figure('iskra',pose,k,5200,2);m.v[:,1]+=top;fine.append(m)
         ms+=EF.wings(top+1.44*k,k,STN)
         c=V(-.30*k,top+2.10*k,.16*k);ms.append(loft(RG,[ring(c+V(0,q,0),r_,9) for q,r_ in((-.06,.05),(.04,.17),(.15,.24),(.18,.20),(.10,.12))],[COP[0],COP[1],COP[1],COP[0]],B,crease=24))
         SI.moss(ms,rng,((.40,.10,.48,.19),(-.46,.10,.44,.16),(.30,top,.34,.12),(.14,top+1.50*k,-.16,.10)))
     elif i==2:       # чародей с посохом
         top=plinth(rng,ms,.46)
         def pose(H): a,_=SI.reach(H,'.R',(-.34,1.30,.30),(-1,-.6,0));b,_=SI.reach(H,'.L',(.20,1.18,.32),(1,-.5,0));return {**a,**b,'Head':turn(12,4)}
-        m,H=figure('veresk',pose,k,2400,3);m.v[:,1]+=top;ms.append(m);q=V(-.36*k,top,.32*k)
+        m,H=figure('veresk',pose,k,5200,3);m.v[:,1]+=top;fine.append(m);q=V(-.36*k,top,.32*k)
         ms+=[rod(RG,[q,q+V(.01,1.1*k,0),q+V(0,1.86*k,0)],[.035,.038,.03],STN[1],B,6)]+[rod(RG,[q+V(np.cos(a)*.03,1.84*k,np.sin(a)*.03),q+V(np.cos(a)*.16,1.98*k,np.sin(a)*.16),q+V(np.cos(a)*.05,2.16*k,np.sin(a)*.05)],[.03,.028,.008],COP[1],B,5) for a in(0,2.09,4.19)]
         SI.moss(ms,rng,((-.44,.10,.46,.20),(.48,.10,.20,.16),(.26,top,.30,.12),(.26,top+1.40*k,0,.10)))
     else:            # разбитая: ноги на постаменте, остальное лежит рядом
         top=plinth(rng,ms,.44)
         def pose(H): a,_=SI.reach(H,'.R',(-.24,1.02,.10),(-1,0,-.2));b,_=SI.reach(H,'.L',(.20,1.50,.36),(1,-.6,0));return {**a,**b}
-        m,H=figure('grom',pose,k,2700,4);y=m.v[m.f][:,:,1];cut=1.02*k;low=y.max(1)<cut;up=y.min(1)>cut-.02
-        def part(sel): return M(m.v.copy(),m.f[sel],m.fc[sel],m.w,m.em[sel],m.cr[sel],m.nn[sel],m.cc[sel])
-        lo=part(low);lo.v[:,1]+=top;ms.append(lo);ms.append(rock(RG,V(0,top+cut-.04,0),(.24,.09,.17),STN[2],B,31,j=.3,bev=.6))
-        hi=part(up);hi.v-=V(0,cut,0);rot=turn(35,0,0)*turn(0,0,96);hi.v=rot.apply(hi.v);hi.nn=rot.apply(hi.nn.reshape(-1,3)).reshape(-1,3,3);hi.v+=V(1.02,.22,.62);ms.append(hi);ms.append(rock(RG,V(1.02,.24,.62),(.10,.20,.18),STN[2],B,33,turn(35),j=.3,bev=.6))
+        cut=1.02*k;(lo,hi),H=figure('grom',pose,k,6400,4,cut);lo.v[:,1]+=top;fine.append(lo)
+        hi.v-=V(0,cut,0);rot=turn(35,0,0)*turn(0,0,96);hi.v=rot.apply(hi.v);hi.nn=rot.apply(hi.nn.reshape(-1,3)).reshape(-1,3,3);hi.v+=V(1.02,.30,.62);hi.v[:,1]+=-.06-hi.v[:,1].min();fine.append(hi)
         for x,z,q in((.72,-.35,.17),(-.86,.40,.14),(.60,1.10,.12),(-.72,-.50,.20),(1.62,1.05,.10)): ms.append(rock(RG,V(x,q*.5,z),(q,q*.7,q*.8),STN[int(rng.integers(3))],B,int(rng.integers(1e6)),j=.2,bev=.6))
         SI.moss(ms,rng,((.42,.10,.46,.22),(-.50,.10,.10,.20),(.0,top+cut+.02,0,.15),(1.3,.36,.70,.14),(.1,top,.34,.14)))
     for m in ms:     # лишние вершины после разреза не нужны
         u,q=np.unique(m.f,return_inverse=True);m.v=m.v[u];m.w=m.w[u];m.f=q.reshape(-1,3)
-    s.mesh(ms,.62,moss=(SI.MOSS,.955,5.),dist=.5);return s.save(f'statue{i}')
+    s.mesh(fine,.55,moss=(SI.MOSS,.93,6.),dist=.5,sway=lambda v:1-PR.KEEP);s.mesh(ms,.62,moss=(SI.MOSS,.955,5.),dist=.5);return s.save(f'statue{i}')
 def arch():
     """обломок арки: столбы из тёсаных камней, свод обрывается, на уцелевшем клине медный глаз, по столбам плющ"""
     s=S();rng=np.random.default_rng(8800);ms=[];pil=[];w=1.35;h=1.75;X=w+.24

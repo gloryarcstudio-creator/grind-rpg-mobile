@@ -26,6 +26,7 @@ def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     if re.match(r'^(brazier\d|kiln0)$',n) and 26<h<52 and s>.40 and L[0]>.5 and v>.5: return 0                         # золотые и бронзовые обода без каменных трещин
     if n.startswith('post'): return 2 if 8<h<46 and L[0]>.25 and s<.62 else 0                       # колья: затёс тоже дерево, не ткань
     if re.match(r'^(ice|snowrock)\d$',n) and al>=246 and L[0]>.35: return 7 if v>.80 and s<.30 else 1           # снег на льду и камне без трещин
+    if n.startswith('statue') and 251.5<al<252.5: return 0      # тело статуи гладкое: трещины на лице и складках только мешают, они остаются на постаменте
     if n.startswith('shrine'): return 0 if al<252.5 or L[0]<.30 or 58<h<172 and s>.25 else 5 if n=='shrine3' and s>.62 else 1      # святыни: рисунок только у камня и глины, раковина, рога и бронза гладкие
     if L[0]<.10 or al<246 and not sway and not n.startswith(('standard','ragwall')): return 0
     if n in PRECIOUS and 248.5<al<251.5: return 0                       # золото и жемчуг VIP-зон блестят сами

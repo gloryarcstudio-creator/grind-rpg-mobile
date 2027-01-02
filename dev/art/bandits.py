@@ -352,10 +352,20 @@ def brazier():
     """костёр стана: брёвна шалашом, котёл на треноге"""
     s=St();ms=[];rng=np.random.default_rng(1540)
     ms+=[chip(np.random.default_rng(k+20),.46*np.cos(a_),.46*np.sin(a_),(.14,.12,.15)[k%3],(0x7E7884,0x6E6876,0x8A848E)[k%3],13) for k,a_ in enumerate(np.arange(9)*2*np.pi/9)]
-    for k in range(5): a_=k*1.257;ms.append(rod(RG,[V(np.cos(a_)*.34,.02,np.sin(a_)*.34),V(-np.cos(a_)*.04,.40,-np.sin(a_)*.04)],[.058,.044],[0x3A2A22],B,6))
-    m=sculpt(RG,[ell((0,.07,0),(.26,.07,.26),0xFF7A2A,B,k=.02)],.05,60);m.em[:]=1;ms.append(m)
-    ft=[V(np.cos(a_)*.62,0,np.sin(a_)*.62) for a_ in(.5,2.6,4.7)];ms+=[rod(RG,[p,V(0,1.42,0)],[.036,.030],W2,B,5) for p in ft]+[rod(RG,[V(0,1.42,0),V(0,.98,0)],[.010,.010],IRON,B,4)]
-    n=12;q=np.arange(n)*2*np.pi/n;rg=lambda y,r_:np.c_[np.cos(q)*r_,np.full(n,y),np.sin(q)*r_];ms.append(loft(RG,[rg(.60,.08),rg(.64,.19),rg(.78,.24),rg(.92,.20),rg(.95,.225),rg(.96,.19),rg(.90,.18)],[0x2E2C34,0x3A3842,0x3A3842,0x4A4854,0x4A4854,0x8A5A2A],B,crease=30))
+    import molten
+    for k in range(6):          # поленья: кора снаружи, к огню раскалены
+        a_=k*1.047+.2;d=V(np.cos(a_),0,np.sin(a_));m=rod(RG,[d*.43+V(0,.045,0),d*.30+V(0,.15,0),d*.16+V(0,.27,0),d*.02+V(0,.40,0)],[.060,.058,.050,.034],[(0x6E4630,0x7E5236,0x5E3C2C)[k%3]]*4,B,7,crease=40);h=m.v[m.f].mean(1);q=np.clip((h[:,1]-.16)/.20,0,1);m.fc=np.clip(m.fc*(1-q[:,None])+(hexc(0xFF7A24)*(1-q[:,None])+hexc(0xFFD060)*q[:,None])*q[:,None],0,1);m.em[:]=q*.9;ms.append(m)
+        x=V(-d[2],0,d[0]);w=np.arange(7)*2*np.pi/7;e=d*.43+V(0,.045,0);ax_=unit(d*.13-V(0,.105,0));y=unit(np.cross(ax_,x));ms.append(loft(RG,[np.array([e+(x*np.cos(t)+y*np.sin(t))*.056*k_+ax_*o for t in w]) for k_,o in((1,.004),(.55,.008),(.02,.008))],[0xE0B478,0xC8945A,0xE8C48C],B,crease=20))
+    molten.pool(s,V(0,.055,0),.33)
+    ft=[V(np.cos(a_)*.62,0,np.sin(a_)*.62) for a_ in(.5,2.6,4.7)]
+    for p in ft: ms+=[rod(RG,[p,p*.5+V(0,.72,0)+V(.012,0,.01),V(0,1.44,0)-p*.10],[.042,.038,.030],[0x9A6A40,0xA87848,0x8A5C38],B,6,crease=40)]
+    ms+=[rod(RG,[V(np.cos(t)*.062,1.30+.007*k,np.sin(t)*.062) for k,t in enumerate(np.linspace(0,12.6,13)/1.)],[.016]*13,0xD8BC88,B,5)]+[rod(RG,[V(0,1.40,0),V(0,1.16,0)],[.012,.012],0x6A7080,B,5)]
+    n=16;q=np.arange(n)*2*np.pi/n;rg=lambda y,r_:np.c_[np.cos(q)*r_,np.full(n,y),np.sin(q)*r_]
+    ms.append(loft(RG,[rg(.52,.06),rg(.55,.16),rg(.64,.235),rg(.76,.262),rg(.87,.235),rg(.90,.225),rg(.915,.262),rg(.955,.268),rg(.965,.235),rg(.90,.205)],[0x2A2832,0x363440,0x444250,0x525062,0x4A4858,0x4A4858,0xC8843C,0xE8AC58,0xB87434,0x3A2A24],B,crease=34))
+    c=V(0,.905,0);v=[c+V(0,.016,0)]+[c+V(np.cos(t)*.212*k_,(.010 if k_<1 else 0)+.006*np.sin(t*3+k_*5),np.sin(t)*.212*k_) for k_ in(.55,1) for t in q];f=[[0,1+(k+1)%n,1+k] for k in range(n)]+[g for k in range(n) for g in([1+k,1+(k+1)%n,1+n+(k+1)%n],[1+k,1+n+(k+1)%n,1+n+k])];ms.append(solid(RG,np.array(v),np.array(f),0xE8822E,B,0,80));ms[-1].fc*=np.r_[np.full(n,1.16),np.full(2*n,.95)][:,None]
+    for k,(a_,r_,cl,z) in enumerate(((.4,.10,0xF6E4B8,.050),(1.7,.13,0xFF9A30,.040),(2.9,.09,0xB4583A,.048),(4.0,.14,0xF6E4B8,.040),(5.2,.12,0x8AC04A,.034),(.1,.02,0xFF9A30,.040),(3.4,.15,0x8AC04A,.030))): ms.append(rock(RG,c+V(np.cos(a_)*r_,.016,np.sin(a_)*r_),(z,z*.62,z*.8),cl,B,60+k,j=.14))         # похлёбка: репа, морковь, мясо, зелень
+    ms+=[rod(RG,[V(.10,.91,.06),V(.20,1.02,.13),V(.33,1.20,.22)],[.016,.018,.021],[0xB88448,0xD8A868,0xE8BC7C],B,6,crease=50)]          # черпак
+    for g in(-1,1): ms.append(rod(RG,[V(g*.255,.90,0),V(g*.27,1.02,0),V(g*.14,1.15,0),V(0,1.18,0)],[.013]*4,0x6A7080,B,5))
     s.mesh(ms,.6,dist=.6);return s.save('brazier0')
 BUILD=[(palisade,(0,)),(palisade,(1,)),(palisade,(2,)),(tower,()),(tower,(2,)),(booty,()),(standard,(0,)),(standard,(1,)),(yurt,()),(brazier,())]
 MEN=('bandit','robber','hunter','chief','brute','bowman','raider','goblin')

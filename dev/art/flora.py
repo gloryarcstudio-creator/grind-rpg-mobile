@@ -1,5 +1,5 @@
 """Живая мелочь под ногами: папоротник, цветы трёх сортов, грибы, опавшие листья, сухой и выжженный куст, огнецвет, чёрная роза,
-светящиеся грибы, ледяная друза, кувшинки, камыш, косточки. Растения сделаны не из ромбов: у папоротника перья сходятся к стеблю,
+ледяная друза, кувшинки, камыш, косточки. Растения сделаны не из ромбов: у папоротника перья сходятся к стеблю,
 у лепестков круглый край, стебли гнутся.
 flora.py [имена] собирает только нужное."""
 from frost import *
@@ -61,15 +61,6 @@ def flowers(i=0):
             a=k*2.39996+1;q=.27*np.sqrt(k/5);p=V(np.cos(a)*q*.6,0,np.sin(a)*q*.6);h=(.34,.27,.31,.22,.26)[k];t=V(np.cos(a)*q,h,np.sin(a)*q);stem(s,p,t,rng,.012);bloom(s,t,V(np.cos(a)*.4,1,np.sin(a)*.4),(.125,.11,.118,.10,.105)[k],5,(0xFFC93A,0xFFB42C)[k%2],0xC8641C,1,.52,1.14,.62,wide=.98,turn=k,heart=.24)
         for k in range(3): a=k*2.1;base(s,V(np.cos(a)*.10,0,np.sin(a)*.10),3,.21,.34,G,rng,.4,'heart')
     return s.save('flowers'+('' if i==0 else str(i)))
-def mushrooms(i=0):
-    """0 мухоморы, 1 опята пучком"""
-    s=S();rng=np.random.default_rng(9510+i)
-    if i==0: s.mesh(mush(V(0,0,0),1.75)+mush(V(.20,0,.08),1.2)+mush(V(-.13,0,.17),.95)+mush(V(.10,0,-.16),.65),.5);base(s,V(-.05,0,-.05),5,.18,.20,G,rng,.5)
-    else:
-        ms=[]
-        for k in range(6): a=k*2.4;q=.21*np.sqrt(k/6);ms+=mush(V(np.cos(a)*q,0,np.sin(a)*q),(1.5-3.4*q)*rng.uniform(.8,1.05),(0xC98A44,0xD89E54,0xB87838)[k%3],7)
-        s.mesh(ms,.55,dist=.25);base(s,V(.06,0,-.10),4,.16,.20,G,rng,.4)
-    return s.save('mushrooms'+('' if i==0 else str(i)))
 def litter(n,name,cols,k0,L,R_,seed,curl=.16):
     """горсть опавших листьев: лежат по-разному, края приподняты"""
     s=S();rng=np.random.default_rng(seed)
@@ -115,18 +106,6 @@ def rose():
         if k<3: bloom(s,t+unit(nn)*r*.34,nn,r*.30,3,0x4E1034,0x3A0A28,1,.8,1.2,.7,wide=1.2,turn=k,sw=.4,heart=.5)
         for j in range(3): b=a+j*2.2;d=unit(V(np.cos(b),.30,np.sin(b)));x=unit(np.cross(d,UP));l=.15;foil(s,q*(1-j*.3)+m*(j*.3),d,x,np.cross(x,d),l,l*.36,hx((0x4C6E48,0x5E8052,0x3E5C44)[j]),UP,(.1,.35),'heart',None,1.,.25)
     return s.save('rose')
-def glowshroom():
-    """светящиеся грибы: тонкие гнутые ножки, гладкий купол от тёмной макушки к светлому краю, выпуклые крапины"""
-    from lodes import sheet,vine,ramp
-    s=S();ms=[];n=8;w=np.arange(n)*2*np.pi/n
-    for k in range(5):
-        a=k*2.4;q=.30*np.sqrt(k/6);h=(.34,.21,.27,.14,.23,.11)[k];p=V(np.cos(a)*q,-.01,np.sin(a)*q);l=V(np.cos(a)*.06*h/.2,h,np.sin(a)*.06*h/.2);r=.055+h*.31;t=p+l;ms.append(vine(RG,[p,p+l*V(.25,.5,.25),t+V(0,r*.1,0)],[.030,.017,.015],(0x5E7E70,0xCFE6CC,0xE6FFE0),B,5,1,0,(0,.1,.5)))
-        U=((.86,-.34),(1.05,-.20),(.98,.14),(.76,.44),(.42,.66),(.03,.76));wv=1+.05*np.sin(w*3+k*2);G=[np.c_[t[0]+np.cos(w)*r*e*wv,np.full(n,t[1]+r*y),t[2]+np.sin(w)*r*e*wv] for e,y in U];C=np.array([np.tile(hexc(c),(n,1)) for c in(0xA8FFC4,0x8CF8B0,0x4ED68C,0x27A46C,0x17785A,0x105A4C)]);d=sheet(RG,G,C,B,(.7,.5,.3,.16,.10,.10))
-        d=sheet(RG,G,C,B,(.7,.5,.3,.16,.10,.10),flip=True) if d.nn[-1,0][1]<0 else d;g=sheet(RG,[G[0],np.c_[t[0]+np.cos(w)*r*.2,np.full(n,t[1]-r*.02),t[2]+np.sin(w)*r*.2]],np.array([np.tile(hexc(c),(n,1)) for c in(0x9CFFC0,0xD8FFE4)]),B,(.8,.95));ms+=[d,g]
-        for j in range(4 if k<3 else 2):
-            b=j*2.4+k;e=(.22,.52,.62,.76,.84)[j];y=np.interp(-e,[-u for u,_ in U[1:]],[v for _,v in U[1:]]);nn=unit(V(np.cos(b)*e,.75-.4*e,np.sin(b)*e));x=unit(np.cross(nn,UP));z=np.cross(nn,x);c=t+V(np.cos(b)*r*e,r*y,np.sin(b)*r*e);f=np.arange(6)*1.0472;m=r*(.20-.08*e);R_=[np.array([c+(x*np.cos(v)+z*np.sin(v))*m*q_+nn*o_*r for v in f]) for q_,o_ in((1,-.002),(.02,.075))]
-            m=sheet(RG,R_,np.array([np.tile(hexc(v),(6,1)) for v in(0xC8F8CC,0xF8FFF0)]),B,(.5,.8));ms.append(m if m.nn[-1,0]@nn>0 else sheet(RG,R_,np.array([np.tile(hexc(v),(6,1)) for v in(0xC8F8CC,0xF8FFF0)]),B,(.5,.8),flip=True))
-    s.mesh(ms,.35,dist=.25,sway=lambda v:1-KEEP);return s.save('glowshroom')
 def icecrystal():
     """ледяная друза: гранёные столбики веером, грань светлая, грань тёмная, у подножия наст"""
     s=S();rng=np.random.default_rng(9390);ms=[]
@@ -155,18 +134,18 @@ def bones():
     import relics as RL
     s=S();C=RL.CB;ho=[ell((g*.074,.138,.045),(.036,.040,.046),RL.PIT,B,k=.008,sub=True) for g in(-1,1)]+[cone((g*.018,.080,.335),(g*.020,.105,.265),.014,.010,RL.PIT,B,k=.006,sub=True) for g in(-1,1)]
     ps=[ell((0,.125,-.05),(.098,.080,.100),0,B,k=.02),cone((0,.115,.04),(0,.062,.30),.070,.040,0,B,k=.03),ell((0,.060,.315),(.046,.032,.046),0,B,k=.02)]+[cone((g*.066,.165,-.02),(g*.084,.145,.09),.026,.016,0,B,k=.025) for g in(-1,1)]+[cone((g*.088,.085,.09),(g*.040,.058,.22),.020,.012,0,B,k=.02) for g in(-1,1)]+[cone((0,.185,-.08),(0,.135,-.17),.026,.014,0,B,k=.03)]+ho
-    m=RL.sculpt(RG,ps,.0145,230,smooth=.005);RL.pour(m,lambda v,n:RL.bony(v,n,.01,.20,ho,C,.013));ms=[m]+[RL.plug((g*.069,.140,.047),(g,.35,.35),.033,.030,n=7) for g in(-1,1)]+[RL.plug((g*.018,.086,.300),(g*.35,.8,.6),.012,.030,up=(0,.6,-1),n=6) for g in(-1,1)]
+    m=RL.sculpt(RG,ps,.0135,460,smooth=.005);RL.pour(m,lambda v,n:RL.bony(v,n,.01,.20,ho,C,.013));ms=[m]+[RL.plug((g*.069,.140,.047),(g,.35,.35),.033,.030,n=7) for g in(-1,1)]+[RL.plug((g*.018,.086,.300),(g*.35,.8,.6),.012,.030,up=(0,.6,-1),n=6) for g in(-1,1)]
     ms+=[RL.horn([V(g*x,.050,z),V(g*x*1.06,.022,z+.004),V(g*x*1.02,-.004,z+.010)],[.013,.011,.002],(0xD8C49A,0xFFF8E6),0,4,1) for g in(-1,1) for x,z in((.026,.310),(.036,.245),(.045,.185))]
     for k in range(4):
         z=-.24-.115*k;w=.20-.022*k;h=.215-.026*k;L=[V(.015,h*1.02,z+.015),V(.55*w,h*.98,z+.01),V(.94*w,h*.70,z+.005),V(1.02*w,.08,z),V(.80*w,-.02,z)]
         for g in(-1,1):
             if g<0 or k%2==0: ms.append(RL.rib([q*V(g,1,1) for q in(L if g<0 or k else L[:3])],[.016,.018,.017,.015,.010][:5 if g<0 or k else 3],.16,5,1))
         ms.append(RL.pour(RL.sculpt(RG,[ell((0,h*1.02,z+.015),(.030,.026,.034),0,B),cone((0,h,z+.01),(0,h+.055,z-.02),.014,.006,0,B,k=.01)],.013,40,smooth=.005),lambda v,n:RL.bony(v,n,.02,.28,(),C)))
-    for p,q in((V(.26,.035,-.02),V(.44,.030,-.26)),(V(-.36,.03,.08),V(-.22,.032,.28))): ms+=RL.bone0(p,q,.021)
-    s.mesh(ms,.55,sway=lambda v:1-KEEP,dist=.35);return s.save('bones')
-ALL=dict(fern=(fern,),flowers=(flowers,0),flowers1=(flowers,1),flowers2=(flowers,2),mushrooms=(mushrooms,0),mushrooms1=(mushrooms,1),
+    for p,q in((V(.26,.035,-.02),V(.44,.030,-.26)),(V(-.36,.03,.08),V(-.22,.032,.28))): ms+=RL.bone0(p,q,.021,tris=90)
+    RL.aged(ms,7);s.mesh(ms,.55,sway=lambda v:1-KEEP,dist=.35);return s.save('bones')
+ALL=dict(fern=(fern,),flowers=(flowers,0),flowers1=(flowers,1),flowers2=(flowers,2),
     leaves=(litter,16,'leaves',(0xB87A42,0xC0984C,0x9A4C3C,0xCBA050),1.,(.17,.25),.80,4),deadleaves=(litter,14,'deadleaves',(0x6A4A34,0x7A5A3A,0x5A4A40,0x6E4444),1.,(.16,.23),.62,3300,.3),
-    drybush=(drybush,),burntbush=(burntbush,),fireflower=(fireflower,),rose=(rose,),glowshroom=(glowshroom,),icecrystal=(icecrystal,),lily=(lily,),reeds=(reeds,),bones=(bones,))
+    drybush=(drybush,),burntbush=(burntbush,),fireflower=(fireflower,),rose=(rose,),icecrystal=(icecrystal,),lily=(lily,),reeds=(reeds,),bones=(bones,))
 def one(n): f,*a=ALL[n];return f(*a)
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex:

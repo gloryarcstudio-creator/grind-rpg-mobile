@@ -41,9 +41,10 @@ def bark(a=0x7A5036,b=0x3A2418,f=7.):
     A,B_=rgb(a),rgb(b)
     def h(p): t=np.arctan2(p[0],p[2]);w=.5*np.sin(p[1]*9+t*3)+.3*np.sin(p[1]*23+t*5);return np.abs(np.sin(t*f*.5+w))**.6
     return Mat(lambda p:mix(B_,A,(.15+.85*h(p)*(.7+.5*fbm(p[0]*7,p[1]*3,p[2]*7,2)))[:,None]),shine=.08,edge=.6),h
-def bole(H,r0,r1,roots=5,seed=0,flare=1.,lean=.02,bh=None,y1=None):
+def bole(H,r0,r1,roots=5,seed=0,flare=1.,lean=.02,bh=None,y1=None,reach=None):
     """ствол с корнями; r0 у земли, r1 у макушки"""
     g=np.random.default_rng(seed+50);Q=[(a0+g.uniform(-.2,.2),g.uniform(.85,1.2)) for a0 in np.arange(roots)*2*np.pi/roots];y1=y1 or H*.93
+    if reach: Q=[(a+g.uniform(-.28,.28),g.uniform(*reach)) for a,_ in Q]      # короткие корни разной длины: сверху пень не похож на звезду
     def f(p):
         t=np.clip(p[1]/y1,0,1);cx=lean*np.sin(t*4);R=r0+(r1-r0)*t**.7+r0*.55*flare*np.exp(-np.maximum(p[1],0)/.10);r=np.hypot(p[0]-cx,p[2]);d=np.maximum(r-R-(np.minimum(.13*R,.034)*(bh(p)-.35) if bh else 0),np.maximum(p[1]-y1,-.06-p[1]))*.85
         for a,k in Q: u=(np.sin(a),np.cos(a));d=blend(d,horn(p,[(u[0]*r0*.6,.17*flare,u[1]*r0*.6),(u[0]*r0*1.7*k,.055,u[1]*r0*1.7*k),(u[0]*r0*2.7*k,-.02,u[1]*r0*2.7*k),(u[0]*r0*3.2*k,-.07,u[1]*r0*3.2*k)],[r0*.55,r0*.42,r0*.26,.01],7),r0*.35)
@@ -77,9 +78,9 @@ def rings(lo=0xC08A50,hi=0xF0CC92,n=5.,r=.30):
     A,B_=rgb(lo),rgb(hi);w=lambda u,v:np.hypot(u-.06*r,v+.05*r)/r+.035*np.sin(np.arctan2(u,v)*3+1)+.02*np.sin(np.arctan2(u,v)*7)
     return (lambda u,v:.5+.5*np.cos(w(u,v)*n*2*np.pi)),(lambda h:mix(A,B_,(.15+.85*h)[:,None]))
 def pour(i): m=colossi.pour([i])[0];m.calm=0.;return m
-def stub(h,r,roots,seed,tris,cell,spl=.2,cols=(0x8A5C3E,0x44291C),b=B,H=None,flare=1.,cut=1.):
+def stub(h,r,roots,seed,tris,cell,spl=.2,cols=(0x8A5C3E,0x44291C),b=B,H=None,flare=1.,cut=1.,reach=None):
     """пень: кора бороздами, корни, спил с кольцами и отщеп на краю; h высота, r радиус спила"""
-    bm,bh=bark(*cols);tr=bole(h,r*1.04,r,roots,seed,flare,0.,bh,y1=h);R1=r*.86;g,cl=rings(r=R1,n=4.5);sp=np.array([-.28*r/.33,h,-.80*r])
+    bm,bh=bark(*cols);tr=bole(h,r*1.04,r,roots,seed,flare,0.,bh,y1=h,reach=reach);R1=r*.86;g,cl=rings(r=R1,n=4.5);sp=np.array([-.28*r/.33,h,-.80*r])
     def f(p):
         rr=np.hypot(p[0],p[2]);o=[(tr(p),'bk'),(np.maximum(rr-R1,np.abs(p[1]-h)-.012-.012*g(p[0],p[2])*sm(1.,.7,rr/R1))*.8,'cu')]
         if spl: q=horn(p,[(sp[0],h-.10,sp[2]*.98),(sp[0]*1.05,h+spl*.55,sp[2]*1.02),(sp[0]*1.2,h+spl,sp[2]*1.10)],[r*.24,r*.15,.006],7);o.append((q,'sp'))
@@ -87,8 +88,13 @@ def stub(h,r,roots,seed,tris,cell,spl=.2,cols=(0x8A5C3E,0x44291C),b=B,H=None,fla
     m=dict(bk=bm,cu=Mat(lambda p:cl(g(p[0],p[2])),shine=.12,edge=.5),sp=Mat(cloudy(0xDCA868,0x9A6238,9),shine=.1,edge=.7));w=r*4.4
     return big(H or RG,b,f,m,(-w,-.08,-w),(w,h+(spl or 0)+.05,w),tris,cell,.05)
 def stump0():
-    rng=np.random.default_rng(5);s=S();m=pour(stub(.45,.315,6,5,1500,.018,.26));s.mesh([m],0.);s.mesh([PR.mush(V(.36,.22,.16),.8),PR.mush(V(.42,.14,.05),.6),PR.mush(V(.33,.17,.28),.5)],.5)
-    PR.moss(s,rng,[x for x in PR.upper(m,rng,900,.05) if x[0][1]<.43 and x[0][0]<.1],5,.17,PR.MOSS_,'green',.10);return s.save('stump0')
+    """пень: корни короткие и уходят в мох, на спиле кольца, сбоку мухоморы, у земли папоротник и трава"""
+    import fungi as F;from flora import base,fern,G as GR
+    rng=np.random.default_rng(5);s=S();m=pour(stub(.50,.335,7,11,1900,.018,.24,(0x9A6A46,0x4C3022),flare=1.35,reach=(.34,.66)));s.mesh([m],0.);ms=[]
+    F.toadstool(ms,rng,(.52,.03,.26),.17,.125,(.03,.02),14,8);F.toadstool(ms,rng,(.66,.0,.08),.11,.085,(.03,.0),12,6);F.toadstool(ms,rng,(.44,.02,.46),.085,.068,(.0,.03),10,5,open_=.8);s.mesh(ms,.4,sway=lambda v:1-PR.KEEP,dist=.3)
+    PR.moss(s,rng,[x for x in PR.upper(m,rng,900,.05) if x[0][1]<.40 and x[0][0]<.2],8,.17,PR.MOSS_,'green',.10)
+    for a,l,n in((2.5,.30,6),(4.1,.26,5),(5.6,.24,5)): base(s,V(np.cos(a)*.52,0,np.sin(a)*.52),n,l,.17,GR,rng,.75)
+    return s.save('stump0')
 def trunk_x(L,r,seed,tris,cell,cols=(0x8A5C3E,0x44291C),bend=.0,taper=.12,stubs=()):
     """бревно вдоль X с корой, спилами и обрубками сучьев: [(начало, конец, радиус)]"""
     bm,bh=bark(*cols,f=8.);R1=r*.88;g,cl=rings(r=R1,n=4.);cy=lambda x:bend*np.cos(x/L*1.5)
@@ -100,7 +106,7 @@ def trunk_x(L,r,seed,tris,cell,cols=(0x8A5C3E,0x44291C),bend=.0,taper=.12,stubs=
     m=dict(bk=bm,cu=Mat(lambda p:cl(g(p[1]-cy(p[0])-r,p[2]-bend*np.sin(p[0]/L*2))),shine=.12,edge=.5),c2=Mat(cloudy(0xF0CC92,0xC89458,9),shine=.1,edge=.6))
     return big(RG,B,f,m,(-L-.06,-.06,-r*1.7),(L+.06,r*2+.42*(len(stubs)>0)+bend,r*1.7+.2),tris,cell,.05)
 def log():
-    rng=np.random.default_rng(15);s=S();m=pour(trunk_x(.82,.185,3,1500,.020,bend=.035,stubs=[((-.10,.33,.05),(.0,.56,.17),.036),((.45,.32,-.06),(.53,.46,-.15),.040)]));s.mesh([m],0.);s.mesh([PR.mush(V(-.35,.385,.10),.9,0xE8DCC0),PR.mush(V(-.22,.405,.02),.7,0xE8DCC0),PR.mush(V(-.29,.375,-.05),.5,0xE8DCC0)],.5);PR.moss(s,rng,PR.upper(m,rng,560,.45),3,.23,PR.MOSS_,'green',.12);return s.save('log')
+    rng=np.random.default_rng(15);s=S();m=pour(trunk_x(.82,.185,3,1500,.020,bend=.035,stubs=[((-.10,.33,.05),(.0,.56,.17),.036),((.45,.32,-.06),(.53,.46,-.15),.040)]));s.mesh([m],0.);import fungi as F;ms=[];F.boletes(ms,rng,((-.37,.365,.10,.085,.085),(-.22,.385,.02,.065,.068),(-.30,.375,-.06,.05,.052),(-.12,.38,.08,.035,.042)));s.mesh(ms,.4,sway=lambda v:1-PR.KEEP,dist=.25);PR.moss(s,rng,PR.upper(m,rng,560,.45),3,.23,PR.MOSS_,'green',.12);return s.save('log')
 WOOD=[(0x7E5A44,0x3E281E),(0x7A5448,0x3A2420),(0xF2EDE4,0xB9AFA6),(0x745A42,0x382A1E),(0x86705A,0x42342A)]
 def tree(i,s,rng,h,bl,r):
     """ствол и ветви лиственного дерева; зовётся из props.tree вместо нарисованных трубок"""
