@@ -84,7 +84,8 @@ def finish(H,m):
     L=[relief(headscale(H,m))];L[0].calm=1.
     for x in settlers.pour(): headscale(H,x);L.append(x)
     cv=np.concatenate([np.full(len(x.v),x.calm) for x in L]);q=M.join(L);q.cv=cv;return q
-def one(n): H,S=load();m,s=globals()[n](H,S);return n,write_model(f"{os.environ.get('OUT','out')}/folk_{n}.bytes",H,finish(H,m),'human',2.0,s)
+LIGHT=.40          # сила тени по вершинам: при обычных .55 лица и одежда жителей серели (версия 410)
+def one(n): H,S=load();m,s=globals()[n](H,S);return n,write_model(f"{os.environ.get('OUT','out')}/folk_{n}.bytes",H,finish(H,m),'human',2.0,s,LIGHT)
 if __name__=='__main__':
     L=sys.argv[1:] or ['miron','rada','marta','toivo','zarina','kuzma']
     with ProcessPoolExecutor(2) as ex:

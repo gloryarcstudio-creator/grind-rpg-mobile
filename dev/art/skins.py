@@ -551,9 +551,9 @@ DEEP=dict(folk_miron=(.62,.58,.52),folk_savva=(.56,.55,.56),sever=(.50,.64,.86),
 AIRY=dict(bandit=.5,robber=.5,hunter=.5,bowman=.5,chief=.3,raider=.5,folk_miron=.80,folk_savva=.80,folk_toivo=.5,folk_kuzma=.1,folk_rada=.5,folk_marta=.5,folk_zarina=.5,grom=.40,iskra=.45,veresk=.75,sever=.85,klyk=.35,zola=.75,lisa=.60)          # насколько светлеют тени в волосах: под шляпой и венцом локоны не должны становиться чёрными
 LOCKS=dict(klyk=((0,50,.05,1.01,-2,.86,.66,'gloss'),),iskra=((0,32,.35,1.01,-2,1.02,.56,'gloss'),),yara=((0,32,.35,1.01,-3,1.02,.60,'gloss'),(0,26,.20,.50,-2,.95,.62,'cloth')),veresk=((24,52,.45,1.01,0,1.04,1.30,'soft'),),mara=((236,288,.18,.42,-4,.92,.80,'soft'),))          # только сам герой, без звёздных нарядов: волосы под шляпой светлее
 DUSK=dict(folk_kuzma=.48,chief=.55,raider=.82,hunter=.8)          # чёрная борода остаётся чёрной
-HIDE=dict(bandit=0xF0B488,robber=0xF0B488,hunter=0xECB086,bowman=0xF2BC92,chief=0xE8A674,raider=0xF4C09A,folk_miron=0xE6A47A,folk_savva=0xECB898,folk_toivo=0xDC9468,folk_kuzma=0xCC8A58,folk_zarina=0xB06C42)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
+HIDE=dict(bandit=0xF0B488,robber=0xF0B488,hunter=0xECB086,bowman=0xF2BC92,chief=0xE8A674,raider=0xF4C09A,folk_miron=0xE89E78,folk_savva=0xDCA284,folk_toivo=0xE09C78,folk_kuzma=0xD08C64,folk_zarina=0xC07A54)          # цвет кожи жителей, чьё лицо взято у героя с другим цветом кожи
 FOLK=dict(      # жители: каждому свои поправки поверх общих TONES['folk']
-    miron=((12,34,.45,.75,0,1.05,.90,'cloth'),),
+    miron=((12,34,.45,.75,0,1.05,.90,'cloth'),(58,112,.20,1.01,-2,.84,.74,None),(20,44,.45,1.01,-3,.74,.90,'soft')),
     marta=((38,62,.70,1.01,0,1.,.92,None),(8,28,.72,1.01,-2,.96,.88,'soft')),
     toivo=((20,50,.50,1.01,-9,.98,.78,'soft'),),
     zarina=((316,344,.45,1.01,10,1.02,.68,'cloth'),(38,66,.30,1.01,-8,1.05,.80,None),(165,195,.40,1.01,4,.92,.80,None)),

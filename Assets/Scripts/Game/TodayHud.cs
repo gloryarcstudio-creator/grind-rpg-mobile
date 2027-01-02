@@ -258,7 +258,7 @@ namespace Ember.Game
 
             refreshWindow = () =>
             {
-                day.text = Lang.T("До нового дня ") + Hours(DayLeft);
+                day.text = Lang.T("До нового дня ") + (DayLeft >= 3600 ? (int)(DayLeft / 3600) + Lang.T(" ч") : Hours(DayLeft)); // с минутами строка не влезала в плашку
                 tent.gameObject.SetActive(world.Rested > 0);
                 rest.text = world.Rested > 0 ? Lang.T("Двойных наград: ") + world.Rested : "";
                 Fill(view, todayLand);

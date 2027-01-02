@@ -50,7 +50,7 @@ def savva(H,S_):
     folk.settlers.put(folk.capes.mantle,H,dk,0xA8925C,0x1E2824,bot=.44,w0=.17,w1=.30,jag=.10,wrap=.11,z1=-.34,seed=62,cord=0xC9A24A,dots=0x8A5A8E,tris=2400)
     folk.settlers.dress('savva',H,b)
     return M.join([b,hd]),springs(True)
-def folk_savva(): H,S_=load();m,s=savva(H,S_);return 'savva',write_model(f'{OUT}/folk_savva.bytes',H,folk.finish(H,m),'human',2.0,s)
+def folk_savva(): H,S_=load();m,s=savva(H,S_);return 'savva',write_model(f'{OUT}/folk_savva.bytes',H,folk.finish(H,m),'human',2.0,s,folk.LIGHT)
 # ---------- надгробия ----------
 def slabof(pts,z0,z1,c,ms,bev=.03,rot=None,off=V(0,0,0)):
     """плоский камень по контуру, спереди фаска"""
