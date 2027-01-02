@@ -1,4 +1,4 @@
-"""Приметные места: лесное озеро (willow0, pier0, boat0), замёрзшее озеро (mammoth0),
+"""Приметные места: лесное озеро (willow0, pier0, boat0), мамонт теперь в landmarks.py,
 и знак святынь (RUNE), сами святыни лепит monolith.py.
 sights.py [имена] собирает только нужное. Статуи — это герои игры: поставлены в позу, упрощены и перекрашены в камень."""
 import os,sys
@@ -92,24 +92,9 @@ def limb(pts,rs,c=BONE,n=6,cr=30): return rod(RG,pts,rs,[c]*(len(pts)-1),B,n,cre
 def smooth(p,n):
     from scipy.interpolate import CubicSpline
     p=np.array(p,float);t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];return CubicSpline(t,p)(np.linspace(0,t[-1],n))
-def mammoth():
-    """мамонт, вмёрзший в озеро: череп с бивнями и гребень рёбер, сверху снег"""
-    s=S();rng=np.random.default_rng(2600);c=0xEADFC8;c2=0xC9B899
-    ms=[sculpt(RG,[ell((0,1.02,.10),(.50,.56,.46),c,B,k=.10),ell((0,1.36,-.06),(.40,.34,.38),c,B,k=.12),cone((0,.86,.42),(0,.40,.72),.30,.22,c,B,k=.14),ell((0,.62,-.10),(.44,.30,.40),c2,B,k=.10),ell((.36,.92,.42),(.16,.17,.18),0x2A2630,B,k=.02,sub=True),ell((-.36,.92,.42),(.16,.17,.18),0x2A2630,B,k=.02,sub=True),
-        ell((0,.98,.62),(.13,.17,.16),0x2A2630,B,k=.03,sub=True)],.05,900,noise=.006,nf=8)]
-    for sg in(-1,1):
-        t=smooth([(sg*.22,.52,.70),(sg*.42,.24,1.15),(sg*.86,.16,1.75),(sg*1.22,.52,2.28),(sg*1.10,1.16,2.58),(sg*.72,1.62,2.52)],13);ms.append(limb(t,[.150-.132*(i/12)**1.5 for i in range(13)],0xF4EBD6,8));ms.append(limb([t[0],t[1]],[.175,.165],c2,8))
-    for k in range(6):       # рёбра за черепом, наполовину во льду
-        z=-1.0-.52*k;h=1.55-.12*abs(k-1.5);w=.98-.07*abs(k-1.5);ms.append(rock(RG,V(0,h+.02,z),(.13,.17,.19),c2,B,2610+k,j=.12));ms.append(limb([V(0,h+.10,z),V(0,h+.36+.06*(k<3),z-.12)],[.07,.02],c,5))
-        for sg in(-1,1):
-            if (k,sg) in((4,1),(2,-1)): continue
-            ms.append(limb([V(sg*(.08+w*np.sin(x*np.pi*.60)),h*np.cos(x*np.pi*.5)**.8-(.14 if x>.95 else 0),z-.18*x) for x in np.linspace(0,1,7)],[.075,.080,.075,.068,.06,.05,.035],c,6))
-    ms.append(limb([V(-1.75,.05,-1.9),V(-1.5,.10,-1.4),V(-1.35,.06,-.8)],[.10,.06,.09],c,6));ms.append(limb([V(1.5,.06,-2.6),V(1.72,.09,-2.1)],[.07,.05],c,6))
-    for x,z,q in((0,-.55,.5),(.62,.25,.30),(-.70,-.10,.34),(-1.0,-1.9,.32),(.98,-2.6,.30),(.05,-3.7,.40)): ms.append(rock(RG,V(x,.02,z),(q,.13,q*.8),0xDCEAF6,B,int(rng.integers(1e6)),j=.16,sub=2,bev=.9))
-    s.mesh(ms,.6,moss=(0xEEF5FC,.80,4.),dist=.6);return s.save('mammoth0')
 # ---------- святыня ----------
 RUNE=[((0,.34),(.17,.08)),((.17,.08),(0,-.18)),((0,-.18),(-.17,.08)),((-.17,.08),(0,.34)),((-.055,.08),(.055,.08)),((-.16,-.32),(.16,-.32))]
-JOBS=dict(willow0=(willow,),pier0=(pier,),boat0=(boat,),mammoth0=(mammoth,))
+JOBS=dict(willow0=(willow,),pier0=(pier,),boat0=(boat,))
 def job(n): f,*a=JOBS[n];return f(*a)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:] or list(JOBS)

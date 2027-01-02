@@ -2,7 +2,7 @@
 // NEWBIE=1 — идёт только за стрелкой задания, как новичок.
 // WEB=/tmp/pilot/wwwroot node play.js минут шаг_секунд [имя]
 const S=require('./shots.js');const mins=+process.argv[2]||5,every=+process.argv[3]||20,name=process.argv[4]||'pl';
-(async()=>{const g=await S.start(390,844,'?test&fresh');if(process.env.NEWBIE)await g.p.evaluate(()=>game.ex.Newbie(true));let t=0,next=+process.env.FROM||0,team=150,n=0,seen={},wall=Date.now(),last='';const lim=(+process.env.WALL||100)*1000;const C=process.env.CLASH?require('./clash.js'):null;if(C)await C.on(g.p); // CLASH=1: без картинок, зато список надписей, которые налезают друг на друга
+(async()=>{const g=await S.start(390,844,process.env.SAVE?'?test':'?test&fresh');if(process.env.NEWBIE)await g.p.evaluate(()=>game.ex.Newbie(true));let t=0,next=+process.env.FROM||0,team=150,n=0,seen={},wall=Date.now(),last='';const lim=(+process.env.WALL||100)*1000;const C=process.env.CLASH?require('./clash.js'):null;if(C)await C.on(g.p); // CLASH=1: без картинок, зато список надписей, которые налезают друг на друга
 const tap=async k=>{const r=await g.p.evaluate(k=>{game.ex.Draw();return game.ex.Press(k);},k);await g.step(3);t+=.1;return r;};
 const cut=async why=>{if(C)return;if(t<(+process.env.FROM||0))return;const f=name+'_'+String(n++).padStart(2,'0');await g.shot(f);console.log(f,(t/60).toFixed(1)+'м',why);};
 while(t<mins*60&&Date.now()-wall<lim){const s=await g.state();

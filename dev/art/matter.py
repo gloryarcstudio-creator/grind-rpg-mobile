@@ -21,6 +21,8 @@ DARK=re.compile(r'^(nest|tower|tent3|hearse|gate\d|gat|tent|ragwall|crane|cart|w
 def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     """порода куска. L — его размеры от большего к меньшему, iso — насколько поровну он смотрит во все стороны, al — средняя прозрачность вершин, low — низ куска"""
     if STRATA.match(n): return 1 if L[0]>.30 and(not(58<h<172 and s>.25) or n.startswith('wall') and L[2]>.05) and L[1]>.12 else 0      # слоистые скалы: рисунок камня на всём, кроме растений
+    if n in('colossus0','clutch0'): return 0                     # лицо царя и яйца гладкие, трещины на них только мешают
+    if re.match(r'^(icethrone|frozen)\d$',n): return 7 if v>.80 and s<.24 and al>251 else 0      # лёд чистый, рисунок только у снега
     if n.startswith('left_cage') and L[0]<1.6 and L[2]<.10 and L[1]>.30 and(n[-1]=='4' and 30<h<50 and s>.30 and v>.6 or n[-1]=='5' and 250<h<300 and s>.35 or n[-1]=='1' and v>.45 and 15<h<50): return 3      # нашитое пламя, покрывало и рогожа в клетках
     if n=='left_cage5' and 20<h<62 and s<.40 and v>.5: return 4
     if re.match(r'^(brazier\d|kiln0)$',n) and 26<h<52 and s>.40 and L[0]>.5 and v>.5: return 0                         # золотые и бронзовые обода без каменных трещин

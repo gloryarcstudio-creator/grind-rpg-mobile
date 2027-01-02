@@ -1,5 +1,5 @@
 """Логова боссов. courtL — пол площадки в земле L, всё ниже 3,5 см, кроме костей и мелочи: круги ударов лежат выше.
-Вокруг стоят den0, claw0, hive0 (Шатун), menhir0..2, dolmen0 (Голем), icethrone0, frozen0, icefan0 (Хозяин Стужи),
+Приметы арен (трон, искатели, голова царя, гнездо и другие) льёт landmarks.py. Вокруг стоят den0, claw0, hive0 (Шатун), menhir0..2, dolmen0 (Голем), icethrone0, frozen0, icefan0 (Хозяин Стужи),
 colossus0, stela0, clutch0 (Царь-скорпион), trove0, nest0, pike0 (Огнекрыл), bonethrone0, pyre0 (Морок).
 den0 и claw лепит wilds.py, menhir и dolmen0 лепит monolith.py, stela и trove0 лепит stones.py. Передом предметы смотрят на +z, игра поворачивает их к середине. Знаки на камнях выдуманы. courts.py [имена] собирает только нужное."""
 import os,sys
@@ -240,16 +240,6 @@ def court5():
 # ---------- что стоит вокруг ----------
 BARK=0x5E4634;BARK2=0x7A5C42;PALE=0xC9A070;HONEY=0xF0A830
 def hump(parts,cell,tris,seed,noise=.03): return sculpt(RG,parts,cell,tris,noise=noise,nf=6,seed=seed,jit=.05,crease=26)
-def hive():
-    """колода диких пчёл: повалена и разодрана, мёд течёт на землю"""
-    s=S();rng=np.random.default_rng(5630);n=12;a=np.arange(n)*2*np.pi/n;rg=lambda z,r,y=.42:np.c_[np.cos(a)*r,y+np.sin(a)*r,np.full(n,z)];ms=[loft(RG,[rg(-.85,.36),rg(-.80,.42),rg(.55,.40),rg(.62,.37),rg(.60,.29),rg(.05,.27)],[PALE,BARK2,BARK,PALE,0x4A3222],B,crease=24)]
-    for z in(-.55,.25): ms.append(loft(RG,[rg(z-.05,.425),rg(z+.05,.425)],0x4A4C58,B,cap=False,crease=20))
-    for k,(x,y,z) in enumerate(((0,.42,.45),(.13,.50,.50),(-.13,.50,.50),(0,.60,.47),(.13,.34,.50),(-.13,.34,.50),(0,.26,.48),(.22,.42,.46),(-.22,.42,.46))): m=rod(RG,[V(x,y,z-.1),V(x,y,z+.10)],[.078,.070],[(HONEY,0xF8C050,0xD88A20)[k%3]]*1,B,6,crease=10);m.em[:]=.25;ms.append(m)
-    ms+=[rod(RG,[V(x,.24,.62),V(x*1.1,.10,.72),V(x*1.3,.01,.90)],[.035,.045,.05],HONEY,B,6) for x in(-.10,.12)];ms.append(fan(disc(rng,.42,.22,14,1)*np.array([1,.8])+np.array([.02,1.10]),.02,0xF0A830,edge=0xC87E1E,rise=.02))
-    for sg in(-1,1): ms.append(rod(RG,[V(sg*.42,-.03,-.4),V(sg*.42,.25,-.42)],[.07,.05],BARK,B,5))
-    r=turn(35,0,4);ms.append(loft(RG,[r.apply(ring(V(0,0,0),.40,12))+V(.85,.06,.55),r.apply(ring(V(0,.07,0),.38,12))+V(.85,.06,.55)],[BARK2,PALE],B,crease=20))
-    for k in range(8): t=k*2.4;L=V(np.cos(t)*.55,.78+.22*np.sin(k*1.9),np.sin(t)*.45+.35);ms.append(rock(RG,L,(.035,.028,.050),(0xF0B830,0x2A2226)[k%2],B,k,turn(k*70),j=.03,sub=0))
-    s.mesh(ms,.6,moss=(0x5E7E36,.93,3.),dist=.5);return s.save('hive0')
 def incised(at,k,y,lines,col=AMB,w=.035,tilt=0,em=.85):
     """знак на передней грани камня: ломаные линии в плоскости XY"""
     o=[];r=turn(y,tilt)
@@ -259,27 +249,6 @@ def incised(at,k,y,lines,col=AMB,w=.035,tilt=0,em=.85):
     return o
 def shard(p,d,L,r,col=(0x1C6496,0x3F9FD0,0x9ADCF2,0xDDF5FC),em=.12):
     d=V(*d)/np.linalg.norm(d);p=V(*p);return gem(RG,np.random.default_rng(int(abs(p@V(311,177,97)+L*1000))+7),p-d*.1,d,L+.1,r,col,n=6,edge=0xF4FCFF,face=.18,flat=.92,tip='point',ems=(em,em),glint=.5)
-def icethrone():
-    """ледяной трон: спинка веером из сосулек, волчьи шкуры на сиденье"""
-    s=S();rng=np.random.default_rng(5800);ms=[]
-    for k,(x,h,r_) in enumerate(((0,2.9,.24),(-.32,2.5,.20),(.32,2.55,.20),(-.62,1.95,.18),(.62,2.0,.18),(-.92,1.35,.16),(.92,1.40,.16))): ms.append(shard((x*.72,.0,-.42),(x*.34,1,-.10),h,r_))
-    ms.append(rock(RG,V(0,.10,.05),(1.10,.16,.86),0xCFE2F0,B,5801,j=.05,bev=.5));ms.append(rock(RG,V(0,.42,-.02),(.62,.26,.50),ICE2,B,5802,j=.04,bev=.45));ms.append(rock(RG,V(0,1.05,-.32),(.52,.62,.13),ICE,B,5803,j=.05,bev=.5))
-    for sg in(-1,1): ms.append(rock(RG,V(sg*.68,.62,.02),(.15,.40,.46),ICE,B,5804,j=.05,bev=.5));ms.append(shard((sg*.70,.90,.38),(sg*.2,.75,.55),.52,.09));ms.append(rock(RG,V(sg*.68,1.04,.10),(.19,.06,.44),ICE3,B,5806,j=.05,bev=.5))
-    ms.append(hump([ell((0,.70,.05),(.50,.09,.42),0xDCE6EF,B,k=.04),ell((0,.55,.46),(.42,.20,.10),0xB9C4D2,B,k=.05)],.05,220,7,.02))
-    g=shard((0,1.62,-.18),(0,1,0),.36,.13,(0x4AB4F0,0x9ADCFF,0xE8F6FF),.75);ms.append(g)
-    for k in range(9): t=k*.70;q=rng.uniform(.20,.42);ms.append(rock(RG,V(np.cos(t)*1.10,.02,np.sin(t)*.85),(q,q*.38,q*.7),0xEEF4FA,B,5810+k,turn(k*50),j=.08))
-    ice=[m for m in ms if np.max(m.em)>.05];s.mesh(ice,.5,dist=.6);s.mesh([m for m in ms if np.max(m.em)<=.05],.55,moss=(SNOW,.90,4.),dist=.7);return s.save('icethrone0')
-def frozen(i):
-    """прежний искатель, схваченный льдом по пояс"""
-    from sights import figure,reach
-    s=S();rng=np.random.default_rng(5820+i);ms=[]
-    def pose(H):
-        if i==0: a,_=reach(H,'.R',(-.34,1.75,.34),(-1,-.3,0));b,_=reach(H,'.L',(.26,1.35,.42),(1,-.6,0));return {**a,**b,'Head':turn(-14,-12)}
-        a,_=reach(H,'.R',(-.20,1.42,.40),(-1,-.6,0));b,_=reach(H,'.L',(.22,1.42,.40),(1,-.6,0));return {**a,**b,'Head':turn(16,14),'Neck':turn(0,10)}
-    m,H=figure(('klyk','veresk')[i],pose,1.12,1300,7+i);m.fc=np.clip(m.fc.mean(1)[:,None]*np.array([.62,.86,1.10])+np.array([.02,.03,.04]),0,1);ms.append(m)
-    for k in range(13): t=k*2.399;u=.16+.26*(k%3)/2;h=rng.uniform(.55,1.35)*(1-.25*(k%3)/2);ms.append(shard((np.cos(t)*u,0,np.sin(t)*u*.85),(np.cos(t)*.28,1,np.sin(t)*.28),h,rng.uniform(.13,.20)))
-    ms.append(rock(RG,V(0,.12,0),(.62,.22,.55),0xCFE2F0,B,5830+i,j=.08))
-    s.mesh(ms[1:-1],.5,dist=.6);s.mesh([ms[0],ms[-1]],.55,moss=(SNOW,.80,3.),dist=.6);return s.save(f'frozen{i}')
 def icefan():
     """торосы: лёд вздыбился веером наружу"""
     s=S();rng=np.random.default_rng(5840);ms=[]
@@ -287,80 +256,8 @@ def icefan():
     for k in range(5): x=(k-2)*.42;ms.append(shard((x,0,.28),(x*.8,1,.55),rng.uniform(.4,.75),.11))
     for k in range(7): x=(k-3)*.34;q=rng.uniform(.18,.32);ms.append(pillow(x,.0,rng.uniform(-.1,.45),q*1.15,rng,.42,.15,sz=.75))
     s.mesh(ms[:14],.5,dist=.6);s.mesh(ms[14:],.4,dist=.3);return s.save('icefan0')
-def colossus():
-    """голова древнего царя, ушедшая в песок по подбородок, в короне-скорпионе"""
-    s=S();rng=np.random.default_rng(5900);ms=[];C=0xD8B47A;C2=0xC79E62;tl=turn(-10,-6,9)
-    f=[box((0,.86,.02),(.60,.78,.44),C,B,rd=.20,k=.08),ell((0,.62,.34),(.46,.52,.30),C,B,k=.10),ell((0,.78,.66),(.115,.26,.12),C,B,k=.05),ell((0,.42,.60),(.22,.055,.10),C2,B,k=.03),ell((0,.31,.58),(.18,.050,.09),C2,B,k=.03),ell((0,.12,.48),(.24,.16,.18),C,B,k=.07),cone((-.42,1.10,.46),(.42,1.10,.46),.075,.075,C,B,k=.05)]
-    f+=[ell((sg*.25,.92,.52),(.13,.075,.10),0,B,k=.03,sub=True) for sg in(-1,1)];ms.append(sculpt(RG,f,.05,1100,noise=.012,nf=7,crease=22))
-    for sg in(-1,1):
-        e=rock(RG,V(sg*.25,.915,.475),(.10,.055,.05),0x3CE0C8,B,3,j=.02);e.em[:]=.6;ms.append(e)
-        for k in range(7): ms.append(slat((sg*(.70+.012*k),1.42-.215*k,.10-.02*k),(.13+.035*np.sin(k*.5),.095,.34),(0x2E8A8C,GOLD)[k%2],turn(0,0,sg*(6-2*k))))       # полосатый платок
-    for k in range(6): a=(k-2.5)*.42;ms.append(slat((np.sin(a)*.62,1.55,.02+np.cos(a)*.44),(.14,.12,.05),(GOLD,0x2E8A8C)[k%2],turn(np.degrees(a))))
-    P=[V(0,1.62,.50),V(0,1.95,.52),V(0,2.22,.32),V(0,2.30,.02),V(0,2.12,-.10)];ms+=[rod(RG,[P[i],P[i+1]],[.10-.012*i,.092-.012*i],(GOLD,0xE8B84A)[i%2],B,7,crease=20) for i in range(3)];ms.append(rod(RG,[P[3],P[3]+V(0,.02,.20),P[3]+V(0,-.16,.30)],[.07,.05,.004],0x3CE0C8,B,6));ms[-1].em[:]=.5
-    for sg in(-1,1): ms.append(rod(RG,[V(sg*.10,1.60,.52),V(sg*.36,1.72,.60),V(sg*.46,1.62,.80)],[.05,.06,.045],GOLD,B,6));ms+=[rod(RG,[V(sg*.46,1.62,.80),V(sg*(.40+.12*j),1.60,.98)],[.045,.006],GOLD,B,5) for j in(0,1)]
-    for m in ms: m.v=tl.apply(m.v)+V(0,-.10,0)
-    for k in range(9): t=k*.70;q=rng.uniform(.45,.80);ms.append(rock(RG,V(np.cos(t)*.95,-.04,np.sin(t)*.72+.1),(q,.13+.10*rng.random(),q*.7),0xDDB87C,B,5910+k,turn(k*40),j=.06))
-    for x,z,q in((1.25,.95,.24),(-1.20,.90,.18),(1.45,.35,.14)): ms.append(rock(RG,V(x,q*.4,z),(q,q*.7,q*.8),C2,B,int(x*50+99),turn(x*60),j=.14,bev=.55))
-    s.mesh(ms,.7,dist=.7);return s.save('colossus0')
-def clutch():
-    """кладка скорпионов в песчаной лунке: внутри яиц теплится зелень"""
-    s=S();rng=np.random.default_rng(5950);ms=[]
-    for k in range(12): t=k*.5236;ms.append(rock(RG,V(np.cos(t)*.78,.03,np.sin(t)*.72),(.34,.17+.08*rng.random(),.26),0xD6B074,B,5960+k,turn(90-np.degrees(t)),j=.08))
-    for k,(x,z,h) in enumerate(((0,0,.40),(.30,.14,.32),(-.28,.18,.34),(.10,-.32,.30),(-.24,-.22,.28),(.36,-.18,.26),(.04,.40,.27))):
-        n=8;q=np.arange(n)*2*np.pi/n;r=turn(k*40,rng.uniform(-14,14),rng.uniform(-14,14));pr=((0,.45),(.25,.80),(.55,.88),(.82,.55),(1.,.06));L=[r.apply(np.c_[np.cos(q)*h*.62*w,np.full(n,h*1.5*u),np.sin(q)*h*.62*w])+V(x,.03,z) for u,w in pr];ms.append(loft(RG,L,[0x4A3868,0x6A4A8A,0x7E5C9E,0x9A78B8],B,crease=30))
-        for j in range(3): t=j*2.09+k;p=r.apply(V(np.cos(t)*h*.545,h*(.70+.15*j),np.sin(t)*h*.545))+V(x,.03,z);m=rock(RG,p,(h*.13,h*.16,h*.13),0x8CF050,B,k*3+j,j=.03,sub=0);m.em[:]=.8;ms.append(m)
-    ms+=bonerod((.95,.05,.55),(1.25,.05,.15),.036);s.mesh(ms,.65,dist=.5);return s.save('clutch0')
-def nest():
-    """гнездо из обугленных стволов, в нём три горячих яйца"""
-    s=S();rng=np.random.default_rng(6010);ms=[]
-    for lv in range(3):
-        for k in range(11): t=(k+.5*(lv%2))*2*np.pi/11+rng.uniform(-.06,.06);u=t+.62;r0=1.02-.05*lv;y=.10+.17*lv;p=V(np.cos(t)*r0,y+rng.uniform(-.04,.04),np.sin(t)*r0);q=V(np.cos(u)*r0*1.03,y+.12+rng.uniform(-.04,.05),np.sin(u)*r0*1.03);e=(q-p);ms.append(rod(RG,[p-e*.22,(p+q)/2+V(np.cos((t+u)/2),0,np.sin((t+u)/2))*.05,q+e*.30],[.085,.078,.028],(0x3A3034,0x4A3E40,0x2E262A)[int(rng.integers(3))],B,5))
-    ms.append(rock(RG,V(0,.10,0),(.88,.16,.86),0x4A3A38,B,6011,j=.06))
-    for k in range(9): t=k*.7;m=rock(RG,V(np.cos(t)*.62,.24,np.sin(t)*.60),(.10,.06,.09),0xFF7A2A,B,6020+k,turn(k*30),j=.14,sub=0);m.em[:]=.85;ms.append(m)
-    n=9;a=np.arange(n)*2*np.pi/n
-    for k,(x,z,h) in enumerate(((-.28,.12,.50),(.30,.18,.46),(.02,-.32,.54))):
-        r=turn(k*50,(8,-10,6)[k],(-9,8,3)[k]);L=[r.apply(np.c_[np.cos(a+.2*j)*h*.52*w,np.full(n,h*1.45*u),np.sin(a+.2*j)*h*.52*w])+V(x,.20,z) for j,(u,w) in enumerate(((0,.42),(.2,.80),(.45,.95),(.70,.78),(.90,.42),(1.,.06)))];m=loft(RG,L,[0x8A2E28,0xA83A2C,0xC04A30,0xD8683A,0xF09A50],B,crease=14);ms.append(m)
-        for j in range(5): t=j*1.257+k;p=r.apply(V(np.cos(t)*h*.50,h*(.45+.13*(j%3)),np.sin(t)*h*.50))+V(x,.20,z);e=rock(RG,p,(h*.09,h*.15,h*.09),0xFFB040,B,j+k*7,turn(j*50),j=.05,sub=0);e.em[:]=.85;ms.append(e)
-    for k in range(5): t=k*1.256+.4;d=V(np.cos(t),0,np.sin(t));ms.append(rod(RG,[d*1.05+V(0,.10,0),d*1.42+V(0,.75,0),d*1.22+V(0,1.32,0)],[.085,.070,.008],0xC4B498,B,6))      # бивни по краю
-    s.mesh(ms,.75,dist=.6);return s.save('nest0')
-def pike():
-    """частокол из копий и щитов: всё, что осталось от прежних отрядов"""
-    s=S();rng=np.random.default_rng(6030);ms=[]
-    for k,(x,z,lx,lz,h) in enumerate(((0,0,.10,-.06,2.35),(.30,.12,.30,.10,1.95),(-.28,.08,-.34,.12,2.05),(.12,-.26,.16,-.36,1.75))):
-        d=V(lx,1,lz);d/=np.linalg.norm(d);p=V(x,-.05,z);ms.append(rod(RG,[p,p+d*h*.86],[.034,.028],(0x4A3A34,0x3A2E2C)[k%2],B,5));ms.append(blade(RG,p+d*h*.84,d,(1,0,0),.34,.075,.022,0x6E6874,0xA8A2B0,B,tip=.45))
-        if k<3:
-            q=[p+d*h*(.80-.05*j)+V(0,-.02*j,0)+V(.20*j*(.8 if k%2 else -.8),-.05*j*j,.06*np.sin(j*1.5)) for j in range(4)];v=np.array([w+V(0,s_*(.15-.02*j),0) for j,w in enumerate(q) for s_ in(-1,1)]);f=[];[f.extend([[2*i,2*i+1,2*i+3],[2*i,2*i+3,2*i+2]]) for i in range(3)];f=np.array(f);c=np.tile(hexc((0x8A2E34,0x4A5A74,0x7A5A2C)[k]),(6,1))*np.repeat([1,.85,1.05],2)[:,None];w=wrow(RG,8,B);ms+=[M(v,f,c,w,None,40),M(v-V(0,0,.004),f[:,::-1],c*.8,w,None,40)]
-    n=10;q=np.arange(n)*2*np.pi/n
-    for x,z,y,col in((.42,.42,24,0x7E3A34),(-.46,.34,-30,0x4A5A74)):
-        r=turn(y,62);L=[r.apply(np.c_[np.cos(q)*r_,np.full(n,h),np.sin(q)*r_])+V(x,.33,z) for r_,h in((.36,0),(.35,.05),(.26,.09),(.09,.13))];ms.append(loft(RG,L,[0x8A8490,col,0x9A94A2],B,crease=20))
-    ms+=skull((.05,.02,.62),1.1,8,0xB4A898,kind='man')
-    for k in range(7): t=k*.9;q_=rng.uniform(.12,.22);ms.append(rock(RG,V(np.cos(t)*.42,q_*.3,np.sin(t)*.40),(q_,q_*.6,q_*.85),CHAR[k%3],B,6040+k,turn(k*37),j=.16,sub=0,bev=.8))
-    s.mesh(ms,.6,dist=.5);return s.save('pike0')
-def bonethrone():
-    """костяной трон: спинка из рёбер, черепа на подлокотниках, зелёный камень"""
-    s=S();rng=np.random.default_rng(6100);ms=[]
-    for y,w,d in((.10,1.05,.85),(.30,.82,.66)): ms.append(rock(RG,V(0,y,0),(w,.12,d),0x4A464E,B,6101+int(w*9),j=.04,bev=.42))
-    ms.append(rock(RG,V(0,.62,.0),(.52,.22,.46),0x5A545E,B,6103,j=.04,bev=.45));ms.append(rock(RG,V(0,1.35,-.36),(.44,.75,.11),0x3E3A44,B,6104,j=.05,bev=.45))
-    for k in range(7):
-        x=(k-3)/3;ms.append(rod(RG,[V(x*.34,.75,-.30),V(x*.80,1.55-.20*abs(x),-.42),V(x*.92,2.25-.45*abs(x),-.30),V(x*.62,2.75-.62*abs(x),-.05)],[.065,.060,.045,.008],(BONE,BONE2)[k%2],B,6))
-    for sg in(-1,1): ms.append(rock(RG,V(sg*.58,.92,.06),(.12,.11,.44),0x4A464E,B,6106,j=.04,bev=.45));ms+=skull((sg*.58,1.00,.36),1.35,sg*12,horns=.8,glow=0x5CF08A);ms+=bonerod((sg*.62,.40,.40),(sg*.60,.86,.36),.05)
-    e=crystal_(V(0,1.95,-.20),.17,.26,0x5CF08A);ms.append(e);ms+=skull((0,.42,.72),1.6,0,glow=0x5CF08A,kind='man',tris=220)
-    for k in range(9): t=k*.70;ms+=skull((np.cos(t)*1.12,.0,np.sin(t)*.92),rng.uniform(.9,1.2),90-np.degrees(t)+rng.uniform(-25,25),(BONE,BONE2)[k%2],kind='man')
-    s.mesh(ms,.7,dist=.6);return s.save('bonethrone0')
 def crystal_(c,r,h,col): m=rod(RG,[c-V(0,h,0),c,c+V(0,h,0)],[.004,r,.004],[tuple_mix(col,.8),col],B,6,crease=8);m.em[:]=.8;return m
-def pyre():
-    """жаровня на груде черепов, пламя зелёное"""
-    s=S();rng=np.random.default_rng(6110);ms=[]
-    for lv,(n,r_) in enumerate(((8,.44),(6,.30),(4,.16))):
-        for k in range(n): t=k*2*np.pi/n+lv*.4;ms+=skull((np.cos(t)*r_,.165*lv,np.sin(t)*r_),1.25,90-np.degrees(t)+rng.uniform(-12,12),(BONE,BONE2,0xD4C6AA)[k%3],kind='man')
-    q=np.arange(9)*2*np.pi/9;g=lambda y,r:np.c_[np.cos(q)*r,np.full(9,y),np.sin(q)*r];ms.append(rod(RG,[V(0,.3,0),V(0,.95,0)],[.09,.06],0x3A3540,B,6));ms.append(loft(RG,[g(.92,.10),g(1.02,.28),g(1.18,.36),g(1.185,.29),g(1.10,.24)],[0x3A3540,0x4E4856,0x5E5866,0x1E2A22],B,crease=22))
-    for k in range(4): t=k*np.pi/2+.4;d=V(np.cos(t),0,np.sin(t));ms.append(rod(RG,[d*.33+V(0,1.15,0),d*.44+V(0,1.36,0),d*.36+V(0,1.56,0)],[.035,.030,.004],0x3A3540,B,5))
-    # пламя рисуют листы (Flame.cs), здесь только угли в чаше
-    m=loft(RG,[g(1.10,.245),g(1.13,.13),g(1.14,.02)],[0x2E8A5A,0x5CF0A0,0xA8FFC8],B,crease=40);m.em[:]=.9;ms.append(m)
-    for k in range(6): t=k*1.05+.3;ms.append(rock(RG,V(np.cos(t)*.15,1.13,np.sin(t)*.15),(.055,.038,.050),(0x22342C,0x2C4238)[k%2],B,6120+k,j=.12,sub=0))
-    s.mesh(ms,.65,dist=.45);return s.save('pyre0')
-BUILD={**{'hive0':(hive,),'icethrone0':(icethrone,),'frozen0':(frozen,0),'frozen1':(frozen,1),'icefan0':(icefan,),
- 'colossus0':(colossus,),'clutch0':(clutch,),'nest0':(nest,),'pike0':(pike,),'bonethrone0':(bonethrone,),'pyre0':(pyre,)},**{f'court{i}':(globals()[f'court{i}'],) for i in range(6)}}
+BUILD={**{'icefan0':(icefan,)},**{f'court{i}':(globals()[f'court{i}'],) for i in range(6)}}
 def make(n): f,*a=BUILD[n];return f(*a)
 if __name__=='__main__':
     os.makedirs(f'{OUT}/env',exist_ok=True);L=sys.argv[1:]
