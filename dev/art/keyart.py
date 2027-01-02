@@ -23,15 +23,16 @@ def cut():
         if k>1: z=nd.sum(a>.3,L,range(1,k+1));keep=np.isin(L,[i+1 for i in range(k) if z[i]>900]);a=a*nd.binary_dilation(keep,iterations=4)
         s=(a>.97).astype(F);w=nd.gaussian_filter(s,5)+1e-4;inner=np.stack([nd.gaussian_filter(c[...,i]*s,5)/w for i in range(3)],-1);t=np.clip((.97-a)/.5,0,1)[...,None]*np.clip(w*4,0,1)[...,None];c=c*(1-t)+inner*t
         Image.fromarray((np.dstack([c,a])*255+.5).astype(np.uint8),'RGBA').save(f'{CUT}{n}.png',optimize=True)
-# Земля: сумрак, свет за спиной, цвет теней; босс: сколько света и где глаза (точки кадра 1440 на 1920); бойцы сзади наперёд: кто, середина x, верх y, сторона, зеркало, темнота
-SCENE={0:dict(dusk=.62,glow=0xFFA03A,shade=0x2A2E5A,lit=1.0,eyes=[(574,676,70,0xFFB020,.8),(858,668,70,0xFFB020,.8)],who=[('iskra',720,935,1060,0,0)]),
- 1:dict(dusk=.62,glow=0xFFC25A,shade=0x1E3A62,lit=.80,eyes=[(619,671,85,0xFFA028,.9),(859,671,85,0xFFA028,.9)],who=[('veresk',375,800,860,1,.14),('lisa',1065,800,860,0,.14),('iskra',722,1050,920,0,0)]),
- 2:dict(dusk=.64,glow=0x7CDCFF,shade=0x18306A,lit=1.0,eyes=[(617,749,56,0x60F0FF,.9),(769,749,56,0x60F0FF,.9)],who=[('grom',385,790,860,1,.14),('klyk',1065,790,860,0,.14),('iskra',722,1050,920,0,0)]),
- 3:dict(dusk=.70,glow=0xFF9A3C,shade=0x3E2038,lit=.92,eyes=[(561,739,74,0x9CFF40,.8),(866,739,74,0x9CFF40,.8)],who=[('sever',385,800,860,0,.14),('yara',1065,800,860,0,.14),('iskra',722,1050,920,0,0)]),
- 4:dict(dusk=.72,glow=0xFF6A2A,shade=0x2A1838,lit=1.05,eyes=[(550,739,72,0xFFC030,.9),(902,739,72,0xFFC030,.9)],who=[('vikhr',390,800,860,1,.14),('zola',1065,800,860,0,.14),('iskra',722,1050,920,0,0)]),
- 5:dict(dusk=.80,glow=0x50F0A8,shade=0x1C1840,lit=.86,eyes=[(625,740,80,0x40FFA8,.8),(882,733,80,0x40FFA8,.8)],who=[('bulat',375,800,860,1,.14),('voron',1060,810,840,0,.14),('iskra',722,1050,920,0,0)])}
+# Картина босса (painted/b_X.webp): сторона в точках кадра 1440 на 1920, какая точка картины встаёт на середину кадра, где глаза на картине и на какой высоте им быть (под названием);
+# свет за спиной и цвет теней для героев; бойцы сзади наперёд: кто, середина x, верх, сторона, отражён ли, насколько притушен
+B,T,Z=755,905,1125
+SCENE={0:dict(boss='bear',side=1400,at=.545,eyes=.435,y=735,glow=0xFFA03A,shade=0x22203A,who=[('iskra',720,1010,1000,0,0)]),
+ 1:dict(boss='golem',side=1560,at=.485,eyes=.405,y=715,glow=0xFFB04A,shade=0x1C2A3E,who=[('veresk',385,T+45,780,1,.10),('lisa',1056,T+45,780,0,.10),('iskra',722,Z,850,0,0)]),
+ 2:dict(boss='frost',side=1620,at=.475,eyes=.457,y=725,glow=0x7CDCFF,shade=0x14284E,who=[('grom',389,T-10,780,1,.10),('klyk',1053,T-10,780,0,.10),('iskra',722,Z,850,0,0)]),
+ 3:dict(boss='king',side=1330,at=.475,eyes=.525,y=705,glow=0xFFB450,shade=0x2E1C38,who=[('sever',389,T,780,0,.10),('yara',1052,T,780,0,.10),('iskra',722,Z,850,0,0)]),
+ 4:dict(boss='dragon',side=1370,at=.590,eyes=.365,y=665,glow=0xFF6A2A,shade=0x2A121E,who=[('vikhr',389,T+10,780,1,.10),('zola',1053,T+10,780,0,.10),('iskra',722,Z,850,0,0)]),
+ 5:dict(boss='necro',side=1440,at=.545,eyes=.425,y=690,glow=0x50F0A8,shade=0x1C1840,who=[('bulat',389,T+10,780,1,.10),('voron',1057,T+10,770,0,.10),('iskra',722,Z,850,0,0)])}
 PAD=170
-BOSS=os.environ.get('BOSS','/tmp/keyart')
 def tips(im,dome=False):
     """что обрезано верхним краем портрета (рог, ухо), продолжаем вверх до острия; возвращает картину, выросшую на PAD точек сверху"""
     v=np.asarray(im,F)/255;n=v.shape[1];o=np.zeros((v.shape[0]+PAD,n,4),F);o[PAD:]=v;o[...,:3]*=o[...,3:];p=o.copy();a=v[2,:,3]>.5;L,k=nd.label(a)
@@ -47,23 +48,24 @@ def tips(im,dome=False):
 def L_mask(a,c,w): x=np.arange(len(a));return (np.abs(x-c)<w*1.0).astype(F)
 def grid(): y,x=np.mgrid[0:H,0:W].astype(F);return x/W,y/H
 X,Y=grid()
-def ground(i):
-    s=SCENE[i];c=P.ground('pz',i);g=rgb(s['glow']);sh=rgb(s['shade']);L=c.mean(-1,keepdims=True)
-    c=np.asarray(Image.fromarray((c*255).astype(np.uint8)).resize((W,H),Image.LANCZOS),F)/255 if c.shape[1]!=W else c;c=kuwahara(c,7).astype(F);L=c.mean(-1,keepdims=True)
-    r=np.hypot((X-.5)/.50,(Y-.40)/.30);h=np.exp(-r*r*1.1)[...,None];q=(1-s['dusk'])+s['dusk']*h;c=c*(.34+.66*q)*(1-.35*(1-h))+sh*(1-L)*.30*(1-h);c=1-(1-np.clip(c,0,1))*(1-h*g*.62)
-    c=P.rich(c,1.30,.20);b=P.ramp(.64,.86,Y)[...,None];c=c*(1-.70*b)+sh*.22*b;return np.clip(c,0,1)
+def canvas(i):
+    """картина босса на кадре обложки; что за её краем, продолжено отражением и размыто: чем дальше, тем сильнее"""
+    s=SCENE[i];n=s['side'];im=Image.open(f"{PT}b_{s['boss']}.webp").convert('RGB').resize((n,n),Image.LANCZOS);v=np.asarray(im,F)/255;x0=int(W/2-s['at']*n);y0=int(s['y']-s['eyes']*n)
+    yy=np.arange(H)-y0;xx=np.arange(W)-x0;f=lambda q:np.where(q<0,-q,np.where(q>=n,2*n-2-q,q)).clip(0,n-1);c=v[f(yy)][:,f(xx)];out=np.maximum(np.maximum(-yy,yy-n+1)[:,None],np.maximum(-xx,xx-n+1)[None]).clip(0).astype(F)
+    return c,out,(x0,y0,n)
+def far(i):
+    """даль: та же картина, размытая до пятен света, темнее книзу"""
+    s=SCENE[i];c,_,_=canvas(i);g=rgb(s['glow']);sh=rgb(s['shade']);b=np.stack([nd.gaussian_filter(c[...,k],70,mode='nearest') for k in range(3)],-1);b=P.rich(b*.86,1.18,.06)
+    r=np.hypot((X-.5)/.52,(Y-.38)/.30);b=1-(1-b)*(1-np.exp(-r*r*1.2)[...,None]*g*.16);q=P.ramp(.62,.90,Y)[...,None];return np.clip(b*(1-.66*q)+sh*.24*q,0,1)
 def light(c,a,glow,k,w=16,side=1.):
     """кромка света из-за спины по краю фигуры"""
     e=nd.gaussian_filter(a,w);gx=nd.sobel(e,1)*w*.18;gy=nd.sobel(e,0)*w*.18;r=np.clip(-(gx*side*.9)-gy*-.0+np.abs(gx)*.35+np.clip(gy,0,None)*.75,0,1)*a;return 1-(1-c)*(1-np.clip(r[...,None]*glow*k,0,1))
 def boss(i):
-    """босс крупно: снимок keyart.sh (модель под мягким светом), мазок как у героев, кромка света из-за спины и горящие глаза"""
-    s=SCENE[i];g=rgb(s['glow']);sh=rgb(s['shade']);im=Image.open(f'{BOSS}/b{i}.png').convert('RGBA').convert('RGBa');im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS)
-    v=np.asarray(im.convert('RGBA'),F)/255;c,a=v[...,:3],v[...,3];c=c*.50+.50*kuwahara(c,3).astype(F);c=np.clip(c*s.get('lit',1.05),0,1);c=P.rich(c,1.06,.16);c=c*.90+(g*.55+sh*.45)*.10  # немного дымки: босс дальше героев
-    f=P.ramp(.42,.70,Y)[...,None];c=c*(1-.62*f)+sh*.34*f                                        # к низу уходит в сумрак: там лица героев
-    d=np.clip(np.hypot((X-.5)/.42,(Y-.42)/.24)-.75,0,1)[...,None];c=c*(1-.30*d)+sh*.16*d      # плечи тише морды
-    for w,k in((26,.55),(9,.95)): c=light(c,a,g,k,w)
-    for x,y,r,h,k in s.get('eyes',()): q=np.hypot(X*W-x,Y*H-y);e=np.exp(-(q/r)**2)*.55+np.exp(-(q/(r*.34))**2)*.5;c=1-(1-c)*(1-np.clip(e[...,None]*rgb(h)*k,0,1))
-    return np.clip(c,0,1),a*P.ramp(.90,.74,Y)*P.ramp(0,.09,np.minimum(X,1-X))   # на планшете видны края картины: плечи тают
+    """босс с картины: края тают в дали, низ уходит в сумрак, там лица героев"""
+    s=SCENE[i];sh=rgb(s['shade']);c,out,_=canvas(i);o=nd.gaussian_filter(out,14)
+    for w,d0,d1 in((7,2,26),(18,20,80),(45,70,190)): q=P.ramp(d0,d1,o)[...,None];c=c*(1-q)+np.stack([nd.gaussian_filter(c[...,k],w,mode='nearest') for k in range(3)],-1)*q   # за краем картины резкость уходит постепенно
+    a=P.ramp(0,210,Y*H)*P.ramp(0,110,np.minimum(X,1-X)*W)
+    f=P.ramp(.50,.80,Y)[...,None];c=c*(1-.55*f)+sh*.30*f;return np.clip(c,0,1),a*P.ramp(.92,.74,Y)
 def hero(n,x,y,side,flip):
     q=tips(Image.open(f'{CUT}{n}.png').convert('RGBA'),n=='vikhr');up=int(PAD*side/1024);y=y-up;im=Image.fromarray((q*255+.5).astype(np.uint8),'RGBA').convert('RGBa').resize((side,side+up),Image.LANCZOS);im=im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im;o=Image.new('RGBa',(W,H));o.paste(im,(x-side//2,y));v=np.asarray(o.convert('RGBA'),F)/255;return v[...,:3],v[...,3].copy()
 def front(i):
@@ -81,7 +83,7 @@ def main(out,to=None):
         if os.environ.get('MID'):                                               # меняются только боссы: земля и герои берутся готовые
             b=Image.open(f'{L_}back{i}.jpg').convert('RGB').resize((W,H),Image.LANCZOS);f=Image.open(f'{L_}front{i}.png').convert('RGBA');f=f if f.size==(W,H) else f.convert('RGBa').resize((W,H),Image.LANCZOS).convert('RGBA')
             if to: m.convert('RGBa').resize((1080,1440),Image.LANCZOS).convert('RGBA').save(f'{to}/mid{i}.png',optimize=True)
-        else: b=Image.fromarray((ground(i)*255+.5).astype(np.uint8));f=P.pack(*front(i))
+        else: b=Image.fromarray((far(i)*255+.5).astype(np.uint8));f=P.pack(*front(i))
         if to and not os.environ.get('MID'): b.resize((1080,1440),Image.LANCZOS).save(f'{to}/back{i}.jpg',quality=84,optimize=True,progressive=True);m.convert('RGBa').resize((1080,1440),Image.LANCZOS).convert('RGBA').save(f'{to}/mid{i}.png',optimize=True);f.save(f'{to}/front{i}.png',optimize=True)
         p=b.convert('RGBA');p.alpha_composite(m);p.alpha_composite(f);p=p.convert('RGB').resize((660,880),Image.LANCZOS);p.paste(L,(330-L.width//2,int(62*q)),L);d=ImageDraw.Draw(p)
         for z in(-1,1): d.line((330+z*203,0,330+z*203,880),fill=(255,255,255))

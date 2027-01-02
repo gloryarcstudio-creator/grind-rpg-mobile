@@ -1,5 +1,5 @@
 # Вывески сундуков для лавки, вкладка «Герои»: python halls.py [ПАПКА] собирает hall_0.png (новобранец) и hall_1.png (элита), 944 на 412.
-# Место берётся с загрузочных картин (Resources/Loading/backN.jpg, их делает keyart.py): вечер в посёлке и ворота погоста.
+# Место берётся с картин evening/backN.jpg (прежние загрузочные): вечер в посёлке и ворота погоста.
 # Справа за героями светлый круг с лучами, слева под сундуком темнее, низ уходит в тень: там тают вырезки busts.py.
 import sys,os,numpy as np
 from PIL import Image,ImageFilter
@@ -10,7 +10,7 @@ rgb=lambda h:np.array([h>>16&255,h>>8&255,h&255])/255.
 # какая картина, откуда вырез (середина x, верх, ширина), тени, свет, цвет лучей, рамка
 HALLS=[(0,(.44,.385,.74),0x2B1824,0xF0B46A,0xFFB84E,0xF2B250),(4,(.50,.37,.74),0x1B1040,0xA97BEA,0xB07BFF,0xB98BFF)]
 def hall(i):
-    n,(cx,top,w),dark,light,ray,rim=HALLS[i];im=Image.open(f'{RES}Loading/back{n}.jpg').convert('RGB');k=im.width;cw=int(k*w);ch=int(cw*H/W);x0=int(cx*k-cw/2);x0=min(max(x0,0),k-cw);y0=int(top*im.height)
+    n,(cx,top,w),dark,light,ray,rim=HALLS[i];im=Image.open(f'{HERE}/evening/back{n}.jpg').convert('RGB');k=im.width;cw=int(k*w);ch=int(cw*H/W);x0=int(cx*k-cw/2);x0=min(max(x0,0),k-cw);y0=int(top*im.height)
     a=np.asarray(im.crop((x0,y0,x0+cw,y0+ch)).resize((W,H),Image.LANCZOS).filter(ImageFilter.GaussianBlur(4)),float)/255
     y,x=np.mgrid[0:H,0:W].astype(float);u=x/W;v=y/H;L=a.mean(-1,keepdims=True)
     # тон: тени к своему цвету, свет к своему, чтобы вывески не спорили с рисованными лицами

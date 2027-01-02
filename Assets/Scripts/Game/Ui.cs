@@ -180,6 +180,15 @@ namespace Ember.Game
             return fill.transform;
         }
 
+        /// <summary>Нарисованный босс во всю высоту карточки: голова слева, вправо картина тает. Ложится под раму карточки, поэтому звать сразу после Ui.Lux. Рисует art/lairs.py.</summary>
+        public static Image Lair(string boss, Transform card, float tall, float edge = 5)
+        {
+            var size = new Vector2(tall * 560 / 312, tall);
+            Image look = Pic("lair_" + boss, card, new Vector2(0, 0.5f), new Vector2(edge + size.x * 0.5f, 0), size, Color.white);
+            look.transform.SetSiblingIndex(Mathf.Max(0, card.childCount - 2)); // рама карточки рисуется последней: картина ложится прямо под неё
+            return look;
+        }
+
         /// <summary>Цвет известия по его рисунку: кристаллы бирюзовые, души синие, клады золотые, бой красный.</summary>
         public static Color Topic(string icon)
         {

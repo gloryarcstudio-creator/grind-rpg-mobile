@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ember.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Ember.Game
 {
@@ -56,12 +57,11 @@ namespace Ember.Game
             float x = 24;
             if (boss != null)
             {
-                Transform face = Ui.Node("boss", row, left, new Vector2(74, 0), new Vector2(128, 128));
-                Ui.Icn("boss_" + boss.Def.Id, face, C, Vector2.zero, 128);
-                Appear(face, at, "warn");
+                Image face = Ui.Lair(boss.Def.Id, row, LocalsTall - 20);
+                Appear(face.transform, at, "warn");
                 at += 0.2f;
                 string name = world.NameOf(boss);
-                x = 150;
+                x = 172;
                 Ui.Label(name, row, left, new Vector2(x + 150, 48), new Vector2(300, 38), Mathf.Min(27, Mathf.FloorToInt(27f * 290 / Mathf.Max(1, Ui.Wide(name, 27)))), Ui.Gold, TextAnchor.MiddleLeft);
                 Ui.Label(Lang.T("Хозяин земли"), row, left, new Vector2(x + 150, 20), new Vector2(300, 28), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
                 // Чем его брать. Слабости нет — тогда хотя бы чем не стоит
@@ -110,8 +110,9 @@ namespace Ember.Game
             Ui.Icn(news[0], card, left, new Vector2(38, 0), 60);
             // Полный заголовок в полстроки не помещается, а «открыто» и так сказано выше: хватает имени места
             string name = news[0] == "tower" ? Lang.T("Башня боссов") : news[0] == "tree" ? Lang.T("Древо душ") : news[1];
-            Ui.Label(name, card, left, new Vector2(188, 36), new Vector2(228, 30), 22, Ui.Gold, TextAnchor.MiddleLeft);
-            Ui.Label(news[2], card, left, new Vector2(188, -16), new Vector2(228, 76), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
+            Ui.Label(name, card, left, new Vector2(188, 31), new Vector2(228, 30), 23, Ui.Gold, TextAnchor.MiddleLeft);
+            string note = news[0] == "tower" ? Lang.T("Награда за каждый этаж") : news[0] == "tree" ? Lang.T("Души прячутся в одержимых врагах") : news[2];
+            Ui.Label(note, card, left, new Vector2(188, -14), new Vector2(228, 60), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             return card;
         }
     }

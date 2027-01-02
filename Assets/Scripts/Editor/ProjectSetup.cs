@@ -178,7 +178,7 @@ namespace Ember.EditorTools
                 t.mipmapEnabled = true;
                 t.alphaIsTransparency = true;
                 // Большие живописные картинки сжаты, иначе вывески лавки заняли бы в памяти вчетверо больше
-                bool art = assetPath.Contains("/bust_") || assetPath.Contains("/hall_");
+                bool art = assetPath.Contains("/bust_") || assetPath.Contains("/hall_") || assetPath.Contains("/lair_");
                 t.textureCompression = art ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             }
             else if (assetPath.StartsWith("Assets/Resources/Models/env/"))

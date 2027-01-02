@@ -137,10 +137,7 @@ namespace Ember.Game
             const float cardAt = 84;
             Color tone_ = landTones[f.Boss.Land];
             Transform card = Ui.Lux(box, top, new Vector2(cardAt, -391), new Vector2(466, 606), 1.7f, tone_);
-            FloorView(card, f.Boss.Land);
-            Image big = Ui.Icn("boss_" + f.Boss.Id, card, new Vector2(0, 1), new Vector2(96, -97), 166);
-            Transform plate = big.transform;
-            if (world.FloorLocked) { big.color = Ui.Absent; Ui.Icn("lock", plate, C, Vector2.zero, 74); }
+            FloorView(card, f.Boss);
             Ui.Label(Lang.T("Этаж ") + f.N, card, new Vector2(0, 1), new Vector2(318, -32), new Vector2(270, 34), 24, Ui.Cream, TextAnchor.MiddleLeft);
             Ui.Label(f.Boss.Name, card, new Vector2(0, 1), new Vector2(318, -68), new Vector2(270, 46), Mathf.Min(38, Mathf.FloorToInt(400f / f.Boss.Name.Length)), Color.white, TextAnchor.MiddleLeft);
             Transform twist = Ui.Pic("kit_tint", card, new Vector2(0, 1), new Vector2(301, -109), new Vector2(236, 42), TwistColor(f.Twist), 2.6f).transform;
@@ -183,9 +180,9 @@ namespace Ember.Game
             // Дань: за пройденные этажи башня платит каждый день. Наверху на её месте выход
             Transform row = Ui.Lux(box, low, new Vector2(0, 194), new Vector2(636, 84), 1.9f, TributeTone);
             Ui.Icn(up ? "tower" : "daily", row, left, new Vector2(48, 0), 74);
-            var rowHead = Ui.Label(up ? Lang.T("Этаж ") + world.Climbing.N + Lang.T(" пройден") : Lang.T("Дань башни"), row, left, new Vector2(258, 17), new Vector2(320, 34), 24, Ui.Gold, TextAnchor.MiddleLeft);
+            var rowHead = Ui.Label(up ? Lang.T("Этаж ") + world.Climbing.N + Lang.T(" пройден") : Lang.T("Дань башни"), row, left, new Vector2(258, 23), new Vector2(320, 34), 24, Ui.Gold, TextAnchor.MiddleLeft);
             rowHead.rectTransform.sizeDelta = new Vector2(330, 34);
-            var rowText = Ui.Label("", row, left, new Vector2(258, -16), new Vector2(330, 40), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
+            var rowText = Ui.Label("", row, left, new Vector2(258, -17), new Vector2(330, 40), 17, Ui.Cream, TextAnchor.MiddleLeft, false);
             var daily = Ui.Node("daily pay", row, left, new Vector2(258, -17), new Vector2(330, 36));
             Ui.Label(Lang.T("Каждый день"), daily, left, new Vector2(72, 0), new Vector2(152, 30), 21, Ui.Cream, TextAnchor.MiddleLeft, false);
             Ui.Icn("crystal", daily, left, new Vector2(166, 1), 32);
@@ -253,16 +250,18 @@ namespace Ember.Game
         }
 
         /// <summary>Верх карточки этажа: вид земли, откуда пришёл босс. Картину потом убирает TickStats.</summary>
-        void FloorView(Transform card, int land)
+        void FloorView(Transform card, EnemyDef boss)
         {
             var size = new Vector2(450, 176);
             photoIdle = 0;
-            RawImage view = Minimap.Layer(card, Postcard.Photo(land), size);
+            RawImage view = Minimap.Layer(card, Postcard.Photo(boss.Land), size);
             view.rectTransform.anchoredPosition = new Vector2(0, 207);
             float part = size.y / size.x * Postcard.Shape;
             view.uvRect = new Rect(0, 1 - 0.14f - part, 1, part);
             view.color = new Color(0.50f, 0.52f, 0.62f, 1); // поверх неё белые буквы
+            Image big = Ui.Lair(boss.Id, view.transform, size.y, 0);
             Ui.Pic("kit_hem", card, C, new Vector2(0, 207), size + new Vector2(8, 8), Color.white, 1.9f);
+            if (world.FloorLocked) { big.color = Ui.Absent; Ui.Icn("lock", card, new Vector2(0, 1), new Vector2(104, -97), 74); }
         }
 
         static void FloorFact(Transform card, float x, float y, string icon, string what, string value, Color tone)

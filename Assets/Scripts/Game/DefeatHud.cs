@@ -180,10 +180,14 @@ namespace Ember.Game
             Transform card = Ui.Lux(box, new Vector2(0.5f, 1), at, new Vector2(652, 164), 1.7f, MeshKit.Hex(0xB83440));
             bool close = foe != null && world.SlayerLeft <= 0.2f;
             Color halo = close ? Ui.Gold : Ui.Red;
-            Transform plate = Ui.Pic("glow", card, side, new Vector2(84, 0), new Vector2(196, 196), new Color(halo.r, halo.g, halo.b, 0.7f)).transform;
-            Image face = Ui.Icn(foe != null ? FoeFace(foe.Def) : "fire", plate, C, Vector2.zero, 146);
-            if (foe != null && foe.Def.Vip > 0) face.color = MeshKit.Hex(0xFFD257); // золотые звери закрытых зон
-            const float left = 172, room = 464, mid = left + room * 0.5f;
+            if (foe != null && foe.Def.Boss) Ui.Lair(foe.Def.Id, card, 153);
+            else
+            {
+                Transform plate = Ui.Pic("glow", card, side, new Vector2(84, 0), new Vector2(196, 196), new Color(halo.r, halo.g, halo.b, 0.7f)).transform;
+                Image face = Ui.Icn(foe != null ? FoeFace(foe.Def) : "fire", plate, C, Vector2.zero, 146);
+                if (foe != null && foe.Def.Vip > 0) face.color = MeshKit.Hex(0xFFD257); // золотые звери закрытых зон
+            }
+            const float left = 180, room = 456, mid = left + room * 0.5f;
             string word = foe != null && foe.Habit != Habit.None ? Content.HabitOf(foe.Habit).Hint : close ? Lang.T("Почти получилось!") : foe != null && world.SlayerLeft >= 0.75f ? Lang.T("Пока слишком силён") : Lang.T("Последний бой");
             bool missed = world.SlayerBlows > 1; // от сильных ударов не уходили: это и подскажем, силу копить не обязательно
             if (missed) word = Lang.T("Уходи из красного круга! Попало: ") + world.SlayerBlows;
