@@ -1412,7 +1412,7 @@ namespace Ember.Game
                 if (on) a.Chill(!e.Alive ? 0 : e.Frozen > 0 && a.Iced ? 1 : e.Chill > 0 ? 0.6f : 0);
                 // Врага за деревом видно, пока он рядом или гонится за отрядом
                 if (on && !e.Def.Static) a.Veil(e.Angry || V2.Dist(e.Pos, world.Pos) < ThroughTrees ? Gfx.Theirs : null);
-                if (on) gaps.Foe(e, Gfx.W(e.Pos), a.Tall, e.Alive && (e.Angry && !e.Def.Static || e.SinceHurt < 1.5f), dt, world.Pos);
+                if (on) gaps.Foe(e, Gfx.W(e.Pos), a.Tall, e.Alive && (e.Angry && !e.Def.Static || e.SinceHurt < 1.5f), e.Alive && !e.Def.Static && !e.Def.Rooted, dt, world.Pos);
                 a.Frozen = e.Frozen > 0 && e.Alive;
                 if (on && e.Alive && e.Habit != Habit.None) Meet(e);
                 if (on && e.Alive && a.Look.Bored != null) { a.Loaf(dt, e.Angry || e.Scared > 0, e.Moving || a.Frozen || e.Stun > 0); Antics(a, e.Pos, e.Dir, dt); }

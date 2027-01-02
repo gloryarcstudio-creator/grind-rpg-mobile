@@ -11,7 +11,9 @@ namespace Ember.Game
     public class Gaps
     {
         const int Most = 10; // столько же в EmberCommon.cginc
-        struct Spot { public Vector3 At; public float Tall, Open, Far; }
+        struct Spot { public Vector3 At; public float Tall, Open, Far; public bool Calm; }
+        /// <summary>Ближе этого крона расступается и перед мирным зверем: сквозь листья видно его самого, а не пятно.</summary>
+        const float Near = 7;
         readonly List<Spot> spots = new List<Spot>();
         readonly Dictionary<int, float> foes = new Dictionary<int, float>();
         readonly Vector4[] all = new Vector4[Most];
@@ -20,15 +22,16 @@ namespace Ember.Game
         /// <summary>Свой: просвет для него открыт всегда.</summary>
         public void Ours(Vector3 at, float tall) { spots.Add(new Spot { At = at, Tall = tall, Open = 1, Far = -1 }); }
 
-        /// <summary>Враг: просвет раскрывается, когда он вступает в бой, и смыкается, когда бой кончился.</summary>
-        public void Foe(Enemy e, Vector3 at, float tall, bool fights, float dt, V2 squad)
+        /// <summary>Враг: просвет раскрывается, когда он вступает в бой или просто стоит неподалёку, и смыкается, когда он ушёл.</summary>
+        public void Foe(Enemy e, Vector3 at, float tall, bool fights, bool mild, float dt, V2 squad)
         {
-            float open;
-            if (!foes.TryGetValue(e.Index, out open) && !fights) return;
-            open = Mathf.MoveTowards(open, fights ? 1 : 0, dt * 4);
+            float open, far = V2.Dist(e.Pos, squad);
+            bool held = foes.TryGetValue(e.Index, out open), near = mild && far < (held ? Near + 1 : Near);
+            if (!held && !fights && !near) return;
+            open = Mathf.MoveTowards(open, fights || near ? 1 : 0, dt * (fights ? 4 : 2.2f));
             if (open <= 0) { foes.Remove(e.Index); return; }
             foes[e.Index] = open;
-            spots.Add(new Spot { At = at, Tall = tall, Open = open, Far = V2.Dist(e.Pos, squad) });
+            spots.Add(new Spot { At = at, Tall = tall, Open = open, Calm = !fights, Far = far + (fights ? 0 : 30) }); // просветов на всех может не хватить: сначала те, кто дерётся
         }
 
         /// <summary>Раз в кадр, когда камера уже на месте. shown — нужны ли просветы сейчас.</summary>
@@ -46,7 +49,7 @@ namespace Ember.Game
             any = true;
             foreach (var s in spots)
             {
-                if (s.Open < 0.5f) continue;
+                if (s.Open < 0.5f || s.Calm) continue; // ради мирных кнопки по бокам не уступают
                 Vector2 feet = bars.ToUi(s.At), head = bars.ToUi(s.At + new Vector3(0, s.Tall, 0));
                 hud.Meet(feet, head.y + (s.Far < 0 ? 0 : 70), (head.y - feet.y) * 0.4f); // над врагом ещё полоска
             }
@@ -59,7 +62,7 @@ namespace Ember.Game
                 Spot s = spots[best];
                 spots.RemoveAt(best);
                 Vector3 v = cam.WorldToViewportPoint(s.At + new Vector3(0, s.Tall * 0.5f, 0));
-                float radius = (s.Tall * 0.5f + 0.35f) * Mathf.Max(0.05f, s.Open);
+                float radius = (s.Calm ? s.Tall * 0.44f + 0.12f : s.Tall * 0.5f + 0.35f) * Mathf.Max(0.05f, s.Open); // перед мирным просвет тесный, дерево остаётся деревом
                 all[i] = v.z < 1 ? new Vector4(0, 0, 0, 0) : new Vector4(v.x, v.y, 2 * v.z * half / radius, v.z);
             }
             spots.Clear();

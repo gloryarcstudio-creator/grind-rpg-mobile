@@ -25,8 +25,8 @@ Shader "Ember/Veil"
             #include "UnityCG.cginc"
 
             float _Foe;
-            struct appdata { float4 vertex : POSITION; };
-            struct v2f { float4 pos : SV_POSITION; fixed2 seen : TEXCOORD0; };
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
+            struct v2f { float4 pos : SV_POSITION; fixed2 seen : TEXCOORD0; half3 normal : TEXCOORD1; half3 eye : TEXCOORD2; };
 
             v2f vert (appdata v)
             {
@@ -38,14 +38,19 @@ Shader "Ember/Veil"
                 o.pos.z = closer.z / closer.w * o.pos.w;
                 // В сценах камера стоит у земли, и заслонённое там не важно: силуэты только при взгляде сверху
                 o.seen = fixed2(saturate((_WorldSpaceCameraPos.y - 9) * 0.2), saturate(world.y * 0.5));
+                o.normal = UnityObjectToWorldNormal(v.normal);
+                o.eye = normalize(_WorldSpaceCameraPos - world);
                 return o;
             }
 
-            // К голове силуэт светлее: видно, где у него верх
+            // Свет сверху и со стороны камеры лепит объём: видно спину, голову и ноги, а не плоское пятно. Край светлее середины
             fixed4 frag (v2f i) : SV_Target
             {
-                fixed4 c = lerp(fixed4(0.05, 0.22, 0.58, 0.58), fixed4(0.5, 0.05, 0.06, 0.52), _Foe);
-                c.rgb += lerp(fixed3(0.10, 0.20, 0.26), fixed3(0.22, 0.09, 0.05), _Foe) * i.seen.y;
+                half3 n = normalize(i.normal);
+                half k = saturate(dot(n, half3(-0.30, 0.80, -0.52)) * 0.62 + 0.30), e = 1 - saturate(dot(n, i.eye));
+                k = saturate(k * k * (0.62 + 0.38 * i.seen.y) + e * e * 0.55);
+                fixed4 c = lerp(fixed4(0.03, 0.10, 0.34, 0.72), fixed4(0.24, 0.02, 0.05, 0.72), _Foe);
+                c.rgb = lerp(c.rgb, lerp(fixed3(0.52, 0.80, 1), fixed3(1, 0.52, 0.36), _Foe), k);
                 c.a *= i.seen.x;
                 return c;
             }
