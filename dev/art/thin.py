@@ -38,7 +38,7 @@ def thin(n,more=1.,to=None):
     rich['share']*=more;thick=dict(every=1,k=1.) if (few<6200 and not env) or n=='rider' else dict(every=2,k=1.2);W=np.c_[S,U];B=np.delete(T,np.concatenate(locks),0) if locks else T
     top=budget(n,env)
     if top:       # бойцы: точный счёт, пряди берут из него не больше трети
-        top=int(top*more);every=max(1,int(np.ceil(4*len(locks)/(top*.34))));thick=dict(every=every,k=min(1.9,1+.22*(every-1)));kept=sum(min(5,len(x)) for x in locks[::every]);l=crowd(P,sc,N,C,S,U,B,tall,top-kept,.40 if n.startswith(('dw_','folk_','hero_')) else 1.)
+        top=int(top*more);every=max(1,int(np.ceil(4*len(locks)/(top*.34))));thick=dict(every=every,k=min(1.9,1+.22*(every-1)));kept=sum(min(5,len(x)) for x in locks[::every]);l=crowd(P,sc,N,C,S,U,B,tall,top-kept,.40 if n.startswith(('dw_','folk_','hero_')) else 1.,n=='necro')
     else: l=light(P,sc,N,C,S,U,B,tall,**rich)
     if locks: x=lean.merge(*lean.tufts(P,sc,N,C,W,T,locks,**thick));l=tuple(np.vstack([l[i],x[i]+(len(l[0]) if i==5 else 0)]) if i!=1 else sc for i in range(6))
     p,_,nn,c,w,t=l;s,u=w[:,:-2],w[:,-2:];new,bad=mend(P,U,T,p,u,t)
@@ -75,10 +75,11 @@ GOAL=dict(crowd=6400,hero=9500,boss=12000)
 def budget(n,env=False):
     """сколько треугольников отпущено лёгкой копии: рядовых на экране бывает по два десятка, герои видны на средней и быстрой ступени, хозяин земли один"""
     if env: return None
-    return GOAL['hero'] if n.startswith('hero_') else GOAL['boss'] if n in('bear','golem','frost','king','dragon','necro') else 3600 if n in('rabbit','hedgehog','grouse') or n.startswith('pet_') or n=='dw_kid' else GOAL['crowd']
-def crowd(P,sc,N,C,S,U,T,height,goal,hug=1.):
+    return GOAL['hero'] if n.startswith('hero_') else 16500 if n=='necro' else GOAL['boss'] if n in('bear','golem','frost','king','dragon','necro') else 3600 if n in('rabbit','hedgehog','grouse') or n.startswith('pet_') or n=='dw_kid' else GOAL['crowd']
+def crowd(P,sc,N,C,S,U,T,height,goal,hug=1.,lit=False):
     """копия под точный счёт треугольников: заклёпки становятся крупинками, ремни и пластины остаются лентами, тело держит форму, пока хватает счёта. hug — во сколько раз строже допуск: у людей причёска лежит прямо на коже, и та не должна проглянуть"""
-    K0=np.c_[S,U];w=lean.weld(P,K0,C);f=lean.first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];a=C[f,3];K[:,3]=np.where((a>=249)|(K[:,3]>248.4),a,K[:,3]);V=P[f]*sc;look=np.c_[K[:,:3]/255,lean.folds(S[f])];T0=T;T=lean.flatless(w[T]);same=lean.weld(P,S)[f];rows=[]
+    K0=np.c_[S,U];w=lean.weld(P,K0,C);f=lean.first(w);A=np.zeros(len(f));K=np.zeros((len(f),4));np.add.at(K,w,C);np.add.at(A,w,1);K/=A[:,None];a=C[f,3];K[:,3]=np.where((a>=249)|(K[:,3]>248.4),a,K[:,3]);V=P[f]*sc;look=np.c_[K[:,:3]/255,lean.folds(S[f])];look=np.c_[look,K[:,3]/90] if lit else look          # тлеющий край ткани не должен растечься по большим треугольникам
+    T0=T;T=lean.flatless(w[T]);same=lean.weld(P,S)[f];rows=[]
     for i in lean.pieces(same[T],same.max()+1):
         p=T[i];size=np.ptp(V[np.unique(p)],axis=0).max();glow=(K[np.unique(p),3]<240).any()
         if size<.009*height and not glow: continue

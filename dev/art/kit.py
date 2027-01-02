@@ -172,6 +172,7 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     f=k==CINDER         # зола: хлопья и чёрные угольки; тем же рисуется рыхлый снег
     keep=col.copy();fl=sm(.60,.80,noise(p,62.));bl=sm(.68,.82,noise(p+4,48.));pale=c0.mean(1)>.6;col[f]=np.where(pale[:,None],col*(1+.06*big+.05*mid+.04*fine)[:,None],mix(mix(col*(1+.16*big+.16*mid+.14*fine)[:,None],np.clip(col*1.25+.10,0,1),fl*.7),col*.42,bl*.8))[f]
     if n=='king': import royalwork as RW;col=RW.paint(p0,nn,c0,col,k,al,bulge,K)          # Царь-скорпион по портрету
+    if n=='necro': import gravework as GW;col=GW.paint(p0,nn,c0,col,k,al,bulge,K,hsv)          # Морок по портрету
     if n=='dragon': import scalework as SW
     if n=='dragon': col=SW.paint(p0,nn,c0,col,k,al,bulge,rel,K,np.load(f'{RAW}/skin/tufts/dragon.npz'),SCALE,HORN)          # Огнекрыл по портрету
     if n=='golem' and os.path.exists(f'{RAW}/skin/tufts/golem.npz'):          # Голем карьера по портрету: cragwork.py
@@ -188,13 +189,13 @@ def coat(n,p,nn,c0,al,k,ax,rel,D,P,N,src,w,bulge,near,far,de,u=1.,tube=None):
     if os.path.exists(f'{RAW}/skin/feathers/{n}.npy'):
         import feathers;Q_=np.load(f'{RAW}/skin/feathers/{n}.npy');q_,pen=feathers.painted(p0,c0,Q_*np.r_[np.tile([-1,1,1],4),np.ones(6)]);pen&=(al!=250)&(al!=251)&(al!=97);col[pen]=q_[pen];k[pen]=HAIR;print('   на перьях точек',int(pen.sum()),'из',len(p))
     wear=sm(.30,.62,bulge);amt=np.array([.40,.35,.78,.50,.55,.0,.45,.70,.0,.15,.50,.2,.0,.55,.60,.18,.0,.25,.45,.0,.25,.0,.10])[k];amt=np.where((k==HIDE)&(n in MOB),.28,amt);col=mix(col,np.clip(col*1.5+.10,0,1),wear*amt*(.55+.45*sm(-.3,.4,mid)))
-    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER))|((n=='frost')&(k==ICE)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
+    seam=np.exp(-(de/.0030)**2)*np.where(np.isin(k,(HAIR,FIRE,GLASS,TUFT,FEATH,WOOL,WEAVE,CUTS,CINDER))|((n=='frost')&(k==ICE))|((n=='necro')&(al<236)),.0,np.where(k==SKIN,.2,.40));col=col*(1-seam[:,None]);glow=(al<236)&(k!=SKIN)
     ao=np.clip(far*1.12,0,1)**.85*.55+.45;ac=np.clip(near*1.18,0,1)**1.1*.52+.48;d_=ao*ac;d_=np.where((k==TUFT)|(k==FEATH),d_*.40+.60,d_*.62+.38) if n.startswith('pet_') else np.where((k==TUFT)|(k==WOOL)|(k==FEATH),d_*.40+.60,np.where(k==HAIR,d_*.62+.38,d_)) if furry(n) else d_;d_=np.where((k==HAIR)&((n in TUFTED)|(al==248)),.5*d_+.5+.18*(1-d_)*(al==248),d_);d_=np.where((k==CINDER)|(k==HAIR)|(k==TUFT),.42*d_+.58,d_) if n=='frost' else d_;d_=np.where(pen,.45*d_+.55,d_);d_=np.maximum(d_,.66*pit_(p)) if n.startswith('folk_') else d_;up=np.where(belly_(p)>.5,np.maximum(up,.5),up) if n=='bear' else up;d_=np.maximum(d_,SW.HOT[0]) if n=='dragon' else d_;d_=np.maximum(d_,.92*belly_(p)) if n=='bear' else d_;d_=np.where(glow,.45*d_+.55,np.where(k==WEAVE,.35+.65*d_,d_));col=tint(col,d_*np.clip(.84+.28*up,0,1.12))
     if neat.any(): dn=np.maximum(d_,.58);col[neat]=tint(c0*(1+.06*big+.04*mid+.06*weave)[:,None],dn*np.clip(.86+.24*up,0,1.08))[neat]
     if tail_.any(): q_=foxtail.painted(p0[tail_],c0[tail_],np.load(f'{RAW}/skin/feathers/{n.replace("star_","tails_")}.npy')*np.r_[np.tile([-1,1,1],3),1,1]);e=.62+.38*d_[tail_];col[tail_]=np.clip(q_*(e/e.mean())[:,None]**np.array([.8,1.1,1.25]),0,1)          # у хвостов тень тёплая, без синевы
     for g in(~glow&~tail_,glow&~tail_):          # средняя светлота вещи остаётся прежней
         e=g&(far>.5) if n in MOB else g          # у врагов считаем только открытые места, иначе тёмные углы осветлят всё остальное
-        if e.sum()>50 and n not in('golem','dragon','king'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
+        if e.sum()>50 and n not in('golem','dragon','king','necro'): col[g]=np.clip(col[g]*(1.02*c0[e].mean()/max(col[e].mean(),1e-3)),0,1)
     return col
 PLUSH=('pet_cub','pet_pup','pet_fawn','wolf','snowwolf','deer','paledeer','boar','rabbit','goat','ram','ashgoat','hound','camel','courser','bear')          # детёныши с мягкой шерстью (версия 383): длинные тихие пряди и тонкие волоски вместо чешуек
 def fells(z,p,nn,col,body=None,soft=False):

@@ -836,10 +836,13 @@ namespace Ember.Game
                 case Body.Golem: return new Vector3(2f, 4.4f, 11);
                 case Body.King: return new Vector3(2f, 6f, 12);
                 case Body.Dragon: return new Vector3(2.8f, 5.6f, 11);
-                case Body.Necro: return new Vector3(2.4f, 4.3f, 10);
+                case Body.Necro: return new Vector3(3f, 4.3f, 9);
                 default: return new Vector3(2.1f, 3.7f, 10);
             }
         }
+
+        /// <summary>До какой высоты достаёт макушка босса, который выше кадра: верхняя шторка в 120 точек не должна срезать ему голову.</summary>
+        static float BossCrown(Body b) { return b == Body.Necro ? 6.85f : b == Body.FrostLord ? 5f : 0; }
 
         /// <summary>
         /// Пока камера смотрит боссу в лицо, бойцы расступаются к краям кадра: видно и их спины, и его самого. k — насколько камера уже опустилась,
@@ -874,6 +877,7 @@ namespace Ember.Game
             cam.fieldOfView = Mathf.Lerp(View, open, k);
             // На широком экране мерой служит высота: босс не должен уйти под карточку с именем
             float near = Mathf.Clamp(shot.y / (2 * half * Mathf.Clamp(aspect, 0.3f, 0.72f)), 9, 30) * Mathf.Lerp(1.12f, 0.94f, at);
+            near = Mathf.Max(near, (BossCrown(e.Def.Body) - shot.x) / (half * (1 - 2 * 120f / Mathf.Max(1280, 720 / aspect))) * Mathf.Cos(shot.z * Mathf.Deg2Rad)); // голова с рогами целиком под верхней шторкой
             float lower = Mathf.Clamp01((aspect - 0.6f) / 0.6f) * near * 0.09f;
             float distance = Mathf.Lerp(far, near, k);
             float yaw = (hud.EnterSide + Mathf.Lerp(-9, 5, at)) * k;
@@ -1402,6 +1406,7 @@ namespace Ember.Game
                 if (on && e.Alive) fx.Cut(a, e.Def, dt);
                 if (on && e.Alive) Coat(e, a);
                 if (on && e.Alive) fx.Essences(a, hud.WindowOpen ? 0 : dt);
+                if (on && e.Alive) fx.Gaze(a, hud.WindowOpen && !hud.Scene ? 0 : dt);
                 if (on && e.Alive && Thicket.Takes(e.Def)) thicket.Trim(e, a);
                 if (on) a.Chill(!e.Alive ? 0 : e.Frozen > 0 && a.Iced ? 1 : e.Chill > 0 ? 0.6f : 0);
                 // Врага за деревом видно, пока он рядом или гонится за отрядом

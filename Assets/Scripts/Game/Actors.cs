@@ -414,6 +414,23 @@ namespace Ember.Game
         /// <summary>Точка в пасти, откуда летит пламя.</summary>
         public Vector3 Mouth { get { return jaw < 0 ? Go.transform.position + Vector3.up * (Tall * 0.7f) : bones[jaw].position + bones[jaw].rotation * new Vector3(0, 0.05f, 0.75f) * size; } }
 
+        int[] flares;
+
+        /// <summary>Где сейчас глазница i и куда из неё тянет огонь. false, если такой кости у модели нет.</summary>
+        public bool FlareAt(int i, out Vector3 at, out Vector3 way)
+        {
+            Flare[] all = Look.Flares;
+            if (flares == null)
+            {
+                flares = new int[all.Length];
+                for (int k = 0; k < all.Length; k++) flares[k] = model.Find(all[k].Bone);
+            }
+            int b = flares[i];
+            at = b < 0 ? Vector3.zero : bones[b].position + bones[b].rotation * all[i].At * size;
+            way = b < 0 ? Vector3.up : bones[b].rotation * all[i].Way;
+            return b >= 0;
+        }
+
         /// <summary>Где сейчас голова.</summary>
         public Vector3 HeadAt { get { return skull < 0 ? Go.transform.position + Vector3.up * (Tall * 0.8f) : bones[skull].position; } }
 

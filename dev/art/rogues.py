@@ -86,7 +86,7 @@ def frostlord(H):
     f.bracer(.395,.560,st,ic,.014,flare=.016,bump=.005);f.hands(s2,glove=True,plate=(st,ic))
     f.legs(n2,k=6,n=7);f.both(lambda sd,q:[f.L[sd].shell([.46,.50,.545,.59],7,st,lambda U,t:.014+.030*np.exp(-((U-.54)/.024)**2)*np.maximum(0,np.cos(rad(t))),t0=-100,t1=100,rim=.011,crease=24)]);f.boots(s2,0x16223E,.43,0xDCE8F4,.07,straps=2,strapc=le,buckle=ic,toe=st,point=.4);return f.done()
 def morok(H):
-    Q=0x5C2A86;Q2=0x2C1648;TR=0xE0B24E;le=0x4A3426;l2=0x342418;sk=0x8FA088;st=0x6A7468
+    Q=0x4A2470;Q2=0x26123E;TR=0xB0762C;le=0x4A3426;l2=0x342418;sk=0x8FA088;st=0x6A7468;l2=0x1E0F32
     f=Lean(H,False,1.0,.97,puff=.012,cuff=.024);T=f.T;f.trunk(Q,y0=.90,fold=pleat(.004,10,.2,1.1,.95))
     f.add(T.shell(np.r_[1.05,1.12,1.20,1.28,1.36],14,lambda u,t:Q2,off=lambda U,t:.013+.008*smooth(1.10,1.05,U),shade=lit(1.03,1.34,.84,1.12),rim=.010,crease=38,t0=-68,t1=68),*[T.strap([(1.05,s_*66),(1.20,s_*64),(1.36,s_*58)],.016,.021,TR) for s_ in(-1,1)],T.strap([(1.36,-58),(1.345,0),(1.36,58)],.016,.021,TR))
     f.sleeve(lambda u,t:Q if u<.42 else sk,x1=.572,k=8,fold=creases(.004,1.1,.5,.31,.05,1.));f.both(lambda sd,q:[f.A[sd].shell(np.linspace(.36,.555,4),7,Q2,.006)]);f.bracer(.420,.560,le,TR,.010,n=7);f.hands(sk)

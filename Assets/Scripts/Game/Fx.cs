@@ -207,6 +207,23 @@ namespace Ember.Game
                 Bits.Emit(Particles.Glow, Particles.Pose.Camera, at + Around(radius * Mathf.Sqrt(R), R * 0.4f), new Vector3(0, 1.4f + R * 1.8f, 0), 0.5f + R * 0.5f, 0.10f + R * 0.12f, 0.02f, Fade(color, 1), Fade(color, 0.3f), true, 0, 0.6f, 0, 0, 1.2f);
         }
 
+        static readonly Color GazeHot = new Color(0.34f, 1f, 0.52f, 0.62f), GazeMid = new Color(0.04f, 0.78f, 0.32f, 0.62f), GazeCool = new Color(0, 0.34f, 0.12f, 0);
+
+        /// <summary>Живой огонь в глазницах: языки срываются наружу и вверх, в глубине тлеет свет.</summary>
+        public void Gaze(Actor a, float dt)
+        {
+            Flare[] all = a.Look.Flares;
+            if (all == null || dt <= 0 || !a.Go.activeSelf) return;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Vector3 at, way;
+                float k = all[i].Size * a.Tall / 3f;
+                if (!a.FlareAt(i, out at, out way)) continue;
+                if (R < dt * 20) Bits.Emit(Particles.Flame, Particles.Pose.Camera, at + Around(0.012f * k, 0), way * ((0.30f + R * 0.25f) * k) + Vector3.up * ((0.30f + R * 0.30f) * k), 0.30f + R * 0.18f, (0.17f + R * 0.08f) * k, 0.13f * k, R < 0.3f ? GazeHot : GazeMid, GazeCool, true, -1.0f * k, 0.8f, (R - 0.5f) * 0.5f - way.x * 0.5f, (R - 0.5f) * 1.2f);
+                if (R < dt * 7) Bits.Emit(Particles.Glow, Particles.Pose.Camera, at + way * (0.03f * k), Vector3.up * (0.1f * k), 0.5f, 0.36f * k, 0.44f * k, Fade(GazeMid, 0.22f), Fade(GazeMid, 0), true);
+            }
+        }
+
         /// <summary>Выпад копьём: светлая полоса от героя к цели. Приём бьёт дальше и ярче.</summary>
         public void Thrust(V2 from, V2 to, Color color, bool strong)
         {

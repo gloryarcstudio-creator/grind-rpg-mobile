@@ -51,8 +51,8 @@ def aged(m,y0,y1,dark,k=.62):
     q=m.v[m.f];t=np.clip((q[...,1]-y0)/(y1-y0),0,1);n=.5+.5*np.sin(q@V(61.,37.,23.)+2.2*np.sin(q@V(-29.,43.,17.)));w=np.clip((1-t)*k+.22*n*(1-t*.5),0,1)[...,None];m.cc=np.clip(m.fc[:,None,:]*((1-w)+w*hexc(dark)),0,1);m.fc=m.cc.mean(1);return m
 def wither(m,y0,y1):
     """подол истлевает: выше y0 ткань как была, к y1 она уходит в зелёный огонь"""
-    q=m.v[m.f][...,1];t=np.clip((y0-q)/(y0-y1),0,1);t=t*t*(3-2*t);C=m.own('cc').copy();C=np.where(np.isnan(C),m.fc[:,None,:],C);a=hexc(0x155A4A);b=hexc(0x6CFF9C);g=np.clip(t*1.7,0,1)[...,None];h=np.clip(t*2.2-1.2,0,1)[...,None]
-    m.cc=np.clip((C*(1-g)+a*g)*(1-h)+b*h,0,1);m.fc=m.cc.mean(1);e=np.clip((t if m.em.ndim==2 else t.mean(1))*1.5-.45,0,.85);m.em=np.where(e>.04,e,m.em) if m.em.ndim==2 else np.maximum(m.em,e)
+    q=m.v[m.f][...,1];t=np.clip((y0-q)/(y0-y1),0,1);t=t*t*(3-2*t);C=m.own('cc').copy();C=np.where(np.isnan(C),m.fc[:,None,:],C);a=hexc(0x0C3C30);b=hexc(0x2ED47C);g=np.clip(t*1.7,0,1)[...,None];h=np.clip(t*2.2-1.2,0,1)[...,None]
+    m.cc=np.clip((C*(1-g)+a*g)*(1-h)+b*h,0,1);m.fc=m.cc.mean(1);e=np.clip((t if m.em.ndim==2 else t.mean(1))*1.5-.45,0,.66);m.em=np.where(e>.04,e,m.em) if m.em.ndim==2 else np.maximum(m.em,e)
 def cowl(r,h,col,fold,trim,inner):
     """капюшон из складок: жёсткий край с каймой, острая макушка, хвост падает на спину"""
     from sting import net
@@ -64,15 +64,14 @@ def cowl(r,h,col,fold,trim,inner):
 def mix_(h,k): return np.clip(hexc(h)*k,0,1)
 def necro(H,Sr):
     """Морок: высокий некромант. Бараний череп с рогами вместо лица, наплечники-черепа, голая грудная клетка с пойманной душой, подол тает в холодном огне. Литые части в gravelord.py"""
-    r=hum(H,1.42,1.02,1.04,1.06,1.30,1.12,1,.05);p=lambda n:r.pos[r.i(n)];Q=0x5C2A86;Q2=0x2C1648;TR=0xE0B24E;IN=0x120C1C;h=headc(r,1.40)+V(0,.02,.03);e=lambda x,y,z:h+V(0,.0,.035)+V(x,y,z)*1.18
+    r=hum(H,1.42,1.02,1.04,1.06,1.30,1.12,1,.05);p=lambda n:r.pos[r.i(n)];Q=0x4A2470;Q2=0x26123E;TR=0xB0762C;IN=0x120C1C;h=headc(r,1.40)+V(0,.02,.03);e=lambda x,y,z:h+V(0,.0,.035)+V(x,y,z)*gravelord.KM
     import rogues,gravelord,capes;o=[reshape(H,r,rogues.morok(H))];r=hinge(r,Maw=('Head',e(0,-.055,.075)))
     # мантия: подол истлел и тает в холодном огне, спереди полотнище со знаком; плащ сшит как у героев
-    sk=[robe(H,Q,TR,(TR,0xB57CFF),top=1.06,bot=-.20,r0=.170,r1=.400,seed=45,dz=.88,inner=IN,front=.08,k=9,teeth=24),tatters(H,Q2,TR,IN,top=1.07,bot=.40,r0=.186,r1=.345,seed=46,jag=.20,edge=.018,dz=.88)]
-    fl=lambda x,l,w,b:[(x+b*.10*np.sin(t*3.4),-.75+l*t) for t in np.linspace(0,1,7)]
-    from giants import tabard
-    tb=tabard(H,sk[0],1.05,.06,.088,.150,0x22123A,TR,GL,lift=.050,marks=[(fl(0,2.0,0,1.2),[.013,.026,.030,.026,.018,.010,.002]),(fl(-.34,1.25,0,-1.2),[.010,.018,.020,.017,.012,.007,.002]),(fl(.34,1.35,0,1.2),[.010,.018,.020,.017,.012,.007,.002]),([(-.80,.35),(-.86,-.25),(-.62,-.85),(-.20,-1.15),(0,-1.2),(.20,-1.15),(.62,-.85),(.86,-.25),(.80,.35)],[.002,.008,.012,.014,.015,.014,.012,.008,.002]),([(0,-1.35),(0,-1.95)],[.011,.002])])
-    cp=[capes.mantle(H,Q2,TR,0x1E4A3A,top=1.485,bot=-.24,w0=.22,w1=.56,jag=.26,seed=47,z1=-.42,at=.86,R=.24,cord=0xF0C25A,hem=False,tris=3600,rows=28,cols=14),capes.crest(H,'morok',1.5)]
-    for m_,y0,y1 in((sk[0],.16,-.20),(sk[1],.62,.40),(cp[0],.30,-.24),(tb[0],.24,.02)): wither(m_,y0,y1)
+    import shroud
+    sk=[shroud.skirt(H,Q,IN,1.06,-.13,.183,.400,45,bell=.95,folds=12,deep=.16,strips=(4,8),glow_=.26),shroud.skirt(H,Q2,IN,1.075,.44,.197,.354,46,bell=.95,folds=10,n=72,rows=12,deep=.24,strips=(4,9),glow_=.24,lift=lambda a:.36*np.exp(-((a-np.pi/2)/.24)**2))]
+    tb=shroud.banner(H,sk,0x180B2A,1.05,.10,.090,.150)
+    cp=[capes.mantle(H,Q2,TR,0x1E4A3A,top=1.485,bot=-.24,w0=.22,w1=.56,jag=.26,seed=47,z1=-.42,at=.86,R=.24,cord=0xB0762C,hem=False,tris=3600,rows=28,cols=14),capes.crest(H,'morok',1.5)]
+    wither(cp[0],.30,-.24)
     o+=[reshape(H,r,m) for m in sk+tb]
     for sd,s in SDS: e_=p('LowerArm'+sd);w_=p('Wrist'+sd);o.append(rod(r,[e_+(w_-e_)*.72,e_+(w_-e_)*.95,w_+(w_-e_)*.10],[.056,.044,.035],[0x7C8E76,0x8FA088],'LowerArm'+sd,8))        # длинное иссохшее запястье
     g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.42
@@ -115,7 +114,7 @@ def one(n):
         q=m if isinstance(m,tuple) else (m,[]);a=headscale(r,q[0],1.10);P=r.pos.copy()
         for x in q[1]: headscale(r,x,1.10);r.pos[:]=P                # кости головы растут один раз
         m=(a,q[1]) if q[1] else a;r.rs=1.
-    return hsave(n,r,m,h,.6,sp)
+    return hsave(n,r,m,h,.30 if n=='necro' else .6,sp)
 MEN=('skeleton','bonearcher','bonemage','graveguard','butcher','necro','mara')
 if __name__=='__main__':
     L=sys.argv[1:]

@@ -5,8 +5,19 @@ using UnityEngine;
 namespace Ember.Game
 {
     /// <summary>Как выглядит и двигается боец: файл модели и его клипы.</summary>
+    /// <summary>Глазница, из которой рвётся огонь: кость, место в её осях, куда тянет языки и насколько они велики.</summary>
+    public class Flare
+    {
+        public readonly string Bone;
+        public readonly Vector3 At, Way;
+        public readonly float Size;
+        public Flare(string bone, Vector3 at, Vector3 way, float size) { Bone = bone; At = at; Way = way; Size = size; }
+    }
+
     public class Look
     {
+        /// <summary>Живой огонь в глазницах, см. Fx.Gaze. Места меряет art/sockets.py.</summary>
+        public Flare[] Flares;
         public string File, Idle = "Idle", Special, Slam;
         /// <summary>На сколько градусов опускается верхнее веко, когда глаз закрыт. У героев разрез глаз свой, числа считает wink в art/skins.py.</summary>
         public const float Winked = 47;
@@ -286,6 +297,17 @@ namespace Ember.Game
 
         static readonly string[] Peaceful = { };
 
+        /// <summary>Шесть глазниц Морока: свои две и по две в черепах на плечах. Строки печатает art/sockets.py, после пересборки модели их надо обновить.</summary>
+        static readonly Flare[] Sockets =
+        {
+            new Flare("Head", new Vector3(-0.114f, 0.239f, 0.313f), new Vector3(-0.69f, 0.51f, 0.51f), 1.00f),
+            new Flare("Head", new Vector3(0.112f, 0.238f, 0.311f), new Vector3(0.70f, 0.51f, 0.50f), 1.00f),
+            new Flare("Shoulder.L", new Vector3(-0.175f, 0.266f, -0.171f), new Vector3(-0.97f, 0.07f, -0.25f), 0.62f),
+            new Flare("Shoulder.L", new Vector3(-0.065f, 0.360f, -0.156f), new Vector3(-0.63f, 0.73f, -0.25f), 0.62f),
+            new Flare("Shoulder.R", new Vector3(0.175f, 0.266f, -0.171f), new Vector3(0.97f, 0.07f, -0.25f), 0.62f),
+            new Flare("Shoulder.R", new Vector3(0.065f, 0.360f, -0.156f), new Vector3(0.63f, 0.73f, -0.25f), 0.62f),
+        };
+
         static readonly Dictionary<string, Look> enemies = new Dictionary<string, Look>
         {
             { "rabbit", new Look { File = "rabbit", Ends = Ending.Fur, Maw = 12, Bored = Grazes, Blows = Peaceful } },
@@ -349,7 +371,7 @@ namespace Ember.Game
             { "butcher", new Look { File = "butcher", Ends = Ending.Rags, Gait = "Butcher", Maw = 15, Idle = "GuardButcher", Hurt = "HitButcher", Ease = "Butcher", Bored = new[] { "OwnWhet", "LookButcher" }, Own = Antic.Hone, Attacks = new[] { "Carve", "Yank" }, Instead = new Dictionary<string, string> { { "Pound", "Fell" } } } },
             { "graveguard", new Look { File = "graveguard", Ends = Ending.Bones, Gait = "Warden", Maw = 17, Idle = "GuardWarden", Hurt = "HitWarden", Ease = "Hammer", Bored = new[] { "LookHammer", "RollHammer" }, Attacks = new[] { "Mace", "Bash" } } },
             { "bonemage", new Look { File = "bonemage", Ends = Ending.Bones, Gait = "Hex", Maw = 17, Idle = "GuardHex", Hurt = "HitHex", Ease = "Leaf", Bored = new[] { "LookLeaf" }, Attacks = new[] { "Curse", "Bane" } } },
-            { "necro", new Look { File = "necro", Ends = Ending.Bones, Hover = 0.341f, Idle = "GuardNecro", Hurt = "HitNecro", Gait = "Necro", Maw = 18, Ease = "Necro", Bored = new[] { "LookNecro" }, Attacks = new[] { "Bestow", "Beckon" }, Slam = "Toll", Instead = new Dictionary<string, string> { { "Cast", "Exhume" }, { "Raise", "Muster" }, { "Roar", "Wail" } } } },
+            { "necro", new Look { File = "necro", Ends = Ending.Bones, Hover = 0.341f, Idle = "GuardNecro", Hurt = "HitNecro", Gait = "Necro", Maw = 18, Ease = "Necro", Bored = new[] { "LookNecro" }, Attacks = new[] { "Bestow", "Beckon" }, Slam = "Toll", Flares = Sockets, Instead = new Dictionary<string, string> { { "Cast", "Exhume" }, { "Raise", "Muster" }, { "Roar", "Wail" } } } },
             // Добыча, см. Thicket.cs
             { "fir", new Look { File = "fir", Ends = Ending.Wood } },
             { "copper", new Look { File = "copper", Ends = Ending.Stone } },
