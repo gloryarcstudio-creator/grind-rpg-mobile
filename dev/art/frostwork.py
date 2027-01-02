@@ -21,12 +21,13 @@ def paint(q,y,n,al,bulge):
     hi=q[:,1]>1.70;c=np.where(hi[:,None],crystal(q,n,bulge,1.765,1.96),crystal(q,n,bulge,1.46,1.60));r=~hi&(y<1.445);c[r]=mix(np.tile(MID,(len(q),1)),np.tile(SNOW,(len(q),1)),np.clip(.25+.55*dot(np.floor(np.degrees(np.arctan2(n[:,0],n[:,2]))/24),5)+.3*n[:,1],0,1))[r];b=hi&(al>=174)&(al<=183);c[b]=band(q,n)[b];e=hi&(al>=164)&(al<174);c[e]=mix(np.tile(PALE,(len(q),1)),np.tile(SNOW,(len(q),1)),sm(-.4,.7,n[:,1]))[e];return c
 
 ABYSS,LAKE,SKY,RIME=(hexc(v) for v in(0x1360A4,0x2FA4EA,0x98E2FF,0xF6FDFF))
-def boss(p,n,bulge,rel,ice):
-    """лёд босса: крупные грани с сильной разницей тонов; p — точки в метрах фигуры (x зеркальный), n — нормаль, rel — место в куске, ice — оси кристаллов из colossi.frost: a — основание, b — остриё, r — толщина"""
+def boss(p,n,bulge,rel,ice,tones=None,inner=.14):
+    """лёд босса: крупные грани с сильной разницей тонов; p — точки в метрах фигуры (x зеркальный), n — нормаль, rel — место в куске, ice — оси кристаллов из colossi.frost: a — основание, b — остриё, r — толщина; tones — четыре цвета от глубины к свету (cragwork.py красит так янтарь)"""
+    deep,mid_,pale_,snow=tones or(ABYSS,LAKE,SKY,RIME)
     N=n/np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None];q=p*[-1,1,1];M=N*[-1,1,1];A,B,R=ice['a'],ice['b'],ice['r'];L=np.linalg.norm(B-A,axis=1);D=(B-A)/L[:,None];best=np.full(len(q),9.);who=np.zeros(len(q),int);u=np.zeros(len(q))
     for i in range(len(A)):          # ближайший кристалл и место на нём: 0 — основание, 1 — остриё
         t=np.clip(((q-A[i])@D[i])/L[i],0,1);d=np.linalg.norm(q-A[i]-t[:,None]*D[i]*L[i],axis=1)/R[i];w=d<best;best[w]=d[w];who[w]=i;u[w]=t[w]
     far=best>1.7;az=np.arctan2(N[:,0],N[:,2]);g=sm(.10,.90,.5+.5*np.sin(az*3.3+4.1*N[:,1]+.9));x=np.cross(D,[.13,.21,1.]);x/=np.linalg.norm(x,axis=1)[:,None];y=np.cross(D,x);an=np.degrees(np.arctan2((M*y[who]).sum(1),(M*x[who]).sum(1)));Z=np.exp(1j*np.radians(an*6));off=np.degrees(np.angle(np.array([Z[who==i].sum() if (who==i).any() else 1. for i in range(len(A))])))/6;an=an-off[who];face=np.round(an/60.);tip=(M*D[who]).sum(1)>.16
     tone_=.10+.34*np.mod(face,2)+.26*dot(who,np.mod(face,6),3)+.44*u**2.6+np.where(tip,.14+.30*dot(who,np.mod(face,6),8),0);tone_=np.where(far,.10+.50*g+.30*np.clip(rel[:,1],0,1)**1.3,tone_)
-    s=np.where(far,p[:,1],u*L[who]);a=an*.16+5*who+1.6*np.sin(s*21+who);b=an*.11+3*who+1.3*np.sin(s*15+2*who);vein=sm(.93,.99,np.sin(a))+.6*sm(.94,.99,np.sin(b*1.7+2));mist=.5+.5*np.sin(s*23+2.2*np.sin(an*.05+who)+2.*np.sin(p[:,2]*15));glow=np.where(far,0,sm(.34,.06,u))          # у корня лёд светится изнутри
-    t=np.clip(tone_+.10*mist+.14*glow,0,1)[:,None]*3;c=np.where(t<1,ABYSS+(LAKE-ABYSS)*t,np.where(t<2,LAKE+(SKY-LAKE)*(t-1),SKY+(RIME-SKY)*(t-2)));return mix(c,np.tile(RIME,(len(p),1)),np.clip(.26*vein+.85*sm(.22,.46,bulge),0,.92))
+    s=np.where(far,p[:,1],u*L[who]);a=an*.16+5*who+1.6*np.sin(s*21+who);b=an*.11+3*who+1.3*np.sin(s*15+2*who);vein=sm(.93,.99,np.sin(a))+.6*sm(.94,.99,np.sin(b*1.7+2));mist=.5+.5*np.sin(s*23+2.2*np.sin(an*.05+who)+2.*np.sin(p[:,2]*15));glow=np.where(far,0,sm(.34 if tones is None else .62,.06,u))          # у корня лёд светится изнутри
+    t=np.clip(tone_+.10*mist+inner*glow,0,1)[:,None]*3;c=np.where(t<1,deep+(mid_-deep)*t,np.where(t<2,mid_+(pale_-mid_)*(t-1),pale_+(snow-pale_)*(t-2)));return mix(c,np.tile(snow,(len(p),1)),np.clip(.26*vein+.85*sm(.22,.46,bulge),0,.92))

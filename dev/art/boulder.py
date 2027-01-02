@@ -4,10 +4,11 @@ import numpy as np
 from kiln import *
 from sculpt import V
 from colossi import E,F,low,smax,lavamat,mossmat,glowgem,near,patch,strands_,lift,shoot,pour,tree,crystals,Veins,HOT
-LIGHT_,MID_,DARK_=0xCDA878,0x9C7650,0x563C2E
+LIGHT_,MID_,DARK_=0xC8B898,0x988468,0x594A3C          # серо-бежевый известняк, как на портрете (версия 398)
+ICES=[]          # кристаллы янтаря: (основание, остриё, толщина)
 class Hewn:
     """тёсаная глыба: шесть граней чуть вразнобой, двенадцать фасок и восемь сколотых углов. bev — ширина фаски в долях меньшей стороны"""
-    def __init__(s,c,h,seed,rot=None,bev=.26,tilt=5.,k=.010,rough=1.,oct_=0.,tone=None):
+    def __init__(s,c,h,seed,rot=None,bev=.26,tilt=5.,k=.010,rough=1.,oct_=0.,tone=None,chips=0):
         g=np.random.default_rng(seed*17+3);s.c=np.array(c,F);s.h=np.array(h,F);s.R=(rot.as_matrix() if rot is not None else np.eye(3)).astype(F);s.k=k;s.m=float(min(h));s.f=g.uniform(-9,9,3).astype(F);s.a=rough;s.tone=float(g.uniform(-1,1)) if tone is None else tone;s.U=[]
         def add(n,o): n=np.array(n,float);n/=np.linalg.norm(n);s.U.append((n.astype(F),F(o(n))))
         sup=lambda n:float(np.abs(n)@s.h)
@@ -21,16 +22,18 @@ class Hewn:
         for a in(-1,1):
             for b in(-1,1):
                 for d in(-1,1): w=s.m*bev*g.choice([1.2,1.7,2.6],p=[.4,.4,.2]);add(V(a,b,d)+g.normal(size=3)*.22,lambda n,w=w:sup(n)-w)
+        for _ in range(chips):          # сколы: мелкие косые срезы по рёбрам, у каждой глыбы свои
+            n=np.zeros(3);i,j=g.permutation(3)[:2];n[i]=g.choice([-1,1]);n[j]=g.choice([-1,1])*g.uniform(.35,1.1);n[3-i-j]=g.uniform(-.75,.75);add(n,lambda n:sup(n)-s.m*bev*g.uniform(.95,1.55)*np.abs(n).sum()*.62)
     def loc(s,p): q=[p[i]-s.c[i] for i in range(3)];return [q[0]*s.R[0,j]+q[1]*s.R[1,j]+q[2]*s.R[2,j] for j in range(3)]
     def __call__(s,p):
         q=s.loc(p);d=np.full(q[0].shape,-9.,F)
         for u,o in s.U: d=smax(d,q[0]*u[0]+q[1]*u[1]+q[2]*u[2]-o,s.k)
         X,Y,Z=(q[i]+s.f[i] for i in range(3));n=fbm(X*4.2,Y*4.2,Z*4.2,2)-.5;dent=sm(.66,.80,fbm(X*9+3,Y*9,Z*9,2))
         return d-s.a*(.016*n-.010*dent)
-def hewn(L): return [Hewn(*a[:4],**(a[4] if len(a)>4 else {})) for a in L]
+def hewn(L): return [Hewn(*a[:4],**{**dict(chips=7,rough=.45,k=.005),**(a[4] if len(a)>4 else {})}) for a in L]
 def hewmat(R,veins=None,seed=1,base=(LIGHT_,MID_,DARK_),warm=.60):
     """камень: каждая глыба своего тона, сверху светлее, книзу темнее, слои породы еле видны; у раскрытой щели раскалён"""
-    a,b,c=(rgb(x) for x in base);cool=rgb(0xA79C92);red=rgb(0xB8805A)
+    a,b,c=(rgb(x) for x in base);cool=rgb(0xA79C92);red=rgb(0xB49272)
     def col(p):
         D=np.stack([r(p) for r in R]);i=D.argmin(0);t=np.array([r.tone for r in R],F)[i];y=np.zeros(p[0].shape,F)
         for k,r in enumerate(R):
@@ -57,7 +60,10 @@ def lock(p,L):
 def caps(p,L):
     """грибы: L = [(точка, рост, шляпка)] -> ножки и шляпки"""
     a=[rod(p,(x,y-.03,z),(x,y+h_,z),r*.34,r*.26) for (x,y,z),h_,r in L];b=[np.maximum(egg(p,(x,y+h_,z),(r,r*.80,r)),(y+h_-r*.12)-p[1]) for (x,y,z),h_,r in L];return low(*a),low(*b)
-def mats(R,v,seed,**k): return dict(rock=hewmat(R,v,seed,**k),lava=lavamat(),moss=mossmat(),amber=glowgem(0xC84A06,0xFF9414,0xFFD45E,.74),honey=glowgem(0xE0700C,0xFFB02C,0xFFEC98,.82),heart=glowgem(0xD65804,0xFFA818,0xFFE27A,.80),stem=Mat(rgb(0xF0DFC0),shine=.1,edge=.2),hat=Mat(lambda p:mix(rgb(0xC8431E),rgb(0xF6E3BE),sm(.70,.76,noise(p[0]*46,p[1]*46,p[2]*46))[:,None]),shine=.2,edge=.3))
+def turf():
+    def col(p): n=fbm(p[0]*13,p[1]*9,p[2]*13,3);f=fbm(p[0]*52,p[1]*20,p[2]*52,2);return mix(mix(rgb(0x35491A),rgb(0x66822C),sm(.30,.55,n)[:,None]),rgb(0x9DAE4C),sm(.52,.78,n*.55+f*.45)[:,None])
+    return Mat(col,shine=.05,edge=.55)
+def mats(R,v,seed,**k): return dict(rock=hewmat(R,v,seed,**k),lava=lavamat(),moss=turf(),amber=glowgem(0xC84A06,0xFF9414,0xFFD45E,.64),honey=glowgem(0xE0700C,0xFFB02C,0xFFEC98,.66),heart=glowgem(0xD65804,0xFFA818,0xFFE27A,.68),stem=Mat(rgb(0xF0DFC0),shine=.1,edge=.2),hat=Mat(lambda p:mix(rgb(0xC8431E),rgb(0xF6E3BE),sm(.70,.76,noise(p[0]*46,p[1]*46,p[2]*46))[:,None]),shine=.2,edge=.3))
 def lump(R,veins=None,depth=.034,moss=None,extra=None,cutters=(),seed=1):
     """кусок: глыбы R, щели до лавы, мох moss=(сколько, толщина, какие глыбы)"""
     def f(p):
@@ -113,6 +119,7 @@ def golem(H,p,h):
     pit=lambda q:egg(q,tuple(hc+V(0,.01,.05)),(.150,.225,.200))-.016*(noise(q[0]*16,q[1]*16,q[2]*16)-.5)
     big=[(hc+V(0,-.225,.010),hc+V(0,.235,.060),.112)];mid=[(hc+V(-.095,-.150,-.06),hc+V(-.135,.075,.075),.050),(hc+V(.100,-.165,-.06),hc+V(.140,.030,.070),.046)];sml=[(hc+V(.075,.045,-.08),hc+V(.125,.195,.050),.036),(hc+V(-.070,.070,-.08),hc+V(-.115,.205,.040),.033)]
     back=[(c+V(x,.36,z),c+V(x,.36,z)+V(x*.8,1,-.70+z*.3)/np.linalg.norm(V(x*.8,1,-.70+z*.3))*l,r) for x,z,l,r in((-.30,-.20,.52,.095),(-.12,-.30,.74,.118),(-.40,-.08,.34,.066),(-.20,-.40,.44,.070),(.03,-.36,.40,.066),(-.22,-.10,.32,.052))]
+    ICES[:]=[(tuple(a),tuple(b),r) for a,b,r in big+mid+sml+back]
     ex=lambda q:[(egg(q,tuple(hc+V(0,.01,-.10)),(.150,.225,.060)),'lava'),(crystals(q,big),'heart'),(crystals(q,sml),'honey'),(crystals(q,mid),'amber'),(crystals(q,back[1::2]),'amber'),(crystals(q,back[::2]),'honey')]
     o.append(shoot(H,'Chest',lump(R,v,.040,(.045,(6,7),(.03,.20),.56),ex,(pit,),3),mats(R,v,1),c+V(-.68,-.50,-.80),c+V(.68,1.12,.62),8600,.0175))
     # ---------- пояс: три плиты стопкой, в швах жар
@@ -144,18 +151,19 @@ def golem(H,p,h):
     # ---------- голова: лоб козырьком, глаза горят в глубоких впадинах, нос клином, скулы плитами, челюсть ковшом
     K=1.30;h=h+V(0,-.005,.045);Q=lambda x,y,z:h+V(x,y,z)*K;S=lambda *a:tuple(x*K for x in a);bev=dict(bev=.30,rough=.7,k=.008,tone=-.15)
     skull=hewn([(Q(0,.050,-.045),S(.205,.165,.190),60,None,bev),(Q(0,.190,-.055),S(.170,.060,.155),61,E(-9,0,3),dict(bev=.30,rough=.7,k=.008,oct_=.55)),(Q(-.172,.020,.035),S(.062,.110,.125),62,E(0,-9,-7),bev),(Q(.172,.020,.035),S(.062,.110,.125),63,E(0,9,7),bev),
-        (Q(-.100,.122,.134),S(.128,.050,.088),64,E(6,-15,-15),bev),(Q(.100,.122,.134),S(.128,.050,.088),65,E(6,15,15),bev),(Q(0,.012,.200),S(.046,.092,.056),66,E(-18,0,0),dict(bev=.42,rough=.5,k=.008)),
+        (Q(-.106,.108,.150),S(.132,.054,.092),64,E(10,-15,-20),bev),(Q(.106,.108,.150),S(.132,.054,.092),65,E(10,15,20),bev),(Q(0,.012,.200),S(.046,.092,.056),66,E(-18,0,0),dict(bev=.42,rough=.5,k=.008)),
         (Q(-.135,-.050,.130),S(.080,.052,.075),67,E(0,-26,10),bev),(Q(.135,-.050,.130),S(.080,.052,.075),68,E(0,26,-10),bev),(Q(0,-.098,.160),S(.120,.034,.070),69,E(-4,0,0),bev)])
-    X=lambda q:(abs(q[0]-h[0]),q[1],q[2]);ey=(.090*K,h[1]+.026*K,h[2]+.166*K)
-    m=mats(skull,None,20);m['eye']=lavamat();m['eye'].color=lambda q:mix(rgb(0xFF7A10),rgb(0xFFF6C0),(1-sm(.010,.052,np.hypot(abs(q[0]-h[0])-ey[0],(q[1]-ey[1])*1.5)))[:,None]);m['eye'].lit=1.;m['pit']=Mat(rgb(0x2A1810),shine=.05,edge=0.)
-    sock=lambda q:egg(X(q),(ey[0],ey[1]+.004*K,ey[2]+.045*K),(.074*K,.050*K,.075*K))
+    X=lambda q:(abs(q[0]-h[0]),q[1],q[2]);ey=(.092*K,h[1]+.022*K,h[2]+.158*K);rad=(.060*K,.034*K,.040*K)
+    m=mats(skull,None,20);m['eye']=lavamat();m['eye'].color=lambda q:np.tile(rgb(0xFFFFF0),(len(q[0]),1));m['eye'].lit=1.;m['pit']=Mat(rgb(0x2A1810),shine=.05,edge=0.)
+    sock=lambda q:egg(X(q),(ey[0],ey[1]+.000*K,ey[2]+.045*K),(.076*K,.046*K,.078*K))
     def f(q):
         d=np.maximum(low(*[r(q) for r in skull[:4]+skull[7:]]),-sock(q));d=low(d,*[r(q) for r in skull[4:7]])
         hang=[(Q(sx*(.200-.012*i),.175,.02-.085*i),.17+.07*((i*7+(sx>0))%3),.042,(sx*.03,-.01)) for sx in(-1,1) for i in range(3)]+[(Q(xx,.170,-.205),.24+.07*(i%2),.046,(xx*.1,-.03)) for i,xx in enumerate((-.145,-.050,.045,.140))]
-        return [(d,'rock'),(egg(X(q),ey,(.064*K,.034*K,.040*K)),'eye'),(low(smax(rug(skull[1:2],q,31,0.,.036,(.02,.15)),(q[2]-(h[2]-.075*K)-.09*noise(q[0]*12,q[1]*3,q[2]*0+3)),.03),lock(q,hang)),'moss')]
-    o.append(shoot(H,'Head',f,m,h+V(-.38,-.24,-.42),h+V(.38,.46,.42),6200,.0135,colour=.04))
+        u=X(q);ear=np.maximum(horn((u[0],u[1],h[2]+(u[2]-h[2]-.035*K+(u[0]-.20*K)*.30)/.42),[(.180*K,h[1]+.015*K,h[2]),(.255*K,h[1]+.060*K,h[2]),(.325*K,h[1]+.125*K,h[2]),(.372*K,h[1]+.190*K,h[2])],[.056*K,.070*K,.042*K,.004],12)*.55,-horn((u[0],u[1],h[2]+(u[2]-h[2]-.078*K+(u[0]-.20*K)*.30)/.42),[(.215*K,h[1]+.022*K,h[2]),(.262*K,h[1]+.066*K,h[2]),(.325*K,h[1]+.128*K,h[2])],[.034*K,.044*K,.008],10)*.55);d=low(d,ear)          # уши: каменные лопухи острием вверх
+        return [(d,'rock'),(egg(X(q),ey,rad),'eye'),(low(smax(rug(skull[1:2],q,31,0.,.036,(.02,.15)),(q[2]-(h[2]-.015*K)-.09*noise(q[0]*12,q[1]*3,q[2]*0+3)),.03),lock(q,hang)),'moss')]
+    o.append(shoot(H,'Head',f,m,h+V(-.50,-.24,-.42),h+V(.50,.46,.42),6700,.0135,colour=.04))
     jaw=hewn([(Q(0,-.200,.035),S(.190,.080,.165),70,E(3,0,0),bev),(Q(0,-.205,.180),S(.120,.080,.058),74,E(-4,0,0),bev),(Q(-.168,-.165,.075),S(.056,.090,.105),72,E(0,-8,6),bev),(Q(.168,-.165,.075),S(.056,.090,.105),73,E(0,8,-6),bev)]);teeth=hewn([(Q(x,-.128,.190-.10*abs(x)),S(.026,.034,.022),80+i,None,dict(bev=.5,rough=.3,k=.006)) for i,x in enumerate((-.075,-.025,.026,.076))])
-    mj=mats(jaw,None,21);mj['tusk']=Mat(lambda p:mix(rgb(0x9C7A50),rgb(0xF2DDB4),sm(h[1]-.19*K,h[1]-.02*K,p[1])[:,None]),shine=.2,edge=.6)
+    mj=mats(jaw,None,21);mj['tusk']=Mat(lambda p:mix(rgb(0x9C7A50),rgb(0xF2DDB4),(sm(h[1]-.19*K,h[1]-.02*K,p[1])*(.86+.14*np.sin(p[1]*190+9*p[0])))[:,None]),shine=.2,edge=.6)
     def f(q):
         tk=horn(X(q),[(.128*K,h[1]-.165*K,h[2]+.165*K),(.152*K,h[1]-.105*K,h[2]+.200*K),(.152*K,h[1]-.050*K,h[2]+.212*K),(.142*K,h[1]-.005*K,h[2]+.208*K)],[.042*K,.037*K,.024*K,.004],14)
         bd=[(Q(x,-.245-.02*(1-abs(x)*4),.170-.55*x*x*4),l_,r_,(x*.20,.02)) for x,l_,r_ in((-.200,.24,.044),(-.145,.19,.048),(-.080,.12,.044),(-.015,.09,.042),(.050,.12,.044),(.115,.18,.048),(.175,.21,.048),(.212,.17,.040))]
@@ -163,4 +171,5 @@ def golem(H,p,h):
     o.append(shoot(H,'Maw',f,mj,h+V(-.32,-.66,-.24),h+V(.32,.12,.36),3400,.0135,colour=.04))
     a=p('LowerArm.R')*.45+p('Wrist.R')*.55;o.append(chain(H,'LowerArm.R',a+V(-.03,0,0),(.275,.290),0,2,.062,3,hang=[(a+V(-.10,-.27,.10),a+V(-.13,-.27,.42))]))
     o.append(pick(H,'Chest',c+V(.33,.44,-.26),E(-38,20,-34),1.05))
+    import os;np.savez(os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/tufts/golem.npz'),a=np.array([q[0] for q in ICES]),b=np.array([q[1] for q in ICES]),r=np.array([q[2] for q in ICES]),eye=np.array([ey[0],ey[1],ey[2],h[0]],float),rad=np.array(rad,float))
     return pour(o+tree(H,p('UpperArm.L')+V(.25,.385,-.12),'Shoulder.L',1.4))

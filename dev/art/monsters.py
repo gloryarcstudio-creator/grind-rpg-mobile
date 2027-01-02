@@ -36,6 +36,7 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if cast: m=M.join(([] if m is None else [m])+cast)
     import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
     if n=='frost': st=.28          # борода, меха и снег серели: вершины были втрое темнее своего цвета
+    if n=='golem': st=.34
     if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
 def cracks(r,b,pts,w=.012,col=0xFF6A1E):
