@@ -63,7 +63,7 @@ def skull(H,h,k=1.,kind=0,tris=(2900,1000)):
 # ================================================================ скелет: ржавый шлем с пробоиной, в нём застряла стрела
 @hat('rusthelm',(-.21,1.64,-.23),(.27,2.16,.21),4600,cell=.0125)
 def rusthelm(m):
-    m.update(iron=rusty(cover=.50),dark=rusty(0x5E6676,0x343A48,0x8E4420,0x4E2212,.55),nail=brass(0xE8B04A,0x8E5A1E),inn=Mat(0x241A18,shine=.05),pad=hide(0x7A5236,0x432A1C),wood=Mat(grain(0xD8B07A,0x8E6238,1,6.),shine=.3),f1=feather_mat(0xE84A3A,0x8E1E22),f2=feather_mat(0xF8EEDC,0xBCAA8C))
+    m.update(iron=rusty(0x93A6BC,0x5E6E86,0xB4643A,0x7E3E20,.63),dark=rusty(0x5E6A80,0x3A4458,0x9A5028,0x5E2C16,.66),nail=brass(0xE8B04A,0x8E5A1E),inn=Mat(0x241A18,shine=.05),pad=hide(0x7A5236,0x432A1C),wood=Mat(grain(0xD8B07A,0x8E6238,1,6.),shine=.3),f1=feather_mat(0xE84A3A,0x8E1E22),f2=feather_mat(0xF8EEDC,0xBCAA8C))
     c=(0,1.752,-.014);a0=np.array([.060,1.840,-.050]);d0=un([.40,1.,-.62]);a1=a0+d0*.330
     def s(i):
         x,y,z=i.x,i.y,i.z;pl=y-(1.762+.24*z);E=lambda e:i.egg(c,(.1495+e,.1530+e,.1660+e));O=E(0);jag=.010*np.sin(np.arctan2(y-1.86,x+.105)*7+1.)+.006*np.sin(np.arctan2(y-1.86,x+.105)*13)
@@ -82,7 +82,7 @@ def rusthelm(m):
 # ================================================================ меч с зазубринами и щит с выломанным краем
 @thing('oldsword',(-.13,-.17,-.05),(.13,.86,.05),3000,cell=.0118)
 def oldsword(m,L=.80,W=.052):
-    m.update(iron=rusty(0xA0AABC,0x6A7488,cover=.56),bit=Mat(0xDCE4EC,metal=True,rise=hammered(.7),rough=.2),dk=rusty(0x5E6676,0x343A48,0x8E4420,0x4E2212,.6),wrap=wrap(0x6A4030,0x2E1814,11.,1.),br=brass(0xE0A848,0x8E5A1E))
+    m.update(iron=rusty(0xA8B6CC,0x6E7C94,0xB4643A,0x7E3E20,.66),bit=Mat(0xDCE4EC,metal=True,rise=hammered(.7),rough=.2),dk=rusty(0x5E6676,0x343A48,0x8E4420,0x4E2212,.6),wrap=wrap(0x6A4030,0x2E1814,11.,1.),br=brass(0xE0A848,0x8E5A1E))
     N=[(1,.255,.017),(1,.440,.023),(1,.600,.014),(-1,.345,.015),(-1,.555,.020)]
     def s(i):
         x,y,z=i.x-.012*np.sin((i.y-.1)*4.4),i.y,abs(i.z);w=W*(1-.10*np.clip((y-.1)/L,0,1));e=w-abs(x);tp=(L-y-.55*x-.018*abs(((x*38)%1)-.5));e=np.minimum(e,tp*.85)
@@ -99,8 +99,8 @@ def stuck(i,a,d,L,k0=.4):
     return i.rod(at(-.02),at(L),.0062),low(*T[0]),low(*T[1])
 @thing('oldshield',(-.34,-.34,-.06),(.34,.34,.34),5000,cell=.0150)
 def oldshield(m):
-    base=RF.THINGS['roundshield'][0](m,(0x9A6A44,0x5A3822),(0x7E5236,0x442818))
-    m.update(iron=rusty(0x7E8898,0x4A5262,cover=.50),boss=rusty(0xA8B2C2,0x6A7486,cover=.60),nail=brass(0xE0A848,0x8E5A1E),raw=Mat(cloudy(0xE4BC82,0xB0824E,9),shine=.15),wood=Mat(grain(0xD8B07A,0x8E6238,1,6.),shine=.3),f1=feather_mat(0xE84A3A,0x8E1E22),f2=feather_mat(0xF8EEDC,0xBCAA8C))
+    base=RF.THINGS['roundshield'][0](m,(0xD0701E,0x8E3E12),(0xEADCBC,0xB49C74))
+    m.update(iron=rusty(0x8494AA,0x505E74,cover=.63),boss=rusty(0xAEBCD0,0x6E7C92,cover=.68),nail=brass(0xE0A848,0x8E5A1E),raw=Mat(cloudy(0xE4BC82,0xB0824E,9),shine=.15),wood=Mat(grain(0xD8B07A,0x8E6238,1,6.),shine=.3),f1=feather_mat(0xE84A3A,0x8E1E22),f2=feather_mat(0xF8EEDC,0xBCAA8C))
     def s(i):
         x,y,z=i.x,i.y,i.z;j=.020*np.sin(x*62+1.)+.012*np.sin(x*117+y*30);b1=np.sqrt(((x-.205)/.112)**2+((y-.215)/.120)**2)*.112-.112+j*.7;b2=np.sqrt(((x+.265)/.060)**2+((y+.165)/.055)**2)*.058-.058+j*.35;b3=np.maximum(abs(x-.086-.02*np.sin(y*30))-.0075,-(y+.02))+9*(y>.33);b=np.minimum(np.minimum(b1,b2),b3);L=[]
         for d,n in base(i): L.append((np.maximum(d,-(b+(.0 if n!='iron' else .004))/K),n))
@@ -109,7 +109,7 @@ def oldshield(m):
     return s
 def armshield(H,name,sd='.L',k=1.02,at=(.500,1.500,-.012),**o):
     s=1 if sd=='.L' else -1;N=np.array([0,.94,-.34]);X=np.array([1.,0,0]);return lay(H,'LowerArm'+sd,name,(s*at[0],at[1],at[2]),k,np.stack([X,np.cross(N,X),N],1),**o)
-RF.KINDS['rust']=lambda:dict(a=rusty(cover=.48),b=rusty(0x6A7282,0x3E4452,0x94481F,0x4E2212,.50),rim=hide(0x5E3C28,0x301C14),nail=brass(0xE0A848,0x8E5A1E))
+RF.KINDS['rust']=lambda:dict(a=rusty(0x93A6BC,0x5E6E86,0xB4643A,0x7E3E20,.63),b=rusty(0x6A7890,0x424E64,0x9A5028,0x5E2C16,.64),rim=hide(0x5E3C28,0x301C14),nail=brass(0xE0A848,0x8E5A1E))
 RF.KINDS['bronze']=lambda:dict(a=bronzed(),b=bronzed(0xA85C34,0x5E2A18,cover=.56),rim=OGOLD(),nail=brass(0xFFDC88,0xB07E2C))
 # ================================================================ ремни: перевязь по рёбрам и боевой пояс
 @thing('baldric',(-.21,.98,-.18),(.21,1.55,.21),2600,cell=.0125)
@@ -233,8 +233,25 @@ def cryptmace(m):
         return [(fb/K*.85,'ir'),(ed/K*.85,'ed'),(co/K*.85,'so'),(sh,'pole'),(wr,'wrap'),(low(rg),'go'),(low(pm),'ir'),(tp,'ed')]
     return s
 # ================================================================ лучник: капюшон, олений череп, костяной лук
-RF.cowl('gravehood',0xA83046,0x5E1428,(0x33101C,0x1C0810),(0xE8B85A,0x9A6A20))
-RF.cowl('soulhood',0x24826A,0x0E4238,(0x0C2622,0x061614),(0xF0C868,0xA87626))
+def peaked(name,a,b,l,h):
+    """остроконечный капюшон: острый хвост на затылке, от него расходятся складки, по макушке прострочен золотой шов, у шеи сукно собрано"""
+    f,lo,hi,tris,kw=crowns.ITEMS['foxhood'];g=RF.swap(f,dict(fox=cloth(a,b,3.,.12),lin=cloth(*l,4.),hem=brass(*h)),('ear','pale','tip','st','back','lace'))
+    def made(m):
+        s=g(m)
+        def q(i):
+            x,y,z=i.x,i.y,i.z;o=[];tail=i.horn([(0,1.835,-.100),(0,1.812,-.190),(.006,1.752,-.262),(.014,1.668,-.300)],[.084,.056,.029,.006],12);fa=np.arctan2(x,y-1.60);w=sm(.02,-.11,z)      # w: складки только сзади
+            fo=(.0085*np.cos(fa*9+1.2*np.sin(z*22))*w*sm(1.56,1.70,y)+.0070*np.sin((y+.55*abs(x)-.30*z)*78)*w*sm(1.74,1.62,y)+.0040*np.cos(fa*17+2.)*w+.0125*w)/K          # складки только наружу: иначе сквозь них проступит подкладка
+            inner=dict((n,d) for d,n in s(type(i)((x*1.08/K,((y-1.72)*1.08+1.72-Y0)/K,(z*1.08)/K))))['lin']      # подкладка отступает внутрь: грубая копия капюшона ею не протыкается
+            for d,n in s(i):
+                if n=='lin': d=inner
+                if n=='fox':
+                    d=blend(d,np.maximum(tail,(z+.02)/K),.13)-fo;D=d*K;o.append((np.maximum(np.maximum(np.maximum(abs(x)-.0105,abs(D-.0020)-.0062),1.53-y),z-.150)/K*.85,'hem'));k=np.round((z+y)/.036)*.036;o.append((np.maximum(np.hypot(abs(x)-.0195,(z+y-k)*.62)-.0036,abs(D-.0005)-.0040)/K*.8,'hem'))
+                o.append((d,n))
+            return o
+        return q
+    ST.HATS[name]=(made,(-.25,1.43,-.36),(.25,1.98,.21),5600,kw)
+peaked('gravehood',0xC43E54,0x7E1E34,(0x33101C,0x1C0810),(0xE8B85A,0x9A6A20))
+peaked('soulhood',0x309C80,0x165C4C,(0x0C2622,0x061614),(0xF0C868,0xA87626))
 @hat('stagskull',(-.33,1.82,-.17),(.33,2.36,.30),6000,cell=.0135)
 def stagskull(m):
     """череп оленя надо лбом: глазницы, нос, зубы, ветвистые рога с тёмным корнем, подвески"""
@@ -333,7 +350,7 @@ def mournshawl(m):
 def ghost(H,h): put(wear,H,'thornwreath');put(lay,H,'Chest','mournshawl',(0,1.455,-.006))
 # ================================================================ кто что носит (зовёт dead.py; H — скелет фигуры, h — середина головы)
 def skeleton(H,h):
-    skull(H,h,1.06,0);put(wear,H,'rusthelm');put(hold,H,'oldsword');put(armshield,H,'oldshield');put(shoulder,H,-1,'rust',3,1,.12,1.02);put(lay,H,'Chest','baldric');put(lay,H,'Hips','warbelt',(0,1.020,0));put(scruff,H,(0,1.462,-.012),.126,.108,.040,(0x7A4A40,0x4A2A26,0xA86E5A),L=.088,seed=6)
+    skull(H,h,1.06,0);put(wear,H,'rusthelm');put(hold,H,'oldsword',k=1.14);put(armshield,H,'oldshield');put(shoulder,H,-1,'rust',3,1,.12,1.02);put(lay,H,'Chest','baldric');put(lay,H,'Hips','warbelt',(0,1.020,0));put(scruff,H,(0,1.462,-.012),.126,.108,.040,(0xB85A1C,0x743010,0xEE9A3C),L=.088,seed=6);put(capes.mantle,H,0xB4481A,0xF0C060,0x3E1C10,top=1.46,bot=.74,w0=.16,w1=.29,jag=.17,wrap=.10,z1=-.24,seed=35,cord=0xC8D2E0,tris=2100)
 def bonearcher(H,h):
     skull(H,h,1.02,1);put(wear,H,'gravehood');put(wear,H,'stagskull');put(RF.strung,H,'bonebow','.L');put(capes.quiver,H,(.03,1.26,-.24),-28,'klyk',QUIV);put(lay,H,'Chest','baldric',(0,0,0),1.,None,0x6A4030,0x341A16);put(lay,H,'Hips','warbelt',(0,1.020,0),1.,None,(0x6A4030,0x341A16),(0xE8B04A,0x945E20),.166,.86,False)
     put(capes.mantle,H,0xA02C42,0xE8B85A,0x3A0E1C,top=1.46,bot=.66,w0=.17,w1=.30,jag=.14,wrap=.10,z1=-.24,seed=33,cord=0xE8B85A,tris=2100)

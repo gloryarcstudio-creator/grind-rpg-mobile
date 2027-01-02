@@ -88,7 +88,7 @@ def leg(r,sd,s,k=1.,seed=0.):
     y0=max(.035*k,0);C=0xFFFFFF;ps=[ell(V(f[0],y0+.010,f[2]-.028*k),(.027*k,.032*k,.036*k),C,b3,k=.016),ell(V(f[0],y0+.024,f[2]+.022*k),(.032*k,.024*k,.040*k),C,b3,k=.018)]
     for i,x in enumerate((-.032,-.011,.011,.032)): ps+=[cone(V(f[0]+x*k*.55,y0+.022,f[2]+.040*k),V(f[0]+x*k*1.05,y0-.002,f[2]+.112*k),.0125*k,.0125*k,C,b3,k=.006),cone(V(f[0]+x*k*1.05,y0-.002,f[2]+.116*k),V(f[0]+x*k*1.22,y0-.016,f[2]+(.156-.10*abs(x))*k),.0125*k,.0090*k,C,b3,k=.004)]
     o.append(carve(r,ps,.0110*k,250,seed,1.1));return o
-def trunk(r,k=1.,ribs=6,soul=GLOW,arms=True,seed=0.):
+def trunk(r,k=1.,ribs=6,soul=GLOW,arms=True,seed=0.,fire=1.,low=0.):
     """позвоночник с отростками, рёбра, грудина с хрящами, ключицы, лопатки, таз; soul: огонёк в груди"""
     p=lambda n:r.pos[r.i(n)];h,t,c,n=p('Hips'),p('Torso'),p('Chest'),p('Neck');o=[];lo=h[1]+.03*k;hi=n[1]+.055*k;m=13;zz=lambda y:np.interp(y,[h[1],t[1],c[1],n[1]],[h[2]-.02,t[2]-.034,c[2]-.058,n[2]-.01])
     for i in range(m):
@@ -110,12 +110,13 @@ def trunk(r,k=1.,ribs=6,soul=GLOW,arms=True,seed=0.):
     for sd,s in SDS:
         a=p('UpperArm'+sd);J='Shoulder'+sd;o.append(shaft(r,[st(-.02)+V(s*.020,.004,-.004)*k,V(s*.070*k,top+.034*k,c[2]+.082*k),V(s*.130*k,top+.050*k,c[2]+.034*k),a+V(-s*.010*k,.044*k,.004)],[(0,.010*k),(.05,.0190*k),(.25,.0135*k),(.65,.0135*k),(.92,.0205*k),(1,.010*k)],J,6,8,None,seed))
         o.append(carve(r,[ell(a+V(-s*.066,-.040,-.070)*k,(.046*k,.078*k,.012*k),C,J,E(0,s*24,-s*10),k=.012),cone(a+V(-s*.092,.006,-.084)*k,a+V(s*.006,.040,-.030)*k,.0125*k,.016*k,C,J,k=.012)],.0140*k,190,seed,1.))
-    if soul is not None:      # огонёк души за рёбрами
-        q=V(0,top-.115*k,c[2]+.018*k);g=hexc(soul);W=g*.35+.65;P=[q+V(0,-.052,0)*k,q+V(0,-.020,.004)*k,q+V(.004,.022,0)*k,q+V(-.006,.070,-.006)*k];m=shaft(r,P,[(0,.004*k),(.16,.034*k),(.36,.044*k),(.60,.030*k),(.82,.014*k),(1,.002*k)],'Chest',8,8,None,0.,pale=g,mid=g)
+    if soul is not None:      # огонёк души за рёбрами, fire — во сколько раз он больше, low — насколько ниже: под рёбрами его не закрывает перевязь
+        K_=k;k=k*fire
+        q=V(0,top-(.115+low)*K_,c[2]+(.018+low*.25)*K_);g=hexc(soul);W=g*.35+.65;P=[q+V(0,-.052,0)*k,q+V(0,-.020,.004)*k,q+V(.004,.022,0)*k,q+V(-.006,.070,-.006)*k];m=shaft(r,P,[(0,.004*k),(.16,.034*k),(.36,.044*k),(.60,.030*k),(.82,.014*k),(1,.002*k)],'Chest',8,8,None,0.,pale=g,mid=g)
         u=np.clip((m.v[m.f][...,1]-q[1])/(.075*k),-.7,1)[...,None];m.cc=np.clip(W*(1-np.abs(u))+g*np.abs(u),0,1);m.fc=m.cc.mean(1);o.append(lit(m))
     return o
-def bones(r,k=1.,arms=True,legs=True,soul=GLOW,seed=0.):
-    o=trunk(r,k,soul=soul,seed=seed)
+def bones(r,k=1.,arms=True,legs=True,soul=GLOW,seed=0.,fire=1.,low=0.):
+    o=trunk(r,k,soul=soul,seed=seed,fire=fire,low=low)
     for sd,s in SDS:
         if arms: o+=arm(r,sd,s,k,seed+s)
         if legs: o+=leg(r,sd,s,k,seed+s*2)

@@ -16,11 +16,11 @@ from dress import tatters
 def headc(r,k=1.): return r.pos[r.i('Head')]+V(0,.100*k,.006)
 # ---------- рядовые ----------
 def skeleton(H,Sr):
-    """скелет: ржавый шлем со стрелой, щербатые меч и щит, наплечник, обрывки туники. Вещи и черепа отливает revenants.py"""
-    H=jaw(H,headc(H),1.06,-.045,.012,False);o=bones(H)+[tatters(H,0x6A322E,0x43251F,0x2E1A1C,r0=.150,r1=.238,fade=0x6E4636)];RV.skeleton(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,{}
+    """скелет: шлем со стрелой, щербатые меч и щит, наплечник, рыжие обрывки туники и плаща, за рёбрами горит душа. Вещи и черепа отливает revenants.py"""
+    H=jaw(H,headc(H),1.06,-.045,.012,False);o=bones(H,fire=1.5,low=.125)+[tatters(H,0xB04A1A,0x6E3012,0x36180E,r0=.150,r1=.238,fade=0xE08A38)];RV.skeleton(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,springs(True)
 def bonearcher(H,Sr):
     """костяной лучник: рваный капюшон с оленьим черепом, плащ, костяной лук"""
-    H=jaw(H,headc(H),1.02,-.045,.012,False);cl=0x92303E;cl2=0x5C1E30;o=bones(H)+[tatters(H,cl,cl2,0x241018,r0=.150,r1=.238,seed=34,fade=0x74333A),RF.cord(H,'.L')];RV.bonearcher(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,springs(True)
+    H=jaw(H,headc(H),1.02,-.045,.012,False);cl=0x92303E;cl2=0x5C1E30;o=bones(H,fire=1.5,low=.125)+[tatters(H,cl,cl2,0x241018,r0=.150,r1=.238,seed=34,fade=0x74333A),RF.cord(H,'.L')];RV.bonearcher(H,headc(H));return H,(M.join(flatl(o)),RV.pour()),1.92,springs(True)
 def bonemage(H,Sr):
     """костяной чародей: длинная ряса, венец и ворот из рёбер, посох с черепом в зелёном огне"""
     H=jaw(H,headc(H),1.06,-.045,.012,False);cl=0x1F6A58;cl2=0x133F3A;tr=0xD2AE5A;o=trunk(H)
@@ -111,10 +111,12 @@ def one(n):
     if n=='mara': m,s=mara(H,Sr);return n,save_hero(n,H,m,2.0,s)
     r,m,h,sp=globals()[n](H,Sr)
     if r is H or getattr(r,'base',None) is H:
-        q=m if isinstance(m,tuple) else (m,[]);a=headscale(r,q[0],1.10);P=r.pos.copy()
-        for x in q[1]: headscale(r,x,1.10);r.pos[:]=P                # кости головы растут один раз
+        q=m if isinstance(m,tuple) else (m,[]);e=BIG.get(n,1.10);a=headscale(r,q[0],e);P=r.pos.copy()
+        for x in q[1]: headscale(r,x,e);r.pos[:]=P                # кости головы растут один раз
         m=(a,q[1]) if q[1] else a;r.rs=1.
-    return hsave(n,r,m,h,.30 if n=='necro' else .6,sp)
+    return hsave(n,r,m,h,DIM.get(n,.6),sp)
+# головы рядовых крупнее, чтобы сверху было видно лицо; тени в складках светлее, иначе кости сереют
+BIG=dict(skeleton=1.30,bonearcher=1.20,bonemage=1.18);DIM=dict(necro=.30,skeleton=.38,bonearcher=.40,bonemage=.40,graveguard=.42)
 MEN=('skeleton','bonearcher','bonemage','graveguard','butcher','necro','mara')
 if __name__=='__main__':
     L=sys.argv[1:]
