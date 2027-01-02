@@ -119,15 +119,15 @@ def chief(H,Sr):
 # ---------- каменоломня ----------
 def brute(H,Sr):
     """громила: гора мышц в железной маске, дубина с шипами"""
-    r=hum(H,1.22,.84,1.04,1.16,1.42,1.24,1,.09);p=lambda n:r.pos[r.i(n)];sk=0xC58A62;sd2=0xAE7450;pt=0x4A3A3E;o=[]
+    r=hum(H,1.22,.84,1.04,1.16,1.42,1.24,1,.09);p=lambda n:r.pos[r.i(n)];sk=0xE0A57E;sd2=0xC88262;pt=0x4A3A3E;o=[]
     c,t,h0=p('Chest'),p('Torso'),p('Body')
     ps=[];o.append(brawn.grow(H,r,brawn.brute(H),1.46,1.34,1.38))
     ps+=[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.125,.110,sk,'Neck',k=.045)];h=p('Head')+V(0,.10,.055);ps+=[ell(h,(.128,.138,.135),sk,'Head',k=.04),ell(h+V(0,-.085,.040),(.105,.066,.100),sk,'Head',k=.04)]
     for s in(-1,1): ps.append(ell(h+V(s*.128,-.005,-.005),(.022,.036,.028),sd2,'Head',k=.015))
     o.append(sculpt(r,ps,.024,900,noise=.003,nf=13,crease=36))
     for s in(-1,1): e=sculpt(r,[ell(h+V(s*.050,.022,.130),(.024,.011,.014),0xFF8A3A,'Head',EU(0,0,s*14),k=.001)],.007,40);e.em[:]=1;o.append(e)
-    o+=backs.mane(r,h)
-    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.35;RF.brute(r,h,g,z,x,bn,p('UpperArm.R'),o[:1]);return r,M.join(o),2.35,{}
+    import hulkskin,mane;mane.LOG.clear();o+=hulkskin.crest(r,h)
+    g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.35;RF.brute(r,h,g,z,x,bn,p('UpperArm.R'),o[:1]);hulkskin.save('brute');return r,M.join(o),2.35,{}
 def bowman(H,Sr):
     """арбалетчик: стёганый доспех, шапель, арбалет"""
     a=Sr['a'];sk=0xD2A07A;b=rogues.bowman(H)

@@ -34,7 +34,9 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if m is not None: m=relief(m)
     if m is not None and n in PL.FOES: PL.look(m,r,n,'foe')          # сталь, золото, кожа и лёд блестят, см. polish.py
     if cast: m=M.join(([] if m is None else [m])+cast)
+    if n in('brute','butcher','smith','stoker'): import hulkskin;m=hulkskin.flesh(n,m)
     import fur;fur.record(n,m,os.path.join(os.path.dirname(os.path.abspath(__file__)),'models/skin/coat'))
+    if n in('brute','butcher','smith','stoker'): st=.36          # громилы были бурыми: тень вершин гасила кожу и ткань
     if n=='frost': st=.28          # борода, меха и снег серели: вершины были втрое темнее своего цвета
     if n=='golem': st=.34
     if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись

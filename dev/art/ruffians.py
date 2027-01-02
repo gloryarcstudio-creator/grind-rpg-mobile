@@ -330,7 +330,7 @@ def raider(H,b):
 @thing('paws',(-.30,-.21,-.16),(.30,.20,.10),3400,cell=.0130,relief=('fur',))
 def paws(m,a,b):
     """лапы шкуры, связанные узлом на груди: a, b — где они сходят с плеч (от узла)"""
-    m.update(fur=fur(0x6A4E3A,0x3C2A20,16,.012),pad=Mat(cloudy(0x3A2822,0x241814,8.),shine=.2),nail=hornmat(0x6A5442,0xE4D4B0,0xFFF6E0,lambda p:-p[1]*1.,.10,.16))
+    m.update(fur=fur(0x9A98A2,0x5E5C6A,16,.012),pad=Mat(cloudy(0x3A2822,0x241814,8.),shine=.2),nail=hornmat(0x6A5442,0xE4D4B0,0xFFF6E0,lambda p:-p[1]*1.,.10,.16))
     def s(i):
         P=[];C=[]
         for q,sg in((a,-1),(b,1)):
@@ -370,5 +370,5 @@ def brute(r,h,g,z,x,bn,a,ms):
     """r — его скелет, h — середина головы, g, z, x — хват, a — плечо под наплечник"""
     put(lay,r,'Head','cage',h,1.);put(lay,r,bn,'maul',g,1.,np.stack([x,z,np.array([0,1.,0])],1));put(shoulder,r,-1,'dark',3,3,.17,1.55,(abs(a[0])+.040,a[1]+.070,a[2]),-14)
     import backs
-    c=r.pos[r.i('Chest')];put(ST.pelted,r,hideback(r,ms),.125,(0x6E5240,0x4A362A,0x8E6E54),lambda b_,p,q:np.array([p[0]*.5,-1.,-.25 if p[2]<c[2]-.12 else -1.2])+q*.10,seed=8,gap=.42)
+    c=r.pos[r.i('Chest')];import hulkskin;put(hulkskin.cape,r,hideback(r,ms))
     f=lambda x,y:backs.hit(ms,np.array([x,c[1]+y,c[2]]),(0,0,1));k=f(0,.10)+[0,0,.030];put(lay,r,'Chest','paws',k,1.,None,tuple(f(-.21,.18)+[0,.03,.01]-k),tuple(f(.21,.18)+[0,.03,.01]-k))

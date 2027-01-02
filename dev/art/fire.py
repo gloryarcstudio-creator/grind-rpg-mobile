@@ -47,8 +47,8 @@ SDS=(('.L',1),('.R',-1))
 def stoker(H,Sr):
     """горновой: великан с топкой в животе, борода из огня, на спине котёл и трубы, в руке молот (вещи в cultists.py)"""
     import cultists as CT
-    r=hum(H,1.34,.76,1.05,1.24,1.55,1.45,1,.13);p=lambda n:r.pos[r.i(n)];sk=0x8A5A4A;o=[brawn.grow(H,r,brawn.stoker(H),1.66,1.50,1.52)];h=p('Head')+V(0,.10,.07);r=jaw(r,h,1.5,-.056,.034)
-    o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.15,.13,sk,'Neck',k=.05)],.028,160,crease=34));o+=eyes_at(r,h+V(.0640,.0140,.1420),.0350,0xFFC62A,out=14,up=2,glow=.8,lid=0x5A3428,frown=20,open_=22,pupil=(10,22),white=0xF0D8A8)
+    r=hum(H,1.34,.76,1.05,1.24,1.55,1.45,1,.13);p=lambda n:r.pos[r.i(n)];sk=0x9C86B4;o=[brawn.grow(H,r,brawn.stoker(H),1.66,1.50,1.52)];h=p('Head')+V(0,.10,.07);r=jaw(r,h,1.5,-.056,.034)
+    o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.15,.13,sk,'Neck',k=.05)],.028,160,crease=34));o+=eyes_at(r,h+V(.0640,.0140,.1420),.0350,0xFFC62A,out=14,up=2,glow=.8,lid=0x6A5688,frown=20,open_=22,pupil=(10,22),white=0xF0D8A8)
     g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.34;CT.stoker(r,h,g,z,x,bn,p,p('Torso')+V(0,-.10,.385),CT.rx(4))
     return r,(M.join(o),CT.pour()),2.75,{}
 # ---------- герои ----------

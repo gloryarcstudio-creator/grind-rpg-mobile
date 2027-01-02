@@ -713,3 +713,12 @@
 - Роспись: список `SILK` в `kit.py`, `totwork.coat` (волоски), `totwork.suit` (границы пятен отдельными волосками). Шаг вдоль волоска должен быть короче зерна шума, иначе волос рвётся на бусины, как вязаная ткань. Пряди (альфа 248) красит `bearwork.paint` по осям из `models/skin/tufts/ИМЯ.npz`.
 - Посмотреть рядом вблизи: `SAVE=saves/necro.txt WIDE=1 PITCH=38 DY=6.5 DPR=2 W=1000 H=400 GAP=2.1 node beasts.js ИМЯ 0,22 wolf,boar,goat 3.3`, слабая графика `Q=0`.
 - После пересборки зверей портреты: `WHO="wolf boar" bash portraits.sh ПАПКА_ИКОНОК beasts`.
+
+## Громилы и йети (версия 406)
+
+- `hulkskin.py`: `flesh(имя,модель)` ставит коже метку 187 по цвету (`HUES`), `cape` волчий воротник и `crest` гребень прядями `mane.lock`, `save` пишет оси прядей в `models/skin/tufts/brute.npz` для росписи `bearwork.paint`.
+- Краски и нарядов, и голов: `brawn.py` (первая строка каждого наряда), `bandits.brute`, `dead.butcher`, `cult.smith`, `fire.stoker`, `cultists.OGRE`, `cultists.smithface`, борода кузнеца `outlaws.anvilbeard`. Если меняете цвет кожи, поменяйте его и в `HUES`.
+- `brawn.Big`: сетка тела гуще обычной `Lean`. Тень вершин у четверых `.36` (`monsters.hsave`), лёгкая копия до 12000 треугольников (`thin.HULKS`), в `kit.py` кожа темнеет вдвое слабее (`HULKS`).
+- Йети: `snowbeast.coat` включает `quads.silky(1.12)`, грива, борода, брови и воротник в `snowbeast.mane` прядями `mane.lock`. Больше прядей не влезает: предел 65500 точек.
+- Сборка: `bandits.py brute`, `dead.py butcher`, `cult.py smith`, `fire.py stoker` (дальше lean, hem, lean, kit, press), `monsters.py yeti` (lean, kit, press), затем портреты `portraits.sh … beasts`.
+- Посмотреть рядом: `SAVE=saves/necro.txt WIDE=1 PITCH=38 DY=6.5 DPR=2 W=1000 H=400 GAP=2.6 node beasts.js ИМЯ 0,22 brute,butcher 3.3`; глазами боя: `RAW=1 DY=3.6 W=720 H=1280`.

@@ -24,8 +24,8 @@ def pyro(H,Sr):
     return H,(M.join(flatl([b,hd,ex])),CT.pour()),1.95,{}
 def smith(H,Sr):
     """кузнец пекла: гора мышц, борода в косах с кольцами, железная рука, мехи за спиной, раскалённый молот (вещи в cultists.py)"""
-    r=hum(H,1.27,.84,1.05,1.16,1.46,1.28,1,.08);p=lambda n:r.pos[r.i(n)];sk=0xA8694A;o=[brawn.grow(H,r,brawn.smith(H),1.50,1.38,1.42)];c=p('Chest');h=p('Head')+V(0,.10,.055);r=jaw(r,h,1.25,-.050,.030)
-    o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.130,.115,sk,'Neck',k=.045)],.024,160,crease=36));o+=eyes_at(r,h+V(.0520,.0125,.1190),.0290,0xFFB02A,out=12,up=2,glow=.55,lid=0x7E4630,frown=18,open_=21,pupil=(11,20),white=0xF0E0C4)
+    r=hum(H,1.27,.84,1.05,1.16,1.46,1.28,1,.08);p=lambda n:r.pos[r.i(n)];sk=0xCE8A64;o=[brawn.grow(H,r,brawn.smith(H),1.50,1.38,1.42)];c=p('Chest');h=p('Head')+V(0,.10,.055);r=jaw(r,h,1.25,-.050,.030)
+    o.append(sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.130,.115,sk,'Neck',k=.045)],.024,160,crease=36));o+=eyes_at(r,h+V(.0520,.0125,.1190),.0290,0xFFB02A,out=12,up=2,glow=.55,lid=0xA0603E,frown=18,open_=21,pupil=(11,20),white=0xF0E0C4)
     # бронзовый знак с огнём
     o.append(rod(r,[c+V(0,-.07,.262),c+V(0,-.07,.284)],[.075,.066],BRONZE,'Chest',9,crease=24));o.append(flame(r,c+V(0,-.112,.290),(0,1,-.05),.105,.026,'Chest',(LAVA,HOT,SUN),(1,0,0),.14))
     g,z,x,bn=hand('.R');g=p('Wrist.R')+(g-H.pos[H.i('Wrist.R')])*1.36;CT.smith(r,h,g,z,x,bn,p);import outlaws;o+=outlaws.anvilbeard(r,h)

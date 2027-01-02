@@ -112,6 +112,7 @@ def coat(r,b,h,fl):
         v=g(q,1.);c=A*(1-v)+(A*.55+C*.45)*v;back=np.clip(.60-u[2]*.60,0,1)*(1-.8*np.clip((q[1]-1.30)/.25,0,1));limb=.85*np.clip((1.10-q[1])/.75,0,1) if 'Leg' in b_ else(.45 if 'Lower' in b_ else 0.);t=min(.90,max(back,limb));c=c*(1-t)+B*t
         f=np.clip((u[1]-.25)/.6,0,1)*(1. if b_ in('Head','Chest') or 'Shoulder' in b_ else .35);return c*(1-.72*f)+W*.72*f
     from sculpt import M
+    import quads;quads.silky(1.12)          # версия 406: гладкая шуба с длинными прядями, как у зверей версии 405
     # у таза кость Body, а на ней pelt не растит: на время роста отдаём её вес пояснице, потом каждая прядь берёт вес кожи под собой
     N=r.names;bi,ti=N.index('Body'),N.index('Torso');q=M(b.v,b.f,b.fc,b.w.copy(),b.em,60);q.w[:,ti]+=q.w[:,bi];q.w[:,bi]=0;nb=len(N);q.w=np.hstack([q.w,b.w*1e-4])          # настоящий вес едет в хвосте строки: раздутая шкура вернёт его телу
     y=lambda a:r.pos[N.index(a)][1]
@@ -124,13 +125,16 @@ def coat(r,b,h,fl):
         if b_=='Chest': return p[1]<y('Chest')+.10 or p[1]>y('Chest')+.22
         return u[1]<.05 and p[1]<y('Body')+.16
     f=pelt(r,q,.285,.30,.17,.50,COOL,calm=0.,piece=lock3,skip=('Foot','Wrist'),short={'Head':.62,'LowerArm':1.0,'LowerLeg':.80},long={'Shoulder':1.18,'Chest':1.12},ok=lambda q,b_,u:not(b_=='Head' and q[2]>h[2]+.04 and q[1]<h[1]+.12),flow=fl,under=.60,k=(.44,.98,1.30),stray=.12,n=15000,paint=paint,hem=hem)
-    print('клоков',len(f.v)//15,'тело',len(q.f));
+    print('прядей',len(f.v)//32,'тело',len(q.f));
     if q.w.shape[1]>nb: b.v,b.f,b.fc,b.em,b.cr,b.nn,b.cc=q.v,q.f,q.fc,q.em,q.cr,q.nn,q.cc;b.w=q.w[:,nb:]*1e4;b.w/=np.maximum(b.w.sum(1,keepdims=True),1e-9)
-    from fur import CLUMP as n;A=f.v.reshape(-1,n,3)[:,[0,1] if n==15 else [0,10,17]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
+    n=32;A=f.v.reshape(-1,n,3)[:,[0,1]].mean(1);from scipy.spatial import cKDTree;f.w=np.repeat(b.w[cKDTree(b.v).query(A)[1]],n,0);return f
 def mane(r,h,P):
     """грива, борода, воротник и брови мягкими острыми клоками (версия 378): у корня лиловые, концы в инее. Раньше это были литые дольки"""
     from fur import fleece,COOL,unit;import plumage as PL;g=np.random.default_rng(5);T=lambda c:rgb(c).astype(float);V_,L_,W_=T(0x7C6CD8),T(0xB4A8F4),T(0xF4F4FF);Q=dict(Head=[],Maw=[],Chest=[])
-    def add(bone,p,n,d,l,w,c,lift=.16,tip=.55,k=(.74,.98,1.20)): Q[bone].append(fleece(np.array(p,float),unit(np.array(n,float)),unit(np.array(d,float)+g.normal(size=3)*.07),l*g.uniform(.90,1.10),l*w,lift,c*g.uniform(.94,1.05),COOL,k,sink=.03,even=.4,tip=tip))
+    import mane as MN
+    def add(bone,p,n,d,l,w,c,lift=.16,tip=.55,k=(.74,.98,1.20)):          # версия 406: прядь mane.lock вместо мягкого клока: корень лиловый, конец в инее
+        c=c*g.uniform(.95,1.05);root=c*np.array([.62,.60,.80]);end=np.clip(c*.35+W_*.68,0,1);l=l*g.uniform(.95,1.18)
+        for j in range(2): e=g.normal(size=3)*(0. if j==0 else .16);q=np.array(p,float)+(0 if j==0 else 1)*g.normal(size=3)*l*.06;Q[bone].append(MN.lock(q,unit(np.array(n,float)),unit(np.array(d,float)+g.normal(size=3)*.07+e),l*(1. if j==0 else g.uniform(.72,.9)),l*w*(.58 if j==0 else .46),lift*1.1,.10,lambda t:np.clip(root*(1-min(1,t/.35))+c*min(1,t/.35) if t<.35 else c+(end-c)*((t-.35)/.65),0,1),g,2 if j==0 else 1,.40))
     for s in(-1,1):
         for j,(rx,ry,z,l,n,c,bk) in enumerate(((.178,.196,-.055,.270,10,V_,-.62),(.166,.184,-.010,.235,11,V_*.45+L_*.55,-.46),(.154,.170,.040,.190,11,L_,-.30),(.146,.160,.086,.140,10,L_*.35+W_*.65,-.16))):          # грива вокруг лица, сзади длиннее и темнее
             for i in range(n):
@@ -143,7 +147,12 @@ def mane(r,h,P):
     c=P('Chest')+np.array([0,.215,.030])
     for j,(rr,yy,l,n,am,cl) in enumerate(((.235,.030,.300,13,1.75,V_*.6+L_*.4),(.215,.075,.290,12,1.65,L_),(.190,.115,.260,11,1.55,L_*.5+W_*.5),(.165,.150,.215,9,1.40,W_*.8+L_*.2))):          # воротник по груди и плечам
         for i in range(n): a=((i+.5)/n-.5)*2*am;u=np.array([np.sin(a)*1.14,0,np.cos(a)]);add('Chest',c+(u*rr+[0,yy-.01*np.cos(a),.0])*1.06,u+[0,.30,0],u*.55+[0,-1.05+.30*abs(np.sin(a)),0],l,.36,cl,.20)
-    return [PL.bunch(r,b_,q) for b_,q in Q.items()]
+    o=[]
+    for b_,S in Q.items():
+        v=[];f=[];N=[];K_=[]
+        for a in S: z=len(v);v+=a[0];f+=[[i+z for i in t] for t in a[1]];N+=a[2];K_+=a[3]
+        v=np.array(v);f=np.array(f);N=np.array(N);K_=np.array(K_);e=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);bad=(e*N[f].mean(1)).sum(1)<0;f[bad]=f[bad][:,::-1];o.append(M(v,f,K_[f].mean(1),wrow(r,len(v),b_),np.full(len(f),MN.HAIR_),80,N[f],K_[f]))
+    return o
 def yeti(r,h,P):
     put(lay,r,'Head','yetiface',h,1.10);put(lay,r,'Maw','yetijaw',h,1.10);put(lay,r,'Head','yetihorns',h+np.array([0,.012,-.02]),1.02);c=P('Chest');put(lay,r,'Chest','frostspine',c+np.array([0,.235,-.195]),1.05)
     for s,sd in((1,'.L'),(-1,'.R')):

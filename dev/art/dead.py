@@ -41,7 +41,7 @@ def ghost(H,Sr):
 def butcher(H,Sr):
     """мясник: необъятный мертвец в сшитой свиной маске, тесак, крюк на цепи, колода за спиной (вещи в ashlings.py)"""
     import ashlings as AL
-    r=hum(H,1.30,.80,1.06,1.10,1.50,1.42,1,.10);p=lambda n:r.pos[r.i(n)];sk=0x9FB08A;sk3=0xB9C6A2;b=brawn.grow(H,r,brawn.butcher(H),1.64,1.42,1.46);h=p('Head')+V(0,.095,.060)
+    r=hum(H,1.30,.80,1.06,1.10,1.50,1.42,1,.10);p=lambda n:r.pos[r.i(n)];sk=0xA4C084;sk3=0xBCD29C;b=brawn.grow(H,r,brawn.butcher(H),1.64,1.42,1.46);h=p('Head')+V(0,.095,.060)
     nk=sculpt(r,[cone(p('Neck')+V(0,-.05,0),p('Head')+V(0,.02,.03),.150,.130,sk,'Neck',k=.05),ell(h+V(0,-.095,.020),(.120,.062,.100),sk3,'Head',k=.05)],.025,500,noise=.003,nf=13,crease=38);r=jaw(r,h,1.,-.045,.010)
     G=[]
     for sd in('.R','.L'): g,z,x,bn=hand(sd);G.append((p('Wrist'+sd)+(g-H.pos[H.i('Wrist'+sd)])*1.38,z,x,bn))
