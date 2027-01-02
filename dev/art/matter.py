@@ -13,14 +13,16 @@ STRAW=re.compile(r'^(hay|yurt|house|shed|wagon|well|den|nest)')
 PRECIOUS=('gate5','leaf5','seal5_l','seal5_r','giltpost0','riches0','riches1')
 CLAY=re.compile(r'^(jars|pots)')
 STONY=re.compile(r'^(shrine|rock|wall|sandrock|sandwall|basalt|menhir|dolmen|stela|column|pillar|obelisk|ruin|grave|statue|crypt|altar|cairn|obsidian|lavarock|pebbles|summit|plaza|arch|chapel|colossus|block|kiln|anvil|gravewall|vaultfloor|vent|colossus|bridge|hearth|tower|gate\d|grey|ice\d)')
-STRATA=re.compile(r'^(sandrock\d|pillar0|root0|root2|lavarock\d)$')
+STRATA=re.compile(r'^(sandrock\d|pillar0|root0|root2|lavarock\d|wall\d)$')
 BONY=re.compile(r'^(bones|skulls|dskull|mammoth|ribs|bonefence|bonethrone|claw|tongue|wyrm)')
 def hsv(c):
     m=c.max(-1);d=m-c.min(-1);r,g,b=c.T;q=np.where(d<1e-6,1,d);h=np.where(m==r,((g-b)/q)%6,np.where(m==g,(b-r)/q+2,(r-g)/q+4))*60;return np.where(d<1e-6,0,h),d/np.maximum(m,1e-6),m
 DARK=re.compile(r'^(nest|tower|tent3|hearse|gate\d|gat|tent|ragwall|crane|cart|wagon|minecart|post|palisade|board|scrapwall|coffins|bonefence|standard|pike|waypole|signpost|charred|deadtree|yurt|shed|house|pyre)')
 def kind(n,h,s,v,L,al,sway,lone,iso,tr,low,area):
     """порода куска. L — его размеры от большего к меньшему, iso — насколько поровну он смотрит во все стороны, al — средняя прозрачность вершин, low — низ куска"""
-    if STRATA.match(n): return 1 if L[0]>.30 and not(58<h<172 and s>.25) and L[1]>.12 else 0      # слоистые скалы: рисунок камня на всём, кроме растений
+    if STRATA.match(n): return 1 if L[0]>.30 and(not(58<h<172 and s>.25) or n.startswith('wall') and L[2]>.05) and L[1]>.12 else 0      # слоистые скалы: рисунок камня на всём, кроме растений
+    if n.startswith('post'): return 2 if 8<h<46 and L[0]>.25 and s<.62 else 0                       # колья: затёс тоже дерево, не ткань
+    if re.match(r'^(ice|snowrock)\d$',n) and al>=246 and L[0]>.35: return 7 if v>.80 and s<.30 else 1           # снег на льду и камне без трещин
     if n.startswith('shrine'): return 0 if al<252.5 or L[0]<.30 or 58<h<172 and s>.25 else 5 if n=='shrine3' and s>.62 else 1      # святыни: рисунок только у камня и глины, раковина, рога и бронза гладкие
     if L[0]<.10 or al<246 and not sway and not n.startswith(('standard','ragwall')): return 0
     if n in PRECIOUS and 248.5<al<251.5: return 0                       # золото и жемчуг VIP-зон блестят сами

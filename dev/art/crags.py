@@ -5,11 +5,11 @@ from strata import *
 from hewn import smax
 from flora import fern
 from props import mush
-def blanket(m,h,seed,tris,cols,patch=None,side=.03,blur=1.0,reach=.55,wave=.25,least=.25,soft_=.9):
+def blanket(m,h,seed,tris,cols,patch=None,side=.03,blur=1.0,reach=.55,wave=.25,least=.25,soft_=.9,grain=1.5):
     """покрывало: h толщина, patch доля занятых мест (None сплошь), cols низ края, середина, верх"""
     D,lo,cell=m.cells;n=D.shape;K=max(2,int(np.ceil(h/cell))+2);S=D.copy()
     G=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*cell for i in range(3)],indexing='ij'),-1).reshape(-1,3);hh=h*(1-wave+2*wave*noise(G*[1,0,1],(1.7,1.,1.7),seed))
-    if patch is not None: hh=hh*np.clip((noise(G*[1,0,1],(1.5,1.,1.5),seed+1)-(1-patch))*5,0,1)
+    if patch is not None: hh=hh*np.clip((noise(G*[1,0,1],(grain,1.,grain),seed+1)-(1-patch))*5,0,1)
     hh=hh.reshape(n)
     # сколько открытого неба над точкой: под карнизом снег не лежит
     air=D>-.01;sky=np.ones(n);top=np.full((n[0],n[2]),-1)
