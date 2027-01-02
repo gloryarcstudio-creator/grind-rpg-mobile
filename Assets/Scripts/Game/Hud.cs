@@ -504,6 +504,7 @@ namespace Ember.Game
             Opened = null;
             if (heroShown != null) CloseHero();
             if (titanOpen) CloseTitan();
+            if (towerOpen) CloseTower();
             if (treeOpen) CloseTree();
             if (petsOpen) ClosePets();
             if (squadOpen) CloseSquad();

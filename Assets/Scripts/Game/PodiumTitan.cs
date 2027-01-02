@@ -147,8 +147,7 @@ namespace Ember.Game
         /// <summary>Под Титана помост шире, а чаши с огнём стоят дальше.</summary>
         void Fit(bool big)
         {
-            stand.localScale = big ? new Vector3(1.32f, 1, 1.32f) : Vector3.one;
-            for (int i = 0; i < 2; i++) braziers[i].localPosition = new Vector3((i * 2 - 1) * (big ? 2.5f : 2.15f), -0.6f, big ? 1.7f : 0.9f);
+            Widen(big);
             if (jewels == null) return;
             foreach (var j in jewels) { j.Halo.gameObject.SetActive(false); j.Ray.gameObject.SetActive(false); }
             if (big) return;

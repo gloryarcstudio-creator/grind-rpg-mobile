@@ -1,0 +1,7 @@
+// Окно Башни боссов: node c423.js ИМЯ "сколько пройдено:какой этаж рассмотреть;…" → /tmp/shots/ИМЯ_0.jpg… (T=шагов ждать перед снимком, LG=en|uk)
+const S=require('./shots.js'),fs=require('fs');(async()=>{const E=process.env,[,,N,L]=process.argv;const g=await S.start(+(E.W||720),+(E.H||1558),'?test'+(E.LG?'&lang='+E.LG:''),{save:fs.readFileSync(E.SAVE||'saves/necro.txt','utf8')}),p=g.p;await g.step(20);
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+const clear=async()=>{for(let k=0;k<12;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.window)await press('close');else if(s.talk>=0)await press('skip');else break;await g.step(8);}};
+await clear();if(E.Q)await g.dbg('quality',+E.Q);let i=0;for(const c of L.split(';')){const[f,n]=c.split(':').map(Number);await g.dbg('go',0,0);await g.step(20);await clear();await g.dbg('floor',f);await g.dbg('go',-12.5,-7.4);for(let k=0;k<20;k++){await g.step(4);if((await g.state()).window==='tower')break;}
+if(n)console.log('этаж',n,await p.evaluate(n=>{const a=performance.now(),r=game.ex.Press('floor '+n);game.ex.Draw();return r+' '+Math.round(performance.now()-a)+' мс';},n));await p.evaluate(()=>game.ex.Draw());await new Promise(r=>setTimeout(r,i?700:2500));await g.step(+(E.T||70));await g.shot(N+'_'+i++);}
+await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,400));process.exit(1)});

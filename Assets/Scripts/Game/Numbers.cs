@@ -44,7 +44,9 @@ namespace Ember.Game
         /// <summary>Сильный удар вдвое больше обычного для этого отряда пишется в полный размер, слабый заметно мельче.</summary>
         const float Heavy = 2, Light = 0.72f;
         /// <summary>Сколько золотых чисел живёт на экране разом. Лишние, самые старые, гаснут быстрее.</summary>
-        const int MostGold = 3;
+        const int MostGold = 2;
+        /// <summary>Сколько жизни остаётся у числа, которое сменило новое: хватает, чтобы растаять, а не пропасть.</summary>
+        const float Parting = 0.4f;
         /// <summary>В большой свалке числа складываются дольше и пишутся мельче: иначе за ними не видно боя. 0 — врагов мало, 1 — толпа.</summary>
         float crowd;
         /// <summary>Каким сейчас бывает обычный удар отряда.</summary>
@@ -113,8 +115,7 @@ namespace Ember.Game
                 return;
             }
             float side = Mathf.Abs(away) < 0.35f ? (Random.value < 0.5f ? -1 : 1) : Mathf.Sign(away);
-            int above = 0;
-            for (int i = live.Count - 1; i >= 0; i--) if (live[i].Blow && live[i].On == e && ++above > 2) live[i].Rush = true;
+            Yield(e, crit);
             if (crit)
             {
                 int gold = 0;
@@ -130,6 +131,21 @@ namespace Ember.Game
             else if (!crit && edge < 1) { p.Tint = Feeble; p.Size *= 0.88f; }
             p.Text.color = crit ? Ui.Gold : edge < 1 ? Dull : Color.white;
             Write(p, Ui.Num(value), true);
+        }
+
+        /// <summary>
+        /// Новое число сменяет прежнее такое же, как в роликах: над врагом одно обычное и одно золотое, а не столбик.
+        /// У хозяина места больше, и обычных там два: видно, чьё оружие его берёт.
+        /// </summary>
+        void Yield(Enemy e, bool crit)
+        {
+            int keep = !crit && e.Def.Boss ? 1 : 0;
+            for (int i = live.Count - 1; i >= 0; i--)
+            {
+                Pop p = live[i];
+                if (!p.Blow || p.On != e || p.Crit != crit || keep-- > 0) continue;
+                p.Rush = true; p.Life = Mathf.Min(p.Life, p.Max * Parting);
+            }
         }
 
         /// <summary>Размер золотого числа: по нему видно, чей удар был главным.</summary>
@@ -160,7 +176,7 @@ namespace Ember.Game
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Pop p = live[i];
-                if (p.On == e && p.Type == type && p.Crit == crit && p.Burn == burn && (burn || p.Old < (crit ? Mathf.Lerp(CritTogether, CritCrowd, crowd) : Mathf.Lerp(Together, 0.34f, crowd)))) return p;
+                if (p.On == e && !p.Rush && p.Type == type && p.Crit == crit && p.Burn == burn && (burn || p.Old < (crit ? Mathf.Lerp(CritTogether, CritCrowd, crowd) : Mathf.Lerp(Together, 0.34f, crowd)))) return p;
             }
             return null;
         }
@@ -168,7 +184,7 @@ namespace Ember.Game
         /// <summary>Свежее обычное число над этим врагом, каким бы оружием его ни ударили.</summary>
         Pop Any(Enemy e)
         {
-            for (int i = live.Count - 1; i >= 0; i--) if (live[i].On == e && !live[i].Burn && !live[i].Crit && live[i].Max - live[i].Life < 0.34f) return live[i];
+            for (int i = live.Count - 1; i >= 0; i--) if (live[i].On == e && !live[i].Rush && !live[i].Burn && !live[i].Crit && live[i].Max - live[i].Life < 0.34f) return live[i];
             return null;
         }
 

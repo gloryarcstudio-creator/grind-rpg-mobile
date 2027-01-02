@@ -226,7 +226,7 @@ namespace Ember.Game
         /// <summary>Герой примеряет вещь: переодевается, поворачивается нужным боком, вокруг вспыхивают искры цвета её редкости.</summary>
         public void Refit(Color light, float face)
         {
-            if (now == null || TitanShown) return;
+            if (now == null || TitanShown || LordShown) return;
             glow = light;
             if (OnShow != null) OnShow(shown, now, -1);
             now.Glint(Color.Lerp(light, Color.white, 0.5f));
@@ -361,13 +361,13 @@ namespace Ember.Game
             if (hush != Hush && lamp != null) Light(lamp, lens); // на помосте сменился хозяин: герой, отряд, питомцы или Древо
             if (now != null)
             {
-                tall = TitanShown ? TitanRoom : Mathf.Lerp(tall, Room(now), 1 - Mathf.Exp(-dt * 9)); // камера плавно отходит, когда выросли крылья
+                tall = TitanShown ? TitanRoom : LordShown ? pose.Room : Mathf.Lerp(tall, Room(now), 1 - Mathf.Exp(-dt * 9)); // камера плавно отходит, когда выросли крылья
                 turnWant = Mathf.Abs(turnWant) > 360 ? turnWant % 360 : turnWant;
                 turn = Mathf.LerpAngle(turn, turnWant, 1 - Mathf.Exp(-dt * 14));
                 if (gazeHold > 0 && (gazeHold -= dt) <= 0) gazeWant = 0;
                 gaze = Mathf.MoveTowards(gaze, gazeWant, dt * 1.5f);
                 float a = (180 + turn) * Mathf.Deg2Rad;
-                bool sits = gaze > 0.35f && !TitanShown && !now.Busy; // для портрета оружие убрано, а удар герой показывает с ним
+                bool sits = gaze > 0.35f && !TitanShown && !LordShown && !now.Busy; // для портрета оружие убрано, а удар герой показывает с ним
                 now.Bare = sits;
                 now.Tick(dt, at, new V2(Mathf.Sin(a), Mathf.Cos(a)), false, 0, time, false, sits ? now.Sitting : now.Stand);
                 if (gaze < 0.3f) strikeIn -= dt; // пока смотрят в лицо, сам он не бьёт
@@ -425,6 +425,7 @@ namespace Ember.Game
             float room = Mathf.Max(0.2f, 1 - Top - Bottom), half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Clamp(tall / (2 * half * room), 6.5f, 22);
             if (TitanShown) distance = Mathf.Max(distance, TitanWide * Screen.height / (2 * half * Screen.width)); // арка должна поместиться и в ширину
+            if (LordShown) distance = Mathf.Max(distance, pose.Wide * Screen.height / (2 * half * Screen.width));
             if (treeOn || petsOn || squadOn) distance = Mathf.Max(distance, (treeOn ? TreeWide : petsOn ? petAlone ? AloneWide : PetWide : Tight ? TightWide : SquadWide) * Screen.height / (2 * half * Screen.width));
             distance *= Mathf.Lerp(1, CloseUp, near);
             float face = Facing;
@@ -436,7 +437,8 @@ namespace Ember.Game
             if (squadOn) mid += Mathf.Max(0, room * view - tall) * 0.3f; // на высоком экране отряд стоит ближе к окну, над ним остаётся небо
             if (face > 0) mid = Mathf.Lerp(mid, now.Tall + (over - bust) * 0.5f - (Bottom + room * 0.5f - 0.5f) * view, face);
             cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(pitch, 3, face), 0, 0);
-            cam.transform.position = root.position + new Vector3(0, mid + (jolt > 0 ? Mathf.Sin(jolt * 22) * jolt * 0.09f : 0), 0) - cam.transform.forward * distance;
+            float aside = LordShown ? -LordAside * view * Screen.width / Screen.height : 0;
+            cam.transform.position = root.position + new Vector3(aside, mid + (jolt > 0 ? Mathf.Sin(jolt * 22) * jolt * 0.09f : 0), 0) - cam.transform.forward * distance;
             cam.nearClipPlane = 1; // земля подходит к самой камере
             cam.farClipPlane = distance + 22;
             Gfx.HoleAt(root.position + new Vector3(0, treeOn ? -40 : 0, 0)); // Древо растворяться не должно

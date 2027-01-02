@@ -27,7 +27,7 @@ namespace Ember.Game
         };
 
         /// <summary>Насколько камера сейчас в портрете: 0 — герой целиком на помосте, 1 — одно лицо.</summary>
-        float Facing { get { return now != null && !TitanShown && gaze > 0 ? Mathf.SmoothStep(0, 1, gaze) : 0; } }
+        float Facing { get { return now != null && !TitanShown && !LordShown && gaze > 0 ? Mathf.SmoothStep(0, 1, gaze) : 0; } }
 
         /// <summary>Как снимать показанного героя крупно.</summary>
         Air Shot { get { Air air; return shown != null && airs.TryGetValue(shown, out air) ? air : plain; } }

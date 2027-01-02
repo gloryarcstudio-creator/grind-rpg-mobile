@@ -230,6 +230,7 @@ namespace Ember.Game
         void Vacate()
         {
             if (TitanShown) Fit(false);
+            if (LordShown) LordAway();
             if (treeOn) Plant(false);
             if (petsOn) PetsAway();
             if (squadOn) SquadAway();
