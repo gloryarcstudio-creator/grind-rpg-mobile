@@ -272,8 +272,8 @@ namespace Ember.Game
             return Mathf.MoveTowards(now, to, dt * 420);
         }
 
-        /// <summary>own — где сейчас полоска отряда, others — сколько над полем полосок врагов, foes — сколько врагов дерётся.</summary>
-        public void Tick(float dt, Vector2 own, int others, int foes)
+        /// <summary>own — где сейчас полоска отряда, crown — место над макушкой ведущего, others — сколько над полем полосок врагов, foes — сколько врагов дерётся.</summary>
+        public void Tick(float dt, Vector2 own, Vector2 crown, int others, int foes)
         {
             crowd = Mathf.MoveTowards(crowd, Mathf.Clamp01((foes - 3) / 3f), dt * 2);
             taken.Clear();
@@ -303,7 +303,7 @@ namespace Ember.Game
                 if (p.Blow) at.y += tall + 2;
                 // Враг ниже отряда: число взлетело бы прямо по своим и по их полоске, поэтому идёт сбоку, с той стороны, где враг
                 float reach = half + Mathf.Max(74 * Bars.OwnSize, Reach(p.Side < 0) + 4);
-                bool below = at.y < own.y + 16 * Bars.OwnSize + tall && at.y + p.Climb > own.y - 150 && Mathf.Abs(at.x - own.x) < reach;
+                bool below = at.y < crown.y + 16 * Bars.OwnSize + tall && at.y + p.Climb > crown.y - 150 && Mathf.Abs(at.x - own.x) < reach;
                 if (p.Fresh) p.Beside = p.Blow && below;
                 float aside = 0;
                 if (p.Beside || !p.Blow && Mathf.Abs(at.x - own.x) < half + 74 * Bars.OwnSize && at.y < own.y + 18 * Bars.OwnSize + tall && at.y > own.y - 40)

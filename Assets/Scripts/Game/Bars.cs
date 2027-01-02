@@ -115,6 +115,7 @@ namespace Ember.Game
         readonly List<Vector2> bodies = new List<Vector2>();
         readonly List<Fly> flies = new List<Fly>();
         readonly RectTransform own, ownFill, ownTrail;
+        readonly CanvasGroup ownLook;
         readonly Text ownText;
         readonly Image ownFillLook;
         readonly RectTransform fight;
@@ -144,6 +145,7 @@ namespace Ember.Game
             lowLook = low.gameObject.AddComponent<CanvasGroup>();
             own = Ui.Node("own bar", near, Vector2.zero, Vector2.zero, new Vector2(136, 24));
             own.localScale = Vector3.one * OwnSize;
+            ownLook = own.gameObject.AddComponent<CanvasGroup>();
             Ui.Pic("hud_pill", own, C, Vector2.zero, new Vector2(138, 22), Color.white, 96f / 22);
             ownTrail = Strip(own, Color.white, 130, OwnThick);
             ownFill = Strip(own, Ui.Green, 130, OwnThick);
@@ -189,8 +191,20 @@ namespace Ember.Game
         const float GrowthNear = 3.6f, MobNear = 3.6f, MobSize = 0.78f;
         /// <summary>Где сейчас полоска здоровья отряда: слова над говорящим и стрелка к цели её обходят.</summary>
         public Vector2 OwnAt { get { return own.anchoredPosition; } }
+        /// <summary>Место над макушкой ведущего, где его полоска висит вне драки.</summary>
+        public Vector2 Crown { get; private set; }
+        /// <summary>
+        /// Враг, с которым дерутся, стоит на экране прямо над ведущим, и полоска отряда легла бы на него. Поэтому на время драки
+        /// она переходит к ногам, под круг ведущего, и возвращается наверх, когда бой кончился. 0 — наверху, 1 — у ног.
+        /// </summary>
+        float sink, settled;
+        bool sunk;
+        /// <summary>Насколько ниже ног висит полоска в драке: сразу под кругом ведущего.</summary>
+        const float FeetGap = 58, SinkPace = 5;
         /// <summary>Верх таблички «Бой: огонь не лечит», 0 — её сейчас нет.</summary>
-        public float Lid { get { return fightShown > 0 ? fight.anchoredPosition.y + 20 : 0; } }
+        public float Lid { get { return fightShown > 0 && sink < 0.5f ? fight.anchoredPosition.y + 20 : 0; } }
+        /// <summary>У ног эта табличка висит под полоской, и строки прибавок начинаются ниже неё.</summary>
+        float Skirt { get { return sink < 0.5f ? 0 : 44 * fightShown; } }
         /// <summary>Полоска отряда и сами герои на экране: слова над говорящим их не закрывают. Левый нижний угол и правый верхний.</summary>
         public readonly List<Vector4> Crew = new List<Vector4>();
 
@@ -216,6 +230,18 @@ namespace Ember.Game
         public bool Slim(Enemy e) { Bar b; return crowded && held.TryGetValue(e, out b) && b.Full < 0.5f; }
         int foes;
         float foeSize = FoeSize;
+
+        /// <summary>Кто-то из дерущихся стоит там, где легла бы полоска отряда.</summary>
+        bool Blocks(World w, Vector2 at)
+        {
+            foreach (var e in w.Enemies)
+            {
+                if (!e.Alive || !e.Angry || e.Def.Static || V2.Dist(e.Pos, w.Pos) > 9) continue;
+                Vector2 low = ToUi(Gfx.W(e.Pos)), high = ToUi(Gfx.W(e.Pos, 1.5f * e.Def.Scale));
+                if (Mathf.Abs(low.x - at.x) < 68 * OwnSize + 20 + 40 * e.Def.Radius && low.y < at.y + 17 * OwnSize && high.y > at.y - 17 * OwnSize) return true;
+            }
+            return false;
+        }
 
         /// <summary>С ним дерутся или вот-вот начнут.</summary>
         static bool Engaged(Enemy e, World w) { return e.Angry || e.Hp < e.MaxHp || V2.Dist(e.Pos, w.Pos) < CloseBy; }
@@ -384,13 +410,23 @@ namespace Ember.Game
             lowLook.alpha = Mathf.MoveTowards(lowLook.alpha, w.InCombat ? 0.8f : 1, dt * 2.5f);
             Vector3 me = Gfx.W(w.Pos, ownHeight + OwnGap);
             own.gameObject.SetActive(!w.Dead);
-            own.anchoredPosition = ToUi(me);
-            Crew.Clear();
-            Crew.Add(new Vector4(OwnAt.x - 76 * OwnSize, OwnAt.y - 17 * OwnSize, OwnAt.x + 76 * OwnSize, OwnAt.y + 58)); // над полоской ещё стрелка к цели
+            Crown = ToUi(me);
+            Vector2 soles = ToUi(Gfx.W(w.Pos));
+            Vector2 floor = soles - new Vector2(0, FeetGap);
+            settled -= dt;
+            if (!w.InCombat || w.Dead) sunk = false;
+            else if (settled <= 0)
             {
-                Vector2 feet = ToUi(Gfx.W(w.Pos));
-                body = new Vector4(feet.x - 42, feet.y - 10, feet.x + 42, OwnAt.y - 17 * OwnSize);
+                // Враг наверху важнее. Если же все, кто рядом, стоят ниже ведущего, полоска снова над головой. Скачет не чаще раза в секунду
+                bool to = Blocks(w, Crown) || sunk && !Blocks(w, floor);
+                if (to != sunk) { sunk = to; settled = 1; }
             }
+            sink = Mathf.MoveTowards(sink, sunk ? 1 : 0, dt * SinkPace);
+            own.anchoredPosition = sink < 0.5f ? Crown : floor; // по самому герою полоска не едет: гаснет там и загорается тут
+            ownLook.alpha = Mathf.Abs(sink * 2 - 1);
+            Crew.Clear();
+            Crew.Add(new Vector4(OwnAt.x - 76 * OwnSize, OwnAt.y - 17 * OwnSize, OwnAt.x + 76 * OwnSize, OwnAt.y + (sink < 0.5f ? 58 : 17 * OwnSize))); // над полоской ещё стрелка к цели
+            body = new Vector4(soles.x - 42, soles.y - 10, soles.x + 42, Crown.y - 17 * OwnSize);
             foreach (var u in w.Party)
             {
                 Vector2 feet = ToUi(Gfx.W(u.Pos)), top = ToUi(Gfx.W(u.Pos, 1.7f));
@@ -405,7 +441,7 @@ namespace Ember.Game
             if (ownShown != ownNow) { ownShown = ownNow; ownText.text = Ui.Num(ownNow); }
 
             bool blocked = w.Recovering && w.InCombat;
-            Vector2 say = own.anchoredPosition + new Vector2(0, 46);
+            Vector2 say = own.anchoredPosition + new Vector2(0, sink < 0.5f ? 46 : -44);
             if (Taken.Covers(say.x - 131, say.y - 20, say.x + 131, say.y + 20)) blocked = false; // на этом месте сейчас карточка усиления или слова жителя
             fightShown = Mathf.MoveTowards(fightShown, blocked ? 1 : 0, dt * 6);
             fight.gameObject.SetActive(fightShown > 0);
@@ -572,7 +608,7 @@ namespace Ember.Game
                 if (t.Look.alpha != to) t.Look.alpha = Mathf.MoveTowards(t.Look.alpha, to, dt * (hidden ? 9 : 5));
             }
 
-            Numbers.Tick(dt, own.anchoredPosition, rank.Count, foes);
+            Numbers.Tick(dt, own.anchoredPosition - new Vector2(0, Skirt), Crown, rank.Count, foes);
             if (own.gameObject.activeSelf) Around.Add(OwnAt.x, OwnAt.y, 136 * OwnSize, 30 * OwnSize);
             Rows(Numbers.Right, Numbers.Reach(false), 1, Numbers.SlideRight);
             Rows(Numbers.Left, Numbers.Reach(true), -1, Numbers.SlideLeft);
@@ -685,7 +721,7 @@ namespace Ember.Game
         /// <summary>Записывает строки прибавок под полоской: сколько их, как далеко тянутся и с какой стороны.</summary>
         void Rows(int rows, float reach, int side, float slide)
         {
-            if (rows > 0) Around.Add(OwnAt.x + slide + side * (reach + Numbers.Near) * 0.5f, OwnAt.y - 17 - rows * 15, reach - Numbers.Near, rows * 30);
+            if (rows > 0) Around.Add(OwnAt.x + slide + side * (reach + Numbers.Near) * 0.5f, OwnAt.y - Skirt - 17 - rows * 15, reach - Numbers.Near, rows * 30);
         }
 
         float step;
@@ -771,8 +807,10 @@ namespace Ember.Game
             if (Taken.Covers(x0, y0, x1, y1) || Around.Covers(x0, y0, x1, y1)) return true;
             if (!own.gameObject.activeSelf) return false;
             Vector2 me = own.anchoredPosition;
-            float half = (fightShown > 0 ? 131 : 68 * OwnSize) - 4, roof = me.y + (fightShown > 0 ? 64 : 10);
-            return x0 < me.x + half && x1 > me.x - half && y0 < roof && y1 > me.y - 10;
+            float half = 68 * OwnSize - 4;
+            if (x0 < me.x + half && x1 > me.x - half && y0 < me.y + 10 && y1 > me.y - 10) return true;
+            me = fight.anchoredPosition;
+            return fightShown > 0 && x0 < me.x + 127 && x1 > me.x - 127 && y0 < me.y + 18 && y1 > me.y - 18;
         }
 
         static bool Meets(Bar b, float x0, float y0, float x1, float y1)

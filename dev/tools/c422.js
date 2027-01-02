@@ -1,0 +1,7 @@
+// Бой, который прибежал за отрядом к костру: полоска у ног и табличка «Бой: огонь не лечит». node c422.js ИМЯ x,y(откуда) x,y(у огня) ; снимки ИМЯ_1..4.jpg
+const S=require('./shots.js'),fs=require('fs');(async()=>{const E=process.env,[,,N,A,B]=process.argv;const g=await S.start(+(E.W||720),+(E.H||1280),'?test',{save:fs.readFileSync(E.SAVE||'saves/king.txt','utf8')}),p=g.p;await g.step(20);
+const press=async n=>{await p.evaluate(()=>game.ex.Draw());return p.evaluate(n=>game.ex.Press(n),n);};
+for(let k=0;k<12;k++){const s=await g.state();if(s.window==='welcome'){await g.step(50);await press('fight');await g.step(50);}else if(s.feast)await press('feast');else if(s.unbox){await press('unbox');await press('unbox done');}else if(s.window)await press('close');else if(s.talk)await press('talk');else break;await g.step(10);}
+const a=A.split(',').map(Number),b=B.split(',').map(Number);await g.dbg('slots',4);await g.dbg('team:'+(E.TEAM||'iskra,lisa,veresk,grom'),1);await g.dbg('go',...a);await g.dbg('hush',9);await g.dbg('calm',1);await g.step(10);
+await g.dbg('stat',0,1e6);await g.dbg('hp',6e5);for(const c of (E.WHO||'bandit=-1=2.5;bandit=1=2.5;wolf=0=3.4').split(';')){const[n,x,y]=c.split('=');await g.dbg('bring:'+n,+x,+y);}await g.dbg('stout',9e15,14);await g.step(40);await g.dbg('hp',6e5);await g.shot(N+'_1');
+await g.dbg('go',...b);for(let i=2;i<5;i++){await g.step(45);await g.dbg('hp',6e5);await g.shot(N+'_'+i);}await g.end();process.exit(0);})().catch(e=>{console.log('FAIL',String(e.stack||e).slice(0,400));process.exit(1)});

@@ -16,6 +16,13 @@ namespace Ember.Game
         /// <summary>Сколько секунд камера ещё ждёт на месте после драки: следующий враг часто уже рядом.</summary>
         const float FightRest = 0.9f;
 
+        /// <summary>
+        /// В драке с несколькими врагами камера смотрит круче и чуть дальше: бойцы на экране становятся ниже, а ряды расходятся,
+        /// и спина ведущего меньше закрывает тех, кого он бьёт. ViewMany — ширина такой драки.
+        /// </summary>
+        const float FightTilt = 6, ViewMany = 8.2f;
+        float fightTilt;
+
         Beyond beyond;
         readonly System.Collections.Generic.HashSet<Enemy> framed = new System.Collections.Generic.HashSet<Enemy>();
         /// <summary>
@@ -31,6 +38,7 @@ namespace Ember.Game
         {
             float left = 0, right = 0, up = 0;
             bool any = false;
+            int many = 0;
             if (!world.Dead && world.Duel == null && hud.TalkFolk < 0)
                 foreach (var e in world.Enemies)
                 {
@@ -38,6 +46,7 @@ namespace Ember.Game
                     if (!e.Alive || !e.Angry || e.Damage <= 0 || away > (framed.Contains(e) ? FoeOut : FoeIn)) { framed.Remove(e); continue; }
                     framed.Add(e);
                     any = true;
+                    many++;
                     float side = e.Pos.x - world.Pos.x, half = e.Def.Radius * e.Def.Scale + FoeRoom;
                     left = Mathf.Max(left, half - side);
                     right = Mathf.Max(right, half + side);
@@ -47,13 +56,15 @@ namespace Ember.Game
             fightRest = any ? FightRest : Mathf.Max(0, fightRest - dt);
             if (any) { fightLeft = left; fightRight = right; fightUp = up; }
             float wide = room;
+            fightTilt = Mathf.MoveTowards(fightTilt, many > 1 || fightRest > 0 && fightTilt > 0 && many > 0 || world.Duel != null ? 1 : fightRest > 0 ? fightTilt : 0, dt * 0.9f);
+            if (many > 1) wide = Mathf.Max(room, Mathf.Lerp(room, ViewMany, Mathf.Min(1, (many - 1) / 2f)));
             if (fightRest > 0)
             {
                 // Помещаются и так: камера стоит на ведущем. Нет: сперва сдвигается, потом отходит
                 float over = Mathf.Max(fightLeft, fightRight) - room * 0.5f;
                 float lean = over <= 0 ? 0 : Mathf.Min(LeanMost, Mathf.Min(over, Mathf.Abs(fightRight - fightLeft) * 0.5f));
                 float to = fightRight > fightLeft ? lean : -lean;
-                wide = Mathf.Clamp(2 * (Mathf.Max(fightLeft, fightRight) - lean), room, Mathf.Max(room, ViewFight));
+                wide = Mathf.Clamp(2 * (Mathf.Max(fightLeft, fightRight) - lean), wide, Mathf.Max(room, ViewFight));
                 if (world.Party[0].Moving) to *= 0.6f; // на бегу важнее видеть, куда бежишь
                 // Мелкие шаги врагов камеру не трогают, иначе она качалась бы вслед за каждым
                 if (Mathf.Abs(to - fightLeanTo) > LeanStep || fightRest < FightRest * 0.5f) fightLeanTo = to;

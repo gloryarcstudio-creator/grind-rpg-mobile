@@ -607,7 +607,7 @@ namespace Ember.Game
             bars.Tick(world, dt, giant.Grown > 0 ? Mathf.Lerp(tall, Giant.Height, giant.Grown) : tall, new V2(eye.x, eye.z));
             beyond.Tick(world, dt);
             bars.Boost.Tick(real, bars.ToUi(Gfx.W(world.Pos, tall + 0.45f)), hud.WindowOpen || hud.Collecting || podium.Shown, hud.Overhead, hud.Brawl);
-            hud.OwnBar = bars.OwnAt.y;
+            hud.OwnBar = bars.Crown.y;
             hud.OwnLid = bars.Lid;
             hud.Written = bars.Around;
             hud.Tick(real, time, cam);
@@ -732,7 +732,7 @@ namespace Ember.Game
             cam.fieldOfView = View;
             if (podium.Shown) { podium.Shoot(cam); return; }
             float low = hud.Front; // на заставке камера сидит у костра вместе с отрядом
-            cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(LookPitch, FrontPitch, low), 0, 0);
+            cam.transform.rotation = Quaternion.Euler(Mathf.Lerp(LookPitch + FightTilt * fightTilt * fightTilt * (3 - 2 * fightTilt), FrontPitch, low), 0, 0);
             cam.nearClipPlane = Mathf.Lerp(5, 1.5f, low);
             Vector3 jitter = new Vector3(Mathf.Sin(time * 71), Mathf.Sin(time * 83), 0) * (shake * shake * 0.5f);
             view = dt <= 0 || far ? room : Mathf.MoveTowards(view, room, dt * (fightRest > 0 && room > view ? 2 : 1.2f));
