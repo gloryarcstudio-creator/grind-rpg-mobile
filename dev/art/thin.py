@@ -71,7 +71,7 @@ def light(P,sc,N,C,S,U,T,height,share=.42,keen=1.1,slack=.008,cloth=False,horns=
     # нормали считаются по местам, иначе на швах развёртки пролегли бы рёбра
     _,r=np.unique(P[f][u],axis=0,return_inverse=True);r=r.ravel();VV=np.zeros((r.max()+1,3));VV[r]=V;n=lean.corner_normals(VV,r[t],np.full(len(t),46.));i=t.reshape(-1);q=P[f][u][i];N2=lean.near(P,N,T0,q,n.reshape(-1,3))
     return lean.merge(q,sc,N2,np.round(K[u][i]).astype(int),K0[f][u][i],np.arange(len(i)).reshape(-1,3))
-HOODED=('zealot',)          # капюшон лежит прямо на подкладке: грубая копия протыкалась ею (версия 408)
+HOODED=('zealot','bonearcher','bonemage')          # капюшон лежит прямо на подкладке: грубая копия протыкалась ею (версия 408)
 GOAL=dict(crowd=6400,hero=9500,boss=12000);HULKS=('brute','butcher','smith','stoker')          # громилы вдвое крупнее рядовых и стоят по одному-два: им счёт хозяина земли (версия 406)
 def budget(n,env=False):
     """сколько треугольников отпущено лёгкой копии: рядовых на экране бывает по два десятка, герои видны на средней и быстрой ступени, хозяин земли один"""

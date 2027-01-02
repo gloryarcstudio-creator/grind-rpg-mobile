@@ -46,31 +46,37 @@ def shank(H,y,sd,cols,w=.034,L=.062,seed=3):
     p=H.pos[H.i('LowerLeg'+sd)];m=M.join(TL.pelt(H,(p[0],y,p[2]),(.066,.072),w,list(shades(cols)),'LowerLeg'+sd,L=L,rows=4,num=11,W=.0100,seed=seed,drop=.0,back=.0,slope=0.));m.calm=.5;return m
 # ---------- лица: те же черты, что были ----------
 FACE=dict(
-    bandit=(0xD9A47A,dict(low_=True,hair=0x2E2018,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)),
-    hunter=(0xC99870,dict(low_=True,hair=0x3A2A20,iris=0x5AA8D8,tilt=11,brow=1.2,lid=17)),
-    bowman=(0xD2A07A,dict(hair=0x3A2A20,iris=0x6A5A3A,tilt=11,brow=1.4,nose=1.25,jaw=1.08,fat=.6,smile=-.1,sock=.30,lid=18.)),
-    chief=(0xC98F66,dict(blind=1,hair=0x241A18,iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.15,sock=.30,lid=17.)),
+    bandit=(0xF6BC90,dict(low_=True,hair=0x4A2C1A,iris=0x6A5A3A,tilt=11,brow=1.3,smile=-.3,nose=1.15,stub=.7)),
+    hunter=(0xF2B88C,dict(low_=True,hair=0x3A2A20,iris=0x5AA8D8,tilt=11,brow=1.2,lid=17)),
+    bowman=(0xF6C098,dict(hair=0x4E301C,iris=0x6A5A3A,tilt=11,brow=1.4,nose=1.25,jaw=1.08,fat=.6,smile=-.1,sock=.30,lid=18.)),
+    chief=(0xECA878,dict(blind=1,hair=0x241A18,iris=0xC86A2A,tilt=13,brow=1.6,nose=1.35,jaw=1.1,fat=.5,old=.5,ridge=1.15,sock=.30,lid=17.)),
+    robber=(0xF2B88C,dict(low_=True,hair=0x5A3820,iris=0x7A9A3A,tilt=11,brow=1.2,lid=17)),
     ghost=(0xD6F4EC,dict(FACES['mourner'][1])),
-    raider=(0xE0B08C,dict(low_=True,hair=0xA8560F,iris=0x4A9AD0,tilt=11,brow=1.5,nose=1.2,jaw=1.06)))
+    raider=(0xFAC8A0,dict(low_=True,hair=0xA8560F,iris=0x4A9AD0,tilt=11,brow=1.5,nose=1.2,jaw=1.06)))
 def face(r,n): sk,f=FACE[n];return visage(r,sk,**f)
 nape=lambda lo,hi:(lambda q:lo if 100<q<260 else hi)      # сзади длиннее, у щёк короче
 def bandit(H):
     """вихры из-под косынки и короткие бакенбарды, низ лица под платком"""
-    a,b,d=0x1E1411,0x35251C,0x5A4130;c=[a,b,b,d];o=[cap_(H,b,58,1.60)]+mop(H,(74,98,124,152,180,208,236,262,286),nape(1.575,1.625),.034,c)
+    a,b,d=0x3A2014,0x6A3E22,0xA06A3A;c=[a,b,b,d];o=[cap_(H,b,58,1.60)]+mop(H,(74,98,124,152,180,208,236,262,286),nape(1.575,1.625),.034,c)
     for s in(-1,1): o.append(lock(H,[on(s*58,30,.004),on(s*66,10,.016),V(s*.100,1.685,.050),V(s*.098,1.640,.066)],.0200,c,n=7,t=.36,shape=(.5,1.,1.05,.85,.45,.03),leaf=.07,seed=20+s))
-    return [face(H,'bandit')]+done(H,o,1300)
+    return [face(H,'bandit')]+done(H,o,2600)
 def hunter(H):
     """длинные каштановые пряди вдоль лица ложатся на грудь"""
-    a,b,d=0x1C1310,0x3B2A20,0x6B4C36;c=[a,b,b,d];g=[b,b,d,d];o=[cap_(H,b,60,1.58)]+mop(H,(104,130,156,180,204,230,256),1.520,.037,c)
+    a,b,d=0x34221A,0x664630,0xA07A54;c=[a,b,b,d];g=[b,b,d,d];o=[cap_(H,b,60,1.58)]+mop(H,(104,130,156,180,204,230,256),1.520,.037,c)
     for s in(-1,1):
         for i,(az,x,z,y,w) in enumerate(((52,.098,.082,1.560,.0230),(70,.116,.062,1.505,.0270),(90,.126,.026,1.520,.0290))): o.append(lock(H,[on(s*az*.6,58,.006),on(s*az,28,.022),V(s*x,1.690,z),V(s*(x+.010),1.620,z+.010),V(s*(x-.002),(1.62+y)/2,z+.030),V(s*(x+.016),y,z+.052)],w,g if i%2 else c,n=10,t=.36,shape=(.5,.95,1.05,1.05,1.,.85,.55,.03),leaf=.08,out=(0,1.62,-.01),seed=30+i+4*(s>0)))
-    return [face(H,'hunter')]+done(H,o,1700)
+    return [face(H,'hunter')]+done(H,o,3200)
+def robber(H):
+    """лучник (версия 409): прядки на лбу и у щёк под капюшоном, низ лица под платком"""
+    a,b,d=0x3A2214,0x66401F,0x8E5E34;c=[a,b,b,d];g=[b,b,d,d];o=[cap_(H,b,54,1.62)]
+    for i,(az,x,z,y,w) in enumerate(((-44,-.066,.090,1.716,.0190),(-20,-.040,.104,1.732,.0200),(6,-.008,.108,1.742,.0190),(32,.048,.100,1.726,.0200),(-62,-.094,.058,1.610,.0190),(62,.094,.058,1.610,.0190))): o.append(lock(H,[on(az*.5,64,.006),on(az,38,.016),V(x,y+.030,z),V(x*1.06,y,z+.004)],w,g if i%2 else c,n=8,t=.36,shape=(.5,1.,1.05,.9,.5,.03),leaf=.06,seed=60+i))
+    return [face(H,'robber')]+done(H,o,1500)
 def bowman(H):
     """волосы до ворота, усы с поднятыми концами, острая бородка"""
-    a,b,d=0x22160F,0x3E2A1D,0x6E4E34;c=[a,b,b,d];g=[b,b,d,d];o=[cap_(H,b,58,1.60)]+mop(H,(80,104,130,156,180,204,230,256,280),nape(1.555,1.600),.034,c)
+    a,b,d=0x3A2216,0x6E4628,0xA87646;c=[a,b,b,d];g=[b,b,d,d];o=[cap_(H,b,58,1.60)]+mop(H,(80,104,130,156,180,204,230,256,280),nape(1.555,1.600),.034,c)
     for i,(x,e,w) in enumerate(((-.017,1.546,.0170),(.017,1.546,.0170),(0,1.528,.0190))): o.append(hang(H,lock(H,[V(x,1.6080,.100-.3*abs(x)),V(x*1.3,1.5880,.114-.3*abs(x)),V(x*.95,(1.586+e)/2,.122),V(x*.30,e,.126)],w,g if i%2 else c,n=8,t=.45,shape=(.5,1.,1.05,.95,.68,.36,.03),leaf=.04,out=(0,1.59,.02),seed=40+i)))
     o+=[hang(H,x) for x in swoop(H,((.056,1.6440,.110,.0125,-.004),(.040,1.6300,.118,.0100,-.004)),g,50)]
-    return [face(H,'bowman')]+done(H,o,2300)
+    return [face(H,'bowman')]+done(H,o,4200)
 def chief(H):
     """чёрная борода лопатой, по бокам две косицы с золотыми кольцами, усы, длинные волосы из-под шляпы"""
     z,a,b,d=0x120D0B,0x261B17,0x3E2D25,0x6A4E3E;c=[z,a,b,d,b];g=[a,b,d,b,a];B=[('Head',0),('Head',.30),('Chest',.95),('Chest',1.)]
@@ -78,14 +84,14 @@ def chief(H):
     o=[base_(H,a,1.1)]+tiers(H,at,[z,z,a,a],c,g,[b,d,d],w=.044,end=1.03,am=.05)+chinlocks(H,(-.016,.016),1.500,.170,.0210,g)+swoop(H,((.092,1.592,.114,.0240,.008),(.066,1.560,.138,.0200,.002)),[a,b,b,d],70);R=[]
     for s in(-1,1):
         p=[at(s*.52,.30,.030),at(s*.50,.62,.040),V(s*.092,1.430,.200),V(s*.096,1.350,.208)];o+=plait(H,p,.0190,[b,d,a],n=5,tip=[b,d],out=(0,1.45,.02));R+=[bead(H,V(s*.0935,1.408,.204),V(0,1,-.1),.0175,0xE8B040,'Head',.6),bead(H,V(s*.0955,1.352,.209),V(0,1,-.1),.0150,0xE8B040,'Head',.6)]
-    h=mop(H,(72,92,114,138,164,190,214,238,262,286),nape(1.475,1.520),.038,[z,a,b,d]);return [face(H,'chief')]+R+done(H,[hang(H,x) for x in o]+h,4200)
+    h=mop(H,(72,92,114,138,164,190,214,238,262,286),nape(1.475,1.520),.038,[z,a,b,d]);return [face(H,'chief')]+R+done(H,[hang(H,x) for x in o]+h,6400)
 def raider(H):
     """огненная борода широкими волнами сходит в толстую косу с железным кольцом, усы вниз, волосы по плечам"""
     z,a,b,d=0x4E1C08,0x80320C,0xAC4E14,0xCC7226;c=[z,a,b,d,b];g=[a,b,d,d,b]
     at=pelt(H,1.420,(.078,.102,.110,.102,.082,.054,.030),(.030,.044,.068,.092,.114,.130,.140),(.074,.084,.086,.077,.060,.042,.026))
     o=[base_(H,a,1.1)]+tiers(H,at,[z,z,a,a],c,g,[b,d,d],w=.041,end=1.02,am=.065)+chinlocks(H,(-.017,0,.017),1.500,.170,.0210,g)+swoop(H,((.086,1.552,.126,.0225,.002),(.060,1.530,.152,.0195,.0)),[a,b,d,d],70)
     o+=plait(H,[V(0,1.440,.176),V(0,1.375,.200),V(0,1.300,.206),V(0,1.235,.200)],.0330,[b,0x9A4214,b],n=5,tip=[b,d,d],out=(0,1.42,0));R=[bead(H,V(0,1.418,.186),V(0,1,-.20),.0330,0xAEB9C6,'Head',.45),bead(H,V(0,1.240,.202),V(0,1,-.05),.0200,0xAEB9C6,'Head',.55)]
-    h=mop(H,(74,94,118,142,168,192,218,242,266,286),nape(1.490,1.530),.037,[z,a,b,d]);return [face(H,'raider')]+R+done(H,[hang(H,x) for x in o]+h,4200)
+    h=mop(H,(74,94,118,142,168,192,218,242,266,286),nape(1.490,1.530),.037,[z,a,b,d]);return [face(H,'raider')]+R+done(H,[hang(H,x) for x in o]+h,6400)
 def widow(r):
     """призрак плакальщицы: прямой пробор, длинные волосы широкими волнами плывут вдоль лица, по плечам и до пояса, концы светятся"""
     z,a,b,d,tip=0x1F5E6C,0x3E93A0,0x86C8CC,0xD2F2EE,0x9CFFF6;c=[z,a,b,d,tip];g=[a,b,d,d,tip];m=0x4C9CA8;o=[cap_(r,m,64,1.60)];B=[('Head',0),('Head',.34),('Chest',.72),('Chest',1.)]

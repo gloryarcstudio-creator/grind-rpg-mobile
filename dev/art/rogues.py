@@ -12,7 +12,7 @@ def sling(f,pts,w,off,col,metal,at=2,turn=-36,edge=None):
 DOWN=[(1.45,-62),(1.37,-44),(1.28,-20),(1.19,4),(1.10,30),(1.03,54)]
 def torn(n,a,ph=0.): return lambda t:a*(np.abs(((t*n/360+ph)%1)*2-1)-.5)+a*.5*np.sin(rad(t)*3+ph)      # рваный край
 def bandit(H):
-    li=0xC8AA78;le=0x7E5636;l2=0x563A28;dk=0x453A3C;br=0xC9A24A;sk=0xD9A47A;red=0xB83A2C
+    li=0xD2B682;le=0xA8683A;l2=0x6E4428;dk=0x4C6484;br=0xE0B048;sk=0xF6BC90;red=0xC83A2C
     f=Lean(H,False,1.02,.99,baggy=.026,tuck=.40);T=f.T;f.trunk(lambda u,t:li if u>.985 else dk,fold=both(creases(.0035,1.4,.4,1.14,.08,1.),creases(.003,1.2,2.,1.40,.05,1.)))
     f.add(T.strap([(1.30,4),(1.38,7),(1.45,14)],.018,.007,rgb(li,.78)),T.strap([(1.30,-4),(1.38,-7),(1.45,-14)],.018,.007,rgb(li,.78)))
     # кожаная безрукавка нараспашку, заплата, рваные полы
@@ -21,9 +21,9 @@ def bandit(H):
     f.belt(1.005,.046,l2,br,off=.030);f.belt(.972,.034,red,br,off=.042,tilt=lambda t:.016*np.sin(rad(t)))
     # закатанные рукава, обмотки
     f.sleeve(lambda u,t:li if u<.335 else sk,x1=.57,k=9,fold=lambda U,T_:.004*np.cos(rad(T_)*5+.4)*np.exp(-((U-.23)/.07)**2));f.both(lambda sd,q:[f.A[sd].band(.318,.036,.012,rgb(li,.88),9)]+[f.A[sd].band(.425+.030*i,.026,.008,0xA8946A if i%2 else 0x8A7450,8,tilt=lambda t:.006*np.sin(rad(t))) for i in range(4)]);f.hands(sk)
-    f.legs(lambda u,t:0x6E5A48 if .60<u<.70 and 330<(t+20)%360 or .60<u<.70 and (t+20)%360<60 else dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(0x5E4230,0x241A16,.36,None,straps=2,strapc=l2,buckle=br,slouch=.006,toe=l2);return f.done()
+    f.legs(lambda u,t:0xB8763C if .60<u<.70 and 330<(t+20)%360 or .60<u<.70 and (t+20)%360<60 else dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(0x5E4230,0x241A16,.36,None,straps=2,strapc=l2,buckle=br,slouch=.006,toe=l2);return f.done()
 def robber(H,P,snow=False):
-    g,dk,le,l2,br,wrap=P;sk=0xC99870
+    g,dk,le,l2,br,wrap=P;sk=0xF2B88C
     f=Lean(H,True,1.12,1.10,bust=.35,ak=1.12,lk=1.08,baggy=.034,tuck=.42);T=f.T;f.trunk(lambda u,t:g if u>.985 else dk,fold=both(creases(.0035,1.4,.4,1.12,.08,1.),creases(.003,1.2,2.,1.42,.05,1.)))
     # короткий кожаный доспех на ремнях
     f.add(T.shell(np.r_[1.04,1.10,1.18,1.26,1.33,1.39],14,lambda u,t:le if abs((t+180)%360-180)<70 else l2,off=lambda U,t:.013+.010*smooth(1.09,1.04,U),shade=lit(1.03,1.32,.84,1.10),rim=.010,crease=40),T.strap([(1.045,0),(1.18,0),(1.30,0),(1.385,0)],.018,.018,rgb(le,1.35)),*[T.strap([(y,-44),(y-.006,0),(y,44)],.016,.020,l2,edge=rgb(l2,1.4)) for y in(1.10,1.20,1.30)],*[T.buckle(y-.004,14,.010,.012,br,.024) for y in(1.10,1.20,1.30)])
@@ -33,7 +33,7 @@ def robber(H,P,snow=False):
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.both(lambda sd,q:[f.L[sd].band(.70,.024,.009,l2,8)] if q>0 else [])
     f.boots(le,0x241A16,.40,wrap if snow else None,.07,straps=2,strapc=l2,buckle=br,toe=l2);return f.done()
 def chief(H):
-    red=0xA8302A;rd=0x7A201E;go=0xC9A24A;st=0x6E7382;s2=0x5E6270;le=0x5A3626;dk=0x3A3034;sk=0xC98F66
+    red=0xBC342C;rd=0x8A2420;go=0xE0B048;st=0x8A90A2;s2=0x767C8E;le=0x7A4A30;dk=0x4A3E50;sk=0xECA878
     f=Lean(H,False,1.08,1.08,belly=.014,ak=1.16,lk=1.06,baggy=.026,tuck=.43);T=f.T;f.trunk(red,y0=.90,fold=both(creases(.004,1.4,.4,1.12,.08,1.),creases(.003,1.2,2.,1.40,.05,1.)))
     # чешуйчатый нагрудник с чеканным краем
     f.add(T.shell(np.r_[1.035,1.10,1.18,1.26,1.33,1.36],18,0x4A4E5C,lambda U,t:.012+.006*smooth(1.10,1.035,U),lit(1.03,1.34,.80,1.05),t0=-106,t1=106,rim=.010,crease=60))
@@ -44,7 +44,7 @@ def chief(H):
     f.bracer(.395,.560,s2,go,.013,flare=.012,bump=.004,studs=go);f.hands(0x70452F,glove=True)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.both(lambda sd,q:[f.L[sd].shell([.49,.52,.55,.59],7,st,lambda U,t:.012+.022*np.exp(-((U-.54)/.022)**2)*np.maximum(0,np.cos(rad(t))),t0=-96,t1=96,rim=.010,crease=26)]);f.boots(le,0x1E1614,.43,0x4A382C,.07,straps=3,strapc=0x3A2620,buckle=go,toe=s2);return f.done()
 def bowman(H):
-    bl=0x64708A;b2=0x4C566C;red=0xA8342A;rd=0x7A241C;le=0x6A4830;l2=0x46301F;st=0x9AA4B2;br=0xC9A24A;dk=0x40404E;sk=0xD2A07A
+    bl=0x6A80B4;b2=0x4E6496;red=0xC03A2C;rd=0x8A281E;le=0x8A5C38;l2=0x5A3C26;st=0xA8B2C2;br=0xE0B048;dk=0x4A4C66;sk=0xF6C098
     f=Lean(H,False,1.03,1.05,belly=.010,ak=1.10,baggy=.022,tuck=.41);T=f.T;f.trunk(lambda u,t:bl if u>.96 else dk)
     # стёганый поддоспешник: ромбы, кольчужный ворот
     q=lambda u,t:bl if (int(np.floor(u/.05+t/40))+int(np.floor(u/.05-t/40+900)))%2 else b2;f.add(T.shell(np.linspace(1.0,1.42,9),18,q,off=lambda U,t:.012+.004*np.cos(rad(t)*9)*np.cos(U*125),shade=lit(1.0,1.34,.86,1.08),rim=.009,crease=50),T.band(1.425,.030,.016,st,14),hem(T,.68,1.02,18,bl,b2,14,346,.016,.092,9,0,.007,4,lambda t:.03*np.cos(rad(t)*2),legs=f.L))
@@ -54,7 +54,7 @@ def bowman(H):
     f.bracer(.400,.555,le,br,n=8,studs=br);f.hands(0x80583A,glove=True)
     f.legs(dk,fold=creases(.005,1.0,.3,.50,.06,1.));f.boots(le,0x241A16,.39,None,straps=3,strapc=l2,buckle=br,toe=l2);return f.done()
 def raider(H):
-    bl=0x3E6288;b2=0x2C4766;fu=0xD8CDBA;st=0x9AA8BA;s2=0x6E7E94;le=0x6A4830;l2=0x44301F;br=0xB98F42;dk=0x3E4658;sk=0xE0B08C
+    bl=0x4A78A8;b2=0x35587E;fu=0xE8DECC;st=0xA8B6C8;s2=0x7E8EA4;le=0x8E5E38;l2=0x5A3E28;br=0xD0A048;dk=0x48546E;sk=0xFAC8A0
     f=Lean(H,False,1.06,1.05,belly=.010,ak=1.14,lk=1.04,baggy=.028,tuck=.42);T=f.T;f.trunk(bl,y0=.90,fold=both(creases(.004,1.4,.4,1.12,.08,1.),creases(.003,1.2,2.,1.40,.05,1.)))
     # кожаный панцирь с бляхами
     f.add(T.shell(np.r_[1.04,1.10,1.18,1.26,1.33,1.385],14,lambda u,t:le if abs((t+180)%360-180)<110 else l2,off=lambda U,t:.014+.010*smooth(1.09,1.04,U),shade=lit(1.03,1.32,.84,1.10),rim=.011,crease=40),T.band(1.384,.018,.020,br,14),T.band(1.046,.018,.030,br,14),*[T.stud(y,t,.020,.014,st,8,.016) for y in(1.13,1.23,1.32) for t in(-54,-18,18,54)])

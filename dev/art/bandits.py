@@ -105,12 +105,12 @@ def bandit(H,Sr):
     a=Sr['a'];sk=0xD9A47A;b=rogues.bandit(H)
     hd=outlaws.head(H,'bandit')
     RF.bandit(H,b);return H,M.join([b,hd]),1.95,{}
-def robber(H,Sr,P=(0x6A5A34,0x33302A,0x8E2E22,0x5E1E1A,0x3E1614,0xB8A070,0x8A7448,RED,0x5E4028),snow=False):
+def robber(H,Sr,P=(0x5E7C38,0x5A4C38,0xA83424,0x6E221C,0x4A1A16,0xD0BC88,0xA08A58,RED,0x7A5434),snow=False):
     """лучник: капюшон, маска, короткая накидка"""
     h=Sr['h'];sk=0xC99870;g,dk,hd_,tr,inn,m1,m2,fe,wd=P
-    b=rogues.robber(H,(g,dk,0x7E5636 if not snow else 0x8A6A50,0x4A3020,0xB9822F,0xE8E4DC),snow);hd=h.get({'Head'},{SK:sk,'White':0x3A2A20,'Brown':0x241A16,'DarkBrown':hd_,'Black':0x241C1A,'Face':dict(low_=True,iris=0x7A8A4A if not snow else 0x5AA8D8,tilt=11,brow=1.2,lid=17)},LD)
-    hd=outlaws.head(H,'hunter') if snow else drop(hd,hd_);(RF.hunter if snow else RF.robber)(H,b);return H,M.join([b,hd,RF.cord(H,'.L')]),1.95,springs(True,snow)
-def hunter(H,Sr): return robber(H,Sr,(0x3A4E80,0x232E4C,0x3E5C9C,0xE8EEF4,0x2E3C5E,0x9C3A34,0x64201F,0x9FE8FF,0x8A7A66),True)
+    b=rogues.robber(H,(g,dk,0xB07440 if not snow else 0xB08660,0x6A442A,0xD89A3A,0xF0ECE4),snow);hd=h.get({'Head'},{SK:sk,'White':0x3A2A20,'Brown':0x241A16,'DarkBrown':hd_,'Black':0x241C1A,'Face':dict(low_=True,iris=0x7A8A4A if not snow else 0x5AA8D8,tilt=11,brow=1.2,lid=17)},LD)
+    hd=outlaws.head(H,'hunter' if snow else 'robber');(RF.hunter if snow else RF.robber)(H,b);return H,M.join([b,hd,RF.cord(H,'.L')]),1.95,springs(True,snow)
+def hunter(H,Sr): return robber(H,Sr,(0x4A68A8,0x34466E,0x4A6EB8,0xF0F4F8,0x38486E,0xB43E36,0x782624,0x9FE8FF,0xA08E76),True)
 def chief(H,Sr):
     """атаман: широкий, с бородой и повязкой на глазу, меховой плащ, двойной топор"""
     r=hum(H,1.10,.98,1.03,1.05,1.12,1.06,1,.02);m=Sr['m'];a=Sr['a'];sk=0xC98F66

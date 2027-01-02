@@ -39,6 +39,7 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if n in('brute','butcher','smith','stoker'): st=.36          # громилы были бурыми: тень вершин гасила кожу и ткань
     if n=='frost': st=.28          # борода, меха и снег серели: вершины были втрое темнее своего цвета
     if n in('imp','imp_archer'): st=.34
+    if n in('bandit','robber','hunter','bowman','chief','raider'): st=.42          # лица и одежда разбойников серели (версия 409)
     if n=='golem': st=.34
     if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)
