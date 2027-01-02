@@ -12,7 +12,7 @@ from fiend import eyes_at
 from ruffians import rz,rx,black
 def ry(a): c,s=np.cos(np.radians(a)),np.sin(np.radians(a));return np.array([[c,0,s],[0,1.,0],[-s,0,c]])
 def cut(a,b,k=.0): return np.maximum(a,-b) if not k else -blend(-a,b,k)
-SK=dict(main=0x7FAE38,dark=0x4C7424,light=0xB4CF5C,rosy=0xD48E60)
+SK=dict(main=0x8CC83A,dark=0x4E8628,light=0xC4E668,rosy=0xE8946A)
 def skin(cols=None,face=True):
     c=dict(SK,**(cols or {}));A,B,L_,N=[rgb(c[k]) for k in('main','dark','light','rosy')]
     def col(p):
@@ -277,7 +277,7 @@ def sabre(m,L=.80):
         ts=low(*[i.horn([(0,-.108,0),(x*.6,-.140,z*.6),(x,-.185,z)],[.0085,.0105,.0050],6) for x,z in((-.018,.0),(.016,.012),(.004,-.018))]);return [(b,'st'),(ed,'ed'),(dl,'dl'),(low(gu,pm),'gold'),(gm,'gem'),(gr,'wr'),(ts,'ts')]
     return s
 def racer(H,r,h,k=1.12):
-    e=face(r,h,k,dict(main=0x8CB23E,dark=0x5A7A26,light=0xC4D668,rosy=0xDA9460),rings=(1,0));put(lay,r,'Head','flycap',h,1.);put(lay,r,'Chest','longscarf',r.pos[r.i('Neck')],1.);put(lay,r,'Chest','dartcase',r.pos[r.i('Chest')],1.);put(lay,r,'Hips','sash',r.pos[r.i('Hips')]+V(0,.075,0),1.,None,(0xF08434,0xA8461A),(0xF2E2BA,0xB49A66),(0x35B6AC,0x146E6C))
+    e=face(r,h,k,dict(main=0x9CCC42,dark=0x5C8C2A,light=0xD2EA70,rosy=0xE89A68),rings=(1,0));put(lay,r,'Head','flycap',h,1.);put(lay,r,'Chest','longscarf',r.pos[r.i('Neck')],1.);put(lay,r,'Chest','dartcase',r.pos[r.i('Chest')],1.);put(lay,r,'Hips','sash',r.pos[r.i('Hips')]+V(0,.075,0),1.,None,(0xF08434,0xA8461A),(0xF2E2BA,0xB49A66),(0x35B6AC,0x146E6C))
     g,z,x,b=hand('.R');g=r.pos[r.i('Wrist.R')]+(g-H.pos[H.i('Wrist.R')])*.94;put(lay,r,b,'sabre',g,1.,np.stack([x,z,np.cross(x,z)],1));return e
 def seatfor(name,fit,zc,cols,tris=5800,half=.225,mat=True):
     """седло с чепраком под другого зверя: fit(z) -> полуширина, полувысота и середина туловища"""

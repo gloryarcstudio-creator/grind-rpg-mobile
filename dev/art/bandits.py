@@ -229,10 +229,10 @@ def ridden(C,n0):
     return C
 def rider(H,Sr):
     """наездник: гоблин с копьём на варане. К скелету ящера добавлены кости седока с собственными движениями"""
-    r=hum(H,.80,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,True)+GS.spearman(H,r,h);m=M.join(flatl(o)+RF.pour());gob=r
+    r=hum(H,.80,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,'rider')+GS.spearman(H,r,h);m=M.join(flatl(o)+RF.pour());gob=r
     m,P=astride(gob,m);g_,s_,p_=srcw();n0=varanrig(s_)
     rr,m=saddled(gob,m,P,n0,V(0,.60,.02))
-    vm,vr=varanmesh(n0,(0xE6B45A,0x94602E,0xF6E6B8,0xD0452E));k_=len(n0.names);vm.w=np.hstack([vm.w[:,:k_],np.zeros((len(vm.v),3)),vm.w[:,k_:]])
+    vm,vr=varanmesh(n0,(0xF4A442,0xBC6C22,0xFFF0CC,0xDA4630));k_=len(n0.names);vm.w=np.hstack([vm.w[:,:k_],np.zeros((len(vm.v),3)),vm.w[:,k_:]])
     # веки и челюсть ящера: в клипах их нет, поэтому клипы пишутся для скелета без них
     ax=rr;rr=hinge(ax,True,Maw=('Head',vr.pos[vr.i('Maw')]))
     for n in('LidsL','LidsR'): rr.pos[rr.i(n)]=vr.pos[vr.i(n)];rr.rot[rr.i(n)]=vr.rot[vr.i(n)]
@@ -359,7 +359,7 @@ MEN=('bandit','robber','hunter','chief','brute','bowman','raider','goblin')
 STRUNG=dict(robber='.L',hunter='.L',bowman='.R')      # у кого гнётся тетива
 def one(n):
     H,Sr=load(STRUNG.get(n))
-    if n=='rider': nm,rr,m,C=rider(H,Sr);a=write_model(f'{OUT}/rider.bytes',rr,m,'rider',1.75,{},.55);b=write_anims(f'{OUT}/rider.anim.bytes',rr.base,C);return n,a,b
+    if n=='rider': nm,rr,m,C=rider(H,Sr);a=write_model(f'{OUT}/rider.bytes',rr,m,'rider',1.75,{},.38);b=write_anims(f'{OUT}/rider.anim.bytes',rr.base,C);return n,a,b
     r,m,h,sp=globals()[n](H,Sr)
     cast=RF.pour()
     if r is H:

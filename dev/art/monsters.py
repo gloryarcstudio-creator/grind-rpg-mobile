@@ -40,6 +40,7 @@ def hsave(n,r,m,height,st=.55,spr={}):
     if n=='frost': st=.28          # борода, меха и снег серели: вершины были втрое темнее своего цвета
     if n in('imp','imp_archer'): st=.34
     if n in('bandit','robber','hunter','bowman','chief','raider'): st=.42          # лица и одежда разбойников серели (версия 409)
+    if n=='goblin': st=.38          # наездники пишутся мимо hsave, у них то же число в bandits.py и coursers.py
     if n=='golem': st=.34
     if n=='yeti': st=.26          # на белом меху тень во впадинах серела пятнами, глубину даёт роспись
     return n,write_model(f'{OUT}/{n}.bytes',r,m,'human',height,spr,st,rootscale=r.rs)

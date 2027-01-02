@@ -57,15 +57,17 @@ def necklace(T,n,col,c2,cord,u0=1.452,u1=1.33,L=.036,r=.010,off=.012):
     for i in range(n): x=-58+116*i/(n-1);c,X,Y,Z=T.frame(float(U(np.array(x))),x,off+.006);l=L*(1.35 if i==n//2 else 1.);o.append(T.put(rod(T.H,[c+Y*.006,c-Y*l*.45+Z*.004,c-Y*l],[r,r*.8,.001],col if i%2 else c2,'Chest',5,crease=30)))
     return o
 # ---------- наряды ----------
-GR1=0x7FA63A;GR2=0x5E8230;GRL=0xA6C45A
+GR1=0x8CC43C;GR2=0x64942E;GRL=0xB6DC5E
+# безрукавка, её край, штаны и заплата: зелёной коже идут лиловый, синий и алый, бурая кожа сливалась с песком (версия 414)
+GARB={False:(0x8A3E9A,0x4E2260,0x3E5A86,0xE0A23C),'rider':(0x3458B0,0x1C3270,0x8A3A34,0xE0A23C),'courser':(0xC43A30,0x74201E,0x2C6A78,0xE8C070)}
 def goblin(H,rider=False):
     """гоблин: пузо, рёбра, рваная безрукавка с мехом, короткие штаны с заплатой, обмотки, босые лапы"""
-    v_=0x8A4A2A;v2=0x5E3020;pt=0x6B4A34;red=0xB4402E;w1=0xC9B48A;w2=0xA8946A;l2=0x3A2620;br=0xC98A32;bn=0xE8DAB8;fu=0xA88A62
+    v_,v2,pt,pa=GARB[rider];red=0xD0452E;w1=0xC9B48A;w2=0xA8946A;l2=0x3A2620;br=0xC98A32;bn=0xE8DAB8;fu=0xA88A62
     f=Lean(H,False,.92,.90,belly=.046,ak=.86,lk=.86,tuck=.42);T=f.T;sinew(f,GR1,.55,.2,.006,16,col=lambda u,t:GRL if np.abs(dt(t,0))<34 and u<1.40 else GR1);f.add(T.stud(1.075,0,.012,.003,GR2,6,.004))
     thin(f,GR1,.9);f.hands(GR2);shins(f,GR1,.50);f.both(lambda sd,q:paw(H,sd,GR2,0x3A3426,1.10,4))
     f.add(rod(H,[H.pos[H.i('Neck')]+V(0,-.07,0),H.pos[H.i('Neck')]+V(0,.0,.004),H.pos[H.i('Neck')]+V(0,.09,.012)],[.075,.062,.058],GR1,'Neck',8,crease=70))
     # штаны до колен и заплата
-    f.trunk(pt,y0=.845,y1=1.02,off=.006,n=12);f.legs(lambda u,t:0x8A6A48 if .62<u<.74 and 10<dt(t,0)<92 else pt,y0=.47,k=6,off=.010,fold=creases(.007,1.,.3,.52,.07,1.));f.both(lambda sd,q:f.L[sd].shell([.435,.49],8,rgb(pt,.8),lambda U,t:.016+.0*U,fold=lambda U,t:.012*np.cos(rad(t)*4)))
+    f.trunk(pt,y0=.845,y1=1.02,off=.006,n=12);f.legs(lambda u,t:pa if .62<u<.74 and 10<dt(t,0)<92 else pt,y0=.47,k=6,off=.010,fold=creases(.007,1.,.3,.52,.07,1.));f.both(lambda sd,q:f.L[sd].shell([.435,.49],8,rgb(pt,.8),lambda U,t:.016+.0*U,fold=lambda U,t:.012*np.cos(rad(t)*4)))
     # обмотки на руках и голенях
     f.both(lambda sd,q:[wraps(f.A[sd],.415,.555,4,(w1,w2),1.2,.007,8,3+q,.010),wraps(f.L[sd],.13,.33,5,(w2,w1),1.2,.008,8,7+q,.012)])
     # безрукавка нараспашку: кожа, меховая опушка, шнуровка, косой край

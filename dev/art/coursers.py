@@ -75,7 +75,7 @@ def thong(r,pts,rad,col,bones_):
     return o
 def racer(H):
     """седок: гоблин в шлеме с очками, шарф по ветру, кривая сабля (вещи в greenskins.py)"""
-    r=hum(H,.82,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,True)+GS.racer(H,r,h);return r,M.join(flatl(o)+RF.pour())
+    r=hum(H,.82,.80,.94,1.06,.92,1.0,1,.06);h=r.pos[r.i('Head')]+V(0,.095,.030);r=jaw(r,h,1.12,-.080,.022);o=gobbody(H,r,'courser')+GS.racer(H,r,h);return r,M.join(flatl(o)+RF.pour())
 def courser(H,Sr):
     import quads as QK_;QK_.silky(1.45)
     gob,m=racer(H);m,P=astride(gob,m,(-.22,.10,-.04),1.3);n0,s_,g_,skin,body,top,head=hyena();ax=n0.base if hasattr(n0,'base') else n0
@@ -113,4 +113,4 @@ def courser(H,Sr):
     sd_+=[thong(full,[c+V(np.sign(c[0])*.010,0,-.01),V(np.sign(c[0])*.215,c[1]+.075,c[2]-.22),V(np.sign(c[0])*.17,y+.17,.50),V(np.sign(c[0])*.05,y+.24,.34)],.011,0x8E2A24,('Head','Neck3','Neck1','Rider')) for c in ck]
     return 'courser',full,M.join([b,*sd_,m]),ridden(clips(g_,s_,ax,WOLF,K),ax)
 if __name__=='__main__':
-    H,Sr=load();n,r,m,C=courser(H,Sr);import fur;fur.record(n,m,f'{os.path.dirname(os.path.abspath(__file__))}/models/skin/coat');print(n,write_model(f'{OUT}/{n}.bytes',r,m,n,2.15,{},.55),write_anims(f'{OUT}/{n}.anim.bytes',r.base,C))
+    H,Sr=load();n,r,m,C=courser(H,Sr);import fur;fur.record(n,m,f'{os.path.dirname(os.path.abspath(__file__))}/models/skin/coat');print(n,write_model(f'{OUT}/{n}.bytes',r,m,n,2.15,{},.38),write_anims(f'{OUT}/{n}.anim.bytes',r.base,C))
